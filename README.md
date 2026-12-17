@@ -231,10 +231,6 @@ node scripts/tenonrail-console.cjs --self-check   # 应输出 51 项 OK
 - 真实宿主（Codex／WorkBuddy）的多窗迁移、效率降幅仍待实测；
 - 不引外部记忆服务或 LLM/API 凭据，离线可用；发版与外发仍需使用者自己的服务器和凭据。
 
-## 来源与命名
-
-源自一个真实项目的工程实践；早期工具名以 `sdy` 为前缀（该项目缩写），现已统一为 `tenonrail`。文档里若残留个别历史字样，指同一来源，不影响运行。
-
 ## 版权
 
 Copyright (c) 2026 胡可爱（@CuteHuu）。
