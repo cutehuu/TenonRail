@@ -1,0 +1,3325 @@
+{
+  "updated": "2026-12-17",
+  "parts": [
+    {
+      "id": "island-build",
+      "kind": "part",
+      "machine": "knife-line",
+      "provides": "Vue 岛 tools→content 构建",
+      "entry": "node scripts/tenonrail-island-build.cjs",
+      "triggers": "plan-cut apply 后稿含 rebuild island",
+      "deps": [
+        "tenonrail-island-onboard.cjs"
+      ],
+      "name": "岛构建",
+      "ir": "无（查询型：tenonrail-island-build.cjs 0 处写盘调用，只输出到 stdout）"
+    },
+    {
+      "id": "seal-commit",
+      "kind": "part",
+      "machine": "orchestrator",
+      "provides": "收口提交门面",
+      "entry": "node scripts/tenonrail-seal-commit.cjs",
+      "triggers": "intent=ship|cut|write",
+      "deps": [
+        "tenonrail-commit.cjs",
+        "tenonrail-release-commit.cjs"
+      ],
+      "name": "收口提交门面",
+      "ir": "无（派发型：自身 0 处写盘，实际落笔由提交内核件执行；本件只分派与留痕）"
+    },
+    {
+      "id": "ship-snapshot",
+      "kind": "part",
+      "machine": "deploy",
+      "provides": "发版窗 startHead 判鲜",
+      "entry": "scripts/lib/tenonrail-ship-snapshot.cjs",
+      "triggers": "deploy-preflight 首步",
+      "deps": [
+        "tenonrail-deploy-state.cjs"
+      ],
+      "name": "发版快照窗",
+      "ir": "无（查询型：lib/tenonrail-ship-snapshot.cjs 0 处写盘调用，只输出到 stdout）"
+    },
+    {
+      "id": "arch-stop-repair",
+      "kind": "part",
+      "machine": "all",
+      "provides": "停—修—再起收工账",
+      "entry": "scripts/lib/tenonrail-arch-stop-repair.cjs",
+      "triggers": "写稿/落刀失败尾（发版不适用：11-29 废止停修令，走收齐红→构建前统一修→从头再跑）",
+      "deps": [
+        "tenonrail-evolution-machine.cjs"
+      ],
+      "name": "停修再起收工",
+      "ir": "改件待收口账（停工请求行）+ 收口凭据行；消费方＝修红器/进化机接续"
+    },
+    {
+      "id": "work-report",
+      "kind": "part",
+      "machine": "all",
+      "provides": "收工信号分诊",
+      "entry": "scripts/lib/tenonrail-work-report.cjs",
+      "triggers": "kickoff/knife/draft/deploy 结束",
+      "deps": [],
+      "name": "收工信号分诊",
+      "ir": "work-report 册行（books.append）"
+    },
+    {
+      "id": "edit-tail",
+      "kind": "part",
+      "machine": "all",
+      "provides": "灰区改件尾调度（指路→自证→提交）",
+      "entry": "node scripts/tenonrail-edit-tail.cjs",
+      "triggers": "编辑器写入/写者命令成功",
+      "deps": [
+        "tenonrail-machine-commit.cjs",
+        "tenonrail-edit-guard.cjs"
+      ],
+      "name": "改件尾调度",
+      "ir": "无（查询型：tenonrail-edit-tail.cjs 0 处写盘调用，只输出到 stdout）"
+    },
+    {
+      "id": "island-onboard",
+      "kind": "part",
+      "machine": "ship",
+      "provides": "岛六处台账",
+      "entry": "node scripts/tenonrail-island-onboard.cjs",
+      "triggers": "preflight / 建岛后",
+      "deps": [],
+      "name": "岛上架台账",
+      "ir": "机器写账 apply 行（ledger.record ROOT,apply,rel）+ 被写盘的岛件本身"
+    },
+    {
+      "id": "island-census",
+      "kind": "part",
+      "machine": "draft",
+      "provides": "全站岛数摸底",
+      "entry": "node scripts/tenonrail-island-census.cjs",
+      "triggers": "手动",
+      "deps": [],
+      "name": "全站岛摸底",
+      "ir": "普查结果文档（DOC，整册现状快照）"
+    },
+    {
+      "id": "part-catalog",
+      "kind": "part",
+      "machine": "all",
+      "provides": "零件查询防重造",
+      "entry": "node scripts/tenonrail-part-catalog.cjs",
+      "triggers": "写稿/落刀/续修前 --match",
+      "deps": [],
+      "name": "零件总册查询",
+      "intents": [
+        "part"
+      ],
+      "ir": "无（查询型：0 处写盘，只读零件册并输出到 stdout）"
+    },
+    {
+      "id": "post-cut-islands",
+      "kind": "part",
+      "machine": "knife-line",
+      "provides": "落刀后建岛钩",
+      "entry": "scripts/lib/tenonrail-post-cut-islands.cjs",
+      "triggers": "tenonrail-plan-cut --apply",
+      "deps": [
+        "island-build"
+      ],
+      "name": "落刀后建岛钩",
+      "events": [
+        "plan-cut:after-apply"
+      ],
+      "call": "node scripts/lib/tenonrail-post-cut-islands.cjs",
+      "ir": "无（查询型：lib/tenonrail-post-cut-islands.cjs 0 处写盘调用，只输出到 stdout）"
+    },
+    {
+      "id": "knife-tester",
+      "kind": "part",
+      "machine": "kickoff-cut",
+      "provides": "落刀末步真跑模拟器、结案台账、测红派生维修稿",
+      "entry": "scripts/tenonrail-knife-tester.cjs",
+      "triggers": "kickoff-cut：cut-guard 绿且未 skipTest 后 runKnifeTest",
+      "deps": [
+        "scripts/tenonrail-emu-gate.cjs",
+        "scripts/lib/tenonrail-repair-draft.cjs"
+      ],
+      "name": "落刀测试器",
+      "ir": "无（查询型：tenonrail-knife-tester.cjs 0 处写盘调用，只输出到 stdout）"
+    },
+    {
+      "id": "repair-draft",
+      "kind": "part",
+      "machine": "draft",
+      "provides": "体裁维修稿；禁止人手 --seed（TENONRAIL_FROM_KNIFE_TESTER）",
+      "entry": "scripts/lib/tenonrail-repair-draft.cjs",
+      "triggers": "knife-tester 测红且 spawnRepair",
+      "deps": [
+        "scripts/tenonrail-draft-machine.cjs"
+      ],
+      "name": "维修稿体裁",
+      "ir": "修好的稿（入参稿路径，写回原文件）",
+      "readFace": "buildRepairMarkdown（只读生文）",
+      "writeFace": "writeRepairDraft（写维修稿）"
+    },
+    {
+      "id": "emu-gate",
+      "kind": "part",
+      "machine": "knife-tester",
+      "provides": "模拟器金路径跑一遍、写回执",
+      "entry": "scripts/tenonrail-emu-gate.cjs",
+      "triggers": "产品刀 knife-test；或填槽「模拟器」格",
+      "deps": [],
+      "name": "模拟器闸门",
+      "ir": "仿真读数文件（path.join(ROOT, relOf(planArg))，按稿路径生成）"
+    },
+    {
+      "id": "repair-lane",
+      "kind": "part",
+      "machine": "draft",
+      "provides": "体裁维修稿写稿/方案闸专用通道",
+      "entry": "scripts/lib/tenonrail-plan-repair-lane.cjs",
+      "triggers": "checkWriteDraft、plan-gate --check 早退",
+      "deps": [
+        "scripts/lib/tenonrail-plan-deep-root.cjs",
+        "scripts/lib/tenonrail-repair-draft.cjs"
+      ],
+      "name": "维修稿写稿通道",
+      "ir": "无（查询型：lib/tenonrail-plan-repair-lane.cjs 0 处写盘调用，只输出到 stdout）"
+    },
+    {
+      "id": "reads-clear",
+      "kind": "part",
+      "machine": "suite",
+      "provides": "读集清账机：补实不可证 reads、宽读者标线、失效路径清理",
+      "entry": "node scripts/tenonrail-reads-clear.cjs",
+      "triggers": "读集预览走脚本；写回走中控 账本馆 reads-clear --fills|--lines|--stale --apply --exec，前两种须带本项目录制文件和 SHA-256",
+      "deps": [
+        "tenonrail-suite-reads.cjs"
+      ],
+      "name": "读集清账机",
+      "ir": "清理后的读数件（path.join(ROOT, rel)，写回被清理的那个件）"
+    },
+    {
+      "id": "evolution-intake",
+      "kind": "part",
+      "machine": "evolution",
+      "provides": "收工去重、写稿接盘命令、发版窗推迟脏树",
+      "entry": "scripts/lib/tenonrail-evolution-intake.cjs",
+      "triggers": "tenonrail-evolution-machine --intake/--heal --takeover",
+      "deps": [
+        "scripts/lib/tenonrail-work-report.cjs"
+      ],
+      "name": "进化收工接入",
+      "ir": "无（查询型：lib/tenonrail-evolution-intake.cjs 0 处写盘调用，只输出到 stdout）"
+    },
+    {
+      "id": "release-resume-hint",
+      "kind": "part",
+      "machine": "ship",
+      "provides": "发版断点续跑可抄命令",
+      "entry": "scripts/lib/tenonrail-release-resume-hint.cjs",
+      "triggers": "tenonrail-ship-machine --status/--self-check；evolution-intake supervisor 续跑",
+      "deps": [
+        "scripts/lib/tenonrail-deploy-state.cjs"
+      ],
+      "name": "发版断点指路",
+      "ir": "无（查询型：lib/tenonrail-release-resume-hint.cjs 0 处写盘调用，只输出到 stdout）"
+    },
+    {
+      "id": "tenonrail-daily-debug",
+      "kind": "machine",
+      "machine": "debug",
+      "name": "排障机",
+      "provides": "排障先读症状和项目证据，按证据决定下一步",
+      "entry": "node scripts/tenonrail-daily-debug.cjs",
+      "triggers": "中控排障或上排障机，先查现网",
+      "deps": [
+        "scripts/lib/tenonrail-root-layer.cjs"
+      ],
+      "ir": "排障受理后回读同一任务的症状、取证和下一步",
+      "intents": [
+        "debug"
+      ]
+    },
+    {
+      "id": "tenonrail-draft-machine",
+      "kind": "machine",
+      "machine": "draft",
+      "provides": "整机入口·写稿（扫描登记）",
+      "entry": "scripts/tenonrail-draft-machine.cjs",
+      "triggers": "见分册",
+      "orphan": "maybe",
+      "name": "写稿机",
+      "intents": [
+        "draft"
+      ],
+      "ir": "机器写账行（docs/_机器账本/册 action 记录）+ 交付凭据 docs/wip/_delivered/*.json（plan/draftSha/exitCode）；消费方＝落刀前置校验、归档臂、清台机"
+    },
+    {
+      "id": "tenonrail-evolution-machine",
+      "kind": "machine",
+      "machine": "evolution",
+      "provides": "发版收齐红后，进化机按原轮用生成器或离线施工产生候选，同套件复验并由登记写者入库",
+      "entry": "scripts/tenonrail-evolution-machine.cjs",
+      "triggers": "见分册",
+      "orphan": "maybe",
+      "name": "进化机",
+      "call": [],
+      "ir": "evolution 册行（books.append(\"evolution\")）+ 结案账行；消费方＝进化机自读、审查机复核账"
+    },
+    {
+      "id": "tenonrail-ship-machine",
+      "kind": "machine",
+      "machine": "ship",
+      "provides": "整机入口·发版（扫描登记）",
+      "entry": "scripts/tenonrail-ship-machine.cjs",
+      "triggers": "见分册",
+      "orphan": "maybe",
+      "name": "发版机",
+      "ir": "灯账（BOARD，发版五检的灯状态快照）"
+    },
+    {
+      "id": "tenonrail-suite-machine",
+      "kind": "machine",
+      "machine": "suite",
+      "provides": "整机入口·套件（扫描登记） 发版质检的状态和授权入口见中控「发版诊断」及发版机 --status。",
+      "entry": "scripts/tenonrail-suite-machine.cjs",
+      "triggers": "见分册",
+      "orphan": "maybe",
+      "name": "套件机",
+      "ir": "regression/ci-subset.json（incloud/localOnly/total）+ regression/suite-labels.json；消费方＝套件计数、近端闸、make-test",
+      "intents": [
+        "suite"
+      ]
+    },
+    {
+      "id": "tenonrail-sweep-machine",
+      "kind": "machine",
+      "machine": "sweep",
+      "provides": "整机入口·清扫（扫描登记）",
+      "entry": "scripts/tenonrail-sweep-machine.cjs",
+      "triggers": "见分册",
+      "orphan": "maybe",
+      "name": "清扫机",
+      "ir": "无（查询型：tenonrail-sweep-machine.cjs 0 处写盘调用，只输出到 stdout）"
+    },
+    {
+      "id": "red-lab",
+      "kind": "part",
+      "machine": "evolution-machine",
+      "provides": "单变量对照实验台：矩阵／重放／git bisect 二分（追红定案用，替掉手搓对照）。技能压力对照与评测矩阵先看 --pressure-plan、--evaluation-plan。离线试验的独立回执分别用 --pressure-report 和 --evaluation-report 回读。预试用 --pressure-pilot 固定跑新版六类各一笔及一次续接，用 --pressure-pilot-report=tr-pilot-xxxxxx 原样复核，只作诊断，不计入正式对照。隔离浏览器实测复用 regression/lib/pressure-browser.cjs 的 browse，点名 node regression/run.cjs local --only=native-page-feel 复查合成动作。 压测失败交进化机，按同批原件复算和归并。",
+      "entry": "node scripts/tenonrail-red-lab.cjs",
+      "triggers": "追红两次没收敛 / 判据在快照红主树绿 / 需要 bisect 定位第一个坏提交",
+      "deps": [
+        "tenonrail-exit-codes.cjs"
+      ],
+      "name": "修红对照实验台",
+      "ir": "红实验账（LEDGER，逐行 append）",
+      "intents": [
+        "pressure"
+      ]
+    },
+    {
+      "id": "evolution-pressure",
+      "kind": "part",
+      "machine": "evolution-machine",
+      "name": "压测进化接手",
+      "entry": "scripts/lib/tenonrail-evolution-pressure.cjs",
+      "triggers": "压测结束、压力测试接手、复验和召唤中断",
+      "deps": [
+        "scripts/tenonrail-red-lab.cjs",
+        "scripts/tenonrail-evolution-machine.cjs",
+        "scripts/lib/tenonrail-machine-books.cjs",
+        "scripts/lib/tenonrail-console-bus.cjs"
+      ],
+      "provides": "按压测批次独立复核并接手，按项目和原单召唤施工。用 --pressure-pending 查任务，--pressure-takeover=<批次> 补交，--pressure-retest=<原号> 同条件复验",
+      "ir": "evolution、summon 分册和中控派发账。接手与同号复验分开"
+    },
+    {
+      "id": "knife-mass-replace",
+      "kind": "part",
+      "machine": "knife-line",
+      "provides": "落刀机「同形多处替换」：块头声明 N 处 ⇒ count=N，全量替换；次数不符当场判 bad",
+      "entry": "node scripts/tenonrail-plan-cut.cjs --check <稿>",
+      "triggers": "落刀正文块头写「…全 N 处…原文：」（同形多处的批量改名，如 B-2b 的 30 处）",
+      "deps": [
+        "lib/tenonrail-knife-machine.cjs",
+        "regression/local/knife-mass-replace.cjs"
+      ],
+      "name": "同形多处替换",
+      "ir": "landed 事件（事件账 to=landed/by=knife-apply）+ 机器写账 apply 行；消费方＝清台机相位判、归档臂"
+    },
+    {
+      "id": "seal-machine",
+      "kind": "part",
+      "machine": "seal-machine",
+      "provides": "入库机：分桶+阶段 C ledger/machine-doc/machine-code --apply（经 tenonrail-seal-commit；提交族见入库机手册 §2）",
+      "entry": "node scripts/tenonrail-seal-machine.cjs",
+      "triggers": "主树脏件多、临窗发版不宜全量 add 时先 --plan",
+      "deps": [
+        "scripts/lib/tenonrail-seal-bucket.cjs",
+        "scripts/tenonrail-git-hygiene.cjs",
+        "scripts/tenonrail-watch-seal.cjs",
+        "docs/鲁班锁-入库机技术手册-2026-11-24.md",
+        "regression/local/seal-machine-plan.cjs"
+      ],
+      "name": "入库机",
+      "ir": "循环账行（loop.record，防自激指纹）"
+    },
+    {
+      "id": "audit",
+      "kind": "part",
+      "machine": "audit",
+      "provides": "审查机。支持单台、新零件、整机审查与复核报告。Review 用 --review 评审变更调用面，Audit 用 --audit 追踪入口和负载，Debt 用 --debt=<编号> 回读延期项，登记时另给 --defer、--why、--file、--due 和 --record-debt。Gain 用 --gain 对同一输入复算耗时和复用。 Review 和 Gain 可用 --since、--until 固定产品区间，用 --contracts-at 固定契约。 体检 --physical 的发现接入 --decide。原任务工作流经 node scripts/tenonrail-console.cjs 审查 --exec --workflow=<事件.json> 回放，缺证保留未验证。变更安全检查用 --review 加 --protections=<声明编号>@<摘要>。",
+      "entry": "node scripts/tenonrail-audit-machine.cjs",
+      "triggers": "--machine=<宿主>/--new=<路径>/--all/--verify-report=<报告md>/--self-check/--review/--audit/--debt=<编号>/--gain",
+      "deps": [
+        "regression/manifests/sweep-hosts.json",
+        "docs/鲁班锁-审查机技术手册-2026-11-25.md",
+        "scripts/tenonrail-review-chain.cjs",
+        "scripts/lib/tenonrail-domain-book-output.cjs",
+        "scripts/lib/tenonrail-audit-checkup.cjs",
+        "scripts/lib/tenonrail-machine-books.cjs",
+        "scripts/lib/tenonrail-task-readings.cjs",
+        "scripts/tenonrail-worklog.cjs"
+      ],
+      "name": "审查机",
+      "ir": "复核行（state=CONFIRMED / target）+ machine=audit 的留痕信号；消费方＝进化机（tenonrail-evolution-machine readRecheckRows）",
+      "intents": [
+        "audit"
+      ]
+    },
+    {
+      "id": "machine-memory",
+      "kind": "part",
+      "machine": "all",
+      "provides": "机器记忆馆：鲁班锁独立记忆（不寄生软件），rule/event/note 三分+准入+查询反馈+使用留痕+冷宫点名；开机 boot 进视野、关键判定前查、实质工作完成写",
+      "entry": "node scripts/lib/tenonrail-machine-memory.cjs",
+      "triggers": "开机 agent-boot 自动 boot；按场景 read/consult；工作完成 write；cold 查冷宫；--self-check 判据",
+      "deps": [
+        "docs/_机器记忆/_机器记忆.jsonl",
+        "docs/_机器记忆/_使用痕迹.jsonl",
+        "scripts/lib/tenonrail-machine-memory-migrate.cjs",
+        "scripts/tenonrail-agent-boot.cjs",
+        "docs/鲁班锁技术手册-2026-12-09.md"
+      ],
+      "name": "机器记忆馆",
+      "ir": "机器记忆册行（逐行 append，键 kind/text/source）"
+    },
+    {
+      "id": "machine-books",
+      "kind": "tool",
+      "machine": "all",
+      "provides": "账本馆：全机统一写入门面 append(sub,row,opts)，正式分册及月片为读写来源，_总账.jsonl 为历史档；旧路径仅由门面代写兼容投影；回填/映射/夹具零污染",
+      "entry": "node scripts/lib/tenonrail-machine-books.cjs",
+      "triggers": "各机写账一律调 books.append（禁止直接 appendFileSync 旧账）；--self-check 判据；backfill 回填；read [sub] 看总账",
+      "deps": [
+        "scripts/lib/tenonrail-machine-books.cjs",
+        "docs/_机器账本/_总账.jsonl",
+        "docs/_机器账本/_档案目录.json",
+        "docs/鲁班锁技术手册-2026-12-09.md"
+      ],
+      "name": "账本馆",
+      "ir": "产物：docs/_机器账本/册/summon.jsonl；消费方：scripts/lib/tenonrail-machine-books.cjs、scripts/lib/tenonrail-red-repair-toolbox.cjs、regression/local/chain-red-record.cjs"
+    },
+    {
+      "id": "wrong-path-report",
+      "kind": "part",
+      "machine": "all",
+      "provides": "机器走错路→喊进化机（职责串乱/能力缺口上报收工账）",
+      "entry": "scripts/lib/tenonrail-machine-wrong-path.cjs",
+      "triggers": "机器越能力边界/职责串乱/建错零件时，主会话或机器调 report()",
+      "deps": [
+        "scripts/lib/tenonrail-machine-wrong-path.cjs",
+        "scripts/lib/tenonrail-work-report.cjs",
+        "scripts/tenonrail-evolution-machine.cjs"
+      ],
+      "name": "走错路上报",
+      "ir": "无（查询型：lib/tenonrail-machine-wrong-path.cjs 0 处写盘调用，只输出到 stdout）"
+    },
+    {
+      "id": "draft-repair",
+      "kind": "part",
+      "machine": "draft",
+      "provides": "九类稿况诊断与真修（drift/行漂移），其余如实回问",
+      "entry": "scripts/lib/tenonrail-draft-repair.cjs",
+      "triggers": "写稿机修稿诉求（--ask），被 tenonrail-draft-ask 调",
+      "deps": [
+        "scripts/lib/tenonrail-draft-repair.cjs",
+        "scripts/lib/tenonrail-draft-ask.cjs"
+      ],
+      "name": "修稿诊断",
+      "ir": "无（查询型：lib/tenonrail-draft-repair.cjs 0 处写盘调用，只输出到 stdout）"
+    },
+    {
+      "id": "part-registry",
+      "kind": "part",
+      "machine": "all",
+      "provides": "零件登记处：回答新零件该登记哪里、全盘孤儿/幽灵双向核、给登记指引",
+      "entry": "scripts/lib/tenonrail-part-registry.cjs",
+      "triggers": "新增零件/脚本/套件时 --where 问登记处；提交前 --check 全盘核",
+      "deps": [
+        "scripts/lib/tenonrail-part-registry.cjs",
+        "regression/manifests/arch-parts.json",
+        "regression/manifests/tenonrail-tools.json"
+      ],
+      "name": "零件登记处",
+      "ir": "产物：regression/manifests/arch-parts.json；消费方：scripts/lib/tenonrail-all-books-query.cjs、scripts/lib/tenonrail-audit-depth.cjs、scripts/lib/tenonrail-edit-guard.cjs"
+    },
+    {
+      "id": "part-duplicate",
+      "kind": "part",
+      "machine": "all",
+      "provides": "重复造轮子举报：新零件与已有零件 provides 高度相似/展示名相同即报，先 match 再新开",
+      "entry": "scripts/lib/tenonrail-part-duplicate.cjs",
+      "triggers": "写新零件后 --provides 自查；审查机 --all 全册互扫；agent 开机提醒",
+      "deps": [
+        "scripts/lib/tenonrail-part-duplicate.cjs",
+        "regression/manifests/arch-parts.json"
+      ],
+      "name": "重复举报",
+      "ir": "无（查询型：lib/tenonrail-part-duplicate.cjs 0 处写盘调用，只输出到 stdout）"
+    },
+    {
+      "id": "part-auto-register",
+      "kind": "part",
+      "machine": "all",
+      "provides": "新零件自动登记闸：提交时扫描未登记零件自动写入零件册+总纲，一提交即在册",
+      "entry": "scripts/lib/tenonrail-part-auto-register.cjs",
+      "triggers": "pre-commit 暂存面含新零件时自动跑",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-part-auto-register.cjs",
+        "scripts/lib/tenonrail-part-registry.cjs"
+      ],
+      "name": "自动登记闸",
+      "ir": "capability-log 册行（能力登记）"
+    },
+    {
+      "id": "part-dispatch",
+      "kind": "part",
+      "machine": "all",
+      "provides": "零件调度处：结构化事件表驱动，机器在事件点自动调在册且订阅事件的零件（登记即用）",
+      "entry": "scripts/lib/tenonrail-part-dispatch.cjs",
+      "triggers": "plan-cut apply 后等事件点 fire/invoke",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-part-dispatch.cjs",
+        "regression/manifests/arch-parts.json"
+      ],
+      "name": "零件调度处",
+      "ir": "产物：docs/wip/_零件调事件账.jsonl；消费方：scripts/lib/tenonrail-part-dispatch.cjs"
+    },
+    {
+      "id": "code-tracer",
+      "kind": "part",
+      "machine": "debug",
+      "provides": "代码追踪器：从症状自己打开文件、逐枝走到赋值、git blame 追那一次改动（教方法非答案表）",
+      "entry": "scripts/lib/tenonrail-code-tracer.cjs",
+      "triggers": "排障机 open 空时兜底调用；审查机 --all 核能力",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-code-tracer.cjs"
+      ],
+      "name": "代码追踪器",
+      "ir": "无（查询型：lib/tenonrail-code-tracer.cjs 0 处写盘调用，只输出到 stdout）"
+    },
+    {
+      "id": "draft-stop-repair",
+      "kind": "part",
+      "machine": "all",
+      "provides": "写稿机卡点立刻喊进化机：落收工账+同步intake，进化机诊断成稿调直写者修机器（无处方表）",
+      "entry": "scripts/lib/tenonrail-draft-stop-repair.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-draft-stop-repair.cjs"
+      ],
+      "name": "卡点修红器",
+      "ir": "无（查询型：lib/tenonrail-draft-stop-repair.cjs 0 处写盘调用，只输出到 stdout）"
+    },
+    {
+      "id": "lesson-to-capability",
+      "kind": "part",
+      "machine": "all",
+      "provides": "写机器记忆同时写成能力：凭据准入+能力册+开机必用清单+consult留痕销冷宫",
+      "entry": "scripts/lib/tenonrail-lesson-to-capability.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-lesson-to-capability.cjs"
+      ],
+      "name": "教训转能力",
+      "ir": "机器记忆 rule 行（mm.write）+ 能力账行（CAP_FILE，append）"
+    },
+    {
+      "id": "audit-depth",
+      "kind": "part",
+      "machine": "all",
+      "provides": "审查机审核深度判定与多维全面审（按盘上证据决定浅审/全审，补审多深与审哪些维度的机制）",
+      "entry": "scripts/lib/tenonrail-audit-depth.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-audit-depth.cjs"
+      ],
+      "name": "审查深度",
+      "ir": "审核档位缓存（.state 侧车级）+ 复核行；消费方＝审查机自己与进化机"
+    },
+    {
+      "id": "debug-handoff",
+      "kind": "part",
+      "machine": "all",
+      "provides": "排障机产品根因直连写稿机正门交接，不经进化机中转（职责归位）",
+      "entry": "scripts/lib/tenonrail-debug-handoff.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-debug-handoff.cjs"
+      ],
+      "name": "排障交接",
+      "ir": "无（查询型：lib/tenonrail-debug-handoff.cjs 0 处写盘调用，只输出到 stdout）"
+    },
+    {
+      "id": "evolution-draft-plan",
+      "kind": "part",
+      "machine": "all",
+      "provides": "进化机六步提案草案骨架：只读产提案草案与验收命令清单，不自己起稿落刀",
+      "entry": "scripts/lib/tenonrail-evolution-draft-plan.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-evolution-draft-plan.cjs"
+      ],
+      "name": "进化提案稿",
+      "ir": "无（查询型：lib/tenonrail-evolution-draft-plan.cjs 0 处写盘调用，只输出到 stdout）"
+    },
+    {
+      "id": "draft-repair-state",
+      "kind": "part",
+      "machine": "all",
+      "provides": "写稿机状态复原：产品件未落时把已开刀半截态回退为未开刀，已落则拒",
+      "entry": "scripts/lib/tenonrail-draft-repair-state.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-draft-repair-state.cjs"
+      ],
+      "name": "修稿状态复原",
+      "ir": "修回的稿（状态槽被重置后的全文，写回原稿）",
+      "readFace": "stateOf / ROOT（只读现状）",
+      "writeFace": "repairState（写修复状态）"
+    },
+    {
+      "id": "deploy-entry-guard",
+      "kind": "part",
+      "machine": "all",
+      "provides": "发版机只留一个入口：正路daemon+preset，前台发版/多参数/未知命令/内部步骤件直调一律拒",
+      "entry": "scripts/lib/tenonrail-deploy-entry-guard.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-deploy-entry-guard.cjs"
+      ],
+      "name": "发版单入口闸",
+      "ir": "发版入口闸凭据（path.join(dir, key+\".json\")，每步一份）"
+    },
+    {
+      "id": "debug-navigator",
+      "kind": "part",
+      "machine": "all",
+      "provides": "排障导航仪：给 agent 领路——打开顺序、五句自审、机器不可达时召唤 agent，不判根因",
+      "entry": "scripts/lib/tenonrail-debug-navigator.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-debug-navigator.cjs"
+      ],
+      "name": "排障导航仪",
+      "ir": "无（查询型：lib/tenonrail-debug-navigator.cjs 0 处写盘调用，只输出到 stdout）"
+    },
+    {
+      "id": "docs-steward",
+      "kind": "part",
+      "machine": "all",
+      "provides": "文档管理唯一入口：落位复用docs-place、已交付稿就地留档补索引、无主副产物只读清点",
+      "entry": "scripts/tenonrail-docs-steward.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/tenonrail-docs-steward.cjs"
+      ],
+      "name": "文档管家",
+      "ir": "稿归档索引（ARCHIVE_IDX）+ doc-log 册行；消费方＝清台机、文档检索"
+    },
+    {
+      "id": "evolution-gap",
+      "kind": "part",
+      "machine": "all",
+      "provides": "机器零件 evolution-gap（入口见 scripts/lib/tenonrail-evolution-gap.cjs；展示名与能力待维护补全）",
+      "entry": "scripts/lib/tenonrail-evolution-gap.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-evolution-gap.cjs"
+      ],
+      "name": "能力缺口自进化零件",
+      "ir": "进化草案稿（planFile）+ 缺口数据件；消费方＝进化机 intake"
+    },
+    {
+      "id": "requirement-landing",
+      "kind": "part",
+      "machine": "all",
+      "provides": "把需求注册成条目清单并逐项验实物（文件/命令/机器记忆），收口声明缺实物则拦提交；治半套病",
+      "entry": "scripts/lib/tenonrail-requirement-landing.cjs",
+      "triggers": "需求文档文首写收口：是+需求id：X 时，pre-commit 自动逐项验实物",
+      "events": [],
+      "call": "node scripts/lib/tenonrail-requirement-landing.cjs --self-check；judgeStaged(staged)",
+      "deps": [
+        "scripts/lib/tenonrail-requirement-landing.cjs"
+      ],
+      "name": "需求落地判据零件",
+      "ir": "需求落地册（bookPath(root)，整册重写）"
+    },
+    {
+      "id": "docs-closure",
+      "kind": "part",
+      "machine": "all",
+      "provides": "多源取证判定收口/废稿/在途三态，证据驱动纠错状态并归位历史方案",
+      "entry": "scripts/tenonrail-docs-closure.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/tenonrail-docs-closure.cjs"
+      ],
+      "name": "文档归集器",
+      "ir": "结项证据（EVIDENCE，append）+ 修好的文档（path.join(DOCS, r.name)）"
+    },
+    {
+      "id": "suite-manager",
+      "kind": "part",
+      "machine": "all",
+      "provides": "鲁班锁 · 套件管理器（入口见 scripts/tenonrail-suite-manager.cjs）",
+      "entry": "scripts/tenonrail-suite-manager.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/tenonrail-suite-manager.cjs"
+      ],
+      "name": "套件管理器零件",
+      "ir": "套件管理清单（整册重写）"
+    },
+    {
+      "id": "docs-steward-hook",
+      "kind": "part",
+      "machine": "all",
+      "provides": "文档管家接缝：入库机退出时只读跑一次 tenonrail-docs-steward --check，（入口见 scripts/lib/tenonrail-docs-steward-hook.cjs）",
+      "entry": "scripts/lib/tenonrail-docs-steward-hook.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-docs-steward-hook.cjs"
+      ],
+      "name": "文档管家接缝零件",
+      "ir": "无（查询型：lib/tenonrail-docs-steward-hook.cjs 0 处写盘调用，只输出到 stdout）"
+    },
+    {
+      "id": "memory-desk",
+      "kind": "part",
+      "machine": "all",
+      "provides": "鲁班锁 · 机器记忆馆咨询台（入口见 scripts/lib/tenonrail-memory-desk.cjs）",
+      "entry": "scripts/lib/tenonrail-memory-desk.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-memory-desk.cjs"
+      ],
+      "name": "机器记忆馆咨询台零件",
+      "ir": "无（查询型：lib/tenonrail-memory-desk.cjs 0 处写盘调用，只输出到 stdout）"
+    },
+    {
+      "id": "suite-runlog",
+      "kind": "part",
+      "machine": "all",
+      "provides": "鲁班锁 · 套件运行账（入口见 scripts/lib/tenonrail-suite-runlog.cjs）",
+      "entry": "scripts/lib/tenonrail-suite-runlog.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-suite-runlog.cjs"
+      ],
+      "name": "套件运行账零件",
+      "ir": "套件运行账（逐行 append）"
+    },
+    {
+      "id": "worklog",
+      "kind": "part",
+      "machine": "all",
+      "provides": "鲁班锁 · 工作留痕登记（入口见 scripts/tenonrail-worklog.cjs）",
+      "entry": "scripts/tenonrail-worklog.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/tenonrail-worklog.cjs"
+      ],
+      "name": "工作留痕登记零件",
+      "ir": "工作日志册行（books.append(sub)，sub 由调用方定）"
+    },
+    {
+      "id": "deploy-log",
+      "kind": "part",
+      "machine": "all",
+      "provides": "鲁班锁 · 发版富账（入口见 scripts/lib/tenonrail-deploy-log.cjs）",
+      "entry": "scripts/lib/tenonrail-deploy-log.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-deploy-log.cjs"
+      ],
+      "name": "发版富账零件",
+      "ir": "deploy-log 册行（books.append）"
+    },
+    {
+      "id": "mirror-sync",
+      "kind": "part",
+      "machine": "all",
+      "provides": "鲁班锁 · 镜像写时同步（入口见 scripts/lib/tenonrail-mirror-sync.cjs）",
+      "entry": "scripts/lib/tenonrail-mirror-sync.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-mirror-sync.cjs"
+      ],
+      "name": "镜像写时同步零件",
+      "ir": "work-log 册行（books.append(\"work-log\")）"
+    },
+    {
+      "id": "assert-forge",
+      "kind": "part",
+      "machine": "all",
+      "provides": "鲁班锁 · 判据锻造机（入口见 scripts/lib/tenonrail-assert-forge.cjs）",
+      "entry": "scripts/lib/tenonrail-assert-forge.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-assert-forge.cjs"
+      ],
+      "name": "判据锻造机零件",
+      "ir": "机器写账 apply 行（tenonrail-machine-ledger.record）+ 造好的断言件"
+    },
+    {
+      "id": "derived-pen",
+      "kind": "part",
+      "machine": "all",
+      "provides": "鲁班锁 · 派生笔（入口见 scripts/lib/tenonrail-derived-pen.cjs）",
+      "entry": "scripts/lib/tenonrail-derived-pen.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-derived-pen.cjs"
+      ],
+      "name": "派生笔",
+      "ir": "派生件（写回 abs）+ 机器写账 apply 行（ledger.record ROOT,apply,file）"
+    },
+    {
+      "id": "ledger-migrate",
+      "kind": "part",
+      "machine": "all",
+      "provides": "鲁班锁 · 固定账搬运（入口见 scripts/tenonrail-ledger-migrate.cjs）",
+      "entry": "scripts/tenonrail-ledger-migrate.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/tenonrail-ledger-migrate.cjs"
+      ],
+      "name": "固定账搬运零件",
+      "ir": "账迁移写入行（books.append(SUB)，SUB 由调用方定）"
+    },
+    {
+      "id": "draft-repair-shell",
+      "kind": "part",
+      "machine": "all",
+      "provides": "空稿缺格时调plan-gate shell补缺失节已有节不动",
+      "entry": "scripts/lib/tenonrail-draft-repair-shell.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-draft-repair-shell.cjs"
+      ],
+      "name": "写稿机空稿骨架补全",
+      "ir": "修好的稿（写回 abs）"
+    },
+    {
+      "id": "split-apply",
+      "kind": "part",
+      "machine": "all",
+      "provides": "拆分器执行体（tenonrail-split-machine.cjs --apply 的后半）：真拆子文件 + 原子回滚。（入口见 scripts/lib/tenonrail-split-apply.cjs）",
+      "entry": "scripts/lib/tenonrail-split-apply.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-split-apply.cjs"
+      ],
+      "name": "拆分器落盘零件",
+      "ir": "产物：regression/manifests/perf-budget.json；消费方：scripts/lib/tenonrail-split-apply.cjs、scripts/tenonrail-split-machine.cjs、scripts/tenonrail-vue-island-budget.cjs"
+    },
+    {
+      "id": "split-inside",
+      "kind": "part",
+      "machine": "all",
+      "provides": "拆分器第二级：内部拆巨函数。（入口见 scripts/lib/tenonrail-split-inside.cjs）",
+      "entry": "scripts/lib/tenonrail-split-inside.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-split-inside.cjs"
+      ],
+      "name": "内部拆巨函数。零件",
+      "ir": "无（查询型：lib/tenonrail-split-inside.cjs 0 处写盘调用，只输出到 stdout）"
+    },
+    {
+      "id": "release-decide",
+      "kind": "part",
+      "machine": "all",
+      "provides": "发版分流。交付商店包或升号发版走 store，升号打壳，原单修复续发沿用已核实的壳号。日常发版按已接管产品的变更自判热更或升号。签名商店 APK 在同轮构建根 dist/鲁班锁-商店-<版本号>.apk，交包不含转正式或上架。",
+      "entry": "scripts/lib/tenonrail-release-decide.cjs",
+      "triggers": "node scripts/tenonrail-console.cjs 交付商店包 --exec --task-id=<任务号>，日常发版将口令换为发版",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-release-decide.cjs"
+      ],
+      "name": "发版自判决策零件",
+      "ir": "无（查询型：lib/tenonrail-release-decide.cjs 0 处写盘调用，只输出到 stdout）"
+    },
+    {
+      "id": "shell-note",
+      "kind": "part",
+      "machine": "all",
+      "provides": "落刀机 → 发版机 preflight 的「字条」。（入口见 scripts/lib/tenonrail-shell-note.cjs）",
+      "entry": "scripts/lib/tenonrail-shell-note.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-shell-note.cjs"
+      ],
+      "name": "落刀升号字条零件",
+      "ir": "壳号便签 JSON（p，壳号与指针快照）；消费方＝发版自判 tenonrail-release-decide"
+    },
+    {
+      "id": "release-progress",
+      "kind": "part",
+      "machine": "all",
+      "provides": "发版进度板：问「进度」就出全环节清单——（入口见 scripts/lib/tenonrail-release-progress.cjs）",
+      "entry": "scripts/lib/tenonrail-release-progress.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-release-progress.cjs"
+      ],
+      "name": "问「进度」就出全环节清单零件",
+      "ir": "无（查询型：lib/tenonrail-release-progress.cjs 0 处写盘调用，只输出到 stdout）"
+    },
+    {
+      "id": "shell-fingerprint",
+      "kind": "part",
+      "machine": "all",
+      "provides": "打壳指纹幂等：（入口见 scripts/lib/tenonrail-shell-fingerprint.cjs）",
+      "entry": "scripts/lib/tenonrail-shell-fingerprint.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-shell-fingerprint.cjs"
+      ],
+      "name": "打壳指纹幂等零件",
+      "ir": "产物：regression/manifests/shell-built-fingerprint.json；消费方：scripts/lib/tenonrail-shell-fingerprint.cjs、scripts/lib/tenonrail-worktree-guard.cjs"
+    },
+    {
+      "id": "rootcause-to-claims",
+      "kind": "part",
+      "machine": "all",
+      "provides": "鲁班锁 · 根因→合规拍板清单转换器（入口见 scripts/tenonrail-rootcause-to-claims.cjs）",
+      "entry": "scripts/tenonrail-rootcause-to-claims.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/tenonrail-rootcause-to-claims.cjs"
+      ],
+      "name": "根因→合规拍板清单转换器零件",
+      "ir": "无（查询型：tenonrail-rootcause-to-claims.cjs 0 处写盘调用，只输出到 stdout）"
+    },
+    {
+      "id": "debug-evidence-gate",
+      "kind": "part",
+      "machine": "all",
+      "provides": "evidenceGate —— 证据链门禁：五句自审铁证齐全才准进写稿，防跑一半（入口见 scripts/lib/tenonrail-debug-evidence-gate.cjs）",
+      "entry": "scripts/lib/tenonrail-debug-evidence-gate.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-debug-evidence-gate.cjs"
+      ],
+      "name": "证据链门禁零件",
+      "ir": "无（查询型：lib/tenonrail-debug-evidence-gate.cjs 0 处写盘调用，只输出到 stdout）"
+    },
+    {
+      "id": "debug-part-mold",
+      "kind": "part",
+      "machine": "all",
+      "provides": "排障机零件模具。（入口见 scripts/tenonrail-debug-part-mold.cjs）",
+      "entry": "scripts/tenonrail-debug-part-mold.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/tenonrail-debug-part-mold.cjs"
+      ],
+      "name": "排障机零件模具。零件",
+      "ir": "写回的件（abs，排障机造的零件雏形）"
+    },
+    {
+      "id": "debug-counter-proof",
+      "kind": "part",
+      "machine": "all",
+      "provides": "counterProof —— 反证召唤：根因结论必须配独立文件的证伪证据，否则召唤agent补，防自说自话（入口见 scripts/lib/tenonrail-debug-counter-proof.cjs）",
+      "entry": "scripts/lib/tenonrail-debug-counter-proof.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-debug-counter-proof.cjs"
+      ],
+      "name": "反证召唤零件",
+      "ir": "无（查询型：lib/tenonrail-debug-counter-proof.cjs 0 处写盘调用，只输出到 stdout）"
+    },
+    {
+      "id": "debug-evidence-bundle",
+      "kind": "part",
+      "machine": "all",
+      "provides": "evidenceBundle —— 证据压缩：去重并按因果价值排序裁成结构化bundle，不堆上下文，机器做结构agent判因果（入口见 scripts/lib/tenonrail-debug-evidence-bundle.cjs）",
+      "entry": "scripts/lib/tenonrail-debug-evidence-bundle.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-debug-evidence-bundle.cjs"
+      ],
+      "name": "证据压缩零件",
+      "ir": "无（查询型：lib/tenonrail-debug-evidence-bundle.cjs 0 处写盘调用，只输出到 stdout）"
+    },
+    {
+      "id": "debug-hypothesis-matrix",
+      "kind": "part",
+      "machine": "all",
+      "provides": "hypothesisMatrix —— 假设×事实矩阵：机器算信号强弱，强信号才配当根因证据，agent只填假设与事实（入口见 scripts/lib/tenonrail-debug-hypothesis-matrix.cjs）",
+      "entry": "scripts/lib/tenonrail-debug-hypothesis-matrix.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-debug-hypothesis-matrix.cjs"
+      ],
+      "name": "假设×事实矩阵零件",
+      "ir": "无（查询型：lib/tenonrail-debug-hypothesis-matrix.cjs 0 处写盘调用，只输出到 stdout）"
+    },
+    {
+      "id": "debug-progress",
+      "kind": "part",
+      "machine": "all",
+      "provides": "progress —— 排障进度：五句+三道门齐才准进写稿，防跑一半/抄近路，机器只算齐没齐（入口见 scripts/lib/tenonrail-debug-progress.cjs）",
+      "entry": "scripts/lib/tenonrail-debug-progress.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-debug-progress.cjs"
+      ],
+      "name": "排障进度零件",
+      "ir": "无（查询型：lib/tenonrail-debug-progress.cjs 0 处写盘调用，只输出到 stdout）"
+    },
+    {
+      "id": "part-mold",
+      "kind": "part",
+      "machine": "all",
+      "provides": "通用零件模具。（入口见 scripts/lib/tenonrail-part-mold.cjs）",
+      "entry": "scripts/lib/tenonrail-part-mold.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-part-mold.cjs"
+      ],
+      "name": "通用零件模具。零件",
+      "ir": "无（查询型：lib/tenonrail-part-mold.cjs 0 处写盘调用，只输出到 stdout）"
+    },
+    {
+      "id": "deadend-guide",
+      "kind": "part",
+      "machine": "all",
+      "provides": "deadendGuide —— 死胡同指路：全假设被证伪时按五招给下一步不胡乱提新假设（入口见 scripts/lib/tenonrail-deadend-guide.cjs）",
+      "entry": "scripts/lib/tenonrail-deadend-guide.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-deadend-guide.cjs"
+      ],
+      "name": "死胡同指路零件",
+      "ir": "无（查询型：lib/tenonrail-deadend-guide.cjs 0 处写盘调用，只输出到 stdout）"
+    },
+    {
+      "id": "debug-analysis-dispatch",
+      "kind": "part",
+      "machine": "all",
+      "provides": "debugAnalysisDispatch —— 分析入口分派：把5个行业能力零件调用与死胡同联动集中一处（入口见 scripts/lib/tenonrail-debug-analysis-dispatch.cjs）",
+      "entry": "scripts/lib/tenonrail-debug-analysis-dispatch.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-debug-analysis-dispatch.cjs"
+      ],
+      "name": "分析入口分派零件",
+      "ir": "无（查询型：lib/tenonrail-debug-analysis-dispatch.cjs 0 处写盘调用，只输出到 stdout）"
+    },
+    {
+      "id": "debug-extra-cards",
+      "kind": "part",
+      "machine": "all",
+      "provides": "debugExtraCards —— 导航仪附加摆卡：把门禁进度与矩阵反证事实确定位拼成一张卡（入口见 scripts/lib/tenonrail-debug-extra-cards.cjs）",
+      "entry": "scripts/lib/tenonrail-debug-extra-cards.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-debug-extra-cards.cjs"
+      ],
+      "name": "导航仪附加摆卡零件",
+      "ir": "无（查询型：lib/tenonrail-debug-extra-cards.cjs 0 处写盘调用，只输出到 stdout）"
+    },
+    {
+      "id": "fact-extract",
+      "kind": "part",
+      "machine": "all",
+      "provides": "factExtract —— 事实抽取：把叙述拆成带来源的事实层与无来源的推导层防锚定偏差（入口见 scripts/lib/tenonrail-fact-extract.cjs）",
+      "entry": "scripts/lib/tenonrail-fact-extract.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-fact-extract.cjs"
+      ],
+      "name": "事实抽取零件",
+      "ir": "无（查询型：lib/tenonrail-fact-extract.cjs 0 处写盘调用，只输出到 stdout）"
+    },
+    {
+      "id": "handoff-verify",
+      "kind": "part",
+      "machine": "all",
+      "provides": "handoffVerify —— 回填校验：agent回填后校验质量再放行从resumeAt续（入口见 scripts/lib/tenonrail-handoff-verify.cjs）",
+      "entry": "scripts/lib/tenonrail-handoff-verify.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-handoff-verify.cjs"
+      ],
+      "name": "回填校验零件",
+      "ir": "无（查询型：lib/tenonrail-handoff-verify.cjs 0 处写盘调用，只输出到 stdout）"
+    },
+    {
+      "id": "hypothesis-falsify",
+      "kind": "part",
+      "machine": "all",
+      "provides": "hypothesisFalsify —— 假设证伪扫描：拿全部事实验证每个假设被证伪就丢弃（入口见 scripts/lib/tenonrail-hypothesis-falsify.cjs）",
+      "entry": "scripts/lib/tenonrail-hypothesis-falsify.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-hypothesis-falsify.cjs"
+      ],
+      "name": "假设证伪扫描零件",
+      "ir": "无（查询型：lib/tenonrail-hypothesis-falsify.cjs 0 处写盘调用，只输出到 stdout）"
+    },
+    {
+      "id": "impact-spread",
+      "kind": "part",
+      "machine": "all",
+      "provides": "impactSpread —— 影响面扩散：从根因沿依赖边BFS扩影响面不是从告警反猜（入口见 scripts/lib/tenonrail-impact-spread.cjs）",
+      "entry": "scripts/lib/tenonrail-impact-spread.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-impact-spread.cjs"
+      ],
+      "name": "影响面扩散零件",
+      "ir": "无（查询型：lib/tenonrail-impact-spread.cjs 0 处写盘调用，只输出到 stdout）"
+    },
+    {
+      "id": "reproduction-discount",
+      "kind": "part",
+      "machine": "all",
+      "provides": "reproductionDiscount —— 复现打折：复现须产出与真实现象相同强信号才认否则打折（入口见 scripts/lib/tenonrail-reproduction-discount.cjs）",
+      "entry": "scripts/lib/tenonrail-reproduction-discount.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-reproduction-discount.cjs"
+      ],
+      "name": "复现打折零件",
+      "ir": "无（查询型：lib/tenonrail-reproduction-discount.cjs 0 处写盘调用，只输出到 stdout）"
+    },
+    {
+      "id": "uncertainty-flag",
+      "kind": "part",
+      "machine": "all",
+      "provides": "uncertaintyFlag —— 不确定标注：证据不足标不确定加待补采集项不许出确定结论（入口见 scripts/lib/tenonrail-uncertainty-flag.cjs）",
+      "entry": "scripts/lib/tenonrail-uncertainty-flag.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-uncertainty-flag.cjs"
+      ],
+      "name": "不确定标注零件",
+      "ir": "无（查询型：lib/tenonrail-uncertainty-flag.cjs 0 处写盘调用，只输出到 stdout）"
+    },
+    {
+      "id": "crash-log-probe",
+      "kind": "part",
+      "machine": "all",
+      "provides": "crashLogProbe —— 崩溃日志精细探针：按user筛按探针分桶抠extra字段排时序沉淀手查崩溃日志能力（入口见 scripts/lib/tenonrail-crash-log-probe.cjs）",
+      "entry": "scripts/lib/tenonrail-crash-log-probe.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-crash-log-probe.cjs"
+      ],
+      "name": "崩溃日志精细探针零件",
+      "ir": "无（查询型：lib/tenonrail-crash-log-probe.cjs 0 处写盘调用，只输出到 stdout）"
+    },
+    {
+      "id": "god-class-split-advice",
+      "kind": "part",
+      "machine": "all",
+      "provides": "godClassSplitAdvice —— 上帝类拆分建议：按拆分器同源判定给级别与候选函数触发渐进消解，只给建议不真拆（入口见 scripts/lib/tenonrail-god-class-split-advice.cjs）",
+      "entry": "scripts/lib/tenonrail-god-class-split-advice.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-god-class-split-advice.cjs"
+      ],
+      "name": "上帝类拆分建议零件",
+      "ir": "无（查询型：lib/tenonrail-god-class-split-advice.cjs 0 处写盘调用，只输出到 stdout）"
+    },
+    {
+      "id": "machine-edit",
+      "kind": "part",
+      "machine": "all",
+      "provides": "机器件修改口。中控改机器件用 --path、--file、--expect-source 和 --why。Ponytail 最小完整实现先查调用流、复用和新增缺口，复核强度 --implementation-review=light|normal|challenge|off。回执含判据、未验范围和本次命令实耗，宿主用量另凭同一派发核对。",
+      "entry": "scripts/lib/tenonrail-machine-edit.cjs",
+      "triggers": "node scripts/tenonrail-console.cjs 改机器件 --exec --task-id=<任务号> --path=<机器件> --file=<候选> --expect-source=<sha256|absent> --why=<理由> [--dry-run]，最小实现、轻量复用、加强新增",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-machine-edit.cjs",
+        "scripts/lib/tenonrail-change-mold.cjs",
+        "scripts/lib/tenonrail-task-readings.cjs"
+      ],
+      "name": "机器件修改口。零件",
+      "ir": "[修改口回执] JSON（runId/path/ok/changed/sha/files）+ 出身账；消费方＝调用方核对是否真落盘"
+    },
+    {
+      "id": "landed-escape",
+      "kind": "part",
+      "machine": "all",
+      "provides": "落刀逃生口零件。（入口见 scripts/lib/tenonrail-landed-escape.cjs）",
+      "entry": "scripts/lib/tenonrail-landed-escape.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-landed-escape.cjs"
+      ],
+      "name": "落刀逃生口零件。零件",
+      "ir": "landed 逃逸账行（append f）+ 修好的件；消费方＝落刀机相位核"
+    },
+    {
+      "id": "pathfinder",
+      "kind": "part",
+      "machine": "debug",
+      "provides": "探路者：探针绿色通道——直接创建独立探针文件、装配面登记、走upload-web-root-ftp直传，不发版不写产品件；也可--file直传已写好的探针",
+      "entry": "scripts/tenonrail-pathfinder.cjs",
+      "triggers": "要给现网加诊断探针时（展开动画/切前台闪等），或主人说探路者/绿色通道探针",
+      "deps": [
+        "scripts/upload-web-root-ftp.cjs"
+      ],
+      "name": "探路者",
+      "intents": [
+        "probe"
+      ],
+      "ir": "探针清单文件（listPath，逐行增删）；消费方＝探针派发"
+    },
+    {
+      "id": "root-fix",
+      "kind": "part",
+      "machine": "all",
+      "provides": "根修推导器（入口见 scripts/lib/tenonrail-root-fix.cjs）",
+      "entry": "scripts/lib/tenonrail-root-fix.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-root-fix.cjs"
+      ],
+      "name": "根修推导器零件",
+      "ir": "无（查询型：lib/tenonrail-root-fix.cjs 0 处写盘调用，只输出到 stdout）"
+    },
+    {
+      "id": "machine-scope",
+      "kind": "part",
+      "machine": "all",
+      "provides": "鲁班锁 · 机器影响面闸（入口见 scripts/lib/tenonrail-machine-scope.cjs）",
+      "entry": "scripts/lib/tenonrail-machine-scope.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-machine-scope.cjs"
+      ],
+      "name": "机器影响面闸零件",
+      "ir": "无（查询型：lib/tenonrail-machine-scope.cjs 0 处写盘调用，只输出到 stdout）"
+    },
+    {
+      "id": "task-sheet",
+      "kind": "part",
+      "machine": "all",
+      "provides": "鲁班锁 · 任务单（入口见 scripts/lib/tenonrail-task-sheet.cjs）",
+      "entry": "scripts/lib/tenonrail-task-sheet.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-task-sheet.cjs"
+      ],
+      "name": "任务单",
+      "ir": "任务单账行（append p，open/light/close/void 四档留痕）"
+    },
+    {
+      "id": "suite-ask",
+      "kind": "part",
+      "machine": "all",
+      "provides": "鲁班锁 · 先问后跑包装器（入口见 scripts/tenonrail-suite-ask.cjs）",
+      "entry": "scripts/tenonrail-suite-ask.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/tenonrail-suite-ask.cjs"
+      ],
+      "name": "先问后跑包装器零件",
+      "ir": "无（查询型：tenonrail-suite-ask.cjs 0 处写盘调用，只输出到 stdout）"
+    },
+    {
+      "id": "console-bus",
+      "kind": "part",
+      "machine": "all",
+      "provides": "中控台内部总线（二期）：给中控台 L3 派发用的统一通道。（入口见 scripts/lib/tenonrail-console-bus.cjs） 任务终态、发版结果和签收用中控 --status <运行号> --json 回读。",
+      "entry": "scripts/lib/tenonrail-console-bus.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-console-bus.cjs"
+      ],
+      "name": "中控台内部总线（二期）零件",
+      "ir": "派发账行（book，append）+ releaseFile 归档件；消费方＝中控台 --status、进化机"
+    },
+    {
+      "id": "probe-watch",
+      "kind": "part",
+      "machine": "all",
+      "provides": "探针账 + 排障分流。（入口见 scripts/lib/tenonrail-probe-watch.cjs）",
+      "entry": "scripts/lib/tenonrail-probe-watch.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-probe-watch.cjs"
+      ],
+      "name": "探针账 + 排障分流。零件",
+      "ir": "无（查询型：lib/tenonrail-probe-watch.cjs 0 处写盘调用，只输出到 stdout）"
+    },
+    {
+      "id": "plain-language",
+      "kind": "part",
+      "machine": "all",
+      "provides": "大白话沟通守卫：术语和英文可以存在，但必须跟着一句解释。（入口见 scripts/lib/tenonrail-plain-language.cjs）",
+      "entry": "scripts/lib/tenonrail-plain-language.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-plain-language.cjs"
+      ],
+      "name": "大白话沟通守卫零件",
+      "ir": "无（查询型：lib/tenonrail-plain-language.cjs 0 处写盘调用，只输出到 stdout）"
+    },
+    {
+      "id": "evolution-rhythm",
+      "kind": "part",
+      "machine": "all",
+      "provides": "进化机节奏器：什么时候改、什么时候进化，由鲁班锁自己安排，不再要人干预。（入口见 scripts/tenonrail-evolution-rhythm.cjs）",
+      "entry": "scripts/tenonrail-evolution-rhythm.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/tenonrail-evolution-rhythm.cjs"
+      ],
+      "name": "进化机节奏器零件",
+      "ir": "summon 册行（books.append(\"summon\")）+ 结案账行；消费方＝收件箱、清台机"
+    },
+    {
+      "id": "deploy-history",
+      "kind": "part",
+      "machine": "all",
+      "provides": "鲁班锁 · 发版方式历史查询（入口见 scripts/tenonrail-deploy-history.cjs）",
+      "entry": "scripts/tenonrail-deploy-history.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/tenonrail-deploy-history.cjs"
+      ],
+      "name": "发版方式历史查询零件",
+      "ir": "无（查询型：tenonrail-deploy-history.cjs 0 处写盘调用，只输出到 stdout）"
+    },
+    {
+      "id": "tool-register",
+      "kind": "part",
+      "machine": "all",
+      "provides": "鲁班锁 · 工具册自动登记（入口见 scripts/lib/tenonrail-tool-register.cjs）",
+      "entry": "scripts/lib/tenonrail-tool-register.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-tool-register.cjs"
+      ],
+      "name": "工具册自动登记零件",
+      "ir": "无（查询型：lib/tenonrail-tool-register.cjs 0 处写盘调用，只输出到 stdout）"
+    },
+    {
+      "id": "router-registry",
+      "kind": "part",
+      "machine": "all",
+      "provides": "从零件册+工具册派生路由，分流器不再硬编码清单",
+      "entry": "scripts/lib/tenonrail-router-registry.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-router-registry.cjs"
+      ],
+      "name": "分流器册派生路由",
+      "ir": "无（查询型：源码里 writeFileSync 字样只出现在判据正则中，实际 0 处写盘）"
+    },
+    {
+      "id": "ro-guard",
+      "kind": "part",
+      "machine": "all",
+      "provides": "鲁班锁 · 只读哨兵（入口见 scripts/lib/tenonrail-ro-guard.cjs）",
+      "entry": "scripts/lib/tenonrail-ro-guard.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-ro-guard.cjs"
+      ],
+      "name": "只读哨兵零件",
+      "ir": "无（守卫型：源码里 writeFileSync 字样只出现在注释里，本件只包装别人的写盘，自己不产交换物）"
+    },
+    {
+      "id": "ro-lock",
+      "kind": "part",
+      "machine": "all",
+      "provides": "产品件/机器件全程只读批量锁(444/555,带--unlock回滚)",
+      "entry": "node scripts/lib/tenonrail-ro-lock.cjs --lock",
+      "triggers": "只读化收口/维护",
+      "deps": [
+        "ro-guard"
+      ],
+      "name": "只读锁",
+      "ir": "无（查询型：lib/tenonrail-ro-lock.cjs 0 处写盘调用，只输出到 stdout）"
+    },
+    {
+      "id": "archon-takeover",
+      "kind": "part",
+      "machine": "console",
+      "provides": "鲁班锁接管状态机:登记表/口令/takeover-release/意图detect",
+      "entry": "node scripts/lib/tenonrail-archon-takeover.cjs --notice",
+      "triggers": "对已接管项目的改动/查询需求",
+      "deps": [],
+      "name": "接管状态机",
+      "ir": "无（查询型：lib/tenonrail-archon-takeover.cjs 0 处写盘调用，只输出到 stdout）"
+    },
+    {
+      "id": "console-gate",
+      "kind": "part",
+      "machine": "console",
+      "provides": "中控台令牌门:链令牌签发与校验 任务契约由中控的 --task-id、--task-mode、--task-target 绑定。",
+      "entry": "node scripts/lib/tenonrail-console-gate.cjs",
+      "triggers": "中控台派发",
+      "deps": [],
+      "name": "中控台令牌门",
+      "ir": "令牌凭据（path.join(dir, key+\".json\")，一次性旗标）+ 临时锁；消费方＝各机器 enterAction 校验"
+    },
+    {
+      "id": "memory-index",
+      "kind": "part",
+      "machine": "all",
+      "provides": "记忆馆总目录：统揽所有记忆，\"直接问记忆馆\"不现翻现网。（入口见 scripts/lib/tenonrail-memory-index.cjs）",
+      "entry": "scripts/lib/tenonrail-memory-index.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-memory-index.cjs"
+      ],
+      "name": "记忆馆总目录零件",
+      "ir": "记忆索引行（append file，逐条 id/kind）"
+    },
+    {
+      "id": "no-bypass",
+      "kind": "part",
+      "machine": "all",
+      "provides": "逃生口拆除器：让 git commit --no-verify 在本仓不可用（入口见 scripts/lib/tenonrail-no-bypass.cjs）",
+      "entry": "scripts/lib/tenonrail-no-bypass.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-no-bypass.cjs"
+      ],
+      "name": "逃生口拆除器零件",
+      "ir": "产物：docs/_机器账本/册/bypass-log.jsonl；消费方：scripts/lib/tenonrail-no-bypass.cjs"
+    },
+    {
+      "id": "knownred-govern",
+      "kind": "part",
+      "machine": "all",
+      "provides": "knownRed 到期治理机（入口见 scripts/lib/tenonrail-knownred-govern.cjs）",
+      "entry": "scripts/lib/tenonrail-knownred-govern.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-knownred-govern.cjs"
+      ],
+      "name": "已知红到期治理机零件",
+      "ir": "产物：regression/domains/api-catch-log-audit.json、regression/domains/a3-catch-migrate.json；消费方：scripts/lib/tenonrail-knownred-govern.cjs、scripts/tenonrail-catch-log-audit.cjs、scripts/tenonrail-debt-register.cjs"
+    },
+    {
+      "id": "red-class-register",
+      "kind": "part",
+      "machine": "all",
+      "provides": "红类登记机（入口见 scripts/lib/tenonrail-red-class-register.cjs）",
+      "entry": "scripts/lib/tenonrail-red-class-register.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-red-class-register.cjs"
+      ],
+      "name": "红类登记机零件",
+      "ir": "产物：regression/manifests/red-prevention-classes.json；消费方：scripts/lib/tenonrail-near-gate.cjs、scripts/lib/tenonrail-red-class-register.cjs、scripts/tenonrail-prevention-audit.cjs"
+    },
+    {
+      "id": "archon-entrance-hook",
+      "kind": "part",
+      "machine": "all",
+      "provides": "正路入口灌输 hook：挂 .cursor/hooks.json 的 sessionStart + beforeSubmitPrompt。（入口见 scripts/tenonrail-archon-entrance-hook.cjs）",
+      "entry": "scripts/tenonrail-archon-entrance-hook.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/tenonrail-archon-entrance-hook.cjs"
+      ],
+      "name": "正路入口灌输钩子零件",
+      "ir": "无（查询型：tenonrail-archon-entrance-hook.cjs 0 处写盘调用，只输出到 stdout）"
+    },
+    {
+      "id": "ledger-probe",
+      "kind": "part",
+      "machine": "all",
+      "provides": "验证改动全链记账的测试零件",
+      "entry": "scripts/lib/tenonrail-ledger-probe.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-ledger-probe.cjs"
+      ],
+      "name": "账目贯通验证零件",
+      "ir": "无（查询型：lib/tenonrail-ledger-probe.cjs 0 处写盘调用，只输出到 stdout）"
+    },
+    {
+      "id": "task-readings",
+      "kind": "part",
+      "machine": "machine-edit",
+      "provides": "按项目、任务和派发核对 Band 与 Board。Band 用 node scripts/tenonrail-token-meter.cjs --tasks --band=compact|full|off，Board 用 node scripts/tenonrail-band-scoreboard.cjs --history。均可加 --project=<名> --task=<任务号> --run=<派发号> --json。命令耗时和 Agent 耗时分列，复用、测试、输入输出 token 和费用按原任务取证，未测字段留空。",
+      "entry": "scripts/lib/tenonrail-task-readings.cjs",
+      "triggers": "任务读数、实时视图、历史去重、宿主用量、复验和摘要导出",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-task-readings.cjs",
+        "scripts/tenonrail-token-meter.cjs",
+        "scripts/tenonrail-band-scoreboard.cjs"
+      ],
+      "name": "直写任务读数",
+      "ir": "任务读数行（append file，runId/kind/读数）"
+    },
+    {
+      "id": "evolution-rollback",
+      "kind": "part",
+      "machine": "all",
+      "provides": "进化机 · 代码级自愈回滚（入口见 scripts/lib/tenonrail-evolution-rollback.cjs）",
+      "entry": "scripts/lib/tenonrail-evolution-rollback.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-evolution-rollback.cjs"
+      ],
+      "name": "代码级自愈回滚零件",
+      "ir": "回滚写回的件（path.join(ROOT, p.file)，按回滚清单复原）"
+    },
+    {
+      "id": "host-notify",
+      "kind": "part",
+      "machine": "all",
+      "provides": "发版守望与宿主终态通知。后台收工发出同一任务及运行号，宿主实际收到后签入可核对的终态摘要。",
+      "entry": "scripts/lib/tenonrail-host-notify.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-host-notify.cjs"
+      ],
+      "name": "宿主自适应通知处零件",
+      "ir": "发版运行号、终态摘要、实际送达通道及签收方"
+    },
+    {
+      "id": "host-bridge",
+      "kind": "part",
+      "machine": "all",
+      "provides": "宿主接续桥（入口见 scripts/lib/tenonrail-host-bridge.cjs）",
+      "entry": "scripts/lib/tenonrail-host-bridge.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-host-bridge.cjs"
+      ],
+      "name": "宿主接续桥零件",
+      "ir": "无（查询型：lib/tenonrail-host-bridge.cjs 0 处写盘调用，只输出到 stdout）"
+    },
+    {
+      "id": "seal-sanction-fix",
+      "kind": "part",
+      "machine": "all",
+      "provides": "收口红自修：点名之外文件若是 pre-commit 合法联动登记，补进白名单（入口见 scripts/lib/tenonrail-seal-sanction-fix.cjs）",
+      "entry": "scripts/lib/tenonrail-seal-sanction-fix.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-seal-sanction-fix.cjs"
+      ],
+      "name": "收口红自修零件",
+      "ir": "无（查询型：lib/tenonrail-seal-sanction-fix.cjs 0 处写盘调用，只输出到 stdout）"
+    },
+    {
+      "id": "log-to-capability",
+      "kind": "part",
+      "machine": "all",
+      "provides": "日志 → 能力缺口信号（入口见 scripts/lib/tenonrail-log-to-capability.cjs）",
+      "entry": "scripts/lib/tenonrail-log-to-capability.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-log-to-capability.cjs"
+      ],
+      "name": "日志 → 能力缺口信号零件",
+      "ir": "无（查询型：lib/tenonrail-log-to-capability.cjs 0 处写盘调用，只输出到 stdout）"
+    },
+    {
+      "id": "debug-autopilot",
+      "kind": "part",
+      "machine": "all",
+      "provides": "排障自动驾驶（入口见 scripts/lib/tenonrail-debug-autopilot.cjs）",
+      "entry": "scripts/lib/tenonrail-debug-autopilot.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-debug-autopilot.cjs"
+      ],
+      "name": "排障自动驾驶零件",
+      "ir": "无（查询型：lib/tenonrail-debug-autopilot.cjs 0 处写盘调用，只输出到 stdout）"
+    },
+    {
+      "id": "selfcheck-signal",
+      "kind": "part",
+      "machine": "all",
+      "provides": "self-check 失败自动上报（入口见 scripts/lib/tenonrail-selfcheck-signal.cjs）",
+      "entry": "scripts/lib/tenonrail-selfcheck-signal.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-selfcheck-signal.cjs"
+      ],
+      "name": "自检失败自动上报零件",
+      "ir": "无（查询型：lib/tenonrail-selfcheck-signal.cjs 0 处写盘调用，只输出到 stdout）"
+    },
+    {
+      "id": "log-auto-query",
+      "kind": "part",
+      "machine": "all",
+      "provides": "查日志自动零件（入口见 scripts/lib/tenonrail-log-auto-query.cjs）",
+      "entry": "scripts/lib/tenonrail-log-auto-query.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-log-auto-query.cjs"
+      ],
+      "name": "查日志自动零件零件",
+      "ir": "无（查询型：lib/tenonrail-log-auto-query.cjs 0 处写盘调用，只输出到 stdout）"
+    },
+    {
+      "id": "write-usage",
+      "kind": "part",
+      "machine": "all",
+      "provides": "写稿用法说明（入口见 scripts/lib/tenonrail-write-usage.cjs）",
+      "entry": "scripts/lib/tenonrail-write-usage.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-write-usage.cjs"
+      ],
+      "name": "写稿用法说明零件",
+      "ir": "无（查询型：lib/tenonrail-write-usage.cjs 0 处写盘调用，只输出到 stdout）"
+    },
+    {
+      "id": "ask-discipline",
+      "kind": "part",
+      "machine": "all",
+      "provides": "ask 逐字分析纪律（入口见 scripts/lib/tenonrail-ask-discipline.cjs）",
+      "entry": "scripts/lib/tenonrail-ask-discipline.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-ask-discipline.cjs"
+      ],
+      "name": "提问逐字分析纪律零件",
+      "ir": "无（查询型：lib/tenonrail-ask-discipline.cjs 0 处写盘调用，只输出到 stdout）"
+    },
+    {
+      "id": "release-inflight",
+      "kind": "part",
+      "machine": "all",
+      "provides": "发版前认领在途 runId（入口见 scripts/lib/tenonrail-release-inflight.cjs）",
+      "entry": "scripts/lib/tenonrail-release-inflight.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-release-inflight.cjs"
+      ],
+      "name": "发版在途认领零件",
+      "ir": "无（查询型：lib/tenonrail-release-inflight.cjs 0 处写盘调用，只输出到 stdout）"
+    },
+    {
+      "id": "release-dirty-guard",
+      "kind": "part",
+      "machine": "all",
+      "provides": "发版前工作树护栏（入口见 scripts/lib/tenonrail-release-dirty-guard.cjs）",
+      "entry": "scripts/lib/tenonrail-release-dirty-guard.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-release-dirty-guard.cjs"
+      ],
+      "name": "发版前工作树护栏零件",
+      "ir": "无（查询型：lib/tenonrail-release-dirty-guard.cjs 0 处写盘调用，只输出到 stdout）"
+    },
+    {
+      "id": "red-rootcause-guide",
+      "kind": "part",
+      "machine": "all",
+      "provides": "修红正路灌输（入口见 scripts/lib/tenonrail-red-rootcause-guide.cjs）",
+      "entry": "scripts/lib/tenonrail-red-rootcause-guide.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-red-rootcause-guide.cjs"
+      ],
+      "name": "修红正路灌输零件",
+      "ir": "无（查询型：lib/tenonrail-red-rootcause-guide.cjs 0 处写盘调用，只输出到 stdout）"
+    },
+    {
+      "id": "release-write-guard",
+      "kind": "part",
+      "machine": "all",
+      "provides": "发版期间受保护写入口统一闸面（入口见 scripts/lib/tenonrail-release-write-guard.cjs）",
+      "entry": "scripts/lib/tenonrail-release-write-guard.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-release-write-guard.cjs"
+      ],
+      "name": "发版写闸统一入口零件",
+      "ir": "无（查询型：lib/tenonrail-release-write-guard.cjs 0 处写盘调用，只输出到 stdout）"
+    },
+    {
+      "id": "first-thought-guide",
+      "kind": "part",
+      "machine": "all",
+      "provides": "第一念即路径（入口见 scripts/lib/tenonrail-first-thought-guide.cjs）",
+      "entry": "scripts/lib/tenonrail-first-thought-guide.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-first-thought-guide.cjs"
+      ],
+      "name": "第一念即路径零件",
+      "ir": "项目登记（registry，projects 清单）"
+    },
+    {
+      "id": "selfcheck-runner",
+      "kind": "part",
+      "machine": "all",
+      "provides": "自证统一执行+上报（入口见 scripts/lib/tenonrail-selfcheck-runner.cjs）",
+      "entry": "scripts/lib/tenonrail-selfcheck-runner.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-selfcheck-runner.cjs"
+      ],
+      "name": "自证统一执行+上报零件",
+      "ir": "无（查询型：lib/tenonrail-selfcheck-runner.cjs 0 处写盘调用，只输出到 stdout）"
+    },
+    {
+      "id": "selfcheck-discover",
+      "kind": "part",
+      "machine": "all",
+      "provides": "自证零件自动发现（入口见 scripts/lib/tenonrail-selfcheck-discover.cjs）",
+      "entry": "scripts/lib/tenonrail-selfcheck-discover.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-selfcheck-discover.cjs"
+      ],
+      "name": "自证零件自动发现零件",
+      "ir": "无（查询型：lib/tenonrail-selfcheck-discover.cjs 0 处写盘调用，只输出到 stdout）"
+    },
+    {
+      "id": "draft-stage-guide",
+      "kind": "part",
+      "machine": "all",
+      "provides": "写稿机环节阶梯。技能动作前核对按同项目、任务、会话的实测回执列明前置缺项与冲突，仅作取证，不批准工具执行。",
+      "entry": "node scripts/lib/tenonrail-draft-stage-guide.cjs --stage=<阶段> | --review-evidence | --self-check",
+      "triggers": "查询写稿阶段，或从标准输入传入原始事件，在本地核对拟议操作的证据。",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-draft-stage-guide.cjs"
+      ],
+      "name": "写稿机环节阶梯零件",
+      "ir": "无（查询型：lib/tenonrail-draft-stage-guide.cjs 0 处写盘调用，只输出到 stdout）"
+    },
+    {
+      "id": "true-name",
+      "kind": "part",
+      "machine": "all",
+      "provides": "全册真名解析器（入口见 scripts/lib/tenonrail-true-name.cjs）",
+      "entry": "scripts/lib/tenonrail-true-name.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-true-name.cjs"
+      ],
+      "name": "全册真名解析器零件",
+      "ir": "无（查询型：lib/tenonrail-true-name.cjs 0 处写盘调用，只输出到 stdout）"
+    },
+    {
+      "id": "tenonrail-takeover",
+      "kind": "part",
+      "machine": "all",
+      "provides": "接管入口状态机（detect/notice，入口 scripts/lib/tenonrail-takeover.cjs）",
+      "entry": "scripts/lib/tenonrail-takeover.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-takeover.cjs"
+      ],
+      "name": "接管入口状态机",
+      "ir": "接管登记（temp→原位）+ pid 锁文件"
+    },
+    {
+      "id": "tenonrail-entrance-hook",
+      "kind": "part",
+      "machine": "all",
+      "provides": "已接管项目自动开机 hook：挂 .cursor/hooks.json 的 sessionStart + beforeSubmitPrompt。（入口见 scripts/tenonrail-entrance-hook.cjs）",
+      "entry": "scripts/tenonrail-entrance-hook.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/tenonrail-entrance-hook.cjs"
+      ],
+      "name": "接管项目自动开机零件",
+      "ir": "同步后的入口件（FS.writeFileSync(to, a)，先按字节比对再写，避免无谓改动）"
+    },
+    {
+      "id": "audit-checkup",
+      "kind": "part",
+      "machine": "all",
+      "provides": "审查机 · 整机体检 + 自进化实跑（入口见 scripts/lib/tenonrail-audit-checkup.cjs）",
+      "entry": "scripts/lib/tenonrail-audit-checkup.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-audit-checkup.cjs"
+      ],
+      "name": "整机体检 + 自进化实跑零件",
+      "ir": "整机体检报告与读数行（p，逐行 JSON + 报告块）"
+    },
+    {
+      "id": "tenonrail-draft",
+      "kind": "part",
+      "machine": "draft",
+      "provides": "按项目核实点名改动并回收脱敏运行回执",
+      "entry": "scripts/lib/tenonrail-draft.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-draft.cjs"
+      ],
+      "name": "写稿预览",
+      "ir": "草稿回执（tmp，mode 0o600，一次性凭证）"
+    },
+    {
+      "id": "project-git",
+      "kind": "part",
+      "machine": "ship",
+      "provides": "按选择的项目读取版本库并隔离继承的仓库环境",
+      "entry": "scripts/lib/tenonrail-project-git.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-project-git.cjs"
+      ],
+      "name": "项目版本库查询",
+      "ir": "无（查询型：lib/tenonrail-project-git.cjs 0 处写盘调用，只输出到 stdout）"
+    },
+    {
+      "id": "ship-frozen-source",
+      "kind": "part",
+      "machine": "ship",
+      "provides": "在发版预检和独立项目之间共用冻结提交与产品改动核验",
+      "entry": "scripts/lib/tenonrail-ship-frozen-source.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-ship-frozen-source.cjs"
+      ],
+      "name": "冻结源码核验",
+      "ir": "无（查询型：lib/tenonrail-ship-frozen-source.cjs 0 处写盘调用，只输出到 stdout）"
+    },
+    {
+      "id": "tenonrail-readiness",
+      "kind": "part",
+      "machine": "ship",
+      "provides": "在接管项目内核实落刀交付凭据及发版冻结输入",
+      "entry": "scripts/lib/tenonrail-readiness.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-readiness.cjs"
+      ],
+      "name": "项目流程预检",
+      "ir": "无（查询型：lib/tenonrail-readiness.cjs 0 处写盘调用，只输出到 stdout）"
+    },
+    {
+      "id": "project-imaging",
+      "kind": "part",
+      "machine": "all",
+      "provides": "从项目登记及文档取证九项项目记忆",
+      "entry": "scripts/lib/tenonrail-project-imaging.cjs",
+      "triggers": "接管项目",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-project-imaging.cjs"
+      ],
+      "name": "项目造影机",
+      "ir": "无（查询型：lib/tenonrail-project-imaging.cjs 0 处写盘调用，只输出到 stdout）"
+    },
+    {
+      "id": "ephemeral-roots",
+      "kind": "part",
+      "machine": "all",
+      "provides": "本机临时根守护与拆仓排除。--check-split 核对项目链接、历史副本和生成件，--sync-split 只更新本机双仓排除段。",
+      "entry": "scripts/tenonrail-ephemeral-roots.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/tenonrail-ephemeral-roots.cjs"
+      ],
+      "name": "本机临时根守护",
+      "ir": "临时根排除表（EXCLUDE，临时目录不参与扫描的清单）"
+    },
+    {
+      "id": "clean-desk",
+      "kind": "part",
+      "machine": "all",
+      "provides": "脏件清台（入口见 scripts/tenonrail-clean-desk.cjs）",
+      "entry": "scripts/tenonrail-clean-desk.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/tenonrail-clean-desk.cjs"
+      ],
+      "name": "脏件清台",
+      "intents": [
+        "clean"
+      ],
+      "ir": "清台分类行（path/action/why）+ [残差] N 件 + 归档夹移动清单；消费方＝发版机自动清台、人读残差"
+    },
+    {
+      "id": "intent-keeper",
+      "kind": "part",
+      "machine": "all",
+      "provides": "意图与依赖管家（入口见 scripts/tenonrail-intent-keeper.cjs）",
+      "entry": "scripts/tenonrail-intent-keeper.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/tenonrail-intent-keeper.cjs"
+      ],
+      "name": "意图与依赖管家",
+      "ir": "产物：regression/manifests/console-intents.json；消费方：scripts/lib/tenonrail-all-books-query.cjs、scripts/lib/tenonrail-audit-depth.cjs、scripts/lib/tenonrail-console-bus.cjs"
+    },
+    {
+      "id": "drafts-archiver",
+      "kind": "part",
+      "machine": "all",
+      "provides": "稿归档臂（入口见 scripts/tenonrail-drafts-archiver.cjs）",
+      "entry": "scripts/tenonrail-drafts-archiver.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/tenonrail-drafts-archiver.cjs"
+      ],
+      "name": "稿归档臂",
+      "ir": "docs/wip/_稿归档索引.jsonl + <ARCHIVE_HOME>/<日期>/ 移入件；消费方＝清台机、落刀机收尾"
+    },
+    {
+      "id": "cut-rollback",
+      "kind": "part",
+      "machine": "all",
+      "provides": "cutRollback —— 落刀后检测产品件改坏 ，在入库前自动恢复到 apply 前的上一版本，不让坏产物落盘（入口见 scripts/lib/tenonrail-cut-rollback.cjs）",
+      "entry": "scripts/lib/tenonrail-cut-rollback.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-cut-rollback.cjs"
+      ],
+      "name": "落刀后检测产品件改坏",
+      "ir": "回滚后的件（abs，按回滚内容还原）+ 临时落盘（tmp）"
+    },
+    {
+      "id": "parent-pin",
+      "kind": "part",
+      "machine": "all",
+      "provides": "parentPin —— 落刀 apply 后把开刀父 SHA 钉进稿 ，机器记账，闭合执行回读凭据（入口见 scripts/lib/tenonrail-parent-pin.cjs）",
+      "entry": "scripts/lib/tenonrail-parent-pin.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-parent-pin.cjs"
+      ],
+      "name": "机器记账",
+      "ir": "父钉稿（abs）+ 机器写账 renew 行（ledger.record root,renew,plan）"
+    },
+    {
+      "id": "dialogue-ledger",
+      "kind": "part",
+      "machine": "all",
+      "provides": "对话账 · 逐字留底（入口见 scripts/lib/tenonrail-dialogue-ledger.cjs）",
+      "entry": "scripts/lib/tenonrail-dialogue-ledger.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-dialogue-ledger.cjs"
+      ],
+      "name": "对话账",
+      "ir": "dialogue 册行（books.append(SUB=dialogue)，对话账唯一写入口）"
+    },
+    {
+      "id": "dialogue-hub",
+      "kind": "part",
+      "machine": "all",
+      "provides": "对话账馆 · 跨软件通用对话账（入口见 scripts/lib/tenonrail-dialogue-hub.cjs）",
+      "entry": "scripts/lib/tenonrail-dialogue-hub.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-dialogue-hub.cjs"
+      ],
+      "name": "对话账馆",
+      "ir": "对话账册（book，整册重写：逐行 JSON）"
+    },
+    {
+      "id": "tenonrail-codex-hooks",
+      "kind": "part",
+      "machine": "all",
+      "provides": "Codex 对话账钩子：识别 Codex 宿主后按项目登记，在轮次开始、结束时写入对话账并显示读回结果",
+      "entry": "adapters/tenonrail-codex-hooks.cjs",
+      "triggers": "已接管项目的开机及技能请求",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-dialogue-hub.cjs",
+        "scripts/lib/tenonrail-host-notify.cjs"
+      ],
+      "name": "Codex 对话账钩子",
+      "ir": "Codex UserPromptSubmit 与 Stop 回执"
+    },
+    {
+      "id": "release-guardian",
+      "kind": "part",
+      "machine": "all",
+      "provides": "发版卫士 · CLI 入口 。（入口见 scripts/tenonrail-release-guardian.cjs）",
+      "entry": "scripts/tenonrail-release-guardian.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/tenonrail-release-guardian.cjs"
+      ],
+      "name": "发版卫士",
+      "intents": [
+        "guardian"
+      ],
+      "ir": "无（查询型：0 处写盘，护栏结论只到 stdout/报告）"
+    },
+    {
+      "id": "all-books-query",
+      "kind": "part",
+      "machine": "all",
+      "provides": "allBooksQuery —— 自然语言全账检索：问题为线索、时间为横切面，并联机器记忆/项目账/账本馆全册/对话账/能力册/运行账互证（入口见 scripts/lib/tenonrail-all-books-query.cjs）",
+      "entry": "scripts/lib/tenonrail-all-books-query.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-all-books-query.cjs"
+      ],
+      "name": "自然语言全账检索",
+      "ir": "无（查询型：lib/tenonrail-all-books-query.cjs 0 处写盘调用，只输出到 stdout）"
+    },
+    {
+      "id": "project-capture",
+      "kind": "part",
+      "machine": "all",
+      "provides": "projectCapture —— 项目造影运行端：一次运行摸遍全项目，九项造影走recordProfile、改动时间线+能力行为维度进项目进化账，幂等（入口见 scripts/lib/tenonrail-project-capture.cjs）",
+      "entry": "scripts/lib/tenonrail-project-capture.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-project-capture.cjs"
+      ],
+      "name": "项目造影运行端",
+      "ir": "project-evolution 册行（books.append，项目接管造影记录）"
+    },
+    {
+      "id": "project-commit-ledger",
+      "kind": "part",
+      "machine": "all",
+      "provides": "projectCommitLedger —— post-commit增量记项目进化账：本次提交含产品件才记，机器件留机器账，轻量不跑全量造影（入口见 scripts/lib/tenonrail-project-commit-ledger.cjs）",
+      "entry": "scripts/lib/tenonrail-project-commit-ledger.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-project-commit-ledger.cjs"
+      ],
+      "name": "本次提交含产品件才记",
+      "ir": "project-evolution 册行（books.append，项目提交账）"
+    },
+    {
+      "id": "step-ir",
+      "kind": "part",
+      "machine": "all",
+      "provides": "tenonrail-step-ir.cjs — 写稿机 / 落刀机 共享的「产品改动步」单一中间表示（入口见 scripts/lib/tenonrail-step-ir.cjs）",
+      "entry": "scripts/lib/tenonrail-step-ir.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-step-ir.cjs"
+      ],
+      "name": "写稿机落刀机共享的产品改",
+      "ir": "无（查询型：lib/tenonrail-step-ir.cjs 0 处写盘调用，只输出到 stdout）"
+    },
+    {
+      "id": "chain-ir",
+      "kind": "part",
+      "machine": "all",
+      "provides": "机器交接链 IR（入口见 scripts/lib/tenonrail-chain-ir.cjs）",
+      "entry": "scripts/lib/tenonrail-chain-ir.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-chain-ir.cjs"
+      ],
+      "name": "机器交接链中间表示",
+      "ir": "无（查询型：lib/tenonrail-chain-ir.cjs 0 处写盘调用，只输出到 stdout）"
+    },
+    {
+      "id": "red-ir",
+      "kind": "part",
+      "machine": "all",
+      "provides": "红单 IR（入口见 scripts/lib/tenonrail-red-ir.cjs）",
+      "entry": "scripts/lib/tenonrail-red-ir.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-red-ir.cjs"
+      ],
+      "name": "红单中间表示",
+      "ir": "无（查询型：lib/tenonrail-red-ir.cjs 0 处写盘调用，只输出到 stdout）"
+    },
+    {
+      "id": "dialogue-backfill",
+      "kind": "part",
+      "machine": "all",
+      "provides": "补对话账机（入口见 scripts/tenonrail-dialogue-backfill.cjs）",
+      "entry": "scripts/tenonrail-dialogue-backfill.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/tenonrail-dialogue-backfill.cjs"
+      ],
+      "name": "补对话账机",
+      "ir": "对话轮次账（TURNS，按会话 bag 重写）",
+      "intents": [
+        "dialogue"
+      ]
+    },
+    {
+      "id": "red-round",
+      "kind": "part",
+      "machine": "all",
+      "provides": "红轮次决策（入口见 scripts/lib/tenonrail-red-round.cjs）",
+      "entry": "scripts/lib/tenonrail-red-round.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-red-round.cjs"
+      ],
+      "name": "红轮次决策",
+      "ir": "无（查询型：lib/tenonrail-red-round.cjs 0 处写盘调用，只输出到 stdout）"
+    },
+    {
+      "id": "chain-run",
+      "kind": "part",
+      "machine": "all",
+      "provides": "走链机（入口见 scripts/tenonrail-chain-run.cjs）",
+      "entry": "scripts/tenonrail-chain-run.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/tenonrail-chain-run.cjs"
+      ],
+      "name": "走链机",
+      "ir": "_链位.json（链位账：当前链/步/状态）；消费方＝链编排读法",
+      "intents": [
+        "chain"
+      ],
+      "readFace": "--status（只读：当前链位/下一步）",
+      "writeFace": "--run/--exec（推进链位并落盘）"
+    },
+    {
+      "id": "part-ir-scan",
+      "kind": "part",
+      "machine": "all",
+      "provides": "零件交换物 批量扫描器 ·（入口见 scripts/tenonrail-part-ir-scan.cjs）",
+      "entry": "scripts/tenonrail-part-ir-scan.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/tenonrail-part-ir-scan.cjs"
+      ],
+      "name": "零件交换物 批量扫描器",
+      "ir": "产物：docs/a/b.json；消费方：scripts/tenonrail-backup.cjs、scripts/tenonrail-commit.cjs、scripts/tenonrail-ledger-migrate.cjs"
+    },
+    {
+      "id": "deploy-orchestrator",
+      "kind": "part",
+      "machine": "deploy-orchestrator",
+      "name": "发版链编排机",
+      "provides": "发版链编排机按任务选轨逐格落账，收齐独立红因后结束本轮，由进化机修复；凭原任务复验与入库凭据续发",
+      "entry": "node scripts/deploy-orchestrator.cjs",
+      "triggers": "--steps/--alive/--resume/--dry-run",
+      "ir": "docs/plan-exec/发布记录/.deploy-state.json（runId/state/steps/reds）+ deploy-runs.jsonl 运行账；消费方＝发版守望、--steps/--alive 读法、进化机"
+    },
+    {
+      "id": "tenonrail-ci-clean-smoke",
+      "kind": "part",
+      "machine": "tenonrail-ci-clean-smoke",
+      "name": "体检机",
+      "provides": "体检机：在冻结快照里跑全量套件并写体检报告，分片执行、残差点名",
+      "entry": "node scripts/tenonrail-ci-clean-smoke.cjs",
+      "triggers": "--exec/--self-check",
+      "ir": "regression/manifests/ci-clean-smoke.json（total/ran/pass/fail/failRails/incompleteChunks）；消费方＝近端闸、发版前置、落刀后收尾",
+      "intents": [
+        "verify"
+      ]
+    },
+    {
+      "id": "kickoff-cut",
+      "kind": "part",
+      "machine": "tenonrail-kickoff-cut",
+      "name": "落刀机",
+      "provides": "落刀机：按稿里定好的修改精确落到产品件，写完自证真产物，只点名本轮产品件入库",
+      "entry": "node scripts/tenonrail-kickoff-cut.cjs",
+      "triggers": "<稿>/--self-check/--resume/--supervisor/--skip-ready",
+      "ir": "landed 事件（docs/wip/_稿状态事件账.jsonl，to=landed/by=knife-apply）+ 被改的产品件；消费方＝清台机相位判、归档臂、进化机",
+      "readFace": "--resume（不带 --run/--follow 时只巡检）/--self-check",
+      "writeFace": "<稿>（位置参数即开工落刀，落刀本身即写）",
+      "intents": [
+        "cut"
+      ]
+    },
+    {
+      "id": "tenonrail-red-dispatch",
+      "kind": "part",
+      "machine": "tenonrail-red-dispatch",
+      "name": "修红分流机",
+      "provides": "修红分流机：闸门红先定性再分流到判据刷/修红器/进化机，同指纹连续 N 次即 loop-guard 停手",
+      "entry": "node scripts/tenonrail-red-dispatch.cjs",
+      "triggers": "<套件名>/--self-check/--settle-verified/--set-class",
+      "ir": "修红收单与派发账行（console-dispatch 册）+ 销账行；消费方＝修红器、进化机",
+      "readFace": "--check=<套件>（只读：定性/分类/分流目标，不记账不落盘）",
+      "writeFace": "<套件名>（默认即分流并记账）/--settle-verified/--set-class",
+      "intents": [
+        "redfix"
+      ]
+    },
+    {
+      "id": "agent-boot",
+      "kind": "part",
+      "machine": "tenonrail-agent-boot",
+      "name": "状态机",
+      "provides": "状态机：开机简报，读账后给出当前该干什么（不写盘）",
+      "entry": "node scripts/tenonrail-agent-boot.cjs",
+      "triggers": "（无参）/--json",
+      "ir": "无（查询型：只有 stdout 输出，不产交换物）",
+      "intents": [
+        "status"
+      ]
+    },
+    {
+      "id": "tenonrail-commit",
+      "kind": "part",
+      "machine": "tenonrail-commit",
+      "name": "提交机",
+      "provides": "提交机：提交内核入口，按分桶规则校验并交 seal-commit 落笔",
+      "entry": "node scripts/tenonrail-commit.cjs",
+      "triggers": "--self-check/<改动>",
+      "ir": "提交桶与凭据（经 seal-commit 内核落笔）；消费方＝各机器的入库口",
+      "readFace": "--verify/--staged（只读：仓状态与暂存面）",
+      "writeFace": "--apply/--stage（真落笔）",
+      "intents": [
+        "submit"
+      ]
+    },
+    {
+      "id": "deploy-log-seal",
+      "kind": "part",
+      "machine": "all",
+      "provides": "发布日志封存器 ·（入口见 scripts/tenonrail-deploy-log-seal.cjs）",
+      "entry": "scripts/tenonrail-deploy-log-seal.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/tenonrail-deploy-log-seal.cjs"
+      ],
+      "name": "发布日志封存器"
+    },
+    {
+      "id": "tenonrail-draft-fill-claims",
+      "kind": "part",
+      "machine": "draft",
+      "name": "拍板清单抄写件",
+      "provides": "把拍板清单里的落刀正文与三节抄进稿",
+      "entry": "scripts/lib/tenonrail-draft-fill-claims.cjs",
+      "triggers": "写稿机 --fill/--claims",
+      "orphan": "maybe",
+      "ir": "读：拍板清单 md + 稿面；写：稿面三节与落笔槽；消费方＝写稿机交付闸",
+      "readFace": "parseClaimLines / extractSection（只读清单与稿面）",
+      "writeFace": "applyClaims / fillClaims / applyPlan（写回稿面）"
+    },
+    {
+      "id": "tenonrail-supervisor-round",
+      "kind": "part",
+      "machine": "draft",
+      "name": "监督轮件",
+      "provides": "按稿找拍板清单、跑监督轮",
+      "entry": "scripts/lib/tenonrail-supervisor-round.cjs",
+      "triggers": "写稿机 --claims 自动解析",
+      "orphan": "maybe",
+      "ir": "读：稿面与机器清单；写：监督轮次账；消费方＝写稿机、落刀机",
+      "readFace": "resolveClaimsForPlan / collectMachinePaths（只读）",
+      "writeFace": "runSupervisorRound（写轮次账）"
+    },
+    {
+      "id": "tenonrail-knife-process",
+      "kind": "part",
+      "machine": "cut",
+      "name": "刀件工序",
+      "provides": "三审三核与工序判定",
+      "entry": "scripts/lib/tenonrail-knife-process.cjs",
+      "triggers": "落刀机 checkPlan",
+      "orphan": "maybe",
+      "ir": "读：稿面正文哈希 + 两把锁件；出：fails 列表；消费方＝落刀机前置校验",
+      "readFace": "checkPlan / planBlob / lockSatisfies（纯读，零写盘）",
+      "writeFace": "无（纯读件）"
+    },
+    {
+      "id": "tenonrail-knife-review",
+      "kind": "part",
+      "machine": "cut",
+      "name": "三审三核审结件",
+      "provides": "审结文件校验与写入",
+      "entry": "scripts/lib/tenonrail-knife-review.cjs",
+      "triggers": "落刀机 checkReview / 写稿机自检",
+      "orphan": "maybe",
+      "ir": "读：审结 md 六节 + 开刀 sha；写：审结文件；消费方＝落刀机、ship-spec-lock",
+      "readFace": "reviewPhase / cutSha / reviewRel（只读校验）",
+      "writeFace": "writeReviewFile（写审结）"
+    },
+    {
+      "id": "tenonrail-plan-review-copy",
+      "kind": "part",
+      "machine": "draft",
+      "name": "审结抄本件",
+      "provides": "审结快照与标记",
+      "entry": "scripts/lib/tenonrail-plan-review-copy.cjs",
+      "triggers": "写稿机/落刀机 审结同步",
+      "orphan": "maybe",
+      "ir": "读：审结与 git 快照；写：抄本与 blobs；消费方＝审结同步",
+      "readFace": "needsReviewCopy / snapshotFromGit（只读）",
+      "writeFace": "落盘 5 处（抄本/blobs）"
+    },
+    {
+      "id": "tenonrail-plan-gate",
+      "kind": "machine",
+      "machine": "draft",
+      "name": "方案闸",
+      "provides": "方案稿 --shell/--check/--draft 骨架与校验",
+      "entry": "scripts/tenonrail-plan-gate.cjs",
+      "triggers": "写稿机 --shell/--check",
+      "orphan": "maybe",
+      "ir": "读：稿面结构与节名；出：骨架/校验结论；消费方＝写稿机、落刀机",
+      "readFace": "--shell / --check（只读骨架与结构）",
+      "writeFace": "--draft（盖章成稿）",
+      "manual": true
+    },
+    {
+      "id": "tenonrail-band-coldhot",
+      "kind": "part",
+      "machine": "machine",
+      "provides": "同一 commit 两个隔离 worktree 各应用同一候选，成对记录冷/热耗时",
+      "entry": "scripts/tenonrail-band-coldhot.cjs",
+      "triggers": "P0-8 Band 验收②",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/tenonrail-band-coldhot.cjs"
+      ],
+      "name": "冷热对照件",
+      "orphan": "maybe",
+      "ir": "读：真仓 HEAD + 候选文件；写：os.tmpdir()/tenonrail-band-coldhot.jsonl 成对记录（不写仓内）；消费方＝影响记分板",
+      "readFace": "--path/--file 只读候选与真仓 HEAD",
+      "writeFace": "os.tmpdir()/tenonrail-band-coldhot.jsonl 追加（仓外）",
+      "manual": true
+    },
+    {
+      "id": "tenonrail-band-scoreboard",
+      "kind": "part",
+      "machine": "machine",
+      "provides": "更快/省成本/最少代码 三项实测口径视图",
+      "entry": "scripts/tenonrail-band-scoreboard.cjs",
+      "triggers": "P0-8 Band 验收③",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/tenonrail-band-scoreboard.cjs"
+      ],
+      "name": "影响记分板",
+      "orphan": "maybe",
+      "ir": "读：任务账 + 冷热账本 + git numstat；出：记分板读数；消费方＝人、P0-8 销账",
+      "readFace": "taskSummary / coldHotPairs / diffStats（全只读）",
+      "writeFace": "无（纯读件）",
+      "manual": true
+    },
+    {
+      "id": "paths",
+      "kind": "part",
+      "machine": "all",
+      "provides": "为什么要有它：分家前后机器代码一行都不该改，只改配置。（入口见 scripts/lib/tenonrail-paths.cjs）",
+      "entry": "scripts/lib/tenonrail-paths.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-paths.cjs"
+      ],
+      "name": "为什么要有它"
+    },
+    {
+      "id": "safe-patch",
+      "kind": "part",
+      "machine": "tenonrail-safe-patch",
+      "provides": "安全打补丁：字面锚点+精确计数+语法检查+行为探针（探针须在打之前不通过）",
+      "entry": "node scripts/lib/tenonrail-safe-patch.cjs --plan=<plan.json> [--apply]",
+      "triggers": "改仓外或受保护目录里的 .ps1/.cjs 之前先预演",
+      "deps": [],
+      "name": "安全打补丁"
+    },
+    {
+      "id": "takeover",
+      "kind": "part",
+      "machine": "tenonrail-takeover",
+      "provides": "接管/取消接管：造影→登记项目账→设置文档→开机必读→仅鲁班锁可写；可反向交回",
+      "entry": "node scripts/tenonrail-takeover.cjs --take=<名> --home=<目录> [--apply] | --release=<名> | --status",
+      "triggers": "接管新项目、交回项目、查接管五项状态时",
+      "deps": [
+        "scripts/tenonrail-takeover.cjs"
+      ],
+      "name": "接管项目"
+    },
+    {
+      "id": "lock-boot",
+      "kind": "part",
+      "machine": "tenonrail-lock-boot",
+      "provides": "开机：按注册表认项目目录 → 就绪语 + 一个总入口 + 四条纪律",
+      "entry": "node scripts/tenonrail-lock-boot.cjs --dir=<项目目录>",
+      "triggers": "打开已接管项目窗口时的第一动作",
+      "deps": [
+        "scripts/tenonrail-lock-boot.cjs"
+      ],
+      "name": "开机就绪"
+    },
+    {
+      "id": "lesson-gate",
+      "kind": "part",
+      "machine": "tenonrail-lesson-gate",
+      "provides": "教训闸：R1自检夹具不许落仓内 R2自检不许写真账本 R3意图别名不许重复 R4意图必须有环节",
+      "entry": "node scripts/tenonrail-lesson-gate.cjs --all | --check=<file>",
+      "triggers": "改机器件前自检、全仓体检时",
+      "deps": [
+        "scripts/tenonrail-lesson-gate.cjs"
+      ],
+      "name": "教训闸"
+    },
+    {
+      "id": "draft-rollback",
+      "kind": "part",
+      "machine": "tenonrail-draft-rollback",
+      "provides": "删稿正路：探针稿/废稿撤回，带判据与留痕（2026-11-27 主人令：测试要能撤回、杜绝污染）",
+      "entry": "node scripts/tenonrail-draft-rollback.cjs --probe <稿> | --apply <稿> [--waste=<≥8字理由>]",
+      "triggers": "撤稿意图；写稿机同轮撤旧稿",
+      "deps": [
+        "scripts/tenonrail-draft-rollback.cjs"
+      ],
+      "name": "撤稿机"
+    },
+    {
+      "id": "ops-door",
+      "kind": "part",
+      "machine": "tenonrail-ops-door",
+      "provides": "运维门：搬(--tidy)/剪(--prune)/上锁(--lock) 三个声明式操作，每个自带探针，探针不过即 ok:false",
+      "entry": "node scripts/tenonrail-ops-door.cjs --prune --dir=<目录> --keep=N | --tidy --src= --to= | --lock --root= --action=Apply|Restore|Status",
+      "triggers": "搬目录、剪历史、改 ACL 之前（默认 dry-run，--apply 才动）",
+      "deps": [
+        "scripts/tenonrail-ops-door.cjs"
+      ],
+      "name": "运维门"
+    },
+    {
+      "kind": "tool",
+      "machine": "all",
+      "deps": [
+        "scripts/lib/tenonrail-machine-books.cjs",
+        "docs/_机器账本/_总账.jsonl",
+        "docs/_机器账本/_档案目录.json",
+        "docs/鲁班锁技术手册-2026-12-09.md"
+      ],
+      "id": "read-trace",
+      "name": "读轨器",
+      "provides": "读轨：给机器+文件名，报谁真读它（文件:行）与 require 链",
+      "entry": "scripts/tenonrail-read-trace.cjs",
+      "triggers": "排障：改了调用方而报错路径一字不变",
+      "ir": "无（查询型：只读不写盘）"
+    },
+    {
+      "kind": "tool",
+      "machine": "all",
+      "deps": [
+        "scripts/lib/tenonrail-machine-books.cjs",
+        "docs/_机器账本/_总账.jsonl",
+        "docs/_机器账本/_档案目录.json",
+        "docs/鲁班锁技术手册-2026-12-09.md"
+      ],
+      "id": "rename-kit",
+      "name": "批量改名套件",
+      "provides": "批量改名：文件名+require+册+注册表+文档话术一次算清（默认只读计划）",
+      "entry": "scripts/tenonrail-rename-kit.cjs",
+      "triggers": "改名：前缀退役、名称统一",
+      "ir": "无（计划期只读；apply 期由直写者执行）"
+    },
+    {
+      "kind": "tool",
+      "machine": "all",
+      "deps": [
+        "scripts/lib/tenonrail-machine-books.cjs",
+        "docs/_机器账本/_总账.jsonl",
+        "docs/_机器账本/_档案目录.json",
+        "docs/鲁班锁技术手册-2026-12-09.md"
+      ],
+      "id": "project-config",
+      "name": "项目配置处",
+      "provides": "读项目账本与配置键（paths/server/预设），供其它机器取配置而不写死路径",
+      "entry": "scripts/lib/tenonrail-project-config.cjs",
+      "triggers": "任何机器需要项目路径或服务端配置时",
+      "ir": "无（只读账本与配置；不写盘）"
+    },
+    {
+      "kind": "tool",
+      "machine": "all",
+      "deps": [
+        "scripts/lib/tenonrail-machine-books.cjs",
+        "docs/_机器账本/_总账.jsonl",
+        "docs/_机器账本/_档案目录.json",
+        "docs/鲁班锁技术手册-2026-12-09.md"
+      ],
+      "id": "selfcheck-lint",
+      "name": "自检体检器",
+      "provides": "静态扫机器的自检段，报三类可疑：写真实账本 / 按机器仓读产品件 / 钉死行号",
+      "entry": "scripts/tenonrail-selfcheck-lint.cjs",
+      "triggers": "修红前、落盘前、怀疑自证本身有毛病时",
+      "ir": "无（只读不写盘）"
+    },
+    {
+      "kind": "tool",
+      "machine": "all",
+      "deps": [],
+      "id": "tenonrail-text",
+      "name": "中文文本工具",
+      "provides": "UTF-8 原生的读/数/搜/取 JSON：治 PowerShell 按系统代码页（GBK）读 UTF-8 中文→乱码，而乱码仍能解析、计数全假的坑",
+      "entry": "scripts/tenonrail-text.cjs",
+      "triggers": "要读、数、搜中文内容或读 JSON 中文键时（别再 Get-Content / Select-String）",
+      "ir": "无（查询型：只读文件；writeText 仅供自检与显式调用，不写账本）"
+    },
+    {
+      "id": "projdoc",
+      "kind": "part",
+      "machine": "tenonrail-project-edit",
+      "provides": "改项目件。已接管项目 docs/ 校验前像与回读。鲁班锁 --archive=<提交> 仅同步核实的拆仓元数据。--doc-ref=icon|contract|boot 仅改图标示例、契约归属或旧版开机令，禁带路径或内容。开机令用 --project=tenonrail --doc-ref=boot --expect-source=<sha256> [--write]。",
+      "entry": "node scripts/tenonrail-console.cjs 改项目件 --exec --task-id=<任务号> --project=<名> --path=docs/<文件> --file=<新内容> [--expect-source=<sha256|absent>] [--write]",
+      "triggers": "受管项目文档、刷新开机令、核验拆仓说明。中控派发后默认预演，--write 实写。",
+      "deps": [
+        "scripts/tenonrail-project-edit.cjs",
+        "scripts/tenonrail-takeover.cjs"
+      ],
+      "name": "项目文档件"
+    },
+    {
+      "id": "wiring",
+      "kind": "part",
+      "machine": "tenonrail-wiring",
+      "provides": "接线体检：查 .git/hooks 里的脚本路径、外仓引用、manifest entry 是否还指向存在的文件；把「搬完要走一遍接线」从记性变成一条命令",
+      "entry": "node scripts/tenonrail-wiring.cjs --root=<仓> [--all] | --self-check",
+      "triggers": "拆家/搬家/换盘后，或提交被奇怪的 MODULE_NOT_FOUND 挡住时",
+      "deps": [
+        "scripts/tenonrail-wiring.cjs"
+      ],
+      "name": "接线体检"
+    },
+    {
+      "id": "publish",
+      "kind": "part",
+      "machine": "tenonrail-publish",
+      "provides": "同步公开源文件与资料。已装端只报差异，单独点名已签包并核对源实物后部署。",
+      "entry": "node scripts/tenonrail-publish.cjs [--check] | --sync [--quiet] | --self-check | --deploy=<签发包绝对路径> --dry-run|--apply",
+      "triggers": "改完机器件要出交付物时；或怀疑 bundle/skill 落后于仓时；post-commit 自动调用",
+      "deps": [
+        "scripts/tenonrail-publish.cjs"
+      ]
+    },
+    {
+      "id": "package",
+      "kind": "part",
+      "machine": "tenonrail-package",
+      "provides": "Codex、WorkBuddy 的 Skill 升级与卸载。完整机器打包与签装分开。从旧版迁入先用 node scripts/tenonrail-package.cjs skill-install <签发包> <目标> --dry-run。0.1.5 起可在已装端执行 node scripts/upgrade.cjs --from=<签发包> --dry-run。卸载用 node scripts/tenonrail-package.cjs skill-uninstall <目标> --dry-run。支持验签、回退和中断恢复。 skill-stage 生成未签名候选。skill-build 仅供持有原发行身份的受控发行端签发。接收方先用 skill-preview 核签，装后用 skill-health 体检。 Windows 本机可用 skill-issuer-init --create-local 单独建立技能签发身份。skill-issuer-info 只回读公钥，初始化不自动登记信任。 skill-issue 只接受已登记的本机公钥与 0.1.5 清单，不能用于机器包或其他版本。",
+      "entry": "node scripts/tenonrail-package.cjs [--dry-run] [--out=<目录>] [--tar] | --self-check  /  node scripts/tenonrail-package.cjs --help | skill-stage | skill-build | skill-preview | skill-health | skill-deploy | skill-install | skill-rollback | skill-uninstall | skill-recover | skill-issuer-init --create-local | skill-issuer-info | skill-issue <来源> <新目录> --manifest-sha256=<核准摘要>",
+      "triggers": "机器包交付或核查、Codex 与 WorkBuddy 的 Skill 升级、卸载",
+      "deps": [
+        "scripts/tenonrail-package.cjs"
+      ]
+    },
+    {
+      "id": "guard-scan",
+      "kind": "tool",
+      "machine": "tenonrail-guard-scan",
+      "provides": "Guard 覆盖扫描：找有写无门的口，分 A 有闸 / B 半闸 / C 裸写口三档；再分 lib 内部库与顶层命令入口，替代二手「32 口」数字",
+      "entry": "node scripts/tenonrail-guard-scan.cjs [--root=<仓>] [--json] | --self-check",
+      "triggers": "要核对 Guard 覆盖、或再遇到「N 口无闸」这类无源头数字时",
+      "deps": [
+        "scripts/tenonrail-guard-scan.cjs"
+      ]
+    },
+    {
+      "id": "tenonrail-ask-normalize",
+      "name": "喂料筛选器",
+      "provides": "中控喂料筛选：过滤正文噪音触发词、保留真祈使口令，写稿请求从正路走",
+      "entry": "scripts/lib/tenonrail-ask-normalize.cjs",
+      "file": "scripts/lib/tenonrail-ask-normalize.cjs"
+    },
+    {
+      "id": "batch-rewrite",
+      "kind": "part",
+      "machine": "all",
+      "provides": "病：直写口 tenonrail-machine-edit 一次一件，批量同类改动跑 N 次慢。（入口见 scripts/lib/tenonrail-batch-rewrite.cjs）",
+      "entry": "scripts/lib/tenonrail-batch-rewrite.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-batch-rewrite.cjs"
+      ],
+      "name": "病直写口一次一件批量同类"
+    },
+    {
+      "id": "writer-identity",
+      "kind": "part",
+      "machine": "all",
+      "provides": "确认写者身份，将授权的改项目件与改机器件重投写者进程",
+      "entry": "scripts/lib/tenonrail-writer.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-writer.cjs"
+      ],
+      "name": "写者身份启动零件"
+    },
+    {
+      "id": "domain-book-output",
+      "kind": "part",
+      "machine": "evolution",
+      "provides": "由正式依赖图计算跨域契约登记并按产生端写入域台账",
+      "entry": "scripts/lib/tenonrail-domain-book-output.cjs",
+      "triggers": "API 动态键或产品跨域引用发生变化时",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-domain-book-output.cjs"
+      ],
+      "name": "域台账生成器"
+    },
+    {
+      "id": "change-mold",
+      "kind": "part",
+      "machine": "all",
+      "provides": "写稿和直写按调用流、复用、缺口与反例选择最小完整实现，保留必要验证与未验范围",
+      "entry": "scripts/lib/tenonrail-change-mold.cjs",
+      "triggers": "复核强度,最小实现,最小完整实现,复用判断,implementation-review",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-change-mold.cjs"
+      ],
+      "name": "最小完整实现判断"
+    },
+    {
+      "id": "workbuddy-usage",
+      "kind": "part",
+      "machine": "machine-edit",
+      "provides": "从本机原生会话核对独占派发、缓存和实扣积分。中控账本馆 task-usage 用 --import-workbuddy 指定会话，再按项目任务和派发回读 Band 与 Board",
+      "entry": "scripts/lib/tenonrail-workbuddy-usage.cjs",
+      "triggers": "WorkBuddy 回合用量、原生积分",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-workbuddy-usage.cjs"
+      ],
+      "name": "WorkBuddy 用量核对"
+    },
+    {
+      "id": "review-chain",
+      "kind": "part",
+      "machine": "audit",
+      "provides": "独立双审、复审身份与同例实证按 --review-packet=<文件> 核对，需同一变更，授权分支只读回。",
+      "entry": "scripts/tenonrail-review-chain.cjs",
+      "triggers": "Superpowers 复审与收尾",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/tenonrail-review-chain.cjs"
+      ],
+      "name": "独立复审与轮次链"
+    },
+    {
+      "id": "hand-knife-hook",
+      "kind": "part",
+      "machine": "console",
+      "provides": "任务契约按已登记项目和调用在 PreToolUse 验证工具、目标、前像、限额并记审计。适配器导出 --contract-hooks，配置不等于宿主已启用。",
+      "entry": "scripts/tenonrail-hand-knife-hook.cjs",
+      "triggers": "宿主工具调用前；中控 --task-policy 和 --task-show",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/tenonrail-hand-knife-hook.cjs"
+      ],
+      "name": "调用前工具契约与手改拦截"
+    },
+    {
+      "id": "debug-recurrence",
+      "kind": "part",
+      "machine": "debug",
+      "provides": "跨提交排障和重复故障调查，冻结版本同例复现三次后对照实际写入点，区分既往任务目的与旁路观测",
+      "entry": "scripts/lib/tenonrail-debug-recurrence.cjs",
+      "triggers": "排障原句命中已登记的操作和端，交接写稿前复核",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-debug-recurrence.cjs"
+      ],
+      "name": "跨版本重复故障调查"
+    },
+    {
+      "id": "suite-evidence",
+      "kind": "part",
+      "machine": "ship",
+      "provides": "首跑证据按套件独立采集，脱敏归档，复跑沿原派发与双仓版本核对",
+      "entry": "scripts/lib/tenonrail-suite-evidence.cjs",
+      "triggers": "质检首跑与复跑取证，进化机按原派发读回",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-suite-evidence.cjs"
+      ],
+      "name": "首跑和复跑凭据"
+    },
+    {
+      "id": "review-findings",
+      "kind": "part",
+      "machine": "audit",
+      "provides": "核对完整变更与调用链，按原复审人、实物和版本继承驳回依据，变更后重开",
+      "entry": "scripts/lib/tenonrail-review-findings.cjs",
+      "triggers": "复审链 --review-scope 和 --review-packet 的高风险任务查漏",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-review-findings.cjs"
+      ],
+      "name": "独立查漏与反证继承"
+    },
+    {
+      "id": "release-score",
+      "kind": "part",
+      "machine": "machine-edit",
+      "provides": "从原派发与发版归档计算首轮成功率、返工、宿主接续与升级前后差异，缺证不报提效",
+      "entry": "scripts/lib/tenonrail-release-score.cjs",
+      "triggers": "任务记分板 --quality 按项目和派发回读",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-release-score.cjs"
+      ],
+      "name": "发版返工与收益复算"
+    },
+    {
+      "id": "output-review",
+      "kind": "part",
+      "machine": "all",
+      "provides": "核实模型输出的项目、任务、权限和完成依据，在写入前拒绝串单、越权、虚报完成及泄漏内部字段",
+      "entry": "scripts/lib/tenonrail-output-review.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-output-review.cjs"
+      ],
+      "name": "输出复核"
+    },
+    {
+      "id": "draft-anchor-scope",
+      "kind": "part",
+      "machine": "all",
+      "provides": "施工锚范围：核对已批准的替换区间，区分引用证据和实际落刀步骤（入口见 scripts/lib/tenonrail-draft-anchor-scope.cjs）",
+      "entry": "scripts/lib/tenonrail-draft-anchor-scope.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-draft-anchor-scope.cjs"
+      ],
+      "name": "施工锚范围"
+    },
+    {
+      "id": "rule-sources",
+      "kind": "part",
+      "machine": "all",
+      "provides": "规则来源盘点：按项目核对影响行为的来源，监督确认后才备份并精简重复提示（入口见 scripts/lib/tenonrail-rule-sources.cjs）",
+      "entry": "scripts/lib/tenonrail-rule-sources.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-rule-sources.cjs"
+      ],
+      "name": "规则来源盘点"
+    },
+    {
+      "id": "review-protections",
+      "kind": "part",
+      "machine": "all",
+      "provides": "安全审查清单与变更保护复核。仅核对已声明的保护要求与独立证据，未声明项保持未验证。经 node scripts/tenonrail-audit-machine.cjs --review --protections=<声明编号>@<SHA-256> 读取，原账用 --recheck 复核。",
+      "entry": "scripts/lib/tenonrail-review-protections.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-review-protections.cjs"
+      ],
+      "name": "变更保护复核"
+    },
+    {
+      "id": "skill-deploy",
+      "kind": "part",
+      "machine": "all",
+      "provides": "对照签发清单验收技能包，按受管路径安装、升级、恢复和撤除（入口见 scripts/lib/tenonrail-skill-deploy.cjs）",
+      "entry": "scripts/lib/tenonrail-skill-deploy.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-skill-deploy.cjs"
+      ],
+      "name": "对照签发清单验收技能包"
+    },
+    {
+      "id": "claim-source-gate",
+      "kind": "part",
+      "machine": "all",
+      "provides": "claimSourceGate —— 强断言来源门禁：一手且有ref才作证，二手note与无来源归推导层（入口见 scripts/lib/tenonrail-claim-source-gate.cjs）",
+      "entry": "scripts/lib/tenonrail-claim-source-gate.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-claim-source-gate.cjs"
+      ],
+      "name": "强断言来源门禁"
+    },
+    {
+      "id": "edit-candidate",
+      "kind": "part",
+      "machine": "all",
+      "provides": "直写候选检查，预验语法与在册套件引用并定位改动范围。（入口见 scripts/lib/tenonrail-edit-candidate.cjs）",
+      "entry": "scripts/lib/tenonrail-edit-candidate.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-edit-candidate.cjs"
+      ],
+      "name": "直写候选检查"
+    },
+    {
+      "id": "knife-batch",
+      "kind": "part",
+      "machine": "all",
+      "provides": "落刀批次恢复，按原单核对每件原文与备件，中断后只补未换入的件和缺账。（入口见 scripts/lib/tenonrail-knife-batch.cjs）",
+      "entry": "scripts/lib/tenonrail-knife-batch.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-knife-batch.cjs"
+      ],
+      "name": "落刀批次恢复"
+    },
+    {
+      "id": "cut-receipts",
+      "kind": "part",
+      "machine": "all",
+      "provides": "落刀回执核对，区分已提交实物、复验结论和可沿原单接续的中断位置。（入口见 scripts/lib/tenonrail-cut-receipts.cjs）",
+      "entry": "scripts/lib/tenonrail-cut-receipts.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-cut-receipts.cjs"
+      ],
+      "name": "落刀回执核对"
+    },
+    {
+      "id": "intent-boundary",
+      "kind": "part",
+      "machine": "all",
+      "provides": "原单项目基准，接到原话时记录接管目录的实际身份与产品提交。（入口见 scripts/lib/tenonrail-intent-boundary.cjs）",
+      "entry": "scripts/lib/tenonrail-intent-boundary.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-intent-boundary.cjs"
+      ],
+      "name": "原单项目基准"
+    },
+    {
+      "id": "cut-scope",
+      "kind": "part",
+      "machine": "all",
+      "provides": "落刀签发范围，用原话来源、受理凭据、已审差异与当前实物生成一次施工摘要。（入口见 scripts/lib/tenonrail-cut-scope.cjs）",
+      "entry": "scripts/lib/tenonrail-cut-scope.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-cut-scope.cjs"
+      ],
+      "name": "落刀签发范围"
+    },
+    {
+      "id": "cut-reversal",
+      "kind": "part",
+      "machine": "all",
+      "provides": "落刀撤回归属，按原任务、产品提交和已审替换推导未提交改动的逆向片段。（入口见 scripts/lib/tenonrail-cut-reversal.cjs）",
+      "entry": "scripts/lib/tenonrail-cut-reversal.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-cut-reversal.cjs"
+      ],
+      "name": "落刀撤回归属"
+    },
+    {
+      "id": "intent-policy",
+      "kind": "part",
+      "machine": "all",
+      "provides": "原话执行限制，从同版原话提取只读、限定文件、保护对象及端别。（入口见 scripts/lib/tenonrail-intent-policy.cjs）",
+      "entry": "scripts/lib/tenonrail-intent-policy.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-intent-policy.cjs"
+      ],
+      "name": "原话执行限制"
+    },
+    {
+      "id": "candidate-evidence",
+      "kind": "part",
+      "machine": "all",
+      "provides": "候选复验，首个主行为通过后固定候选，按各自的实物输入续验。（入口见 scripts/lib/tenonrail-candidate-evidence.cjs）",
+      "entry": "scripts/lib/tenonrail-candidate-evidence.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-candidate-evidence.cjs"
+      ],
+      "name": "候选复验"
+    },
+    {
+      "id": "entry-replay",
+      "kind": "part",
+      "machine": "all",
+      "provides": "入口复开复验，用实际点击、网络加载、调用栈和逐帧状态区分打不开与重复打开。（入口见 scripts/lib/tenonrail-entry-replay.cjs）",
+      "entry": "scripts/lib/tenonrail-entry-replay.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-entry-replay.cjs"
+      ],
+      "name": "入口复开复验"
+    },
+    {
+      "id": "pressure-candidate",
+      "kind": "part",
+      "machine": "all",
+      "provides": "候选短回放，逐笔核对第十轮原始提议，沿走链机验证首个达标候选。（入口见 scripts/lib/tenonrail-pressure-candidate.cjs）",
+      "entry": "scripts/lib/tenonrail-pressure-candidate.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-pressure-candidate.cjs"
+      ],
+      "name": "候选短回放"
+    },
+    {
+      "id": "proposal-process",
+      "kind": "part",
+      "machine": "all",
+      "provides": "隔离提议进程，按固定动作在独立合成副本生成候选。父进程只接收核过摘要的单个差异。（入口见 scripts/lib/tenonrail-proposal-process.cjs）",
+      "entry": "scripts/lib/tenonrail-proposal-process.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-proposal-process.cjs"
+      ],
+      "name": "隔离提议进程"
+    },
+    {
+      "id": "cut-restore",
+      "kind": "part",
+      "machine": "all",
+      "provides": "失败落刀局部恢复，复核原派发和唯一字面替换，只发布原任务未入库片段的逆向差异。（入口见 scripts/lib/tenonrail-cut-restore.cjs）",
+      "entry": "scripts/lib/tenonrail-cut-restore.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-cut-restore.cjs"
+      ],
+      "name": "失败落刀局部恢复"
+    },
+    {
+      "id": "debug-baseline",
+      "kind": "part",
+      "machine": "all",
+      "provides": "改前现场，排障按登记入口取证，核实实物后一次性移交给受管动作。（入口见 scripts/lib/tenonrail-debug-baseline.cjs）",
+      "entry": "scripts/lib/tenonrail-debug-baseline.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-debug-baseline.cjs"
+      ],
+      "name": "改前现场"
+    },
+    {
+      "id": "action-receipt",
+      "kind": "part",
+      "machine": "all",
+      "provides": "动作回执，沿原派发在调用前留存实例，重投先向登记目标核对。（入口见 scripts/lib/tenonrail-action-receipt.cjs）",
+      "entry": "scripts/lib/tenonrail-action-receipt.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-action-receipt.cjs"
+      ],
+      "name": "动作回执"
+    },
+    {
+      "id": "transfer-receipt",
+      "kind": "part",
+      "machine": "all",
+      "provides": "传输回执，按原轮和动作占用发送权，复用前核对参数与实物回执。（入口见 scripts/lib/tenonrail-transfer-receipt.cjs）",
+      "entry": "scripts/lib/tenonrail-transfer-receipt.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-transfer-receipt.cjs"
+      ],
+      "name": "传输回执"
+    },
+    {
+      "id": "pressure-fault",
+      "kind": "part",
+      "machine": "all",
+      "provides": "压测故障分流。只由固定批次的宿主报告故障，失败材料不作计分凭据。（入口见 scripts/lib/tenonrail-pressure-fault.cjs）",
+      "entry": "scripts/lib/tenonrail-pressure-fault.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-pressure-fault.cjs"
+      ],
+      "name": "失败材料不作计分凭据。"
+    },
+    {
+      "id": "pressure-rehearsal",
+      "kind": "part",
+      "machine": "all",
+      "provides": "压测短复验，交件后按原号读取失败实物并执行同例、合法对照和撤改反证。（入口见 scripts/lib/tenonrail-pressure-rehearsal.cjs）",
+      "entry": "scripts/lib/tenonrail-pressure-rehearsal.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-pressure-rehearsal.cjs"
+      ],
+      "name": "压测短复验"
+    },
+    {
+      "id": "observation-contract",
+      "kind": "part",
+      "machine": "all",
+      "provides": "观察条件，把原话中的每项要求绑定到项目登记的操作、观察者和实物版本。（入口见 scripts/lib/tenonrail-observation-contract.cjs）",
+      "entry": "scripts/lib/tenonrail-observation-contract.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-observation-contract.cjs"
+      ],
+      "name": "观察条件"
+    },
+    {
+      "id": "observed-result",
+      "kind": "part",
+      "machine": "all",
+      "provides": "实物判定，根据受信观察端读回的字节复算条件，不消费候选的结论。（入口见 scripts/lib/tenonrail-observed-result.cjs）",
+      "entry": "scripts/lib/tenonrail-observed-result.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-observed-result.cjs"
+      ],
+      "name": "实物判定"
+    },
+    {
+      "id": "task-result",
+      "kind": "part",
+      "machine": "all",
+      "provides": "任务结果，从已读回的动作和证据计算整单状态。结论不提供写权限或重放依据。（入口见 scripts/lib/tenonrail-task-result.cjs）",
+      "entry": "scripts/lib/tenonrail-task-result.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-task-result.cjs"
+      ],
+      "name": "任务结果"
+    },
+    {
+      "id": "pressure-independent",
+      "kind": "part",
+      "machine": "all",
+      "provides": "压测独立复验，沿同一进化单核对固定提议与六笔公开派发。（入口见 scripts/lib/tenonrail-pressure-independent.cjs）",
+      "entry": "scripts/lib/tenonrail-pressure-independent.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-pressure-independent.cjs"
+      ],
+      "name": "压测独立复验"
+    },
+    {
+      "id": "skill-read",
+      "kind": "part",
+      "machine": "all",
+      "provides": "技能只读分流，按原话和项目核对只读范围，使预演与正式回读共用核对方法。（入口见 scripts/lib/tenonrail-skill-read.cjs）",
+      "entry": "scripts/lib/tenonrail-skill-read.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-skill-read.cjs"
+      ],
+      "name": "技能只读分流"
+    }
+  ]
+}

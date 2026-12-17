@@ -1,0 +1,9 @@
+{
+  "domain": "behavior-table-sync",
+  "plan": "docs/鲁班锁-搜索别名与点击维修实施方案.md",
+  "empty": {
+    "wrote": "改对了就写进行为表",
+    "again": "改错了就重新改",
+    "skip": "没点到行为表里的行，照旧提交"
+  }
+}

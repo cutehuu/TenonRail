@@ -1,0 +1,88 @@
+{
+  "version": 1,
+  "updatedAt": "2026-11-02",
+  "source": "sdy_crash_logs 的 log_table=crash 行栈指纹白名单；对账器 scripts/tenonrail-crash-fingerprint.cjs；取数 node scripts/query-crash-logs.cjs",
+  "rule": "crash 表里出现本件未登记的栈指纹＝红（新崩溃）。只在 status 为 fixed 且对账窗内该指纹 0 条时才算收口。",
+  "fingerprints": [
+    {
+      "id": "FP-M3-PLAYERINFO-INDEX",
+      "exception": "java.lang.IllegalStateException",
+      "frame": "androidx.media3.session.PlayerInfo$Builder.build(PlayerInfo.java:381)",
+      "chain": [
+        "androidx.media3.common.util.Assertions.checkState(Assertions.java:85)",
+        "androidx.media3.session.PlayerInfo$Builder.build(PlayerInfo.java:381)",
+        "androidx.media3.session.PlayerInfo.copyWithTimelineAndSessionPositionInfo(PlayerInfo.java:609)",
+        "androidx.media3.session.MediaSessionImpl$PlayerListener.onTimelineChanged(MediaSessionImpl.java:1565)"
+      ],
+      "firstSeen": "2026-10-31 21:05:20",
+      "introducedBy": "W25 93990209（2026-10-31 20:57:37）",
+      "shells": ["2.0.6/685"],
+      "status": "fixed",
+      "fix": "CRASH-M3-FIX",
+      "verifiedAt": "2026-11-02 04:57",
+      "verifiedWindow": "2026-11-02 03:29:43 → 03:34:07（CRASH-M3-FIX 的 AVD 跑窗：APK 686/2.0.7 ＋ OTA 1793463977）",
+      "verifiedReadings": "query-crash-logs 重取⇒.tmp-crash-logs.json 282951B／窗内 422 行（accept 420＋console 2）／log_table=crash 带栈行 0 条；tenonrail-crash-fingerprint⇒[OK] 窗内 0 族全部已登记、EXIT=0；65 轮 logcat 清零后整段 0 条 PlayerInfo.java:381＋0 条 IllegalStateException（f4ed3877）",
+      "verifiedScope": "凭据只证到 APK 686/2.0.7（内测未发货）；现网 stable 仍是 2.0.6/685＝该栈在用户侧仍可能出现，直到 686 内测发布并由站长切 stable",
+      "evidence": "0e8081cc7407aad2b9feac6823123e8f5b86777b:docs/wip/_drafts/崩溃专项-media3-PlayerInfo-2026-11-01.md",
+      "evidenceProject": "your-project",
+      "evidenceBlob": "90a50990d4019fde068b0057d38bdd1cbfefc128",
+      "note": "会话报出的索引与回调带来的引擎表不同源；AVD 与真机同栈（机型无关）。3 条 fatal（source=android）＋2 条被 catch 吞成 error（source=exoplayer）。"
+    },
+    {
+      "id": "FP-JS-GLOBAL-SCROLLTOP-TOP",
+      "exception": "ReferenceError: global is not defined",
+      "frame": "scrollMessageListToTop (https://localhost/js/messageListModule.js:937:13)",
+      "chain": [
+        "scrollMessageListToTop (https://localhost/js/messageListModule.js:937:13)"
+      ],
+      "firstSeen": "2026-10-31 21:51:42",
+      "introducedBy": "04b58395 之前的原样接入件（非 W25/非 PEEL；现读 messageListModule.js 头 5 行是 (function() { 'use strict'; …})()，形参里没有 global）",
+      "shells": ["AVD/localhost 宿主"],
+      "status": "history",
+      "fix": "另案（自由名闸漏拦；settle 判词 qa-miss）",
+      "note": "同文件 :281/:924/:929/:932/:936 五处 global.SdyStateWrite.scrollTop 都是同一因。CRASH-M3-FIX 不带这条（主人 15:1x 令：崩溃刀不许混进别的错误族）。"
+    },
+    {
+      "id": "FP-JS-GLOBAL-SCROLLTOP-RAF",
+      "exception": "ReferenceError: global is not defined",
+      "frame": "https://localhost/js/messageListModule.js:281:17",
+      "chain": [
+        "https://localhost/js/messageListModule.js:281:17"
+      ],
+      "firstSeen": "2026-10-31 21:51:42",
+      "introducedBy": "同 FP-JS-GLOBAL-SCROLLTOP-TOP（requestAnimationFrame 那一支）",
+      "shells": ["AVD/localhost 宿主"],
+      "status": "history",
+      "fix": "另案（自由名闸漏拦）",
+      "note": "命中 5 条，全部 uid 1／sdk_gphone64_x86_64／https://localhost——开发宿主才有，线上域名 0 条。"
+    },
+    {
+      "id": "FP-JS-GLOBAL-SCROLLTOP-OTA-PATH",
+      "exception": "ReferenceError: global is not defined",
+      "frame": "https://localhost/_capacitor_file_/data/user/0/com.tenonrail.app/files/tenonrail-ota/current/js/messageListModule.js:281:17",
+      "chain": [
+        "https://localhost/_capacitor_file_/data/user/0/com.tenonrail.app/files/tenonrail-ota/current/js/messageListModule.js:281:17"
+      ],
+      "firstSeen": "2026-11-02 01:14:25",
+      "introducedBy": "同 FP-JS-GLOBAL-SCROLLTOP-RAF（04b58395，10-28）——同一行，只是热更挂载后栈里的 URL 前缀变成 _capacitor_file_/…/tenonrail-ota/current",
+      "shells": ["AVD/热更挂载宿主 com.tenonrail.app 686"],
+      "status": "history",
+      "fix": "另案（自由名闸漏拦；同一因，不随崩溃刀修）",
+      "note": "1 条（dump id 64477，2026-11-02 01:14:25，APK 686/2.0.7＋OTA 1793463977）。判据按整帧字面比对，挂载路径与旧条 /js/… 不等 ⇒ 旧条认不出，故单列；不是新缺陷、不改判据、不放松。"
+    },
+    {
+      "id": "FP-NET-UNRESOLVED-HOST",
+      "exception": "Error: Unable to resolve host \"example.com\": No address associated with hostname",
+      "frame": "returnResult (<anonymous>:955:32)",
+      "chain": [
+        "returnResult (<anonymous>:955:32)"
+      ],
+      "firstSeen": "2026-10-31 21:53:08",
+      "introducedBy": "非代码：备案切 IP 期的 DNS 观察（见记忆 ICP/DNS outage 2026-10-29）",
+      "shells": ["AVD/localhost 宿主"],
+      "status": "history",
+      "fix": "不修（网络环境观察项）",
+      "note": "1 条；登记只为让闸①对「新栈」红，而不是天天被环境问题红。"
+    }
+  ]
+}

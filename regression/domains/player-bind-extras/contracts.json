@@ -1,0 +1,7 @@
+{
+  "empty": {
+    "miss": "请更新 App",
+    "noPart": "请更新 App",
+    "closed": "bindExtras 未绑定时不听点击"
+  }
+}

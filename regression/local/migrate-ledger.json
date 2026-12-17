@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "note": "迁移闸门登记表。每条＝一个「从老页面搬到岛」的组件。frozen:false 表示靶子还没落地（只登记、不复量）；一旦 freeze 出 hash，就受「已冻结未复量」联锁：老源码再变而不重冻，全量 clean 直接红。freeze 用法：node scripts/tenonrail-migrate-gate.cjs freeze --name=<id> --old=<rel> --out=<json>",
+  "components": [
+    {
+      "name": "cloud-config",
+      "kind": "config",
+      "frozen": true,
+      "old": "content/js/divineModeEarlyInit/plugins/background/volumetricCloudBackgroundPlugin.js",
+      "target": "tools/cloud-config.json",
+      "note": "参数面靶子（28 键）。比叶名与值：少一个键或值被改，check 直接红。"
+    },
+    {
+      "name": "auto-apk-behavior",
+      "kind": "behavior",
+      "frozen": true,
+      "old": "content/js/tenonrailProfileUpdate.js",
+      "target": "tools/auto-apk-behavior.json",
+      "note": "三分支状态机靶子（不支持／关→开／开→关）。沙箱里真跑桥：字必须变、subscribe 必须收到 boolean、不支持的壳不许写状态。",
+      "observed": [
+        {
+          "kind": "spy-call",
+          "name": "TenonRailNativeApp.setAutoApkDownload"
+        }
+      ]
+    },
+    {
+      "name": "settings-main",
+      "frozen": false,
+      "old": "content/partials/profile-overlays/settings.php",
+      "target": "tools/vue-settings-main/src/App.vue",
+      "note": "设置页主界面：由 parity-checker 逐节点核对；迁移闸门这边留给「表面/参数/行为三节对配置」那一刀。"
+    }
+  ]
+}

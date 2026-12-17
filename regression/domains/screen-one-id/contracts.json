@@ -1,0 +1,157 @@
+{
+  "domain": "screen-one-id",
+  "schema": "tenonrail-contract-v1",
+  "plan": "docs/鲁班锁-当前作品唯一真相源实施方案.md",
+  "empty": {
+    "lyric": "字还是上一首",
+    "title": "歌名已是这一首",
+    "bar": "没有曲时条仍藏"
+  },
+  "inbound": [
+    {
+      "symbol": "TENONRAIL_CONTENT_CONFIG",
+      "writer": "content/js/config.js",
+      "reader": "content/js/tenonrailLoadCut.js"
+    },
+    {
+      "symbol": "TENONRAIL_CONTENT_CONFIG",
+      "writer": "content/js/config.js",
+      "reader": "content/js/tenonrailLyricRetry.js"
+    },
+    {
+      "symbol": "TENONRAIL_APP_CONFIG",
+      "writer": "content/js/native/native-ota.js",
+      "reader": "content/js/tenonrailLyricRetry.js"
+    },
+    {
+      "symbol": "SdyPlayCuePack",
+      "writer": "content/js/nativePlayCuePack.js",
+      "reader": "content/js/tenonrailLyricRetry.js"
+    },
+    {
+      "symbol": "SdyAheadWant",
+      "writer": "content/js/tenonrailAheadWant.js",
+      "reader": "content/js/tenonrailLoadCut.js"
+    },
+    {
+      "symbol": "SdyAudioStandby",
+      "writer": "content/js/tenonrailAudioStandby.js",
+      "reader": "content/js/tenonrailLoadCut.js"
+    },
+    {
+      "symbol": "SdyCutAlign",
+      "writer": "content/js/tenonrailCutAlign.js",
+      "reader": "content/js/tenonrailLyricPaintLand.js"
+    },
+    {
+      "symbol": "SdyCutMissHit",
+      "writer": "content/js/tenonrailCutMissHit.js",
+      "reader": "content/js/tenonrailLoadCut.js"
+    },
+    {
+      "symbol": "SdyShellDoor",
+      "writer": "content/js/tenonrailCycleTable.js",
+      "reader": "content/js/tenonrailLyricPaintLand.js"
+    },
+    {
+      "symbol": "SdyFillTrackLyrics",
+      "writer": "content/js/tenonrailFillTrackLyrics.js",
+      "reader": "content/js/tenonrailLoadCut.js"
+    },
+    {
+      "symbol": "SdyPlayerWebDoor",
+      "writer": "content/js/tenonrailHtmlPlayError.js",
+      "reader": "content/js/tenonrailLyricRetry.js"
+    },
+    {
+      "symbol": "SdyLyricNextPrefetch",
+      "writer": "content/js/tenonrailLyricNextPrefetch.js",
+      "reader": "content/js/tenonrailLoadCut.js"
+    },
+    {
+      "symbol": "SdyLyricPaintAfter",
+      "writer": "content/js/tenonrailLyricPaintAfter.js",
+      "reader": "content/js/tenonrailLyricPaintLand.js"
+    },
+    {
+      "symbol": "SdyLyricPaintAfter",
+      "writer": "content/js/tenonrailLyricPaintAfter.js",
+      "reader": "content/js/tenonrailLyricRetry.js"
+    },
+    {
+      "symbol": "SdyMiniPaintNow",
+      "writer": "content/js/tenonrailMiniPaintNow.js",
+      "reader": "content/js/tenonrailLoadCut.js"
+    },
+    {
+      "symbol": "SdyMissWait",
+      "writer": "content/js/tenonrailMissWait.js",
+      "reader": "content/js/tenonrailLoadCut.js"
+    },
+    {
+      "symbol": "SdyNextLane",
+      "writer": "content/js/tenonrailNextLane.js",
+      "reader": "content/js/tenonrailLoadCut.js"
+    },
+    {
+      "symbol": "SdyNextLane",
+      "writer": "content/js/tenonrailNextLane.js",
+      "reader": "content/js/tenonrailLyricPaintLand.js"
+    },
+    {
+      "symbol": "SdyNextLane",
+      "writer": "content/js/tenonrailNextLane.js",
+      "reader": "content/js/tenonrailLyricPaintWait.js"
+    },
+    {
+      "symbol": "SdyPlayFirstLane",
+      "writer": "content/js/tenonrailPlayFirstLane.js",
+      "reader": "content/js/tenonrailLyricRetry.js"
+    },
+    {
+      "symbol": "SdyStateWrite",
+      "writer": "content/js/tenonrailStateWrite.js",
+      "reader": "content/js/tenonrailLoadCut.js"
+    },
+    {
+      "symbol": "TenonRailAudioAccess",
+      "writer": "content/js/tenonrailAudioAccess.js",
+      "reader": "content/js/tenonrailLoadCut.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/js/tenonrailLoadCut.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/js/tenonrailLyricPaintLand.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/js/tenonrailLyricRetry.js"
+    },
+    {
+      "symbol": "TenonRailNativeApp",
+      "writer": "content/js/tenonrailNativeApp.js",
+      "reader": "content/js/tenonrailLyricPaintLand.js"
+    },
+    {
+      "symbol": "SdyLyricSplitMiss",
+      "writer": "content/player-shell/lyricSplitMiss.js",
+      "reader": "content/js/tenonrailLyricRetry.js"
+    },
+    {
+      "symbol": "SdyLyricsSplit",
+      "writer": "content/player-shell/lyrics-panel/lyrics-split.js",
+      "reader": "content/js/tenonrailLoadCut.js"
+    },
+    {
+      "symbol": "SdyMiniSyncTrack",
+      "writer": "content/player-shell/tenonrailMiniSyncTrack.js",
+      "reader": "content/js/tenonrailLoadCut.js"
+    }
+  ]
+}

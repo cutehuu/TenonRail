@@ -1,0 +1,10 @@
+---
+description: Cursor 镜像：入库召唤口径见入库机手册 §7.1（唯一真相源，不限 IDE）
+alwaysApply: true
+---
+
+# 鲁班锁 · 对话召唤入库（镜像）
+
+**唯一真相源**：`docs/鲁班锁-入库机技术手册-2026-11-24.md` §7.1 与 `node scripts/tenonrail-seal-machine.cjs --guide`。
+
+本文件不向 Cursor 单独立规矩；WorkBuddy / 终端 / 其它 IDE 只看手册与 AGENTS.md §③「入库召唤」。

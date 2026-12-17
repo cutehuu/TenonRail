@@ -1,0 +1,8 @@
+{
+  "schema": "tenonrail-package.v1",
+  "workflow": "takeover-status",
+  "version": "0.1.0",
+  "entry": "tenonrail-takeover.cjs",
+  "minimumNodeMajor": 18,
+  "sha256": "ff126fd780a4f666d10d23e7cd921696e5f9401a25ea0295d6a142e413b0cf69"
+}

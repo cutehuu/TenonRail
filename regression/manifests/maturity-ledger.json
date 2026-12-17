@@ -1,0 +1,574 @@
+{
+  "schema": 1,
+  "doc": "docs/参考/鲁班锁-架构成熟度评估与后续排期-2026-10-27.md",
+  "tables": [
+    {
+      "id": "ruler",
+      "heading": "### 及格层现状",
+      "rows": [
+        {
+          "label": "边界与依赖",
+          "linePrefix": "边界",
+          "items": [
+            {
+              "title": "显式模块机制",
+              "done": false
+            },
+            {
+              "title": "依赖声明",
+              "done": false
+            },
+            {
+              "title": "无全局直写",
+              "done": false
+            },
+            {
+              "title": "域边界",
+              "done": true
+            },
+            {
+              "title": "就绪闸",
+              "done": true
+            }
+          ]
+        },
+        {
+          "label": "状态单一主人",
+          "linePrefix": "状态",
+          "items": [
+            {
+              "title": "核心读出口",
+              "done": true
+            },
+            {
+              "title": "门面零状态",
+              "done": true
+            },
+            {
+              "title": "主状态唯一写入口",
+              "done": true
+            },
+            {
+              "title": "其余高频状态有主",
+              "done": true
+            },
+            {
+              "title": "原生单份",
+              "done": true
+            }
+          ]
+        },
+        {
+          "label": "契约版本",
+          "linePrefix": "契约",
+          "items": [
+            {
+              "title": "壳号同源",
+              "done": true
+            },
+            {
+              "title": "boot 双实现锁",
+              "done": true
+            },
+            {
+              "title": "OTA 包完整性",
+              "done": true
+            },
+            {
+              "title": "桥接协议版本",
+              "done": true
+            },
+            {
+              "title": "能力探测统一",
+              "done": true
+            }
+          ]
+        },
+        {
+          "label": "失败语义",
+          "linePrefix": "失败",
+          "items": [
+            {
+              "title": "桥接错误码",
+              "done": true
+            },
+            {
+              "title": "JS 异步统一处理",
+              "done": true
+            },
+            {
+              "title": "PHP 全局 handler",
+              "done": true
+            },
+            {
+              "title": "错误≠空态",
+              "done": true
+            },
+            {
+              "title": "崩溃上报",
+              "done": true
+            },
+            {
+              "title": "引擎结构化错误",
+              "done": true
+            }
+          ]
+        },
+        {
+          "label": "验证",
+          "linePrefix": "验证",
+          "items": [
+            {
+              "title": "静态字面锁",
+              "done": true
+            },
+            {
+              "title": "行为用例覆盖关键域",
+              "done": true
+            },
+            {
+              "title": "结果可判",
+              "done": true
+            },
+            {
+              "title": "单测起步",
+              "done": true
+            },
+            {
+              "title": "闸绿可当完工证据",
+              "done": false
+            }
+          ]
+        },
+        {
+          "label": "交付可复现",
+          "linePrefix": "交付",
+          "items": [
+            {
+              "title": "版本同源＋硬门",
+              "done": true
+            },
+            {
+              "title": "包完整性",
+              "done": true
+            },
+            {
+              "title": "单一构建产物",
+              "done": true
+            },
+            {
+              "title": "回滚演练",
+              "done": true
+            },
+            {
+              "title": "CI",
+              "done": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "excellent",
+      "heading": "### 优秀层现状（工程能力）",
+      "rows": [
+        {
+          "label": "可回滚",
+          "linePrefix": "可回滚",
+          "items": [
+            {
+              "title": "演练",
+              "done": true
+            },
+            {
+              "title": "记录归档",
+              "done": true
+            },
+            {
+              "title": "一条命令",
+              "done": true
+            },
+            {
+              "title": "每班可重跑",
+              "done": true
+            },
+            {
+              "title": "数据备份/恢复演练",
+              "done": true
+            }
+          ]
+        },
+        {
+          "label": "可观测/SLO",
+          "linePrefix": "可观测",
+          "items": [
+            {
+              "title": "崩溃上报",
+              "done": true
+            },
+            {
+              "title": "探针合同",
+              "done": true
+            },
+            {
+              "title": "SLO 阈值",
+              "done": true
+            },
+            {
+              "title": "告警值班",
+              "done": true
+            },
+            {
+              "title": "线上合成探针",
+              "done": false
+            }
+          ]
+        },
+        {
+          "label": "可复现构建",
+          "linePrefix": "可复现构建",
+          "items": [
+            {
+              "title": "版本同源",
+              "done": true
+            },
+            {
+              "title": "包完整性",
+              "done": true
+            },
+            {
+              "title": "产物哈希钉死",
+              "done": true
+            },
+            {
+              "title": "单一产物",
+              "done": true
+            },
+            {
+              "title": "无随机依赖",
+              "done": true
+            }
+          ]
+        },
+        {
+          "label": "CI 门禁",
+          "linePrefix": "CI",
+          "items": [
+            {
+              "title": "本地全量闸",
+              "done": true
+            },
+            {
+              "title": "远端 CI",
+              "done": false
+            },
+            {
+              "title": "分支保护",
+              "done": false
+            },
+            {
+              "title": "自动回滚联动",
+              "done": false
+            }
+          ]
+        },
+        {
+          "label": "安全基线",
+          "linePrefix": "安全",
+          "items": [
+            {
+              "title": "权限矩阵部分",
+              "done": true
+            },
+            {
+              "title": "XSS/CSRF 扫描",
+              "done": true
+            },
+            {
+              "title": "依赖扫描",
+              "done": true
+            },
+            {
+              "title": "轮换记录",
+              "done": false
+            }
+          ]
+        },
+        {
+          "label": "性能预算",
+          "linePrefix": "性能",
+          "items": [
+            {
+              "title": "读数",
+              "done": true
+            },
+            {
+              "title": "预算阈值",
+              "done": true
+            },
+            {
+              "title": "回归拦截",
+              "done": true
+            },
+            {
+              "title": "运行期稳定预算",
+              "done": false
+            }
+          ]
+        },
+        {
+          "label": "契约拒绝覆盖旧壳",
+          "linePrefix": "契约旧壳",
+          "items": [
+            {
+              "title": "旧壳拒绝",
+              "done": false
+            },
+            {
+              "title": "热更与安装包解耦",
+              "done": false
+            },
+            {
+              "title": "升级/降级/中断矩阵",
+              "done": false
+            }
+          ]
+        },
+        {
+          "label": "服务端路由收口",
+          "linePrefix": "服务端路由",
+          "items": [
+            {
+              "title": "统一 bootstrap",
+              "done": false
+            },
+            {
+              "title": "方言统一",
+              "done": false
+            },
+            {
+              "title": "catch 200 未裁=0",
+              "done": true
+            }
+          ]
+        },
+        {
+          "label": "债可治理",
+          "linePrefix": "债可治理",
+          "items": [
+            {
+              "title": "唯一入口（总账，机器可刷）",
+              "done": true
+            },
+            {
+              "title": "owner＋due＋到期即红",
+              "done": true
+            },
+            {
+              "title": "例外分型三表",
+              "done": true
+            },
+            {
+              "title": "占比棘轮只降不升",
+              "done": true
+            }
+          ]
+        },
+        {
+          "label": "流程工具化",
+          "linePrefix": "流程",
+          "items": [
+            {
+              "title": "三表自动",
+              "done": true
+            },
+            {
+              "title": "交接自动",
+              "done": true
+            },
+            {
+              "title": "临时件上限",
+              "done": true
+            },
+            {
+              "title": "每刀成本",
+              "done": true
+            }
+          ]
+        },
+        {
+          "label": "单测起步",
+          "linePrefix": "单测起步",
+          "items": [
+            {
+              "title": "有单测文件",
+              "done": true
+            },
+            {
+              "title": "213 条可跑",
+              "done": true
+            },
+            {
+              "title": "覆盖率≥60%",
+              "done": true
+            },
+            {
+              "title": "自动入闸",
+              "done": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "perfect",
+      "heading": "### 完美层现状（成熟架构七件）",
+      "rows": [
+        {
+          "label": "模块化深度",
+          "linePrefix": "模块化深度",
+          "items": [
+            {
+              "title": "引用为 0",
+              "done": true
+            },
+            {
+              "title": "域内 import 无环",
+              "done": true
+            }
+          ]
+        },
+        {
+          "label": "双链合并",
+          "linePrefix": "双链",
+          "items": [
+            {
+              "title": "状态机同源",
+              "done": false
+            },
+            {
+              "title": "回落删一份",
+              "done": true
+            }
+          ]
+        },
+        {
+          "label": "依赖图深度",
+          "linePrefix": "依赖图深度",
+          "items": [
+            {
+              "title": "大 SCC 拆解",
+              "done": false
+            },
+            {
+              "title": "破线即红",
+              "done": true
+            }
+          ]
+        },
+        {
+          "label": "测试深度",
+          "linePrefix": "测试深度",
+          "items": [
+            {
+              "title": "纯函数覆盖≥60%",
+              "done": true
+            },
+            {
+              "title": "关键链路集成",
+              "done": true
+            },
+            {
+              "title": "E2E 只留金路径",
+              "done": false
+            },
+            {
+              "title": "UI 首屏/视觉回归",
+              "done": true
+            },
+            {
+              "title": "UI 状态/资产/双端",
+              "done": false
+            },
+            {
+              "title": "网络条件 E2E",
+              "done": false
+            },
+            {
+              "title": "真机/设备矩阵",
+              "done": false
+            },
+            {
+              "title": "金字塔不倒",
+              "done": true
+            }
+          ]
+        },
+        {
+          "label": "跨仓契约",
+          "linePrefix": "跨仓",
+          "items": [
+            {
+              "title": "契约文件",
+              "done": true
+            },
+            {
+              "title": "版本号",
+              "done": true
+            },
+            {
+              "title": "双向回归",
+              "done": true
+            }
+          ]
+        },
+        {
+          "label": "构建深度",
+          "linePrefix": "构建深度",
+          "items": [
+            {
+              "title": "无随机依赖",
+              "done": true
+            },
+            {
+              "title": "双产物同源",
+              "done": true
+            }
+          ]
+        },
+        {
+          "label": "可观测深度",
+          "linePrefix": "可观测深度",
+          "items": [
+            {
+              "title": "SLO 告警阈值",
+              "done": true
+            },
+            {
+              "title": "值班口径",
+              "done": true
+            }
+          ]
+        },
+        {
+          "label": "安全深度",
+          "linePrefix": "安全深度",
+          "items": [
+            {
+              "title": "XSS/CSRF 扫描",
+              "done": true
+            },
+            {
+              "title": "依赖扫描",
+              "done": true
+            },
+            {
+              "title": "轮换记录",
+              "done": false
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

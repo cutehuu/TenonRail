@@ -1,0 +1,40 @@
+{
+  "domain": "discover-square",
+  "plan": "docs/鲁班锁-发现广场实施方案.md",
+  "empty": {
+    "rank.works": "还没有热门作品",
+    "rank.authors": "还没有热门作者",
+    "rank.likes": "还没有点赞榜",
+    "rank.favs": "还没有收藏榜",
+    "square.feed": "还没有会员投稿",
+    "square.audio": "还没有这首投稿",
+    "square.apply.none": "缺少录音",
+    "square.apply.dup": "已经在广场",
+    "square.apply.pending": "审核中",
+    "square.review.reject": "未通过",
+    "square.applies.empty": "没有分享申请",
+    "promoter.applies.empty": "没有待批准的申请",
+    "follow.following.empty": "还没有关注的人",
+    "follow.followers.empty": "还没有粉丝",
+    "study.extras.empty": "这篇没有相关资料",
+    "share.no-work": "暂无作品",
+    "follow-read.foreign": "不能看别人的录音"
+  },
+  "probes": [
+    "discover.open",
+    "discover.rank",
+    "discover.author.open",
+    "discover.list.close",
+    "discover.feed",
+    "follow.toggle",
+    "share.square",
+    "square.apply",
+    "square.review",
+    "apply.page",
+    "square.feed",
+    "square.play",
+    "square.more",
+    "study.extras",
+    "study.gate"
+  ]
+}

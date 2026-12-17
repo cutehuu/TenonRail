@@ -1,0 +1,91 @@
+{
+  "domain": "personal-home-peel",
+  "schema": "tenonrail-contract-v1",
+  "empty": {
+    "miss": "请更新 App",
+    "see": "字段空时你看见",
+    "round": "个人主页并一轮"
+  },
+  "inbound": [
+    {
+      "symbol": "TENONRAIL_SERVER_BOOT",
+      "writer": "content/js/native/native-accounts.js",
+      "reader": "content/js/tenonrailPersonalHero.js"
+    },
+    {
+      "symbol": "TENONRAIL_SERVER_BOOT",
+      "writer": "content/js/native/native-bootstrap.js",
+      "reader": "content/js/tenonrailPersonalHero.js"
+    },
+    {
+      "symbol": "SdyOverlayStack",
+      "writer": "content/js/overlayStack.js",
+      "reader": "content/js/tenonrailPersonalBehavior.js"
+    },
+    {
+      "symbol": "TargetUserInfo",
+      "writer": "content/js/personal-home/personal-home-init.js",
+      "reader": "content/js/tenonrailPersonalHero.js"
+    },
+    {
+      "symbol": "PersonalHomeModule",
+      "writer": "content/js/personalHomeModule.js",
+      "reader": "content/js/tenonrailPersonalMoments.js"
+    },
+    {
+      "symbol": "TENONRAIL_SERVER_BOOT",
+      "writer": "content/js/tenonrailListingFreePaint.js",
+      "reader": "content/js/tenonrailPersonalHero.js"
+    },
+    {
+      "symbol": "SdySocialAvatar",
+      "writer": "content/js/tenonrailSocialCore.js",
+      "reader": "content/js/tenonrailPersonalHero.js"
+    },
+    {
+      "symbol": "SdySocialMediaUrl",
+      "writer": "content/js/tenonrailSocialCore.js",
+      "reader": "content/js/tenonrailPersonalMoments.js"
+    },
+    {
+      "symbol": "SdySocialDoor",
+      "writer": "content/js/tenonrailSocialDoor.js",
+      "reader": "content/js/tenonrailPersonalHero.js"
+    },
+    {
+      "symbol": "ViewerInfo",
+      "writer": "content/js/tenonrailSocialUser.js",
+      "reader": "content/js/tenonrailPersonalBehavior.js"
+    },
+    {
+      "symbol": "ViewerInfo",
+      "writer": "content/js/tenonrailSocialUser.js",
+      "reader": "content/js/tenonrailPersonalFollow.js"
+    },
+    {
+      "symbol": "UserInfo",
+      "writer": "content/js/tenonrailSocialUser.js",
+      "reader": "content/js/tenonrailPersonalHero.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/js/tenonrailPersonalBehavior.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/js/tenonrailPersonalFollow.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/js/tenonrailPersonalHero.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/js/tenonrailPersonalMoments.js"
+    }
+  ]
+}

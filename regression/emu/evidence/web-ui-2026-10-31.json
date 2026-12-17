@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "at": "2026-10-31T13:59:40.569Z",
+  "url": "https://example.com/your-project/",
+  "status": 302,
+  "finalUrl": "https://example.com/your-project/content/index.php",
+  "finalStatus": 200,
+  "bytes": 275946,
+  "anchors": {
+    "emptyState": 8,
+    "messageList": 4,
+    "loadFail": 0,
+    "loadingMsg": 0
+  },
+  "catalog": {
+    "status": 200,
+    "count": 14,
+    "bytes": 17048
+  }
+}

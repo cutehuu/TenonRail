@@ -1,0 +1,37 @@
+{
+  "publicKey": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEABeER6oZyBKiLclwzgvbvMQp883XucBnKdtMWlEshK20=\n-----END PUBLIC KEY-----\n",
+  "signature": "qP2HBKentqQ5GKQDysqlohb2x6Yrwdg5TxssE3zHbgX85DQrNhJPCkGWvLEoa1xBgW9t5efKn0sWl6KG8au7AA==",
+  "manifest": {
+    "schema": "tenonrail-skill.v1",
+    "version": "0.1.5",
+    "minimumNodeMajor": 18,
+    "protocol": "tenonrail-console.skill-request.v1",
+    "files": {
+      "SKILL.md": "2aaa43d4145c63fb355700890ed74d7152bcb443588abceba6ca27325daeb9e7",
+      "docs/DETAIL.md": "2d1a6297128837ddb105457742eaca132fb2fdb829edbb3f2a25eb9683666473",
+      "docs/HOOKING.md": "26ee1a4baa9b698f871aba30065d9cf851a1bb03b1978be20c0b57b9f8584244",
+      "docs/INSTALL.md": "3409c99bdc2c6b7dcecf91c6ec00294e2a4f21866a085775b1296d92e0d3827f",
+      "icon.svg": "9d130e4e2705d4e781ae67bc865da92b67808cac0b1f48dcb527e34538494272",
+      "locale/en.json": "f00541d73b50a62d24dfce179c2bc262537d0df21cb86ca7a636259f9967061c",
+      "locale/zh.json": "e983ae2185b5b2d9546c8333461097640e12e14cdd2e2c4d6731116c081a4eb8",
+      "machines/regression/manifests/arch-parts.json": "6f5e9e22fb23655eb60149312453575bafc140749dba403fc38ad5b8bcfc2ee5",
+      "machines/regression/manifests/console-intents.json": "129a128557c641ea193c79f91b3cea4476fa25ccc13694979d91ba41eee924a1",
+      "machines/regression/manifests/tenonrail-tools.json": "6c09f73979f67f3ff2744ffa82926f1cfbd3ec1f629b07ecd37934a11f10abc3",
+      "machines/scripts/lib/tenonrail-writer.cjs": "08168b2e283efc080ed16db2463709e5ce90395aace0cd473b6c39f2611d9e8d",
+      "machines/scripts/tenonrail-lock-boot.cjs": "d76e18261f07be9689f4d71ccbfb1cf9e1d8cfd99d989201969eef74ff4e58df",
+      "machines/scripts/tenonrail-project-edit.cjs": "bfae28469cc5271894ee8218879c993eb72c56ddaffa858e420c9a3d15be9e43",
+      "machines/scripts/tenonrail-takeover.cjs": "7becba8779d8a480a89df6f906d4e541952c3aab6ada9b596d318eb6420916bd",
+      "machines/scripts/tenonrail-package.cjs": "25b4700da24bc67173cdb7ee19c3c09ac7af369c8a615561d32202d368b3db02",
+      "machines/scripts/tenonrail-publish.cjs": "5322461805609d0a98333b63e53e1fe6cd4c6cce70fbc0a080adeaf07acfe13a",
+      "machines/scripts/tenonrail-text.cjs": "bd0696f4eb6163cf676d4ede1d4e76e96520b1654a14c2e03853d59a87b15a28",
+      "machines/scripts/tenonrail-wiring.cjs": "aee12b48ecb2329394c9753bcf0a53c4a6bcdfb8507b1da42a54abd034263212",
+      "package.json": "8e0d071e0092fbc5dcd59d9f1c33212ea3746857e47e643a4b11feaeeb8d2275",
+      "references/INTENTS.md": "51a59a83c7df157a5a21aab34c28ee98ab0d98933959f65f02a41804a9a66cdb",
+      "references/MACHINES.md": "a262cedd60040dd88cfd0d6c7e3fe3d3709f78f3df341ebdd41b34c8cd0fb51d",
+      "references/TROUBLESHOOTING.md": "9feadc8a18fd050622701938f14b4d3c5bc54e1a003d0f14f55a5428c16a4614",
+      "scripts/smoke-test.cjs": "da44d8fabb368e1fd110b2b6591de58a316846155ca2a59c94f7823378da3677",
+      "scripts/tenonrail.cjs": "65a03fd9bdd58edcd7bfdea5e8547da5dfc34dad3aa2e3dca33cfdbf40fc6cae",
+      "scripts/upgrade.cjs": "a8508b3d50bc715749ffa33d7e54631754af0dc403bfe399fc889219e8c6b48b"
+    }
+  }
+}

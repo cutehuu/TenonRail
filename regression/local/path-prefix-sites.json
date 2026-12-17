@@ -1,0 +1,48 @@
+{
+  "note": "路径前缀判据的孪生点名表（规范 §4.2-634）。同一套「哪些目录算产品 / 哪些算闸」的边界判据散在 20 个文件 46 处；改任何一处都必须当场把其余各处一起过一遍，所以此处按「文件 → 出现次数」存基线，次数变了必须同一笔更新本表并写明理由。宽前缀（含 scripts|regression）的站点单列，防止放宽被静默改窄。",
+  "updated": "2026-12-04",
+  "narrowSites": {
+    "scripts/tenonrail-plan-gate.cjs": 10,
+    "scripts/lib/tenonrail-plan-write-shell.cjs": 7,
+    "scripts/lib/tenonrail-plan-live.cjs": 6,
+    "scripts/lib/tenonrail-plan-cut-guard.cjs": 0,
+    "scripts/lib/tenonrail-plan-chain.cjs": 2,
+    "scripts/lib/tenonrail-plan-cite-verify.cjs": 2,
+    "scripts/lib/tenonrail-plan-exact.cjs": 0,
+    "scripts/lib/tenonrail-plan-review-diff.cjs": 1,
+    "scripts/lib/tenonrail-plan-exec-log.cjs": 2,
+    "scripts/lib/tenonrail-plan-review-copy.cjs": 2,
+    "regression/local/plan-gate-semantics.cjs": 3,
+    "scripts/lib/tenonrail-plan-argue-loop.cjs": 1,
+    "scripts/lib/tenonrail-plan-fine.cjs": 1,
+    "scripts/lib/tenonrail-plan-repair-sem.cjs": 1,
+    "scripts/lib/tenonrail-plan-suite-keep.cjs": 1,
+    "scripts/lib/tenonrail-qa-path-map.cjs": 1,
+    "scripts/lib/tenonrail-quality-metrics.cjs": 1,
+    "scripts/tenonrail-debug-settle.cjs": 1,
+    "scripts/tenonrail-free-id.cjs": 1,
+    "scripts/tenonrail-suite-label-fill.cjs": 1,
+    "regression/local/qa-change-gate.cjs": 1,
+    "scripts/tenonrail-commit-audit.cjs": 1
+  },
+  "wideSites": [
+    "scripts/lib/tenonrail-plan-cite-verify.cjs",
+    "scripts/lib/tenonrail-plan-exec-log.cjs",
+    "scripts/lib/tenonrail-plan-live.cjs",
+    "scripts/lib/tenonrail-plan-review-copy.cjs"
+  ],
+  "wideWhy": {
+    "scripts/lib/tenonrail-plan-cite-verify.cjs": "§4.2-632：CITE_RE 与 PAIR_RE 两式同步纳入 scripts|regression。",
+    "scripts/lib/tenonrail-plan-exec-log.cjs": "§4.2-632：iterExecDiff 的 diff 对账同前缀。",
+    "scripts/lib/tenonrail-plan-live.cjs": "§4.2-632：活路/实现细节 点名引用经 specCiteRe 版本门放宽。",
+    "scripts/lib/tenonrail-plan-review-copy.cjs": "§4.2-626：待核收集器（过滤式与抽取式两式）纳入 scripts。"
+  },
+  "narrowIntentional": {
+    "scripts/lib/tenonrail-plan-live.cjs": "同文件里的 checkGodRoom（上帝类棘轮）仍只认产品前缀：闸文件不该套产品巨石判据，属 §现网缺口清单 明写边界。",
+    "scripts/lib/tenonrail-plan-write-shell.cjs": "2026-11-18：checkWriteHeart 认产品清单时多了一处 content|api|includes|mobile|pay，空刀心不再把没写清单当成可解析。次数 6 改 7。",
+    "scripts/lib/tenonrail-plan-exact.cjs": "2026-10-21h 落刀：产品四前缀从本件内联正则挪进 tenonrail-plan-review-diff.cjs 的 PRODUCT_PREFIX，版本门才放宽到 scripts|regression。本件不再留 content|api|includes 字面。",
+    "scripts/lib/tenonrail-plan-cut-guard.cjs": "2026-12-04：isPlanProductPath 转用产品面的共用归属，并保留施工扩展名边界。快照 diff 与稿面清单按同一判断，站点根入口和下载 HTML 同等受审。",
+    "scripts/lib/tenonrail-plan-review-diff.cjs": "2026-10-21h 新建。产品四前缀只写 PRODUCT_PREFIX 一处，≥2026-10-21h 才拼上 scripts|regression|docs。",
+    "scripts/lib/tenonrail-qa-path-map.cjs": "mustMapRel 是「哪些文件算产品质检域」，与本刀的「证据面」不同维度，归后续前缀归一刀。"
+  }
+}

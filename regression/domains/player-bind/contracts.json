@@ -1,0 +1,7 @@
+{
+  "empty": {
+    "miss": "请更新 App",
+    "noCore": "bind 直接 return",
+    "unbound": "bind 未绑定时不听点击"
+  }
+}

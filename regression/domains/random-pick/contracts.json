@@ -1,0 +1,117 @@
+{
+  "domain": "random-pick",
+  "schema": "tenonrail-contract-v1",
+  "empty": {
+    "rank.genre": "还没有热门体裁",
+    "rank.type": "还没有热门类型",
+    "rank.guji": "还没有热门古籍",
+    "pool": "还没有可播的随机作品"
+  },
+  "inbound": [
+    {
+      "symbol": "TENONRAIL_CONTENT_CONFIG",
+      "writer": "content/js/config.js",
+      "reader": "content/js/tenonrailRandomPick.js"
+    },
+    {
+      "symbol": "TENONRAIL_CONTENT_CONFIG",
+      "writer": "content/js/config.js",
+      "reader": "content/js/tenonrailRandomPickCloud.js"
+    },
+    {
+      "symbol": "SdyContentApp",
+      "writer": "content/js/content-app.js",
+      "reader": "content/js/tenonrailRandomPickApply.js"
+    },
+    {
+      "symbol": "SdyHomeShell",
+      "writer": "content/js/homeShell.js",
+      "reader": "content/js/discoverRankFillTag.js"
+    },
+    {
+      "symbol": "TENONRAIL_APP_CONFIG",
+      "writer": "content/js/native/native-ota.js",
+      "reader": "content/js/tenonrailRandomPick.js"
+    },
+    {
+      "symbol": "TENONRAIL_APP_CONFIG",
+      "writer": "content/js/native/native-ota.js",
+      "reader": "content/js/tenonrailRandomPickCloud.js"
+    },
+    {
+      "symbol": "SdyOverlayStack",
+      "writer": "content/js/overlayStack.js",
+      "reader": "content/js/tenonrailRandomPick.js"
+    },
+    {
+      "symbol": "resolveChazuoAsset",
+      "writer": "content/js/tenonrailChazuoAssetBase.js",
+      "reader": "content/js/tenonrailDiscoverRankGujiCover.js"
+    },
+    {
+      "symbol": "SdyHomeWarm",
+      "writer": "content/js/tenonrailHomeWarm.js",
+      "reader": "content/js/tenonrailRandomPick.js"
+    },
+    {
+      "symbol": "SdyMiniTabScroll",
+      "writer": "content/js/tenonrailMiniTabScroll.js",
+      "reader": "content/js/tenonrailRandomPick.js"
+    },
+    {
+      "symbol": "SdyRandomPoolFetch",
+      "writer": "content/js/tenonrailRandomPoolFetch.js",
+      "reader": "content/js/tenonrailRandomPick.js"
+    },
+    {
+      "symbol": "SdyStateWrite",
+      "writer": "content/js/tenonrailStateWrite.js",
+      "reader": "content/js/tenonrailRandomPick.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/js/discoverRankFillTag.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/js/tenonrailCatalogIntro.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/js/tenonrailDiscoverRankGujiCover.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/js/tenonrailRandomPick.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/js/tenonrailRandomPickApply.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/js/tenonrailRandomPickNative.js"
+    },
+    {
+      "symbol": "TenonRailNativeApp",
+      "writer": "content/js/tenonrailNativeApp.js",
+      "reader": "content/js/tenonrailRandomPick.js"
+    },
+    {
+      "symbol": "TenonRailNativeApp",
+      "writer": "content/js/tenonrailNativeApp.js",
+      "reader": "content/js/tenonrailRandomPickCloud.js"
+    },
+    {
+      "symbol": "TenonRailNativeApp",
+      "writer": "content/js/tenonrailNativeApp.js",
+      "reader": "content/js/tenonrailRandomPickNative.js"
+    }
+  ]
+}

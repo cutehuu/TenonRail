@@ -1,0 +1,769 @@
+{
+  "version": 1,
+  "note": "中控台意图表（7 个能力族）：say 是同义词族，命中即路由到能力族；族内具体命令由机器自选。guard 把已踩过的坑写死（升号→store、长活→后台）。用户原话另存派发账，不在这里翻译。 2026-11-29加口语同义词层(用户不必猜关键词)",
+  "intents": [
+    {
+      "id": "release",
+      "title": "发版",
+      "say": [
+        "发版",
+        "升号发版",
+        "上线",
+        "走store",
+        "交付商店包",
+        "商店包发版",
+        "热更",
+        "打壳发版",
+        "发布",
+        "ota",
+        "发个版",
+        "打个包",
+        "发布出去"
+      ],
+      "machine": "deploy-orchestrator",
+      "family": "release",
+      "long": true,
+      "slots": {
+        "preset": "商店包必须升号打壳；日常按文件自判打壳、热更或纯站点；无增量不外发",
+        "why": "升号理由"
+      },
+      "guard": "商店包升号，日常由发版机按文件选轨；本轮收齐红后交进化机修复；发版中禁并行改产品件；病毒钟绿 2026-12-07 旗标定性（§6.3，逐台核对该机是否真有此旗标）：internalFlags＝--exec 隐含的写面与只读控制；manualFlags＝维护/运维路径，手册直跑不经正门；未列者保留在 tenonrail-slot-cover 的残余缺口里。",
+      "forbid": "禁止发版中改产品/回归/发版脚本",
+      "reply": "已后台起发版，runId=…；跑完通知",
+      "internalFlags": [],
+      "manualFlags": [
+        "--steps",
+        "--status",
+        "--alive",
+        "--sandbox-check",
+        "--daemon-check",
+        "--allow-head-change"
+      ]
+    },
+    {
+      "id": "draft",
+      "title": "写稿",
+      "say": [
+        "写稿",
+        "起稿",
+        "改稿",
+        "查根因写稿",
+        "写新稿",
+        "修旧稿",
+        "分析需求",
+        "写个稿",
+        "起个稿",
+        "分析一下需求"
+      ],
+      "machine": "tenonrail-draft-machine",
+      "family": "draft",
+      "long": false,
+      "slots": {
+        "ask": "需求原文",
+        "plan": "稿路径",
+        "claims": "拍板清单路径（交付闸要的落刀正文与三节从这里抄进稿）",
+        "fill": "补槽开关（--fill：把 claims 抄进稿，不改已有正文）",
+        "blueprint": "骨架派生（--blueprint <稿>：把落刀正文拆成可施工的步骤）",
+        "deliver": "交付闸（--deliver：六项齐才可交）",
+        "check": "只读校验（--check）",
+        "anchors": "锚点核验（--anchors）",
+        "surface": "命令面核验（--surface）",
+        "renew": "重钉行号（--renew <稿> --write）",
+        "write": "重钉落盘（与 --renew 同用）",
+        "probe": "状态取证（--probe <稿>）",
+        "genre": "体裁（--genre）",
+        "implementation-review": "--implementation-review=light|normal|challenge|off 调整复核强度，不跳过必要验证"
+      },
+      "guard": "只收需求（症状/根因 path:line/修法/产品路径）；补槽必须带 --claims 并走 --fill；写稿机没有 --draft（成稿盖章走 tenonrail-plan-gate --draft）；改稿走 --fill／--renew，差格先 --blueprint。2026-12-07 修：原文引用 draft-intent.detect()，实测该模块与函数均不存在，已改为上述真实约束。 2026-12-07 定性：--once/--run/--resume/--seed/--seed-missing 属维护与续跑路径，--draft 已废弃（成稿盖章走 tenonrail-plan-gate --draft），均声明在 manualFlags。 2026-12-07 旗标定性（§6.3，逐台核对该机是否真有此旗标）：internalFlags＝--exec 隐含的写面与只读控制；manualFlags＝维护/运维路径，手册直跑不经正门；未列者保留在 tenonrail-slot-cover 的残余缺口里。 [--file 判定] 只是 --brief --file=<产品文件> 的参数，不是独立入口（源码 L376/L384）。",
+      "forbid": "禁止手改稿面（走 --fill/--renew）",
+      "reply": "稿已产出：<路径>；判据同笔补丁 N 条",
+      "manualFlags": [
+        "--once",
+        "--run",
+        "--resume",
+        "--seed",
+        "--seed-missing",
+        "--draft",
+        "--analyze",
+        "--triage",
+        "--brief",
+        "--slots",
+        "--resign",
+        "--go",
+        "--suite",
+        "--term",
+        "--cell",
+        "--line",
+        "--title",
+        "--target",
+        "--lane",
+        "--topic",
+        "--next",
+        "--strict",
+        "--order",
+        "--order-hint",
+        "--dedup",
+        "--ver",
+        "--force",
+        "--zone",
+        "--close",
+        "--cells",
+        "--prefix",
+        "--roadmap",
+        "--from",
+        "--lenient",
+        "--replace-all",
+        "--fill-literal"
+      ],
+      "internalFlags": [
+        "--write",
+        "--file"
+      ]
+    },
+    {
+      "id": "cut",
+      "title": "落刀改件",
+      "say": [
+        "落刀",
+        "改产品",
+        "施工",
+        "落代码",
+        "实现这个",
+        "落个刀",
+        "把这个实现",
+        "改一下代码"
+      ],
+      "machine": "tenonrail-kickoff-cut",
+      "family": "cut",
+      "long": false,
+      "slots": {
+        "file": "目标件",
+        "change": "改法"
+      },
+      "guard": "落刀后自动接判据刷（reads 命中当场刷）；产品件走写稿机→落刀机 2026-12-07 定性：--resume/--follow/--run/--skip-ready/--supervisor 属续跑与监督路径，按手册直跑 tenonrail-kickoff-cut.cjs，不经正门（已在 manualFlags 声明，供对账区分\"漏\"与\"有意不开放\"）。 2026-12-07 旗标定性（§6.3，逐台核对该机是否真有此旗标）：internalFlags＝--exec 隐含的写面与只读控制；manualFlags＝维护/运维路径，手册直跑不经正门；未列者保留在 tenonrail-slot-cover 的残余缺口里。",
+      "forbid": "禁止编辑器直改产品件",
+      "reply": "已落刀 <件>；判据刷 X/Y 把绿",
+      "manualFlags": [
+        "--resume",
+        "--follow",
+        "--run",
+        "--skip-ready",
+        "--supervisor"
+      ],
+      "internalFlags": []
+    },
+    {
+      "id": "verify",
+      "title": "体检",
+      "say": [
+        "体检",
+        "查红",
+        "验红",
+        "全量检查",
+        "跑套件",
+        "检查状态",
+        "clean",
+        "跑一下检查",
+        "检查一下",
+        "查查有没有红",
+        "跑全量"
+      ],
+      "machine": "tenonrail-ci-clean-smoke",
+      "family": "verify",
+      "long": true,
+      "slots": {
+        "rail": "ship|all",
+        "scope": "改件收窄"
+      },
+      "guard": "长活走后台；验红用退出码口径（tenonrail-red-verify），不靠行首 grep 2026-12-07 旗标定性（§6.3，逐台核对该机是否真有此旗标）：internalFlags＝--exec 隐含的写面与只读控制；manualFlags＝维护/运维路径，手册直跑不经正门；未列者保留在 tenonrail-slot-cover 的残余缺口里。 [--plan 判定] 源码 args.includes(--plan) || args.includes(--dry-run)，是 --dry-run 的别名（只读计划面）。",
+      "forbid": "禁止行首 grep 数 FAIL",
+      "reply": "体检已后台起，runId=…；红因用验红器定性",
+      "internalFlags": [
+        "--allow-concurrent",
+        "--lines",
+        "--views-only",
+        "--write",
+        "--plan"
+      ],
+      "manualFlags": [
+        "--full"
+      ]
+    },
+    {
+      "id": "redfix",
+      "title": "修红",
+      "say": [
+        "修红",
+        "修这个红",
+        "红怎么消",
+        "消红",
+        "修bug",
+        "补能力",
+        "为什么红",
+        "怎么修红",
+        "红怎么修"
+      ],
+      "machine": "tenonrail-red-dispatch",
+      "family": "redfix",
+      "long": false,
+      "slots": {
+        "red": "红因/套件名"
+      },
+      "guard": "红不是停点：判据病→判据刷，实现错→修稿重落，稿错→撤稿重写，能力缺→进化机补 2026-12-07 旗标定性（§6.3，逐台核对该机是否真有此旗标）：internalFlags＝--exec 隐含的写面与只读控制；manualFlags＝维护/运维路径，手册直跑不经正门；未列者保留在 tenonrail-slot-cover 的残余缺口里。",
+      "forbid": "禁止同红指纹连续重试超 N 次（loop-guard）",
+      "reply": "已分流到 <路径>；复验绿/需拍板",
+      "internalFlags": [],
+      "manualFlags": [
+        "--sync-quality-baseline",
+        "--seal-runtime-baseline",
+        "--settle-verified"
+      ]
+    },
+    {
+      "id": "status",
+      "title": "查状态",
+      "say": [
+        "什么状态",
+        "现在怎样",
+        "查进度",
+        "发版到哪了",
+        "全貌",
+        "alive",
+        "看看现在啥情况",
+        "现在啥情况",
+        "查查进度",
+        "到哪一步了"
+      ],
+      "machine": "tenonrail-agent-boot",
+      "family": "status",
+      "long": false,
+      "slots": {
+        "scope": "发版|机器|账|全部"
+      },
+      "guard": "状态现读权威（deploy --status / books.query / memory.boot），不缓存 2026-12-07 旗标定性（§6.3，逐台核对该机是否真有此旗标）：internalFlags＝--exec 隐含的写面与只读控制；manualFlags＝维护/运维路径，手册直跑不经正门；未列者保留在 tenonrail-slot-cover 的残余缺口里。",
+      "forbid": "禁止拼凑二手状态",
+      "reply": "状态：<一句话>（证据指针）",
+      "internalFlags": [],
+      "manualFlags": [
+        "--brief"
+      ]
+    },
+    {
+      "id": "part",
+      "title": "造零件",
+      "say": [
+        "造零件",
+        "新建机器",
+        "加个工具",
+        "登记零件",
+        "造个机制",
+        "造个新工具",
+        "新建个零件",
+        "加个能力"
+      ],
+      "machine": "tenonrail-part-catalog",
+      "family": "part",
+      "long": false,
+      "slots": {
+        "what": "能力描述"
+      },
+      "guard": "造件即真名（禁占位 name）；同笔登记 arch-parts + tenonrail-tools + 手册 2026-12-07 旗标定性（§6.3，逐台核对该机是否真有此旗标）：internalFlags＝--exec 隐含的写面与只读控制；manualFlags＝维护/运维路径，手册直跑不经正门；未列者保留在 tenonrail-slot-cover 的残余缺口里。",
+      "forbid": "禁止手工写册绕过自动登记（占位 name 会触发 part-duplicate）",
+      "reply": "零件已登记：<id>；三道账齐",
+      "internalFlags": [
+        "--emit",
+        "--pathfinder",
+        "--scan",
+        "--write"
+      ],
+      "manualFlags": []
+    },
+    {
+      "id": "machine",
+      "title": "改机器件",
+      "say": [
+        "改机器件",
+        "机器件",
+        "写机器件",
+        "改脚本",
+        "改判据",
+        "改零件",
+        "机器件修改",
+        "直写者",
+        "改机器"
+      ],
+      "machine": "lib/tenonrail-machine-edit",
+      "family": "machine",
+      "long": false,
+      "slots": {
+        "path": "机器件路径",
+        "rule-report": "--rule-report=<批准报告摘要> 按原单精简专用思考提示",
+        "content": "新内容(内联,可省--file)",
+        "file": "新内容文件(兼容)",
+        "why": "修改理由",
+        "implementation-review": "--implementation-review=light|normal|challenge|off 调整复核强度，不跳过必要验证"
+      },
+      "guard": "机器件只能由直写者写(tenonrail-machine-edit),中控台派发预加载guard;支持--content/stdin/file三种输入,自带出身账+自证+提交 2026-12-07 旗标定性（§6.3，逐台核对该机是否真有此旗标）：internalFlags＝--exec 隐含的写面与只读控制；manualFlags＝维护/运维路径，手册直跑不经正门；未列者保留在 tenonrail-slot-cover 的残余缺口里。",
+      "forbid": "禁止agent手改机器件(EPERM),禁止--no-verify绕过",
+      "reply": "机器件已改:<路径>;出身账与自证同笔",
+      "internalFlags": [
+        "--quiet-guide",
+        "--delete",
+        "--manifest",
+        "--recover",
+        "--register-suite"
+      ],
+      "manualFlags": []
+    },
+    {
+      "id": "submit",
+      "title": "提交",
+      "say": [
+        "提交",
+        "提交暂存",
+        "落提交",
+        "入库暂存",
+        "commit暂存"
+      ],
+      "machine": "tenonrail-commit",
+      "family": "machine",
+      "long": false,
+      "slots": {
+        "file": "点名提交件",
+        "message": "提交标题"
+      },
+      "guard": "经中控派发注入令牌，pre-commit派生笔检查可核对；点名件提交，不接全提交 2026-12-07 旗标定性（§6.3，逐台核对该机是否真有此旗标）：internalFlags＝--exec 隐含的写面与只读控制；manualFlags＝维护/运维路径，手册直跑不经正门；未列者保留在 tenonrail-slot-cover 的残余缺口里。",
+      "forbid": "禁止空提交、禁止--no-verify绕过",
+      "reply": "已提交:<件>",
+      "internalFlags": [
+        "--apply",
+        "--allow-doc",
+        "--delete",
+        "--reuse-staged",
+        "--wait-producer",
+        "--self-check-extra"
+      ],
+      "manualFlags": []
+    },
+    {
+      "id": "clean",
+      "title": "清脏件",
+      "say": [
+        "清脏件",
+        "清脏",
+        "清理脏件",
+        "清一下脏件"
+      ],
+      "machine": "tenonrail-clean-desk",
+      "family": "clean",
+      "long": false,
+      "slots": {
+        "check": "只读预演清台。用 --check --json 查看每件归属，发版清台另带 --no-draft 保护稿件和旁件"
+      },
+      "guard": "只做清脏件；越界停 2026-12-07 旗标定性（§6.3，逐台核对该机是否真有此旗标）：internalFlags＝--exec 隐含的写面与只读控制；manualFlags＝维护/运维路径，手册直跑不经正门；未列者保留在 tenonrail-slot-cover 的残余缺口里。",
+      "forbid": "禁止绕开登记面",
+      "reply": "清脏件：<一句话>",
+      "internalFlags": [
+        "--apply",
+        "--if-dirty",
+        "--no-seal",
+        "--safe"
+      ],
+      "manualFlags": [
+        "--no-draft",
+        "--no-sweep"
+      ]
+    },
+    {
+      "id": "guardian",
+      "title": "发版诊断",
+      "say": [
+        "卫士诊断",
+        "跑卫士",
+        "卫士体检",
+        "诊断上一轮",
+        "能不能发版",
+        "发版前体检"
+      ],
+      "machine": "tenonrail-release-guardian",
+      "family": "release",
+      "long": false,
+      "slots": {},
+      "guard": "七灯只读诊断含上一轮夭折归因；红灯给修法、三类边界标需人；不改状态账不下发版 2026-12-07 旗标定性（§6.3，逐台核对该机是否真有此旗标）：internalFlags＝--exec 隐含的写面与只读控制；manualFlags＝维护/运维路径，手册直跑不经正门；未列者保留在 tenonrail-slot-cover 的残余缺口里。",
+      "forbid": "禁止诊断器自行改产品机器件或下发版；机器bug只报进化机；线上不可逆交主人",
+      "reply": "发版卫士：七灯N红M绿；逐灯结论；修法命令",
+      "internalFlags": [],
+      "manualFlags": []
+    },
+    {
+      "id": "chain",
+      "title": "走链",
+      "say": [
+        "走链",
+        "继续链",
+        "走下一步",
+        "自动走链"
+      ],
+      "machine": "tenonrail-chain-run",
+      "family": "machine",
+      "long": false,
+      "slots": {
+        "verify-intent": "只读复验原话与已交付结果，必须同时点名 task，不推进链位",
+        "task": "复验或回读的原任务号"
+      },
+      "guard": "链位落盘、整链上限（TENONRAIL_CHAIN_MAX_ROUNDS，默认 2）、每跳经中控台签令牌；只加新命令，不改原 写稿/落刀/发版/修红 语义 2026-12-07 旗标定性（§6.3，逐台核对该机是否真有此旗标）：internalFlags＝--exec 隐含的写面与只读控制；manualFlags＝维护/运维路径，手册直跑不经正门；未列者保留在 tenonrail-slot-cover 的残余缺口里。",
+      "forbid": "禁止绕开链位硬跳；禁止在链里跳过各机器自己的闸",
+      "reply": "链已推进：<下一跳>",
+      "internalFlags": [
+        "--only-cut"
+      ],
+      "manualFlags": [
+        "--reset",
+        "--status",
+        "--run",
+        "--finish"
+      ]
+    },
+    {
+      "id": "suite",
+      "title": "修套件",
+      "say": [
+        "造套件",
+        "修套件",
+        "补套件账",
+        "套件修形"
+      ],
+      "machine": "tenonrail-suite-machine",
+      "family": "machine",
+      "long": false,
+      "slots": {},
+      "guard": "三道账同源（ci-subset / suite-labels / run.cjs）；always 与 incloud、localOnly 口径双向一致 2026-12-07 旗标定性（§6.3，逐台核对该机是否真有此旗标）：internalFlags＝--exec 隐含的写面与只读控制；manualFlags＝维护/运维路径，手册直跑不经正门；未列者保留在 tenonrail-slot-cover 的残余缺口里。 [--check 判定] 六项验形，手册「收尾：node tenonrail-suite-machine.cjs --check <name>」手工跑。",
+      "forbid": "禁止只改一处账；禁止让 labels 与 subset 口径相反；禁止绕过套件机直接改 suite-labels",
+      "reply": "套件形状已校正：<name>",
+      "internalFlags": [],
+      "manualFlags": [
+        "--dispatch",
+        "--base",
+        "--rail",
+        "--changed",
+        "--full",
+        "--inventory",
+        "--scope",
+        "--impact",
+        "--seed",
+        "--repair",
+        "--prune-labels",
+        "--set-local-only",
+        "--backfill-books",
+        "--why",
+        "--reason",
+        "--check-plan",
+        "--next",
+        "--check"
+      ]
+    },
+    {
+      "id": "pressure",
+      "title": "压测",
+      "say": [
+        "压测",
+        "技能压测",
+        "压力测试"
+      ],
+      "machine": "tenonrail-red-lab",
+      "family": "machine",
+      "long": false,
+      "slots": {
+        "pressure-plan": "--pressure-plan 查看固定协议和 90 笔计划",
+        "pressure-short": "--pressure-short=<原压测进化任务号> 仅执行六个独立短复验，不调用模型",
+        "pressure-page": "--pressure-page 单独复验桌面翻页、构建和对照",
+        "pressure-queue": "--pressure-queue 单独回放历史提议并复验队列写入者",
+        "pressure-cover": "--pressure-cover 单独回放历史提议并复验封面实载",
+        "pressure-facts": "--pressure-facts=<已封存批次短名> 在独立只读进程复算原件，不改旧分，不调用模型",
+        "pressure-behavior": "--pressure-behavior 仅在隔离合成播放页实测动效与实载版本，不启动模型",
+        "pressure-recovery": "--pressure-recovery 仅在隔离合成任务实测存档、认领和签收中断，不调用模型或真实外发",
+        "pressure-baseline": "--pressure-baseline 在隔离现场复测修改前的原入口、相邻对照与改前证据，不调用模型",
+        "pressure-candidate": "--pressure-candidate 核对第十轮提议并在合成页复验已达标候选，不调用模型",
+        "pressure-pending": "--pressure-pending 查看本项目进化任务与交接回执",
+        "pressure-pilot": "--pressure-pilot 后台预试六笔，含一次恢复",
+        "pressure-run": "--pressure-run 后台执行固定三组对照并交进化机",
+        "pressure-calibrate": "--pressure-calibrate 后台校准，不交进化机",
+        "pressure-pilot-report": "--pressure-pilot-report=tr-pilot-xxxxxx 原件复算，不派单",
+        "pressure-report": "--pressure-report=tr-lab-xxxxxx 正式对照复算，不派单",
+        "pressure-takeover": "--pressure-takeover=<批次短名> 核对原件并按原任务补交",
+        "pressure-retest": "--pressure-retest=<压测进化任务号> 仅复验已交件原单"
+      },
+      "guard": "每次只接一个登记动作。正式对照与预试分别核验，模型仅能操作合成项目。错误不授权改产品、换判分或发版。",
+      "reply": "按预登记协议执行，复算原件后由进化机按同号交件、复验。只读查询不启动模型。",
+      "manualFlags": [
+        "--cmd",
+        "--vary",
+        "--max-cells",
+        "--cwd",
+        "--list",
+        "--replay",
+        "--bisect",
+        "--good",
+        "--bad",
+        "--pressure-input",
+        "--pressure-resume",
+        "--evaluation-plan",
+        "--evaluation-run",
+        "--evaluation-report"
+      ],
+      "internalFlags": [
+        "--evaluation-",
+        "--pressure-"
+      ]
+    },
+    {
+      "id": "audit",
+      "title": "审查",
+      "say": [
+        "审查",
+        "审查机",
+        "整机审查",
+        "体检审查"
+      ],
+      "machine": "tenonrail-audit-machine",
+      "family": "audit",
+      "long": true,
+      "slots": {
+        "workflow": "--workflow=<事件.json> 只读核对宿主和中控回执",
+        "project": "--project=<当前接管项目>",
+        "task-id": "--task-id=<原任务号>",
+        "task-request": "--task-request=<用户原话>",
+        "host": "--host=<codex或workbuddy>",
+        "window-digest": "--window-digest=<窗口摘要>",
+        "scene": "--scene=<首次使用、日常高频或长期半年>",
+        "physical": "--physical 体检预检",
+        "decide": "--decide 同窗未结项与场景建议",
+        "findings": "--findings 展开未结项",
+        "json": "--json 返回结构化回执",
+        "rules": "--rules=<任务号> 只读预览专用思考提示精简",
+        "review": "--review 核对变更影响及调用契约",
+        "audit": "--audit 按实际调用和负载排查风险",
+        "debt": "--debt=<编号> 回读或登记指定延期项",
+        "defer": "--defer=<待办事项>",
+        "why": "--why=<延期依据>",
+        "due": "--due=YYYY-MM-DD",
+        "file": "--file=<项目内路径>",
+        "apply": "--apply 仅用于修复和体检的既有受控路径",
+        "gain": "--gain 比较同输入改件、复用和耗时",
+        "hours": "--hours=<统计时长>",
+        "since": "--since=<项目起点提交>",
+        "until": "--until=<项目终点提交>",
+        "contracts-at": "--contracts-at=<契约提交>",
+        "protections": "--protections=<声明编号>@<SHA-256> 按当前变更核对保护证据",
+        "record-debt": "--record-debt 登记指定延期项，不授权修复"
+      },
+      "guard": "只做审查；越界停 2026-12-07 旗标定性（§6.3，逐台核对该机是否真有此旗标）：internalFlags＝--exec 隐含的写面与只读控制；manualFlags＝维护/运维路径，手册直跑不经正门；未列者保留在 tenonrail-slot-cover 的残余缺口里。",
+      "forbid": "禁止审查时顺手改件",
+      "reply": "审查：<一句话>",
+      "internalFlags": [
+        "--apply"
+      ],
+      "manualFlags": [
+        "--status",
+        "--hexagon",
+        "--dispatch",
+        "--pending",
+        "--recheck",
+        "--fix",
+        "--all"
+      ]
+    },
+    {
+      "id": "retract",
+      "title": "撤稿",
+      "say": [
+        "撤稿",
+        "删稿",
+        "撤回稿",
+        "撤销稿"
+      ],
+      "machine": "tenonrail-draft-rollback",
+      "family": "draft",
+      "long": true,
+      "slots": {
+        "probe": "只读预演（--probe <稿>）",
+        "apply": "真撤回（--apply <稿>）",
+        "waste": "废稿理由（--waste=<≥8字>）",
+        "why": "撤回原因（--why=…）"
+      },
+      "guard": "真身是删稿正路 scripts/tenonrail-draft-rollback.cjs（2026-11-27 主人令）。稿归档臂 tenonrail-drafts-archiver 是清台期(12-05)产物，别混。"
+    },
+    {
+      "id": "takeover",
+      "title": "接管",
+      "say": [
+        "接管",
+        "接管项目",
+        "正式接管"
+      ],
+      "machine": "tenonrail-takeover",
+      "family": "takeover",
+      "long": true,
+      "slots": {
+        "take": "项目名（--take=<名>）",
+        "home": "项目目录（--home=<目录>）",
+        "apply": "落盘开关（--apply）",
+        "applyAcl": "动权限开关（--apply-acl）"
+      },
+      "guard": "五个固定动作：造影 → 登记项目账 → 设置文档 → 开机必读 → 仅鲁班锁可写。默认 dry-run；--apply 才落盘，--apply-acl 才动 ACL。",
+      "manualFlags": [
+        "--status",
+        "--refresh-boot",
+        "--expect-source"
+      ]
+    },
+    {
+      "id": "untakeover",
+      "title": "取消接管",
+      "say": [
+        "取消接管",
+        "退出接管",
+        "交回项目"
+      ],
+      "machine": "tenonrail-takeover",
+      "family": "takeover",
+      "long": true,
+      "slots": {
+        "release": "项目名（--release=<名>）",
+        "apply": "落盘开关（--apply）",
+        "applyAcl": "动权限开关（--apply-acl）"
+      },
+      "guard": "反向操作：takenOver=false、移除开机令、从 acl-scope 移除、ACL Restore ⇒ 项目交回 agent。默认 dry-run。",
+      "manualFlags": [
+        "--status"
+      ]
+    },
+    {
+      "id": "tidy",
+      "title": "整理",
+      "say": [
+        "整理",
+        "搬目录",
+        "挪目录"
+      ],
+      "machine": "tenonrail-ops-door",
+      "family": "ops",
+      "long": true,
+      "slots": {
+        "tidy": "搬目录开关（--tidy）",
+        "src": "源目录（--src=）",
+        "to": "目标目录（--to=）",
+        "apply": "真动开关（--apply）"
+      },
+      "guard": "搬目录走运维门；默认 dry-run；探针要过：目标存在、源已空、件数不减。"
+    },
+    {
+      "id": "prune",
+      "title": "剪枝",
+      "say": [
+        "剪枝",
+        "删历史",
+        "清历史版本"
+      ],
+      "machine": "tenonrail-ops-door",
+      "family": "ops",
+      "long": true,
+      "slots": {
+        "prune": "剪枝开关（--prune）",
+        "dir": "目录（--dir=）",
+        "keep": "保留最新 N 个（--keep=）",
+        "apply": "真删开关（--apply）"
+      },
+      "guard": "剪枝走运维门；默认 dry-run 只列清单；探针要过：剪后条数=keep 且剩下的是最新 N 个。"
+    },
+    {
+      "id": "lock",
+      "title": "上锁",
+      "say": [
+        "上锁",
+        "解锁",
+        "改权限"
+      ],
+      "machine": "tenonrail-ops-door",
+      "family": "ops",
+      "long": true,
+      "slots": {
+        "lock": "上锁开关（--lock）",
+        "root": "根目录（--root=）",
+        "action": "Apply|Restore|Status"
+      },
+      "guard": "改 ACL 走运维门；执行后必须回读 Status 与期望一致（Apply→applied，Restore→restored）。"
+    },
+    {
+      "id": "dialogue",
+      "title": "补对话账",
+      "say": [
+        "补对话账",
+        "对话账",
+        "补账"
+      ],
+      "machine": "tenonrail-dialogue-backfill",
+      "family": "memory",
+      "long": true,
+      "slots": {
+        "report": "只报缺口（--report）",
+        "collect": "采集会话原文（--collect）",
+        "apply": "写账开关（--apply）"
+      },
+      "guard": "三阶段：--report 只报缺口 → --collect 读会话原文（需管理员）→ --apply 幂等写账（需写者身份）。逐字不摘要。"
+    },
+    {
+      "id": "projdoc",
+      "title": "改项目件",
+      "say": [
+        "改项目件",
+        "改项目文档",
+        "写项目文档"
+      ],
+      "machine": "tenonrail-project-edit",
+      "family": "projdoc",
+      "long": false,
+      "slots": {
+        "project": "项目名（--project=<名>）",
+        "path": "文档路径（--path=docs/...）",
+        "archive": "仅同步已核验拆仓提交的两处旧配置和忽略规则，不接受路径、内容或外部登记表",
+        "doc-ref": "仅鲁班锁 icon、contract 或 boot 固定说明。刷新开机令用 --project=tenonrail --doc-ref=boot --expect-source=<sha256> [--write]，不接收路径和内容",
+        "file": "新内容文件（--file=<路径>）",
+        "expect-source": "前像（--expect-source=<sha256|absent>）",
+        "why": "修改理由",
+        "write": "--write 写入经项目与前像校验的固定说明，省略时预演"
+      },
+      "guard": "一般改件只写已接管项目 docs/。--doc-ref 只改鲁班锁指定说明或旧版开机令。--archive 仅核验并同步限定拆仓提交。后两项拒绝自带路径或内容。默认预演，--exec --write 后回读，失败还原。",
+      "manualFlags": [
+        "--exec"
+      ]
+    },
+    {
+      "id": "debug",
+      "title": "排障",
+      "say": [
+        "排障",
+        "上排障机"
+      ],
+      "machine": "tenonrail-daily-debug",
+      "family": "debug",
+      "long": false,
+      "slots": {
+        "text": "症状原文"
+      },
+      "guard": "中控公开入口接症状原文，先查现网。缺证保留原任务。",
+      "forbid": "不写稿或产品件，不触发发版",
+      "reply": "回读实际排障指路及同任务运行号",
+      "internalFlags": [],
+      "manualFlags": [
+        "--auto",
+        "--to-draft",
+        "--dispatch-draft",
+        "--navigate",
+        "--bundle",
+        "--probe-logs",
+        "--usage"
+      ]
+    }
+  ]
+}

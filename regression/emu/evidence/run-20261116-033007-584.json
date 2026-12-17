@@ -1,0 +1,760 @@
+{
+  "startedAt": "2026-11-15T19:23:36.137Z",
+  "durationMs": 391444,
+  "total": 33,
+  "ok": 11,
+  "fail": 3,
+  "skip": 19,
+  "slow": 1,
+  "bySuite": {
+    "ready": {
+      "ok": 3,
+      "fail": 0,
+      "skip": 0,
+      "slow": 0
+    },
+    "home": {
+      "ok": 3,
+      "fail": 2,
+      "skip": 2,
+      "slow": 1
+    },
+    "player": {
+      "ok": 2,
+      "fail": 0,
+      "skip": 1,
+      "slow": 0
+    },
+    "playlist": {
+      "ok": 2,
+      "fail": 1,
+      "skip": 0,
+      "slow": 0
+    },
+    "random": {
+      "ok": 1,
+      "fail": 0,
+      "skip": 3,
+      "slow": 0
+    },
+    "follow": {
+      "ok": 0,
+      "fail": 0,
+      "skip": 3,
+      "slow": 0
+    },
+    "social": {
+      "ok": 0,
+      "fail": 0,
+      "skip": 10,
+      "slow": 0
+    }
+  },
+  "sound": {
+    "n": 3,
+    "min": 979,
+    "p50": 5756,
+    "p90": 5850,
+    "max": 5850
+  },
+  "open": {
+    "n": 5,
+    "min": 323,
+    "p50": 744,
+    "p90": 6681,
+    "max": 6681
+  },
+  "lyric": {
+    "n": 5,
+    "min": 323,
+    "p50": 744,
+    "p90": 6681,
+    "max": 6681
+  },
+  "next": {
+    "n": 0,
+    "min": 0,
+    "p50": 0,
+    "p90": 0,
+    "max": 0
+  },
+  "rows": [
+    {
+      "suite": "ready",
+      "case": "apk-target",
+      "ok": true,
+      "skip": false,
+      "level": "ok",
+      "reason": "",
+      "detail": {
+        "code": 694,
+        "name": "2.0.15",
+        "target": {
+          "code": 694,
+          "name": "2.0.15"
+        }
+      }
+    },
+    {
+      "suite": "ready",
+      "case": "session",
+      "ok": true,
+      "skip": false,
+      "level": "ok",
+      "reason": "",
+      "detail": {
+        "user": "诵读客",
+        "logged": true,
+        "level": "站长",
+        "hasD": true,
+        "href": "https://localhost/_capacitor_file_/data/user/0/com.tenonrail.app/files/tenonrail-ota/current/index.html",
+        "ota": "1794724416"
+      }
+    },
+    {
+      "suite": "ready",
+      "case": "ui-ready",
+      "ok": true,
+      "skip": false,
+      "level": "ok",
+      "reason": "",
+      "detail": {
+        "ready": "complete",
+        "grid": 24,
+        "native": true
+      }
+    },
+    {
+      "suite": "home",
+      "case": "recommended-tap",
+      "ok": true,
+      "skip": false,
+      "level": "ok",
+      "reason": "",
+      "soundMs": 0,
+      "openMs": 744,
+      "lyricMs": 744,
+      "detail": {
+        "n": 1,
+        "badSound": 0,
+        "badMatch": 0,
+        "unverified": 0,
+        "samples": [
+          {
+            "i": 0,
+            "sel": "#home-work-grid .home-work-item[data-work-id]",
+            "id": "7525",
+            "title": "青玉案·一年春事都来几",
+            "soundMs": 0,
+            "at": 1794770637127,
+            "endAt": 1794770637198,
+            "mark": null,
+            "playing": true,
+            "t": 0,
+            "via": "tap",
+            "want": "",
+            "sameCurrent": false,
+            "openMs": 744,
+            "lyricMs": 744,
+            "match": {
+              "checked": true,
+              "titleOk": true,
+              "textOk": true,
+              "workTitle": "欧阳修/李清照《青玉案·一年春事都来几》",
+              "expectHead": "一年春事都来几早过了三之二绿暗红嫣浑可事绿杨庭院",
+              "gotHead": "青玉案一年春事都来几欧阳修或李清照宋代一年春事都",
+              "introOk": true,
+              "reason": ""
+            }
+          }
+        ]
+      }
+    },
+    {
+      "suite": "home",
+      "case": "surfaces",
+      "ok": true,
+      "skip": false,
+      "level": "slow",
+      "reason": "",
+      "soundMs": 5850,
+      "openMs": 6681,
+      "lyricMs": 6681,
+      "detail": {
+        "n": 2,
+        "badSound": 0,
+        "badMatch": 0,
+        "unverified": 0,
+        "samples": [
+          {
+            "i": 0,
+            "sel": ".home-foryou-row[data-work-id]",
+            "id": "4264",
+            "title": "早蝉",
+            "soundMs": 2442,
+            "at": 1794770654727,
+            "endAt": 1794770657191,
+            "mark": {
+              "t0": 1794770653903,
+              "auth": 341,
+              "prep": 651,
+              "wait": 0,
+              "play": 336,
+              "native": 1,
+              "authBag": {
+                "offlineTimedOut": 1,
+                "offlineMs": 302
+              }
+            },
+            "playing": true,
+            "t": 0.143,
+            "via": "tap",
+            "want": "",
+            "sameCurrent": false,
+            "openMs": 3104,
+            "lyricMs": 3104,
+            "match": {
+              "checked": true,
+              "titleOk": true,
+              "textOk": true,
+              "workTitle": "白居易《早蝉》",
+              "expectHead": "六月初七日江头蝉始鸣石楠深叶里薄暮两三声一催衰鬓",
+              "gotHead": "白居易早蝉六月初七日江头蝉始鸣石楠深叶里薄暮两三",
+              "introOk": true,
+              "reason": ""
+            }
+          },
+          {
+            "i": 0,
+            "sel": "#discover-rank-pager .work-row-btn",
+            "id": "5292",
+            "title": "浣溪沙·残雪凝辉冷画屏",
+            "soundMs": 9257,
+            "at": 1794770666290,
+            "endAt": 1794770675571,
+            "mark": null,
+            "playing": true,
+            "t": 0.124,
+            "via": "tap",
+            "want": "",
+            "sameCurrent": false,
+            "openMs": 10257,
+            "lyricMs": 10257,
+            "match": {
+              "checked": true,
+              "titleOk": true,
+              "textOk": true,
+              "workTitle": "纳兰性德《浣溪沙·残雪凝辉冷画屏》",
+              "expectHead": "残雪凝辉冷画屏落梅横笛已三更更无人处月胧明我是人",
+              "gotHead": "浣溪沙残雪凝辉冷画屏纳兰性德清代残雪凝辉冷画屏落",
+              "introOk": true,
+              "reason": ""
+            }
+          }
+        ]
+      }
+    },
+    {
+      "suite": "home",
+      "case": "slides-each",
+      "ok": true,
+      "skip": true,
+      "level": "ok",
+      "reason": "no-slides",
+      "detail": null
+    },
+    {
+      "suite": "home",
+      "case": "grid-each",
+      "ok": false,
+      "skip": false,
+      "level": "ok",
+      "reason": "no-sound",
+      "soundMs": 979,
+      "openMs": 1405,
+      "lyricMs": 1405,
+      "detail": {
+        "n": 3,
+        "badSound": 1,
+        "badMatch": 0,
+        "unverified": 1,
+        "samples": [
+          {
+            "i": 0,
+            "sel": "#home-work-grid .home-work-item[data-work-id]",
+            "id": "7525",
+            "title": "青玉案·一年春事都来几",
+            "soundMs": 358,
+            "at": 1794770703858,
+            "endAt": 1794770704330,
+            "mark": null,
+            "playing": true,
+            "t": 0.198,
+            "via": "tap",
+            "want": "",
+            "sameCurrent": false,
+            "openMs": 931,
+            "lyricMs": 931,
+            "match": {
+              "checked": true,
+              "titleOk": true,
+              "textOk": true,
+              "workTitle": "欧阳修/李清照《青玉案·一年春事都来几》",
+              "expectHead": "一年春事都来几早过了三之二绿暗红嫣浑可事绿杨庭院",
+              "gotHead": "青玉案一年春事都来几欧阳修或李清照宋代一年春事都",
+              "introOk": true,
+              "reason": ""
+            }
+          },
+          {
+            "i": 1,
+            "sel": "#home-work-grid .home-work-item[data-work-id]",
+            "id": "1256",
+            "title": "道德经",
+            "soundMs": 30046,
+            "at": 1794770710758,
+            "endAt": 1794770740862,
+            "mark": null,
+            "playing": true,
+            "t": 75.243,
+            "via": "tap",
+            "want": "",
+            "sameCurrent": false,
+            "openMs": null,
+            "lyricMs": null,
+            "match": null
+          },
+          {
+            "i": 2,
+            "sel": "#home-work-grid .home-work-item[data-work-id]",
+            "id": "4464",
+            "title": "东征赋",
+            "soundMs": 979,
+            "at": 1794770742208,
+            "endAt": 1794770743511,
+            "mark": null,
+            "playing": true,
+            "t": 0.662,
+            "via": "tap",
+            "want": "",
+            "sameCurrent": false,
+            "openMs": 1879,
+            "lyricMs": 1879,
+            "match": {
+              "checked": true,
+              "titleOk": true,
+              "textOk": true,
+              "workTitle": "班昭《东征赋》",
+              "expectHead": "惟永初之有七兮余随子乎东征时孟春之吉日兮撰良辰而",
+              "gotHead": "东征赋班昭两汉惟永初之有七兮余随子乎东征时孟春之",
+              "introOk": true,
+              "reason": ""
+            }
+          }
+        ]
+      }
+    },
+    {
+      "suite": "home",
+      "case": "buttons",
+      "ok": true,
+      "skip": false,
+      "level": "ok",
+      "reason": "",
+      "detail": {
+        "probes": [
+          {
+            "name": "playlist",
+            "ok": true,
+            "ms": 1200,
+            "before": false,
+            "after": true,
+            "selector": "#full-btn-open-playlist"
+          },
+          {
+            "name": "like",
+            "ok": true,
+            "ms": 14,
+            "before": "false",
+            "after": "true",
+            "selector": "#full-btn-like",
+            "restored": true,
+            "secondMs": 18
+          },
+          {
+            "name": "favorite",
+            "ok": true,
+            "ms": 16,
+            "before": "full-jiaohu-btn favorite-btn",
+            "after": "full-jiaohu-btn favorite-btn is-on has-count",
+            "selector": "#full-btn-favorite",
+            "restored": true,
+            "secondMs": 10
+          },
+          {
+            "name": "loop",
+            "ok": true,
+            "ms": 13,
+            "before": "单曲循环",
+            "after": "播完停止",
+            "selector": "#full-btn-loop",
+            "restored": true,
+            "secondMs": 23
+          },
+          {
+            "name": "translation",
+            "ok": true,
+            "ms": 17,
+            "before": "false",
+            "after": "true",
+            "selector": "#full-btn-translation",
+            "restored": true,
+            "secondMs": 9
+          },
+          {
+            "name": "pinyin",
+            "ok": true,
+            "ms": 7,
+            "before": "false",
+            "after": "true",
+            "selector": "#full-btn-pinyin",
+            "restored": true,
+            "secondMs": 7
+          },
+          {
+            "name": "comment",
+            "ok": true,
+            "ms": 19,
+            "before": true,
+            "after": false,
+            "selector": "#full-btn-comment"
+          },
+          {
+            "name": "share",
+            "ok": true,
+            "ms": 6,
+            "before": true,
+            "after": false,
+            "selector": "#full-btn-share"
+          },
+          {
+            "name": "sleep",
+            "ok": true,
+            "ms": 4,
+            "before": null,
+            "after": false,
+            "selector": "#full-btn-sleep"
+          }
+        ]
+      }
+    },
+    {
+      "suite": "home",
+      "case": "next",
+      "ok": false,
+      "skip": false,
+      "level": "fail",
+      "reason": "no-track",
+      "detail": null
+    },
+    {
+      "suite": "home",
+      "case": "d0-preload-next",
+      "ok": true,
+      "skip": true,
+      "level": "ok",
+      "reason": "d0-inactive",
+      "detail": null
+    },
+    {
+      "suite": "player",
+      "case": "open",
+      "ok": true,
+      "skip": false,
+      "level": "ok",
+      "reason": "",
+      "openMs": 323,
+      "lyricMs": 323,
+      "detail": {
+        "native": "",
+        "openMs": 323,
+        "lyricLen": 104
+      }
+    },
+    {
+      "suite": "player",
+      "case": "transport",
+      "ok": true,
+      "skip": true,
+      "level": "ok",
+      "reason": "native-player-not-observable",
+      "detail": null
+    },
+    {
+      "suite": "player",
+      "case": "subtitle-toggle",
+      "ok": true,
+      "skip": false,
+      "level": "ok",
+      "reason": "",
+      "detail": {
+        "ok": true,
+        "textLen": 104,
+        "before": [
+          "false",
+          "false"
+        ],
+        "after": [
+          "true",
+          "true"
+        ]
+      }
+    },
+    {
+      "suite": "playlist",
+      "case": "open-pick",
+      "ok": false,
+      "skip": false,
+      "level": "fail",
+      "reason": "pick-no-play",
+      "detail": {
+        "from": "1700",
+        "to": "53",
+        "tabs": [
+          "history",
+          "favorite",
+          "myread",
+          "genre"
+        ],
+        "activeTab": "genre",
+        "queueTab": "work"
+      }
+    },
+    {
+      "suite": "playlist",
+      "case": "tabs",
+      "ok": true,
+      "skip": false,
+      "level": "ok",
+      "reason": "",
+      "detail": {
+        "rows": 21,
+        "activeTab": "genre",
+        "tabs": [
+          "history",
+          "favorite",
+          "myread",
+          "genre",
+          "author",
+          "book"
+        ],
+        "ids": [
+          "7441",
+          "7442",
+          "7446",
+          "7461",
+          "7464",
+          "7490",
+          "7493",
+          "7505",
+          "7506",
+          "7507",
+          "7525",
+          "7526",
+          "7535",
+          "7537",
+          "7549",
+          "7551",
+          "7554",
+          "7564",
+          "7567",
+          "7631",
+          "7632"
+        ]
+      }
+    },
+    {
+      "suite": "playlist",
+      "case": "genre",
+      "ok": true,
+      "skip": false,
+      "level": "ok",
+      "reason": "",
+      "detail": {
+        "queueTab": "genre",
+        "activeTab": "genre",
+        "tabs": [
+          "history",
+          "favorite",
+          "myread",
+          "genre"
+        ]
+      }
+    },
+    {
+      "suite": "random",
+      "case": "open",
+      "ok": true,
+      "skip": false,
+      "level": "ok",
+      "reason": "random-match",
+      "soundMs": 5756,
+      "openMs": 359,
+      "lyricMs": 359,
+      "detail": {
+        "id": "6316",
+        "title": "满江红·怀子由作",
+        "match": {
+          "checked": false,
+          "reason": "no-work-oracle",
+          "titleOk": false,
+          "textOk": false
+        }
+      }
+    },
+    {
+      "suite": "random",
+      "case": "next",
+      "ok": true,
+      "skip": true,
+      "level": "ok",
+      "reason": "env-php-down",
+      "detail": null
+    },
+    {
+      "suite": "random",
+      "case": "pick",
+      "ok": true,
+      "skip": true,
+      "level": "ok",
+      "reason": "env-php-down",
+      "detail": null
+    },
+    {
+      "suite": "random",
+      "case": "toggle",
+      "ok": true,
+      "skip": true,
+      "level": "ok",
+      "reason": "env-php-down",
+      "detail": null
+    },
+    {
+      "suite": "follow",
+      "case": "my-read",
+      "ok": true,
+      "skip": true,
+      "level": "ok",
+      "reason": "env-php-down",
+      "detail": null
+    },
+    {
+      "suite": "follow",
+      "case": "gate",
+      "ok": true,
+      "skip": true,
+      "level": "ok",
+      "reason": "env-php-down",
+      "detail": null
+    },
+    {
+      "suite": "follow",
+      "case": "native-gray",
+      "ok": true,
+      "skip": true,
+      "level": "ok",
+      "reason": "env-php-down",
+      "detail": null
+    },
+    {
+      "suite": "social",
+      "case": "search",
+      "ok": true,
+      "skip": true,
+      "level": "ok",
+      "reason": "env-php-down",
+      "detail": null
+    },
+    {
+      "suite": "social",
+      "case": "moments",
+      "ok": true,
+      "skip": true,
+      "level": "ok",
+      "reason": "env-php-down",
+      "detail": null
+    },
+    {
+      "suite": "social",
+      "case": "discover",
+      "ok": true,
+      "skip": true,
+      "level": "ok",
+      "reason": "env-php-down",
+      "detail": null
+    },
+    {
+      "suite": "social",
+      "case": "profile",
+      "ok": true,
+      "skip": true,
+      "level": "ok",
+      "reason": "env-php-down",
+      "detail": null
+    },
+    {
+      "suite": "social",
+      "case": "history",
+      "ok": true,
+      "skip": true,
+      "level": "ok",
+      "reason": "env-php-down",
+      "detail": null
+    },
+    {
+      "suite": "social",
+      "case": "favorites",
+      "ok": true,
+      "skip": true,
+      "level": "ok",
+      "reason": "env-php-down",
+      "detail": null
+    },
+    {
+      "suite": "social",
+      "case": "vip",
+      "ok": true,
+      "skip": true,
+      "level": "ok",
+      "reason": "env-php-down",
+      "detail": null
+    },
+    {
+      "suite": "social",
+      "case": "settings",
+      "ok": true,
+      "skip": true,
+      "level": "ok",
+      "reason": "env-php-down",
+      "detail": null
+    },
+    {
+      "suite": "social",
+      "case": "theme",
+      "ok": true,
+      "skip": true,
+      "level": "ok",
+      "reason": "env-php-down",
+      "detail": null
+    },
+    {
+      "suite": "social",
+      "case": "tab-scroll",
+      "ok": true,
+      "skip": true,
+      "level": "ok",
+      "reason": "env-php-down",
+      "detail": null
+    }
+  ]
+}

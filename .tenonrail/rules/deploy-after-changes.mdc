@@ -1,0 +1,37 @@
+---
+description: 鲁班锁改完后按文件自判发版（网站页 FTP，热更只 OTA，壳才打 APK）
+alwaysApply: true
+---
+
+# 鲁班锁 · 改完即部署
+
+发版命令由 **本轮实际改过的文件** 决定。**不要默认 `deploy:fast`。** 不需要重装壳的改动只传 OTA。完整识别与表：手册 **§3.4.0**。
+
+## 自判
+
+列出本轮要上线的路径（排除 `.cursor/rules`、手册、`*.canvas.tsx`）：
+
+正在执行的实施方案还没到最后一刀：只 commit，禁止 `ota-only` / `deploy:fast`。须 Java 的刀留最后一轮打 APK，不准问主人。最后一刀启动发版前必须先做查漏补缺（`.cursor/rules/plan-leak-audit.mdc`），回复有「查漏补缺：」，`local/plan-leak-audit` 绿。
+
+1. 没有 → 不发版。
+2. **全部**在 `download/` 或 `legal/`（系统浏览器打开、不进 App OTA）→ 仓库根 `node scripts/upload-web-root-ftp.cjs <相对路径>`。**禁止** `deploy:fast` / `deploy:ota-only`。
+3. 任一 Java / Manifest / 通知 layout / `versionCode` → `cd <MACHINE_HOME>\mobile && npm run deploy:fast`（须升号）。热更改不了壳。
+4. 任一 `content/`、`api/`、`includes/`（App 热更）→ **`deploy:ota-only`**。**禁止**为此打 APK，除非用户**本轮已写**「打包 APK / 打 APK / 完整发版 / 需要重装」。
+5. 混合走最重：3 > 4 > 2。
+
+反例：`download/b3-handtest.html` 手测问卷跑了完整发版，Gradle 白打约五分钟。
+反例：只改播放页 CSS 却 `deploy:fast`，壳号不变仍白打 Gradle。
+
+## 发版前
+
+`.cursor/rules/pre-deploy-qa.mdc` **Q1→Q8** 未在回复里过完，不准启动 `deploy:fast` / `ota-only`。只核「写进函数了」不算过。移植 Q4 没有规格页计算值 → 不准发版，「改完即部署」让路（⑲）。加功能/改交互：验收表 `--check` 未全过不准发（㉑）；对照不写字段空结束态不准发（㉖）。本轮改过的 `.js` 须已 `node --check`（㉖）。本轮改过的文件须已 git commit（㉓）。**发版前顺序（§4.2-364）：** Q0–Q8 → 本机 `node regression/run.cjs local --only=<本轮套件>` 绿 → git commit 发版候选（即本轮 `--only=` 绿 → commit）→ 若改了产品树，同一笔或更晚一笔必须含规范与 `ship-spec-lock`（先 `node scripts/tenonrail-virus-clock.cjs`，红了 `--bump` 入库，不准带红时钟启动 ota；禁止「无新坑就不带病毒库」）→ 再启动 `deploy:fast` / `ota-only`（脚本先跑时钟，再跑整包 `regression:local`）。禁止对话里对无 `--only=` 的整包 `AwaitShell`。禁止先 commit 再把本轮套件交给发版脚本当第一次机械闸。红灯先打开 `docs/鲁班锁-质检被拦处理实施方案.md`：合理改产品（禁止并行走位），不合理当轮进化质检，禁止拆合理闸。进化闸须反向验证旧合理拦截仍红。**当轮连贯：** 判完立刻改产品或停方案（棘轮红则从超标文件整段剪职责，禁止并行走位，瘦了同提交 `--write-baseline`），秒级复查绿后再 commit（不要求必须是 `--only=`）。本轮回归红过：不会轻易超时的修改当轮改到对，不许停，不许回「可以说继续发版」。只有下一步真要干等整包才把等待放进后台。复查是秒级已绿 → 同轮后台发版。**唯一判据：** 下一步还要不要干等整包。`--write-baseline` / `quality-scan` / `node --check` / `--only=` 只是举例，**不是同轮发的入口**。禁止窄路：禁止把例外清单、套件名、刚才红的是不是 `--only=` 当成同轮发的入口。不要求失败时必须是 `--only=`。不准等「继续发版」。禁止只回报「被拦」不改产品。冻结名单不准进化。**熔断：** 同一套件同轮第 3 次红 → 停轮写「熔断：」，禁止第 4 次硬打。发版回复写 OTA revision、git 短 SHA、**本轮摘要：**（刀 / 闸 / 进化 / 病毒库）、**模拟器：** 上或不上加原因（改码规范 §7）。禁止热更脚本结束后自动跑模拟器。发版后对上解压号再测金路径（改码规范 §8）。反例（231）：Q1 对不上的主题/`hasGlyph` 仍发了；Q6 没闭环当神光已修。反例（2026-09-11）：没开茶座独立页对计算样式就打 299–301。
+
+## 执行
+
+- `deploy:fast` / `deploy:ota-only`：**后台**（`block_until_ms: 0`），**同一条回复先回主人**；禁止同一回复里干等、禁止 `AwaitShell` 等到结束。硬闸：`.cursor/rules/deploy-no-block-chat.mdc`。反例（2026-10-01）：ota-only 干等挡对话。结束后（系统通知）报 OTA revision 和 **git 短 SHA**（`git log -1 --format=%h`）；打了 APK 再报 APK / regression。
+- 单文件 FTP：几秒级，跑完即可报 URL。
+- 不要扫全仓。手册发版节只 Grep **§3.4** 再按行号读，不要全文。见 `.cursor/rules/no-turn-timeout.mdc`。
+- 只改规则或手册、不影响线上包的，不发版。
+- `deploy:fast` / `ota-only`：顶部号用 `node scripts/patch-handbook-ota-rev.cjs <rev>`，禁止对手册 `StrReplace`/`Write`。系统通知时 revision 已经告诉过人 → 不再改手册。**仍要报 git 短 SHA**（㉔）。FTP 网站页不改 OTA revision。
+- 失败则诊断。机器闸红：改完后复查是秒级已绿则同轮后台发；只有下一步还要干等整包才停轮。同一套件同轮第 3 次红则熔断停轮。
+- 用户说「先不要部署 / 仅本地改」：不发版。

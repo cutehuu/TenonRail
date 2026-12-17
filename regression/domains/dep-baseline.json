@@ -1,0 +1,403 @@
+{
+  "measuredAt": "2026-11-18",
+  "note": "只许降不许升；升基线须在方案/审查里说明新增跨域边或 SCC 的正当性",
+  "tool": "scripts/tenonrail-dep-graph.cjs --json（SCC 口径）",
+  "raiseLog": [
+    {
+      "at": "2026-11-01",
+      "knife": "c441127f（主人 17:16 裁「按 1 记例外」＝接受 SCC +1）",
+      "keys": {
+        "sccNodes": 380,
+        "maxScc": 378
+      },
+      "why": "PEEL-2（ad11467e/a65cfb5a/04fccc31）按主人 14:5x 裁 B「不抬首包件数」把兜底构造 `content/js/message-list-fallback.js` 整段并入已挂载件 `content/js/message-list-absorb.js` 并删零件退挂载行。产品行为零改动、首包回 516，但提供 `global.SdyMessageListFallback` 的文件从「身在大环外的零件」换成「已在大环内的 absorb」，absorb 因此新落大团 ⇒ 同工具双树对照实测：刀父 `f3c508ca` 态 379/377、HEAD 态 380/378，+1 由本刀造成（非主窗并发笔、非 PEEL-1）。主人 17:16 裁「按 1 记例外」＝升基线 379→380／377→378 并在 `scc-baseline-exception.json` 登记例外，回收条件＝消息域大团拆刀落地后须回到 `maxScc ≤377`。其余四格（files/edges/unmappedFiles/crossDomainEdges/multiWriterSymbols/sccCount）不动，crossDomainEdges 现读 1484 未涨。"
+    },
+    {
+      "at": "2026-10-31",
+      "knife": "f0af4ecc（A12 补修：入口导出）",
+      "keys": {
+        "crossDomainEdges": 1484
+      },
+      "why": "旧 A12（6045a7be/39679224）只修页面内部，未补 window.switchToPersonalHomePage；tenonrailSocialNav.js 只挂 SdySocialNav 命名空间，而 momentDetailModule/profileUserStats/tenonrailMomentsFeed/tenonrailProfileAccount/searchPage 五处读 window.switchToPersonalHomePage 得到 undefined（入口全死）。本刀在 tenonrailSocialNav.js 补全局写者，读侧引用本就在盘（此前无写者、不计边），故 crossDomainEdges +5（social-follow→moments×2/profile×2/search）；属补齐既有 API 的真实耦合，不是新增旁路，未改任何读侧；其余四格不动。"
+    },
+    {
+      "at": "2026-10-31",
+      "knife": "3a4fd631（重绘重签 A/4-3）",
+      "keys": {
+        "edges": 2151,
+        "crossDomainEdges": 1479,
+        "multiWriterSymbols": 33
+      },
+      "why": "该刀在两处清空后补写 global.__tenonrailHomePaintIds（home/home-recommend.js:247、tenonrailHomeRecommendApply.js:33；homeWorkGridItem.js:22 保留懒建）以倒空重绘名额。同一共享袋跨 home-click-owner 与 home/video 两域读写，故 edges +1、跨域边 +1；写入方 3 处，故 multiWriter +1。属产品本意，非新增旁路；环数不变（379）。"
+    },
+    {
+      "at": "2026-10-31",
+      "knife": "SCC 口径闸（⑥ 前置，主人裁决 01:3x）",
+      "keys": {
+        "sccNodes": 379,
+        "maxScc": 377
+      },
+      "why": "环计数从单趟 DFS 回边（cycles，非单调：只改一处写者边即 379→411）改为 Tarjan SCC 精确口径。首版基线取实测 sccCount=2 / sccNodes=379 / maxScc=377：379 个在环文件里 377 个同属一个强连通分量，另 2 个为独立小分量；枢纽是单写多读服务全局（TenonRailCrashLog 1 写 277 读）。judge 改判 sccNodes/maxScc，sccCount 只报告不判（拆大分量为两块会让分量数上升，属进步）。旧目标「379→0」作废。"
+    },
+    {
+      "at": "2026-11-09",
+      "knife": "K37-b-INFRA-DOMAIN（收 crash-log-infra，主体 见 docs/wip/_drafts/K37-b-收基础设施域-判据稿-2026-11-09.md）",
+      "keys": {
+        "crossDomainEdges": 1438
+      },
+      "why": "把 content/js/tenonrailCrashLog.js 从业务域 site-speed-supplement 收成独立基础设施域 crash-log-infra。原本有 8 条边（crashLog 写到同在 site-speed-supplement 域的 7 个读者 + 1 条 TENONRAIL_IMG_PIXEL）因同域而不计入 cross；收域后它们显式成为跨域 ⇒ cross 1430→1438。**这 8 条不是新增依赖，是原本被同域藏起来的依赖**，逐条列明在反证 _k37b-counterproof.cjs 里。基线永久升到 1438（不是临时预授权，因为域结构是永久变更）；revokeWhen＝该域撤销或 8 条边归回业务域时重新测量。"
+    },
+    {
+      "at": "2026-11-10",
+      "knife": "HOME-VIDEO-DUALPREFIX-去掉双前缀（降基线，非抬）",
+      "keys": {
+        "crossDomainEdges": 1434
+      },
+      "why": "content/js/home/ 被 home 与 video 同时声明（双前缀），导致 home 目录下的文件归属靠「谁在 domains 数组里靠后」决胜负。本刀只从 video 摘掉 content/js/home/ 以及被两家重复精确声明的 homeWorkGridItem.js／homeShell.js，让 home 独占。cross 1438→1434（**降低**，非抬升）：这 3 条 path 原本让 34 条边里有 4 条被判成 home→video 跨域，归位后变回同域。基线随之下调以保持棘轮只紧不松。revokeWhen＝video 真的需要读 home 目录文件时（那时应显式声明依赖，不是把前缀加回来）。"
+    },
+    {
+      "at": "2026-11-10",
+      "knife": "VUE-ISLAND-ABOUT（关于页第一座岛挂上尾清单）",
+      "keys": {
+        "crossDomainEdges": 1435
+      },
+      "why": "content/js/vue-islands/ 三件挂进 profile 域（关于页宿主）。about-host.js 读 TenonRailCrashLog.accept，写者在 crash-log-infra，故 cross 1434→1435 一条。bridge.js→about-host.js 的 SdyVueBridge 同在 profile，不计跨域。files 578→581、edges 2002→2004 随三件新文件走，不在五格棘轮里。revokeWhen＝关于页岛卸下、不再调用崩溃记录时回到 1434。"
+    },
+    {
+      "at": "2026-11-10",
+      "knife": "C2-PLAYER-SHARED（6 共享件归位 ＋ 收 player-shared 域，主人 01:39 裁决）",
+      "keys": {
+        "crossDomainEdges": 1433
+      },
+      "why": "6 个被 ≥2 域读的共享件按 C2 归位：home-recommend.js 归 home（原 home-click-owner 精确声明是抢占）、content-app.css 归 app-shell（five-tweaks/work-comment-page 重复声明）、tenonrailLyricPaintLand.js 归 screen-one-id（player-native 重复声明）；tenonrailPlayerNative.js/nativePlaylistSeek.js/player-modes.css 收进新域 player-shared（51 域）。cross 1435→1433（**降低**，非抬升）：归位后 2 条边变回同域、共享件出边不再算在 five-tweaks/random-page 名下。基线随之下调保持棘轮只紧不松。revokeWhen＝player-shared 被撤销或某域重新独占这些公共件时重新测量。"
+    },
+    {
+      "at": "2026-11-10",
+      "knife": "VUE-ISLAND-SETTINGS（设置页第二座岛挂上尾清单）",
+      "keys": {
+        "crossDomainEdges": 1435
+      },
+      "why": "content/js/vue-islands/ 再挂 settings-bridge.js、settings-island.js、settings-host.js，仍在 profile。两条新跨域：settings-host 读 TenonRailCrashLog（crash-log-infra→profile），settings-bridge 读 switchTab（momentDetailModule→profile）。同域的 SdyVueSettingsBridge 不计跨域。cross 1433→1435。files 581→584、edges 2004→2007 不在五格棘轮里。revokeWhen＝设置页岛卸下、不再读崩溃记录和 switchTab 时回到 1433。"
+    },
+    {
+      "at": "2026-11-10",
+      "knife": "VUE-ISLAND-CONTACT（第三座岛：联系我们页接线，崩溃记录 accept 新增一条跨域边）",
+      "from": {
+        "crossDomainEdges": 1435
+      },
+      "to": {
+        "crossDomainEdges": 1436
+      }
+    },
+    {
+      "at": "2026-11-10",
+      "knife": "VUE-ISLAND-SETTINGS-MAIN（第四座岛：设置页主面板接管，崩溃记录 accept 新增一条跨域边）",
+      "from": {
+        "crossDomainEdges": 1436
+      },
+      "to": {
+        "crossDomainEdges": 1437
+      }
+    },
+    {
+      "at": "2026-11-10",
+      "knife": "摘除 settings-island 占位岛（bridge/host 两件下线，边 −2；同期 settings-main 已 +1）",
+      "from": {
+        "crossDomainEdges": 1437
+      },
+      "to": {
+        "crossDomainEdges": 1435
+      }
+    },
+    {
+      "at": "2026-11-10",
+      "knife": "VUE-ISLAND-SETTINGS-MAIN-AUTOAPK（自动下载真值回填：桥读原生壳 isAutoApkDownload，新增一条跨域边）",
+      "from": {
+        "crossDomainEdges": 1435
+      },
+      "to": {
+        "crossDomainEdges": 1436
+      }
+    },
+    {
+      "at": "2026-11-12",
+      "knife": "VUE-ISLAND-HOME（第 4 座岛：首页推荐网格接管，复用通用宿主 SdyIslandHost 新增一条跨域边）",
+      "from": {
+        "crossDomainEdges": 1436
+      },
+      "to": {
+        "crossDomainEdges": 1437
+      },
+      "why": "home-host.js 属 home 域（path-map 已加精确条目，否则整个 vue-islands/ 会把它算进 profile，反而制造 3 条假跨域），复用 content/js/vue-islands/island-host.js 的 SdyIslandHost.mount —— 该文件在 profile 域，故 +1。与前三座岛完全同形（about/contact/settings-main 各因读崩溃记录或宿主 +1，均走本 raiseLog）。本刀已把另外 4 条本会新增的边收掉：VIP 判定收进 home-grid.vipOn()（否则 apply 侧要读 TENONRAIL_SERVER_BOOT/SdyVipGate 共 3 条）、host 不再读 TenonRailCrashLog（通用宿主已有 warn，-1）、tenonrailRandomSkip 的 prefetchKind 用 playProbe 而非 nextKind（不新增 isRandomLive 读点，避规范 §4.2-91）。files 589→592、edges 2009→2015 不在五格棘轮里。revokeWhen＝首页岛卸下、或 SdyIslandHost 迁入 home 域时回到 1436。"
+    },
+    {
+      "at": "2026-11-12",
+      "knife": "VUE-ISLAND-DISCOVER（第 5 座岛：发现榜八页内容接管，平移仍归 discoverRank.js；复用 SdyIslandHost 新增一条跨域边）",
+      "from": {
+        "crossDomainEdges": 1437
+      },
+      "to": {
+        "crossDomainEdges": 1438
+      },
+      "why": "discover-host.js 与 discover-bridge.js 登记进 square 域（path-map 加精确条目）—— 它们服务的 content/js/discoverRank.js 就在 square 域，不同域会让「桥读填充器」平白变成一条假跨域。登记后只剩一条真耦合：discover-host 复用 profile 域的 content/js/vue-islands/island-host.js（SdyIslandHost.mount），故 +1，与第 4 座岛完全同形。另外 3 条本会新增的边已收掉：岛不读 TENONRAIL_SERVER_BOOT / SdyVipGate（VIP 判定留在 discoverRank.js 的 islandRows 里算一次，reader 同文件、不新增边）、岛不读 GujiCover / absMaybe（封面归一化留在老 JS）、岛不读 TenonRailCrashLog（通用宿主已有 warn）。revokeWhen＝发现岛卸下、或 SdyIslandHost 迁入 square 域时回到 1437。"
+    },
+    {
+      "at": "2026-11-12",
+      "knife": "DEV-DEBUG-ENTRY（开发者调试入口三态门控：ownerGateState 必须不看任何页面节点就判出「登录没登录」，故读三个来源）",
+      "from": {
+        "crossDomainEdges": 1438
+      },
+      "to": {
+        "crossDomainEdges": 1442
+      },
+      "why": "四条边**全部**来自 content/js/tenonrailProfileAdminUsers.js 的 ownerGateState()（上一笔 bf4aa50f 引入，那笔没发版所以基线没跟上）：TENONRAIL_SERVER_BOOT 两个 writer 各一条（native-accounts.js → profile、tenonrailListingFreePaint.js → profile）、UserInfo（tenonrailSocialUser.js → profile）、TenonRailNativeApp（tenonrailNativeApp.js → profile）。为什么非读三源不可：① 读 #settings-admin-card.hidden 正是「忽隐忽现」的根因——那是**设置页**的节点，冷启动直接点管理时它永远 hidden；② 读 profile 域的 SdyProfileCore 会在懒包未加载时恒为 unknown，等于没有入口；③ 读 localStorage 拿不到「刚登录还没写盘」的即时态。三源取 or 是当下唯一同时满足「冷启动可用 / 不依赖页面 / 即时」的判法。本轮个人中心修复（profileCenterModule / profileUserStats / loginModalFocusTrap）实测**零新增**：把三件换回 HEAD 版本重跑 --edges-full，读数仍是 1442，逐边 diff 为空。revokeWhen＝开发者调试入口改由首包直接注入登录态（不再三源探测）时回落到 1438。"
+    },
+    {
+      "at": "2026-11-13",
+      "knife": "DEV-DEBUG-STATIC（开发者调试入口改静态 HTML + syncAdminVisibility，撤 ownerGateState 三源探测）",
+      "from": {
+        "crossDomainEdges": 1442
+      },
+      "to": {
+        "crossDomainEdges": 1438
+      },
+      "why": "tenonrailProfileAdminUsers.js 去掉 ownerGateState/ensureOwnerThenInject 后，不再为调试入口读 UserInfo、TENONRAIL_SERVER_BOOT、TenonRailNativeApp；显隐与推荐官申请一样只在 tenonrailProfileCore.syncAdminVisibility(level)。与 2026-11-12 DEV-DEBUG-ENTRY 那条 +4 边对称回落。revokeWhen＝若再次为调试入口单独做异步探测注入时回到 1442。"
+    },
+    {
+      "at": "2026-11-12",
+      "knife": "PROFILE-INIT-PROBE（个人中心 init 挂钩：profile.init 一条探针，crash-log-infra → growth）",
+      "from": {
+        "crossDomainEdges": 1442
+      },
+      "to": {
+        "crossDomainEdges": 1443
+      },
+      "why": "改产品 JS 必须挂钩（qa-change-gate 的硬判据），而 profileCenterModule.js 原本一处 accept 都没有——于是这次改它就必须新增一条。选 profile.init 而不是随便一个名字，是因为它正好是这一轮事故的分诊点：accept 里带当时的 document.readyState，真机再犯时能一眼分出「根本没 init」还是「init 了但绑定失败」。代价就是这条新跨域边：reader 文件在 path-map 里同时属 profile 与 growth 两个域，dep-graph 取 growth，writer 是 crash-log-infra，故 +1。已按 V5 登记进 growth/contracts.json（不是 profile）。revokeWhen＝个人中心改用不依赖崩溃上报的分诊手段时回到 1442。"
+    },
+    {
+      "at": "2026-11-13",
+      "knife": "SHELL-READY-REVEAL（壳就绪即揭：首页/启动读开屏域 SdyHomeChromeReady 与 SdyNativeConfig）",
+      "from": {
+        "crossDomainEdges": 1443
+      },
+      "to": {
+        "crossDomainEdges": 1444
+      },
+      "why": "现读 1444。壳就绪即揭后，开屏域 setShellLoading / isNative 被 tenonrailContentBoot（load-alloc-repair）、tenonrailHomeRecommend（home）、tenonrailNativeApp（crash-obs，后写覆盖 splash-boot）跨域读取。开发者调试撤掉 ownerGate 的四条边已从 profile/contracts 删僵尸登记，净跨域边相对上一档数字 +1。revokeWhen＝揭盘不再跨域读 SdyHomeChromeReady 时回到 1443。"
+    },
+    {
+      "at": "2026-11-13",
+      "knife": "SHELL-LOADING-ONCE（tenonrailNativeApp 不再读 SdyHomeChromeReady，开屏加载只留在内容启动）",
+      "from": {
+        "crossDomainEdges": 1444
+      },
+      "to": {
+        "crossDomainEdges": 1443
+      },
+      "why": "质检不许 tenonrailNativeApp 再变长，开屏绿弧改由 tenonrailContentBoot 一处打开。crash-obs 上 SdyHomeChromeReady → tenonrailNativeApp 这条边删除，契约一并去掉。现读 1443。"
+    },
+    {
+      "at": "2026-11-13",
+      "knife": "HISTORY-FAV-ISLAND（播放历史、我的收藏刷新读岛宿主与桥）",
+      "from": {
+        "crossDomainEdges": 1443
+      },
+      "to": {
+        "crossDomainEdges": 1447
+      },
+      "why": "第 14 刀历史与收藏：tenonrailUserWorks.js（user-works）刷新列表时读 profile 域的 SdyVueHistoryHost、SdyVueHistoryBridge、SdyVueFavoritesHost、SdyVueFavoritesBridge，各一条，+4。已登记进 user-works/contracts.json。revokeWhen＝这两张列表不再跨域读这四个全局名时回到 1443。"
+    },
+    {
+      "at": "2026-11-14",
+      "knife": "S5-PhaseC 微信登录（tenonrail-wx-bind.js 读 5 个既有全局）",
+      "from": {
+        "crossDomainEdges": 1447
+      },
+      "to": {
+        "crossDomainEdges": 1452
+      },
+      "why": "新增 content/js/tenonrail-wx-bind.js（auth-login 域）实现 APP 微信登录/绑定 UI，读取 5 个既有跨域全局写者：five-tweaks 的 SdyContentApp、crash-obs 的 SdyNativeAuth/SdyNativeBootstrap/SdyNativeConfig、app-shell 的 SdyOverlayStack，各 1 条，+5。均为既有 API 的真实耦合（补齐微信登录 UI 与内容骨架/原生桥/浮层栈的接线），非新增旁路、未改任何写者；5 条已 autofill 登记进 auth-login/contracts.json（分母 1452=登记 1452）。unmapped 由 path-map 新增 tenonrail-wx-bind.js→auth-login 归零。revokeWhen＝微信登录 UI 不再读这 5 个全局时回到 1447。"
+    },
+    {
+      "at": "2026-11-15",
+      "knife": "播放核热更前补登记（P4 经门取核、P4-08 进度跳转剪出、P5 旁挂；不改判据）",
+      "from": {
+        "crossDomainEdges": 1452
+      },
+      "to": {
+        "crossDomainEdges": 1473
+      },
+      "why": "现读 1473。净增 21 条都是已落刀的真实读边，这次只补契约和基线：① 4 条 playerCore.js 直读 SdyPlayerCore（nativePlayerAcceptLyrics、tenonrailRandomActCount、tenonrailRandomWebCue、miniPlayerBar）改成读 tenonrailCycleTable.js 的 SdyShellDoor，旧登记删僵尸、新登记 4 条，条数抵消；② tenonrailPlayerSyncUi.js / tenonrailMiniSyncTrack.js 读 10 座播放旁挂的 host 与 bridge，20 条（profile → player-web）；③ playerCore.js 读 tenonrailPlayerCoreSeek.js 的 SdyPlayerCoreSeek，1 条（player-web → five-tweaks）。环仍是 207/207，multiWriter 仍是 32。10 个旁挂宿主补了 TENONRAIL_VUE_ISLANDS 自注册，同域写，不加跨域边。30 个按需旁挂文件记入未登记基线，不进首包 12 张，与 player-host.js 同形。revokeWhen＝旁挂不再被播放壳跨域读、进度跳转回到核内、经门取核回到直读 SdyPlayerCore 时回到 1452。"
+    },
+    {
+      "at": "2026-11-16",
+      "knife": "A12 首屏游客闪（新增 a12-guest-flicker 套件真跑三模块）",
+      "from": {
+        "crossDomainEdges": 1472
+      },
+      "to": {
+        "crossDomainEdges": 1476
+      },
+      "why": "新增 regression/local/a12-guest-flicker.cjs：把 native-bootstrap.js、tenonrailProfileView.js、tenonrailContentBoot.js 三个模块真跑进 vm（不是字符串猜语义），并读 docs/鲁班锁-行为表.md 锁口径——4 条跨域读边（三件 content/js 各 1、行为表 1）。均为判定「取不到不得画游客」所必需的实物耦合，未改任何写者、未新增旁路；unmapped 仍 0，sccNodes 207 / maxScc 207 / multiWriter 32 三格不变。revokeWhen＝a12 套件不再真跑这三个模块（改为只锁字面）时回到 1472。"
+    },
+    {
+      "at": "2026-11-17",
+      "knife": "B-07 收藏纯函数抽出第一刀（新增 content/sync/userWorksPure.js，皮文件六处转调）",
+      "from": {
+        "crossDomainEdges": 1474
+      },
+      "to": {
+        "crossDomainEdges": 1477
+      },
+      "why": "本刀 +1：新骨文件 content/sync/userWorksPure.js 是 global.SdyUserWorksPure 的写者，读者是 content/js/tenonrailUserWorks.js，多一条 sync → js 的跨域读边（把去重/墓碑/100 截断从皮文件搬进骨文件所必需，未新增旁路、未改任何既有写者）。同笔并账 +2：开工前工作树已超基线——把本刀三件（骨文件、皮文件、js-07 清单）还原成 HEAD 态再实测是 1476，仍比基线 1474 多 2，来源是他窗在途改动，不属本刀。sccNodes 207 / maxScc 207 / multiWriter 32 三格不变，unmapped 仍 0。revokeWhen＝骨文件并回既有 sync 件（跨域边不再新增）时回到 1474。"
+    },
+    {
+      "at": "2026-11-17",
+      "knife": "B-09 按需加载边入图与同族件（补②经典脚本顶层声明、③按需加载清单两条写者口径）",
+      "from": {
+        "crossDomainEdges": 1477
+      },
+      "to": {
+        "crossDomainEdges": 1482
+      },
+      "why": "本刀 +5 全部是同一个符号 Vue 的边：content/js/vue-islands/vue-runtime.js 是经典脚本（列在 content/version-lists/js-12-app-tail.php:43，由 <script src> 直载），它的顶层 var Vue=(function(N){…})(…活字 1) 会落成 window.Vue，而工具此前只认 `global.X =`，于是 22 个 `global.Vue` 读点全部悬空、vue-runtime 一个读者都没有。补上②后 22 条边落图，其中 5 条跨域（profile → social-follow 的 tenonrailSocialMessage.js，profile → library 的 library-host/library-island，profile → player-web 的 player-host/player-island），其余 17 条同域（vue-islands/ 各岛件都在 profile）。**这 5 条不是新增依赖，是被写者口径漏掉的既有依赖**：岛件拿不到 Vue 就整个挂不上，属于最硬的那类耦合。同笔另有 +5 条同域 def 边（SdyVueAbout/Contact/Discover/Home/SettingsMain 五个岛符号，均由 host 的 scripts:[{name,src}] 清单声明、src 自己顶层 var 定义、host 读 global.X）+46 条 kind=script 的按需加载边（不进尺子）；并 −1 条纯注释假边（native-ota.js:420/444 两行注释里的 global.SdyNativeBootstrap 不再算读点，那文件里没有一处真调用）。合计 edges 2125→2151、symbols 760→766、files 651 不变；sccNodes 207 / maxScc 207 / sccCount 1 / multiWriter 32 / unmappedFiles 0 五格一格未动（按需加载边不进 adj，所以不造假环）。revokeWhen＝vue-runtime 不再由版本清单直载（例如改成随岛按需装配）时回到 1477。"
+    },
+    {
+      "at": "2026-11-19",
+      "knife": "d5e8ddaca 消息首屏先读本地盘",
+      "from": {
+        "sccNodes": 207
+      },
+      "to": {
+        "sccNodes": 212
+      },
+      "why": "首屏要先取盘：messageListModule/message-list-absorb 新增 window.MessageCacheManager.getCachedAvatar 与 global.SdyMessageListAbsorb.readCachedList 调用，把 MessageCacheManager/AvatarHelper 链上 5 个文件拉进大连环（207→212）。crossDomainEdges 未涨（1481 不动）。属功能必需，非重构漏域。"
+    },
+    {
+      "at": "2026-11-19",
+      "knife": "d5e8ddaca 消息首屏先读本地盘",
+      "from": {
+        "maxScc": 207
+      },
+      "to": {
+        "maxScc": 212
+      },
+      "why": "与 sccNodes 同源同笔：最大环从 207 涨到 212（全部节点同属一条环，历史一直如此），随 sccNodes 同笔申报。"
+    },
+    {
+      "at": "2026-11-22",
+      "knife": "岛只给 App（island-host 前置 isNative）＋收藏老实现恢复",
+      "keys": {
+        "crossDomainEdges": 1484
+      },
+      "why": "island-host.js（profile 域）的 isApp() 读 SdyNativeConfig（crash-obs 域），+1 跨域边；其余 +2 是 11-19 以来在途改动累积。属「岛只给 App」必需的真耦合。"
+    },
+    {
+      "at": "2026-11-22",
+      "knife": "岛只给 App ＋ 收藏老实现恢复",
+      "keys": {
+        "sccNodes": 222
+      },
+      "why": "收藏页恢复老绘制支（renderWorkRows / SdyFavoritesFail.paint）与岛 App 闸把相关文件重新拉进大连环；+10 跨 11-19 以来的累积。属功能必需，非重构漏域。"
+    },
+    {
+      "at": "2026-11-22",
+      "knife": "岛只给 App ＋ 收藏老实现恢复",
+      "keys": {
+        "maxScc": 222
+      },
+      "why": "与 sccNodes 同源同笔：最大环 212→222（全部节点同属一条环），随 sccNodes 同笔申报。"
+    },
+    {
+      "at": "2026-11-22",
+      "knife": "content-app.js 归 app-shell 独占（只定拥有者，不并域）",
+      "keys": {
+        "crossDomainEdges": 1454
+      },
+      "why": "content-app.js 不写任何 global.Sdy*，是 app-shell 的壳实现；search/discover/square/random-page/five-tweaks 只是读它。从 5 个功能域摘掉，跨域边 1468→1454（−14）。域数仍 51、域规模 max/median 10.69 不变、最大域对仍 68。并域两刀（player-native 与 5 个 lyric/play 域并入 player-web）已回退：实测把 crash-log-infra->player-web 从 68 抬到 99 越过 K40-S4 的 77 上限，且把域规模 max/median 从 10.69 抬到 11.40 越过 K40-S5 的 10.75，属域对膨胀与域规模失衡。native-shell 合并虽是 36 件真去重，但同样把 median 压到 15 导致越 K40-S5，一并回退，留待「拆 player-native(171)」这轮一起做。"
+    },
+    {
+      "at": "2026-11-22",
+      "knife": "并域全部回退（只保留 content-app 归 app-shell 独占）",
+      "keys": {
+        "crossDomainEdges": 1470
+      },
+      "why": "并域三刀与 native-shell 全部回退：实测并域会让 crash-log-infra->player-web 从 68 抬到 99（越 K40-S4 的 77）、域规模 max/median 从 10.69 抬到 11.40（越 K40-S5 的 10.75），属域对膨胀与域规模失衡。保留的只有 content-app.js 归 app-shell 独占（只定拥有者、不并域）。本轮读数即现状，1454 -> 1470 的差额来自回退后各域文件重新独立计数。"
+    },
+    {
+      "at": "2026-11-23",
+      "knife": "D 系回退（13 处出口恢复）",
+      "from": {
+        "crossDomainEdges": 1470
+      },
+      "to": {
+        "crossDomainEdges": 1497
+      },
+      "why": "D 系误删的 13 处出口恢复后，它们被域外读取的跨域边重新可见（contracts 之前被压到删除态）；autofill 重生成后 1470→1497，逐条来自恢复的 export 与其读者，不是新增耦合"
+    },
+    {
+      "at": "2026-11-25",
+      "knife": "岛脚本基址 fcf51a3ee（只改 content/js 里 19 处字符串，实测不增边；+10 来自另一窗 6 个围墙外产品件）",
+      "from": {
+        "crossDomainEdges": 1497
+      },
+      "to": {
+        "crossDomainEdges": 1507
+      },
+      "why": "2026-11-25 夜实测：HEAD 跨域边 1507，基线 1497，超带宽 5。另一窗 6 个围墙外产品件混改已入库（见 f33995770 诊断留档）。本刀（岛脚本基址）只把 19 处 content/js/vue-islands 字面换成 contentJsBase 拼接，不新增跨域引用。按现读抬顶并落 raiseLog；回收条件＝那 6 件回退或被评审接受后重测 ≤1497。"
+    },
+    {
+      "at": "2026-11-25",
+      "knife": "岛桥基址第二族 6d8738b9d（24 个 host 文件把写死的 content/js/vue-islands/ 改成读 TENONRAIL_CONTENT_CONFIG.contentJsBase）",
+      "from": {
+        "crossDomainEdges": 1507
+      },
+      "to": {
+        "crossDomainEdges": 1531
+      },
+      "why": "24 个 host 各新增一条真实依赖：它们现在都读 config.js 写的 global.TENONRAIL_CONTENT_CONFIG（此前写死字面量、不依赖它）。这条边是本次单一基址化的直接结果，数量＝24 个 host 一一对应，不是散冒。回收条件＝若把基址改为 loader 注入（host 不再读全局），重测应回到 1507。"
+    },
+    {
+      "at": "2026-11-26",
+      "knife": "30704bd6d+22c40faf2（症状④迷你条hostEl守卫＋症状③个人中心tenonrailLazyLists走contentJsBase，两把产品刀）",
+      "from": {
+        "sccNodes": 222
+      },
+      "to": {
+        "sccNodes": 224
+      },
+      "why": "两把主人点名的产品 bug 刀各引入一个跨域写/读边，使 host 文件落入 SCC 大团：刀父 7b2f6729c 态 sccNodes=222，30704bd6d 态 223，22c40faf2 态 224。属修复产品行为的真实耦合，不是新增旁路、非主窗并发笔；maxScc 同笔 222→224，另笔抬。crossDomainEdges 1531→1533 在带宽 5 内不抬。"
+    },
+    {
+      "at": "2026-11-26",
+      "knife": "30704bd6d+22c40faf2（症状④迷你条hostEl守卫＋症状③个人中心tenonrailLazyLists走contentJsBase）",
+      "from": {
+        "maxScc": 222
+      },
+      "to": {
+        "maxScc": 224
+      },
+      "why": "与 sccNodes 同两把产品刀、同一大团：基线 sccNodes/maxScc 皆 222，30704bd6d 态 223/223，22c40faf2 态 224/224，整团一起涨 2。修复产品行为带来的真实入团，非新增旁路；crossDomainEdges 1531→1533 在带宽 5 内不抬，multiWriterSymbols 32 未变。"
+    },
+    {
+      "at": "2026-11-28",
+      "knife": "探路者专用探针清单js-13-probe装配（expand-foreground探针落crash-obs域）",
+      "from": {
+        "crossDomainEdges": 1531
+      },
+      "to": {
+        "crossDomainEdges": 1538
+      },
+      "why": "新增诊断探针content/js/probe/expand-foreground.js采证展开动画与切前台闪，读global.TenonRailCrashLog（crash-log-infra域）与global.__tenonrailMiniExpandPending（player-web域），探针已精确落crash-obs域故unmappedFiles=0；crossDomainEdges由1531涨到1538共7条边全为探针只观测的跨域读，不写产品、不进业务依赖；回收条件=探针用完从js-13清单摘下并删文件时回落"
+    }
+  ],
+  "planned": [],
+  "files": 653,
+  "edges": 2153,
+  "unmappedFiles": 0,
+  "crossDomainEdges": 1538,
+  "sccNodes": 224,
+  "maxScc": 224,
+  "multiWriterSymbols": 32,
+  "sccCount": 1
+}

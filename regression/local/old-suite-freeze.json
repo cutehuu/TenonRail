@@ -1,0 +1,10 @@
+{
+  "revoke": "撤销冻结：five-tweaks 撤销冻结：player-lyric-stuck 撤销冻结：cut-lyric-land 撤销冻结：screen-one-id 撤销：dead-branch-truth 撤销：gate-self-hole 撤销：lifecycle-ledger 撤销：play-family-fixes 撤销：probe-contract-loop 撤销：gate-flag-wall-anchor 撤销冻结：lyric-split-short 撤销冻结：play-open-cues",
+  "files": {
+    "regression/local/cut-lyric-land.cjs": "27ddd7e76385ceee6f97b90df0e15de16211ca67",
+    "regression/local/lyric-split-short.cjs": "b68d8a3c49de83ecb6290858aa675665b8f7af85",
+    "regression/local/play-open-cues.cjs": "71cd7e0778d8449132c5addb931f5d925824788a",
+    "regression/local/player-lyric-stuck.cjs": "3a78a6d89f1e3458dc3a891de54cf2c03e160057",
+    "regression/local/screen-one-id.cjs": "c779ea9feba3c1398c9f286e04578d7a65f749d0"
+  }
+}

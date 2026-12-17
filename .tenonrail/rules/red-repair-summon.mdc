@@ -1,0 +1,17 @@
+---
+description: 修红器立刻修单 = 写稿机填空图纸；监督会话 Agent 当轮修，不丢给主人
+alwaysApply: true
+---
+
+# 鲁班锁 · 修红器喊 Agent（写稿机同形）
+
+写稿机 `--blueprint` 摊开空格后，**本对话 Agent** 接着 `--fill`。修红器机器步法尽了，同样摊开 `docs/wip/_修红器-立刻修.md`。
+
+**盘上有这份立刻修单时（本轮第一件事）**
+
+1. 打开该文件，对着红文本改 `scripts/` / `regression/`（产品树仍走写稿机+落刀机）。
+2. 施工口自证 → commit（本仓不等主人点名提交）。
+3. `node scripts/tenonrail-red-repair-machine.cjs --ack` 收单。
+4. 能机器化的步法 `--promote` 写回工具箱。
+
+**禁止**回主人「只能人修 / 你自己敲代码 / 等你开工」。主人不是修红出口。

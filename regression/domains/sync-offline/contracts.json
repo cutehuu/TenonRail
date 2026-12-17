@@ -1,0 +1,76 @@
+{
+  "domain": "sync-offline",
+  "schema": "tenonrail-contract-v1",
+  "empty": {
+    "fill.probe.none": "本域还没有结算探针",
+    "fill.passport": "护照不算填满",
+    "scan.files.empty": "本域没有源文件"
+  },
+  "inbound": [
+    {
+      "symbol": "TENONRAIL_BOOTSTRAP",
+      "writer": "content/js/native/native-accounts.js",
+      "reader": "content/sync/syncEngine.js"
+    },
+    {
+      "symbol": "TENONRAIL_BOOTSTRAP",
+      "writer": "content/js/native/native-auth.js",
+      "reader": "content/sync/syncEngine.js"
+    },
+    {
+      "symbol": "TENONRAIL_BOOTSTRAP",
+      "writer": "content/js/native/native-bootstrap.js",
+      "reader": "content/sync/syncEngine.js"
+    },
+    {
+      "symbol": "SdyStateWrite",
+      "writer": "content/js/tenonrailStateWrite.js",
+      "reader": "content/js/tenonrailAudioCache.js"
+    },
+    {
+      "symbol": "TenonRailAudioAccess",
+      "writer": "content/js/tenonrailAudioAccess.js",
+      "reader": "content/js/tenonrailAudioCache.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/js/tenonrailAudioCache.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/js/tenonrailOfflineStore.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/sync/syncEngine.js"
+    },
+    {
+      "symbol": "TenonRailLibrary",
+      "writer": "content/js/tenonrailLibrary.js",
+      "reader": "content/sync/playlistRepo.js"
+    },
+    {
+      "symbol": "TENONRAIL_BOOTSTRAP",
+      "writer": "content/js/tenonrailNativeApp.js",
+      "reader": "content/sync/syncEngine.js"
+    },
+    {
+      "symbol": "TenonRailNativeApp",
+      "writer": "content/js/tenonrailNativeApp.js",
+      "reader": "content/sync/syncEngine.js"
+    },
+    {
+      "symbol": "SdyNativePlaylist",
+      "writer": "content/player-shell/nativePlaylist.js",
+      "reader": "content/js/tenonrailAudioCache.js"
+    },
+    {
+      "symbol": "SdyPlayerCore",
+      "writer": "content/player-shell/playerCore.js",
+      "reader": "content/js/tenonrailAudioCache.js"
+    }
+  ]
+}

@@ -1,0 +1,243 @@
+{
+  "at": "2026-12-03T16:40:00.644Z",
+  "rows": [
+    {
+      "class": "chain-red-stop",
+      "fix": "scripts/tenonrail-evolution-machine.cjs",
+      "guard": "regression/local/preflight-blockers.cjs",
+      "verdict": "machine-level",
+      "evidence": [
+        "① 类↔红文本正则：有",
+        "② 判据里的会红断言提到该类：是（regression/local/preflight-blockers.cjs）",
+        "③ 能力入口被别处引用：是（26 处）",
+        "④ 被链子每轮自动调用：是（scripts/deploy-orchestrator.cjs、scripts/tenonrail-self-heal.cjs）",
+        "⑤ 能力会改世界（不是纯判据）：是",
+        "⑥ 产生条件消除：未登记（按 mitigated 处理，不算真解决）"
+      ]
+    },
+    {
+      "class": "chunk-relocation-stale-order-assert",
+      "fix": "scripts/tenonrail-suite-brush.cjs",
+      "guard": "regression/local/ship-spec-lock.cjs",
+      "verdict": "machine-level",
+      "evidence": [
+        "① 类↔红文本正则：有",
+        "② 判据里的会红断言提到该类：是（regression/local/ship-spec-lock.cjs）",
+        "③ 能力入口被别处引用：是（5 处）",
+        "④ 被链子每轮自动调用：否（等人喊）",
+        "⑤ 能力会改世界（不是纯判据）：是",
+        "⑥ 产生条件消除：是（结构消除，无需自动修：判据结构上不再读具体version-list包与相对顺序——文件在任一同步清单在…）"
+      ]
+    },
+    {
+      "class": "counterproof-callsite-drift",
+      "fix": "scripts/tenonrail-counterproof-all.cjs",
+      "guard": "docs/wip/_int/_quality-artifact-counterproof.cjs",
+      "verdict": "machine-level",
+      "evidence": [
+        "① 类↔红文本正则：有",
+        "② 判据里的会红断言提到该类：是（docs/wip/_int/_quality-artifact-counterproof.cjs）",
+        "③ 能力入口被别处引用：是（2 处）",
+        "④ 被链子每轮自动调用：是（scripts/deploy-orchestrator.cjs）",
+        "⑤ 能力会改世界（不是纯判据）：是",
+        "⑥ 产生条件消除：是（qa_local 必经 counterproof-all 跑 _quality-…）"
+      ]
+    },
+    {
+      "class": "counterproof-env-precondition",
+      "fix": "scripts/tenonrail-counterproof-all.cjs",
+      "guard": "regression/local/syntax-changed.cjs",
+      "verdict": "machine-level",
+      "evidence": [
+        "① 类↔红文本正则：有",
+        "② 判据里的会红断言提到该类：是（regression/local/syntax-changed.cjs）",
+        "③ 能力入口被别处引用：是（2 处）",
+        "④ 被链子每轮自动调用：是（scripts/deploy-orchestrator.cjs）",
+        "⑤ 能力会改世界（不是纯判据）：是",
+        "⑥ 产生条件消除：是（结构消除，无需自动修：反证自己验前置：前置缺失走跳过分支、永远到不了「判被反证对象红」那一行，产生条件…）"
+      ]
+    },
+    {
+      "class": "fix-exhausted",
+      "fix": "scripts/tenonrail-evolution-machine.cjs",
+      "guard": "regression/local/machine-interlock.cjs",
+      "verdict": "machine-level",
+      "evidence": [
+        "① 类↔红文本正则：有",
+        "② 判据里的会红断言提到该类：是（regression/local/machine-interlock.cjs）",
+        "③ 能力入口被别处引用：是（26 处）",
+        "④ 被链子每轮自动调用：是（scripts/deploy-orchestrator.cjs、scripts/tenonrail-self-heal.cjs）",
+        "⑤ 能力会改世界（不是纯判据）：是",
+        "⑥ 产生条件消除：是（结构消除，无需自动修：产生条件是「机器步法已尽又没判据钉接缝」；接缝判据+CLASS_FIX 能力登记…）"
+      ]
+    },
+    {
+      "class": "heart-drift",
+      "fix": "scripts/tenonrail-heart-drift-fix.cjs",
+      "guard": "regression/local/heart-drift.cjs",
+      "verdict": "machine-level",
+      "evidence": [
+        "① 类↔红文本正则：有",
+        "② 判据里的会红断言提到该类：是（regression/local/heart-drift.cjs）",
+        "③ 能力入口被别处引用：是（7 处）",
+        "④ 被链子每轮自动调用：是（scripts/tenonrail-single-writer.cjs、scripts/tenonrail-self-heal.cjs）",
+        "⑤ 能力会改世界（不是纯判据）：是",
+        "⑥ 产生条件消除：是（点名暂存同笔自动生成锁，手写或删档涉及的原文锁由本刀同时更新，否则在提交前报告具…）"
+      ]
+    },
+    {
+      "class": "machine-gate-ratchet-drift",
+      "fix": "scripts/tenonrail-self-heal.cjs#s6-floor-recalibrate",
+      "guard": "regression/local/chain-red-record.cjs",
+      "verdict": "machine-level",
+      "evidence": [
+        "① 类↔红文本正则：有",
+        "② 判据里的会红断言提到该类：是（regression/local/chain-red-record.cjs）",
+        "③ 能力入口被别处引用：是（1 处）",
+        "④ 被链子每轮自动调用：是（scripts/deploy-orchestrator.cjs（ACTIONS.s6-floor-recalibrate））",
+        "⑤ 能力会改世界（不是纯判据）：是",
+        "⑥ 产生条件消除：是（结构消除，无需自动修：漂移由 self-heal 的 s6-floor-recalibrate 每轮自…）"
+      ]
+    },
+    {
+      "class": "preflight-blockers",
+      "fix": "scripts/tenonrail-release-commit.cjs",
+      "guard": "regression/local/preflight-blockers.cjs",
+      "verdict": "machine-level",
+      "evidence": [
+        "① 类↔红文本正则：有",
+        "② 判据里的会红断言提到该类：是（regression/local/preflight-blockers.cjs）",
+        "③ 能力入口被别处引用：是（14 处）",
+        "④ 被链子每轮自动调用：是（scripts/deploy-orchestrator.cjs、scripts/tenonrail-single-writer.cjs）",
+        "⑤ 能力会改世界（不是纯判据）：是",
+        "⑥ 产生条件消除：未登记（按 mitigated 处理，不算真解决）"
+      ]
+    },
+    {
+      "class": "preflight-old-round",
+      "fix": "scripts/lib/tenonrail-summon-inbox.cjs",
+      "guard": "regression/local/preflight-blockers.cjs",
+      "verdict": "machine-level",
+      "evidence": [
+        "① 类↔红文本正则：有",
+        "② 判据里的会红断言提到该类：是（regression/local/preflight-blockers.cjs）",
+        "③ 能力入口被别处引用：是（9 处）",
+        "④ 被链子每轮自动调用：是（scripts/deploy-orchestrator.cjs、scripts/tenonrail-single-writer.cjs）",
+        "⑤ 能力会改世界（不是纯判据）：是",
+        "⑥ 产生条件消除：未登记（按 mitigated 处理，不算真解决）"
+      ]
+    },
+    {
+      "class": "probe-env-gate-false-red",
+      "fix": "regression/local/ship-machine.cjs",
+      "guard": "regression/local/ship-machine.cjs",
+      "verdict": "machine-level",
+      "evidence": [
+        "① 类↔红文本正则：有",
+        "② 判据里的会红断言提到该类：是（regression/local/ship-machine.cjs）",
+        "③ 能力入口被别处引用：是（19 处）",
+        "④ 被链子每轮自动调用：是（scripts/tenonrail-self-heal.cjs、scripts/tenonrail-ship-machine.cjs）",
+        "⑤ 能力会改世界（不是纯判据）：是",
+        "⑥ 产生条件消除：否（eliminated-structural；残余：只有真拿被删旗标探路（同处没有拒收断言）才会红，那时是真问题。…）"
+      ]
+    },
+    {
+      "class": "reader-baseline-drift",
+      "fix": "scripts/tenonrail-api-success-keys.cjs",
+      "guard": "regression/local/n2-route-batch4-2.cjs",
+      "verdict": "machine-level",
+      "evidence": [
+        "① 类↔红文本正则：有",
+        "② 判据里的会红断言提到该类：是（regression/local/n2-route-batch4-2.cjs）",
+        "③ 能力入口被别处引用：是（1 处）",
+        "④ 被链子每轮自动调用：否（等人喊）",
+        "⑤ 能力会改世界（不是纯判据）：是",
+        "⑥ 产生条件消除：是（结构消除，无需自动修：产生条件已结构消除:注释不再被当成读方,新增文件写注释从根上不会漂移;读方变化走…）"
+      ]
+    },
+    {
+      "class": "red-cause-opaque",
+      "fix": "scripts/lib/tenonrail-red-causes.cjs",
+      "guard": "regression/local/landed-escape.cjs",
+      "verdict": "machine-level",
+      "evidence": [
+        "① 类↔红文本正则：有",
+        "② 判据里的会红断言提到该类：是（regression/local/landed-escape.cjs）",
+        "③ 能力入口被别处引用：是（2 处）",
+        "④ 被链子每轮自动调用：是（scripts/deploy-orchestrator.cjs）",
+        "⑤ 能力会改世界（不是纯判据）：否",
+        "⑥ 产生条件消除：是（结构消除，无需自动修：红因在产生时就被结构化（提取器内化于发版链），不会再产生红因不明的泛化文本；没有…）"
+      ]
+    },
+    {
+      "class": "stale-index-residue",
+      "fix": "scripts/tenonrail-release-commit.cjs",
+      "guard": "regression/local/preflight-blockers.cjs",
+      "verdict": "machine-level",
+      "evidence": [
+        "① 类↔红文本正则：有",
+        "② 判据里的会红断言提到该类：是（regression/local/preflight-blockers.cjs）",
+        "③ 能力入口被别处引用：是（14 处）",
+        "④ 被链子每轮自动调用：是（scripts/deploy-orchestrator.cjs、scripts/tenonrail-single-writer.cjs）",
+        "⑤ 能力会改世界（不是纯判据）：是",
+        "⑥ 产生条件消除：未登记（按 mitigated 处理，不算真解决）"
+      ]
+    },
+    {
+      "class": "suite-assertion-drift",
+      "fix": "regression/local/two-artifacts.cjs",
+      "guard": "regression/local/preflight-blockers.cjs",
+      "verdict": "machine-level",
+      "evidence": [
+        "① 类↔红文本正则：有",
+        "② 判据里的会红断言提到该类：是（regression/local/preflight-blockers.cjs）",
+        "③ 能力入口被别处引用：是（2 处）",
+        "④ 被链子每轮自动调用：否（等人喊）",
+        "⑤ 能力会改世界（不是纯判据）：否",
+        "⑥ 产生条件消除：是（结构消除，无需自动修：套件不再把产品口径写死，改由 ship 单一来源推导；改名字不会产生该红，因此不…）"
+      ]
+    },
+    {
+      "class": "suite-register-gap",
+      "fix": "scripts/tenonrail-single-writer.cjs",
+      "guard": "regression/local/unregistered-suite-gate.cjs",
+      "verdict": "machine-level",
+      "evidence": [
+        "① 类↔红文本正则：有",
+        "② 判据里的会红断言提到该类：是（regression/local/unregistered-suite-gate.cjs）",
+        "③ 能力入口被别处引用：是（10 处）",
+        "④ 被链子每轮自动调用：是（scripts/tenonrail-single-writer.cjs（pre-commit 每次提交自动跑））",
+        "⑤ 能力会改世界（不是纯判据）：是",
+        "⑥ 产生条件消除：否（mitigated；残余：14 件存量套件仍未注册进 run.cjs；例外 due 续到 2026-12-02，到期仍会红（记…）"
+      ]
+    },
+    {
+      "class": "sweep-host-table-drift",
+      "fix": "regression/local/sweep-machine.cjs",
+      "guard": "regression/local/sweep-machine.cjs",
+      "verdict": "machine-level",
+      "evidence": [
+        "① 类↔红文本正则：有",
+        "② 判据里的会红断言提到该类：是（regression/local/sweep-machine.cjs）",
+        "③ 能力入口被别处引用：是（8 处）",
+        "④ 被链子每轮自动调用：否（等人喊）",
+        "⑤ 能力会改世界（不是纯判据）：是",
+        "⑥ 产生条件消除：是（结构消除，无需自动修：没有「自动修」的判断对象：生成表是机械动作（--write），机器在告警时就给出…）"
+      ]
+    },
+    {
+      "class": "virus-clock-lag",
+      "fix": "scripts/tenonrail-self-heal.cjs#virus-clock",
+      "guard": "regression/local/preflight-blockers.cjs",
+      "verdict": "machine-level",
+      "evidence": [
+        "① 类↔红文本正则：有",
+        "② 判据里的会红断言提到该类：是（regression/local/preflight-blockers.cjs）",
+        "③ 能力入口被别处引用：是（3 处）",
+        "④ 被链子每轮自动调用：是（scripts/deploy-orchestrator.cjs（ACTIONS.virus-clock））",
+        "⑤ 能力会改世界（不是纯判据）：是",
+        "⑥ 产生条件消除：是（pre-commit 见暂存面含产品件 ⇒ 先 --bump 再把 regres…）"
+      ]
+    }
+  ]
+}

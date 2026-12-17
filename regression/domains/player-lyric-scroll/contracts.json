@@ -1,0 +1,14 @@
+{
+  "domain": "player-lyric-scroll",
+  "plan": "docs/鲁班锁-进页立刻跟进度滚动实施方案.md",
+  "emptyCopy": [
+    "无字幕，请手动滚屏"
+  ],
+  "forbid": [
+    "return player.playAt(index).then(function () {",
+    "applySplitMissFallback(track, key, j, workId);",
+    "haveCues && haveExtras && haveYinFlag",
+    "1 AS has_srt",
+    "duration"
+  ]
+}

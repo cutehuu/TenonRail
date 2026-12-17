@@ -1,0 +1,122 @@
+{
+  "startedAt": "2026-11-15T20:27:15.777Z",
+  "durationMs": 71268,
+  "total": 3,
+  "ok": 2,
+  "fail": 1,
+  "skip": 0,
+  "slow": 0,
+  "bySuite": {
+    "playlist": {
+      "ok": 2,
+      "fail": 1,
+      "skip": 0,
+      "slow": 0
+    }
+  },
+  "sound": {
+    "n": 0,
+    "min": 0,
+    "p50": 0,
+    "p90": 0,
+    "max": 0
+  },
+  "open": {
+    "n": 0,
+    "min": 0,
+    "p50": 0,
+    "p90": 0,
+    "max": 0
+  },
+  "lyric": {
+    "n": 0,
+    "min": 0,
+    "p50": 0,
+    "p90": 0,
+    "max": 0
+  },
+  "next": {
+    "n": 1,
+    "min": 218,
+    "p50": 218,
+    "p90": 218,
+    "max": 218
+  },
+  "rows": [
+    {
+      "suite": "playlist",
+      "case": "open-pick",
+      "ok": true,
+      "skip": false,
+      "level": "ok",
+      "reason": "",
+      "nextMs": 218,
+      "detail": {
+        "from": "7525",
+        "to": "7441",
+        "tabs": [
+          "history",
+          "favorite",
+          "myread",
+          "genre",
+          "author",
+          "book"
+        ],
+        "activeTab": "genre",
+        "queueTab": "work"
+      }
+    },
+    {
+      "suite": "playlist",
+      "case": "tabs",
+      "ok": true,
+      "skip": false,
+      "level": "ok",
+      "reason": "",
+      "detail": {
+        "rows": 21,
+        "activeTab": "genre",
+        "tabs": [
+          "history",
+          "favorite",
+          "myread",
+          "genre",
+          "author",
+          "book"
+        ],
+        "ids": [
+          "7441",
+          "7442",
+          "7446",
+          "7461",
+          "7464",
+          "7490",
+          "7493",
+          "7505",
+          "7506",
+          "7507",
+          "7525",
+          "7526",
+          "7535",
+          "7537",
+          "7549",
+          "7551",
+          "7554",
+          "7564",
+          "7567",
+          "7631",
+          "7632"
+        ]
+      }
+    },
+    {
+      "suite": "playlist",
+      "case": "genre",
+      "ok": false,
+      "skip": false,
+      "level": "fail",
+      "reason": "no-track",
+      "detail": null
+    }
+  ]
+}

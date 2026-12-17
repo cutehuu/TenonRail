@@ -1,0 +1,10 @@
+{
+  "domain": "hour-log-repair",
+  "plan": "docs/wip/鲁班锁-近窗日志验收维修实施方案.md",
+  "empty": {
+    "message.detail": "用户信息错误",
+    "pay.vip-intro": "服务器响应异常",
+    "message.list": "暂无消息"
+  },
+  "probes": ["message.list.self-dot", "player.act-count", "pay.vip-intro", "native-play.cut"]
+}

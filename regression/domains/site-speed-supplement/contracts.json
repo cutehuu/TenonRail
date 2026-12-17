@@ -1,0 +1,463 @@
+{
+  "domain": "site-speed-supplement",
+  "schema": "tenonrail-contract-v1",
+  "empty": [
+    "出字幕慢",
+    "点播放列表定位当前作品慢",
+    "切曲慢",
+    "点下一首点不出来",
+    "动态页面出内容慢"
+  ],
+  "inbound": [
+    {
+      "symbol": "TENONRAIL_CONTENT_CONFIG",
+      "writer": "content/js/config.js",
+      "reader": "content/js/tenonrailCatalogIndex.js"
+    },
+    {
+      "symbol": "TENONRAIL_CONTENT_CONFIG",
+      "writer": "content/js/config.js",
+      "reader": "content/js/tenonrailAudioAccess.js"
+    },
+    {
+      "symbol": "TENONRAIL_CONTENT_CONFIG",
+      "writer": "content/js/config.js",
+      "reader": "content/player-shell/lyrics-panel/lyrics-split.js"
+    },
+    {
+      "symbol": "TENONRAIL_CONTENT_CONFIG",
+      "writer": "content/js/config.js",
+      "reader": "content/player-shell/miniPlayerBar.js"
+    },
+    {
+      "symbol": "SdyContentApp",
+      "writer": "content/js/content-app.js",
+      "reader": "content/player-shell/miniPlayerBar.js"
+    },
+    {
+      "symbol": "SdyHomeShell",
+      "writer": "content/js/homeShell.js",
+      "reader": "content/js/tenonrailContentNav.js"
+    },
+    {
+      "symbol": "__tenonrailMomentsInited",
+      "writer": "content/js/momentsModule.js",
+      "reader": "content/js/tenonrailContentNav.js"
+    },
+    {
+      "symbol": "initMomentsPage",
+      "writer": "content/js/momentsModule.js",
+      "reader": "content/js/tenonrailContentNav.js"
+    },
+    {
+      "symbol": "TENONRAIL_SERVER_BOOT",
+      "writer": "content/js/native/native-accounts.js",
+      "reader": "content/js/tenonrailCatalogIndex.js"
+    },
+    {
+      "symbol": "TENONRAIL_SERVER_BOOT",
+      "writer": "content/js/native/native-accounts.js",
+      "reader": "content/player-shell/miniPlayerBar.js"
+    },
+    {
+      "symbol": "TENONRAIL_SERVER_BOOT",
+      "writer": "content/js/native/native-bootstrap.js",
+      "reader": "content/js/tenonrailCatalogIndex.js"
+    },
+    {
+      "symbol": "TENONRAIL_SERVER_BOOT",
+      "writer": "content/js/native/native-bootstrap.js",
+      "reader": "content/player-shell/miniPlayerBar.js"
+    },
+    {
+      "symbol": "TENONRAIL_APP_CONFIG",
+      "writer": "content/js/native/native-ota.js",
+      "reader": "content/js/tenonrailAudioAccess.js"
+    },
+    {
+      "symbol": "SdyNativeSession",
+      "writer": "content/js/native/native-session.js",
+      "reader": "content/js/tenonrailAudioAccess.js"
+    },
+    {
+      "symbol": "SdyOverlayStack",
+      "writer": "content/js/overlayStack.js",
+      "reader": "content/js/tenonrailContentNav.js"
+    },
+    {
+      "symbol": "SdyOverlayStack",
+      "writer": "content/js/overlayStack.js",
+      "reader": "content/player-shell/miniPlayerBar.js"
+    },
+    {
+      "symbol": "SdyProfileCenter",
+      "writer": "content/js/profileCenterModule.js",
+      "reader": "content/js/tenonrailContentNav.js"
+    },
+    {
+      "symbol": "SdyAbortFetch",
+      "writer": "content/js/tenonrailAbortFetch.js",
+      "reader": "content/js/tenonrailAudioAccess.js"
+    },
+    {
+      "symbol": "__tenonrailForceMiniBar",
+      "writer": "content/js/tenonrailAudioLeave.js",
+      "reader": "content/player-shell/miniPlayerBar.js"
+    },
+    {
+      "symbol": "__tenonrailHoldMiniBar",
+      "writer": "content/js/tenonrailAudioLeave.js",
+      "reader": "content/player-shell/miniPlayerBar.js"
+    },
+    {
+      "symbol": "SdyContentCache",
+      "writer": "content/js/tenonrailContentCache.js",
+      "reader": "content/js/tenonrailQueueActivate.js"
+    },
+    {
+      "symbol": "__TENONRAIL_TINGDAN__",
+      "writer": "content/js/tenonrailContentProgress.js",
+      "reader": "content/player-shell/miniPlayerBar.js"
+    },
+    {
+      "symbol": "SdyShellDoor",
+      "writer": "content/js/tenonrailCycleTable.js",
+      "reader": "content/player-shell/miniPlayerBar.js"
+    },
+    {
+      "symbol": "SdyFetchLane",
+      "writer": "content/js/tenonrailFetchLane.js",
+      "reader": "content/js/tenonrailCatalogIndex.js"
+    },
+    {
+      "symbol": "SdyFetchLane",
+      "writer": "content/js/tenonrailFetchLane.js",
+      "reader": "content/js/tenonrailContentNav.js"
+    },
+    {
+      "symbol": "SdyFetchLane",
+      "writer": "content/js/tenonrailFetchLane.js",
+      "reader": "content/player-shell/miniPlayerBar.js"
+    },
+    {
+      "symbol": "SdyPrefetchDoor",
+      "writer": "content/js/tenonrailFillTrackLyrics.js",
+      "reader": "content/js/tenonrailAudioAccess.js"
+    },
+    {
+      "symbol": "SdyHomeWarm",
+      "writer": "content/js/tenonrailHomeWarm.js",
+      "reader": "content/js/tenonrailQueueActivate.js"
+    },
+    {
+      "symbol": "SdyPlayerWebDoor",
+      "writer": "content/js/tenonrailHtmlPlayError.js",
+      "reader": "content/js/tenonrailCatalogIndex.js"
+    },
+    {
+      "symbol": "SdyPlayerWebDoor",
+      "writer": "content/js/tenonrailHtmlPlayError.js",
+      "reader": "content/player-shell/lyrics-panel/lyrics-split.js"
+    },
+    {
+      "symbol": "SdyLazyLists",
+      "writer": "content/js/tenonrailLazyLists.js",
+      "reader": "content/js/tenonrailContentNav.js"
+    },
+    {
+      "symbol": "TENONRAIL_SERVER_BOOT",
+      "writer": "content/js/tenonrailListingFreePaint.js",
+      "reader": "content/js/tenonrailCatalogIndex.js"
+    },
+    {
+      "symbol": "TENONRAIL_SERVER_BOOT",
+      "writer": "content/js/tenonrailListingFreePaint.js",
+      "reader": "content/player-shell/miniPlayerBar.js"
+    },
+    {
+      "symbol": "SdyMiniTabScroll",
+      "writer": "content/js/tenonrailMiniTabScroll.js",
+      "reader": "content/player-shell/miniPlayerBar.js"
+    },
+    {
+      "symbol": "reloadMomentsList",
+      "writer": "content/js/tenonrailMomentsFeed.js",
+      "reader": "content/js/tenonrailContentNav.js"
+    },
+    {
+      "symbol": "SdyNextLane",
+      "writer": "content/js/tenonrailNextLane.js",
+      "reader": "content/js/tenonrailAudioAccess.js"
+    },
+    {
+      "symbol": "SdyPlayAuthFetch",
+      "writer": "content/js/tenonrailPlayAuthFetch.js",
+      "reader": "content/js/tenonrailAudioAccess.js"
+    },
+    {
+      "symbol": "SdyPlayBindTrack",
+      "writer": "content/js/tenonrailPlayBindTrack.js",
+      "reader": "content/js/tenonrailAudioAccess.js"
+    },
+    {
+      "symbol": "SdyPlayDirectFetch",
+      "writer": "content/js/tenonrailPlayDirectFetch.js",
+      "reader": "content/js/tenonrailAudioAccess.js"
+    },
+    {
+      "symbol": "SdyPlaySlots",
+      "writer": "content/js/tenonrailPlaySlots.js",
+      "reader": "content/js/tenonrailQueueActivate.js"
+    },
+    {
+      "symbol": "SdyPlaySlots",
+      "writer": "content/js/tenonrailPlaySlots.js",
+      "reader": "content/player-shell/miniPlayerBar.js"
+    },
+    {
+      "symbol": "SdyProgressKeep",
+      "writer": "content/js/tenonrailProgressKeep.js",
+      "reader": "content/js/tenonrailContentNav.js"
+    },
+    {
+      "symbol": "__tenonrailHoldMiniBar",
+      "writer": "content/js/tenonrailRandomFinishOpen.js",
+      "reader": "content/player-shell/miniPlayerBar.js"
+    },
+    {
+      "symbol": "__tenonrailHoldMiniBar",
+      "writer": "content/js/tenonrailRandomOpen.js",
+      "reader": "content/player-shell/miniPlayerBar.js"
+    },
+    {
+      "symbol": "__tenonrailHoldMiniBar",
+      "writer": "content/js/tenonrailRandomPageLeave.js",
+      "reader": "content/player-shell/miniPlayerBar.js"
+    },
+    {
+      "symbol": "SdyRandomQueue",
+      "writer": "content/js/tenonrailRandomQueue.js",
+      "reader": "content/js/tenonrailQueueActivate.js"
+    },
+    {
+      "symbol": "SdyScrollHoldIo",
+      "writer": "content/js/tenonrailScrollHoldIo.js",
+      "reader": "content/js/tenonrailContentNav.js"
+    },
+    {
+      "symbol": "SdyShellOtaStay",
+      "writer": "content/js/tenonrailShellOtaStay.js",
+      "reader": "content/js/tenonrailCatalogIndex.js"
+    },
+    {
+      "symbol": "SdyDeletedMomentIds",
+      "writer": "content/js/tenonrailSocialMoment.js",
+      "reader": "content/js/tenonrailContentNav.js"
+    },
+    {
+      "symbol": "SdyMarkMomentDeleted",
+      "writer": "content/js/tenonrailSocialMoment.js",
+      "reader": "content/js/tenonrailContentNav.js"
+    },
+    {
+      "symbol": "SdyStateWrite",
+      "writer": "content/js/tenonrailStateWrite.js",
+      "reader": "content/js/tenonrailAudioAccess.js"
+    },
+    {
+      "symbol": "SdyStateWrite",
+      "writer": "content/js/tenonrailStateWrite.js",
+      "reader": "content/player-shell/lyrics-panel/lyrics-render.js"
+    },
+    {
+      "symbol": "SdyStateWrite",
+      "writer": "content/js/tenonrailStateWrite.js",
+      "reader": "content/player-shell/miniPlayerBar.js"
+    },
+    {
+      "symbol": "TenonRailAppBuildInfo",
+      "writer": "content/js/tenonrailAppBuildInfo.js",
+      "reader": "content/js/tenonrailContentNav.js"
+    },
+    {
+      "symbol": "TenonRailAudioAccessFresh",
+      "writer": "content/js/tenonrailAudioAccessFresh.js",
+      "reader": "content/js/tenonrailAudioAccess.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/js/tenonrailCatalogIndex.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/js/tenonrailContentNav.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/js/tenonrailQueueActivate.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/js/tenonrailAudioAccess.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/player-shell/lyrics-panel/lyrics-render.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/player-shell/lyrics-panel/lyrics-split.js"
+    },
+    {
+      "symbol": "TENONRAIL_IMG_PIXEL",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/player-shell/miniPlayerBar.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/player-shell/miniPlayerBar.js"
+    },
+    {
+      "symbol": "TenonRailNativeApp",
+      "writer": "content/js/tenonrailNativeApp.js",
+      "reader": "content/js/tenonrailCatalogIndex.js"
+    },
+    {
+      "symbol": "TenonRailNativeApp",
+      "writer": "content/js/tenonrailNativeApp.js",
+      "reader": "content/js/tenonrailQueueActivate.js"
+    },
+    {
+      "symbol": "TenonRailNativeApp",
+      "writer": "content/js/tenonrailNativeApp.js",
+      "reader": "content/js/tenonrailAudioAccess.js"
+    },
+    {
+      "symbol": "TenonRailNativeApp",
+      "writer": "content/js/tenonrailNativeApp.js",
+      "reader": "content/player-shell/lyrics-panel/lyrics-split.js"
+    },
+    {
+      "symbol": "TenonRailNativeApp",
+      "writer": "content/js/tenonrailNativeApp.js",
+      "reader": "content/player-shell/miniPlayerBar.js"
+    },
+    {
+      "symbol": "TenonRailNativePlayer",
+      "writer": "content/js/tenonrailNativePlayer.js",
+      "reader": "content/player-shell/miniPlayerBar.js"
+    },
+    {
+      "symbol": "TenonRailUserWorks",
+      "writer": "content/js/tenonrailUserWorks.js",
+      "reader": "content/player-shell/miniPlayerBar.js"
+    },
+    {
+      "symbol": "SdyLyricClockJs",
+      "writer": "content/player-shell/lyricClockPulse.js",
+      "reader": "content/player-shell/lyrics-panel/lyrics-render.js"
+    },
+    {
+      "symbol": "SdyLyricSplitMiss",
+      "writer": "content/player-shell/lyricSplitMiss.js",
+      "reader": "content/player-shell/lyrics-panel/lyrics-split.js"
+    },
+    {
+      "symbol": "SdyLyricsCues",
+      "writer": "content/player-shell/lyrics-panel/lyrics-cues.js",
+      "reader": "content/player-shell/lyrics-panel/lyrics-render.js"
+    },
+    {
+      "symbol": "SdyLyricsMode",
+      "writer": "content/player-shell/lyrics-panel/lyrics-mode.js",
+      "reader": "content/player-shell/lyrics-panel/lyrics-render.js"
+    },
+    {
+      "symbol": "SdyLyricsMode",
+      "writer": "content/player-shell/lyrics-panel/lyrics-mode.js",
+      "reader": "content/player-shell/lyrics-panel/lyrics-split.js"
+    },
+    {
+      "symbol": "SdyLyricsPinyin",
+      "writer": "content/player-shell/lyrics-panel/lyrics-pinyin.js",
+      "reader": "content/player-shell/lyrics-panel/lyrics-render.js"
+    },
+    {
+      "symbol": "SdyLyricsPure",
+      "writer": "content/player-shell/lyrics-panel/lyrics-pure.js",
+      "reader": "content/player-shell/lyrics-panel/lyrics-render.js"
+    },
+    {
+      "symbol": "SdyLyricsYinduiyi",
+      "writer": "content/player-shell/lyrics-panel/lyrics-yinduiyi.js",
+      "reader": "content/player-shell/lyrics-panel/lyrics-render.js"
+    },
+    {
+      "symbol": "SdyMiniPlayerCover",
+      "writer": "content/player-shell/miniPlayerCover.js",
+      "reader": "content/player-shell/miniPlayerBar.js"
+    },
+    {
+      "symbol": "SdyMiniPlaylistLoad",
+      "writer": "content/player-shell/miniPlaylistLoad.js",
+      "reader": "content/player-shell/miniPlayerBar.js"
+    },
+    {
+      "symbol": "SdyMiniPlaylistWindow",
+      "writer": "content/player-shell/miniPlaylistWindow.js",
+      "reader": "content/js/tenonrailCatalogIndex.js"
+    },
+    {
+      "symbol": "SdyMiniPlaylistWindow",
+      "writer": "content/player-shell/miniPlaylistWindow.js",
+      "reader": "content/player-shell/miniPlayerBar.js"
+    },
+    {
+      "symbol": "SdyPlayerModeRegistry",
+      "writer": "content/player-shell/mode/playerModeRegistry.js",
+      "reader": "content/player-shell/lyrics-panel/lyrics-render.js"
+    },
+    {
+      "symbol": "SdyPlayerCore",
+      "writer": "content/player-shell/playerCore.js",
+      "reader": "content/js/tenonrailAudioAccess.js"
+    },
+    {
+      "symbol": "SdyPlayerCore",
+      "writer": "content/player-shell/playerCore.js",
+      "reader": "content/player-shell/lyrics-panel/lyrics-render.js"
+    },
+    {
+      "symbol": "SdyLyricsYiwen",
+      "writer": "content/player-shell/tenonrailLyricsYiwen.js",
+      "reader": "content/player-shell/lyrics-panel/lyrics-render.js"
+    },
+    {
+      "symbol": "SdyMiniSyncTrack",
+      "writer": "content/player-shell/tenonrailMiniSyncTrack.js",
+      "reader": "content/player-shell/miniPlayerBar.js"
+    },
+    {
+      "symbol": "__tenonrailForceMiniBar",
+      "writer": "content/player-shell/tenonrailPlayerOpenClose.js",
+      "reader": "content/player-shell/miniPlayerBar.js"
+    },
+    {
+      "symbol": "__tenonrailHoldMiniBar",
+      "writer": "content/player-shell/tenonrailPlayerOpenClose.js",
+      "reader": "content/player-shell/miniPlayerBar.js"
+    },
+    {
+      "symbol": "SdyPlaylistSheetKeep",
+      "writer": "content/player-shell/tenonrailPlaylistSheetKeep.js",
+      "reader": "content/player-shell/miniPlayerBar.js"
+    }
+  ]
+}

@@ -1,0 +1,368 @@
+{
+  "domain": "home",
+  "schema": "tenonrail-contract-v1",
+  "empty": {
+    "fill.probe.none": "本域还没有结算探针",
+    "fill.passport": "护照不算填满",
+    "scan.files.empty": "本域没有源文件",
+    "heji.strip.hidden": "（合集条）整块隐藏",
+    "type.strip.hidden": "（类型条）整块隐藏",
+    "heji.login": "请先登录",
+    "heji.forbid": "没有权限",
+    "heji.fail": "操作失败",
+    "heji.on": "已加入首页推荐",
+    "heji.off": "已移出首页推荐"
+  },
+  "inbound": [
+    {
+      "symbol": "TENONRAIL_CONTENT_CONFIG",
+      "writer": "content/js/config.js",
+      "reader": "content/js/vue-islands/home-host.js"
+    },
+    {
+      "symbol": "TENONRAIL_SERVER_BOOT",
+      "writer": "content/js/native/native-accounts.js",
+      "reader": "content/js/home/home-grid.js"
+    },
+    {
+      "symbol": "TENONRAIL_BOOTSTRAP",
+      "writer": "content/js/native/native-accounts.js",
+      "reader": "content/js/homeWorkGridItem.js"
+    },
+    {
+      "symbol": "TENONRAIL_BOOTSTRAP",
+      "writer": "content/js/native/native-auth.js",
+      "reader": "content/js/homeWorkGridItem.js"
+    },
+    {
+      "symbol": "TENONRAIL_SERVER_BOOT",
+      "writer": "content/js/native/native-bootstrap.js",
+      "reader": "content/js/home/home-grid.js"
+    },
+    {
+      "symbol": "TENONRAIL_BOOTSTRAP",
+      "writer": "content/js/native/native-bootstrap.js",
+      "reader": "content/js/homeWorkGridItem.js"
+    },
+    {
+      "symbol": "SdyNativePlayDiag",
+      "writer": "content/js/nativePlayDiagProbe.js",
+      "reader": "content/js/tenonrailRepairDanRound.js"
+    },
+    {
+      "symbol": "SdyOverlayStack",
+      "writer": "content/js/overlayStack.js",
+      "reader": "content/js/home/home-catalog.js"
+    },
+    {
+      "symbol": "SdyAbortFetch",
+      "writer": "content/js/tenonrailAbortFetch.js",
+      "reader": "content/js/tenonrailHomeRecommend.js"
+    },
+    {
+      "symbol": "SdyAsyncFail",
+      "writer": "content/js/tenonrailAsyncFail.js",
+      "reader": "content/js/tenonrailHomeRecommendApply.js"
+    },
+    {
+      "symbol": "SdyCatalogWorksScroll",
+      "writer": "content/js/tenonrailCatalogWorksScroll.js",
+      "reader": "content/js/home/home-catalog.js"
+    },
+    {
+      "symbol": "SdyLibraryDoor",
+      "writer": "content/js/tenonrailCatalogWorksScroll.js",
+      "reader": "content/js/home/home-catalog.js"
+    },
+    {
+      "symbol": "SdyChazuoAssetBase",
+      "writer": "content/js/tenonrailChazuoAssetBase.js",
+      "reader": "content/js/home/home-catalog.js"
+    },
+    {
+      "symbol": "resolveChazuoAsset",
+      "writer": "content/js/tenonrailChazuoAssetBase.js",
+      "reader": "content/js/home/home-catalog.js"
+    },
+    {
+      "symbol": "resolveChazuoAsset",
+      "writer": "content/js/tenonrailChazuoAssetBase.js",
+      "reader": "content/js/home/home-guji.js"
+    },
+    {
+      "symbol": "SdyFetchAbort",
+      "writer": "content/js/tenonrailFetchAbort.js",
+      "reader": "content/js/home/home-guji.js"
+    },
+    {
+      "symbol": "SdyFetchAbort",
+      "writer": "content/js/tenonrailFetchAbort.js",
+      "reader": "content/js/home/home-strips.js"
+    },
+    {
+      "symbol": "SdyFetchAbort",
+      "writer": "content/js/tenonrailFetchAbort.js",
+      "reader": "content/js/homeHejiTypeRec.js"
+    },
+    {
+      "symbol": "SdyFetchAbort",
+      "writer": "content/js/tenonrailFetchAbort.js",
+      "reader": "content/js/homeTabCardRec.js"
+    },
+    {
+      "symbol": "SdyFetchAbort",
+      "writer": "content/js/tenonrailFetchAbort.js",
+      "reader": "content/js/tenonrailHomeRecommendApply.js"
+    },
+    {
+      "symbol": "SdyFetchLane",
+      "writer": "content/js/tenonrailFetchLane.js",
+      "reader": "content/js/home/home-catalog.js"
+    },
+    {
+      "symbol": "SdyFetchLane",
+      "writer": "content/js/tenonrailFetchLane.js",
+      "reader": "content/js/home/home-guji.js"
+    },
+    {
+      "symbol": "SdyFetchLane",
+      "writer": "content/js/tenonrailFetchLane.js",
+      "reader": "content/js/home/home-strips.js"
+    },
+    {
+      "symbol": "SdyFetchLane",
+      "writer": "content/js/tenonrailFetchLane.js",
+      "reader": "content/js/homeHejiTypeRec.js"
+    },
+    {
+      "symbol": "SdyFetchLane",
+      "writer": "content/js/tenonrailFetchLane.js",
+      "reader": "content/js/homeTabCardRec.js"
+    },
+    {
+      "symbol": "SdyFetchLane",
+      "writer": "content/js/tenonrailFetchLane.js",
+      "reader": "content/js/tenonrailHomeRecommend.js"
+    },
+    {
+      "symbol": "SdyHomeChromeReady",
+      "writer": "content/js/tenonrailHomeChromeReady.js",
+      "reader": "content/js/tenonrailHomeRecommend.js"
+    },
+    {
+      "symbol": "SdyHomeChromeReady",
+      "writer": "content/js/tenonrailHomeChromeReady.js",
+      "reader": "content/js/tenonrailHomeRecommendApply.js"
+    },
+    {
+      "symbol": "SdyHomeVideo",
+      "writer": "content/js/tenonrailHomeVideo.js",
+      "reader": "content/js/home/home-video.js"
+    },
+    {
+      "symbol": "SdyHomeWarm",
+      "writer": "content/js/tenonrailHomeWarm.js",
+      "reader": "content/js/homeShell.js"
+    },
+    {
+      "symbol": "SdyListingFreePaint",
+      "writer": "content/js/tenonrailListingFreePaint.js",
+      "reader": "content/js/home/home-catalog.js"
+    },
+    {
+      "symbol": "TENONRAIL_SERVER_BOOT",
+      "writer": "content/js/tenonrailListingFreePaint.js",
+      "reader": "content/js/home/home-grid.js"
+    },
+    {
+      "symbol": "SdyPageDirectFetch",
+      "writer": "content/js/tenonrailPageDirectFetch.js",
+      "reader": "content/js/home/home-catalog.js"
+    },
+    {
+      "symbol": "SdyPageDirectFetch",
+      "writer": "content/js/tenonrailPageDirectFetch.js",
+      "reader": "content/js/home/home-guji.js"
+    },
+    {
+      "symbol": "SdyPageDirectFetch",
+      "writer": "content/js/tenonrailPageDirectFetch.js",
+      "reader": "content/js/home/home-strips.js"
+    },
+    {
+      "symbol": "SdyPageDirectFetch",
+      "writer": "content/js/tenonrailPageDirectFetch.js",
+      "reader": "content/js/homeHejiTypeRec.js"
+    },
+    {
+      "symbol": "SdyPageDirectFetch",
+      "writer": "content/js/tenonrailPageDirectFetch.js",
+      "reader": "content/js/homeTabCardRec.js"
+    },
+    {
+      "symbol": "SdyPageDirectFetch",
+      "writer": "content/js/tenonrailPageDirectFetch.js",
+      "reader": "content/js/tenonrailHomeRecommend.js"
+    },
+    {
+      "symbol": "SdyPullRefresh",
+      "writer": "content/js/tenonrailPullRefresh.js",
+      "reader": "content/js/homeShell.js"
+    },
+    {
+      "symbol": "SdyStateWrite",
+      "writer": "content/js/tenonrailStateWrite.js",
+      "reader": "content/js/home/home-catalog.js"
+    },
+    {
+      "symbol": "SdyStateWrite",
+      "writer": "content/js/tenonrailStateWrite.js",
+      "reader": "content/js/home/home-dirs.js"
+    },
+    {
+      "symbol": "SdyStateWrite",
+      "writer": "content/js/tenonrailStateWrite.js",
+      "reader": "content/js/home/home-recommend.js"
+    },
+    {
+      "symbol": "SdyStateWrite",
+      "writer": "content/js/tenonrailStateWrite.js",
+      "reader": "content/js/home/home-slideshow.js"
+    },
+    {
+      "symbol": "SdyStateWrite",
+      "writer": "content/js/tenonrailStateWrite.js",
+      "reader": "content/js/home/home-tabs.js"
+    },
+    {
+      "symbol": "SdyVipGate",
+      "writer": "content/js/tenonrailVipGate.js",
+      "reader": "content/js/home/home-grid.js"
+    },
+    {
+      "symbol": "TenonRailAudioAccess",
+      "writer": "content/js/tenonrailAudioAccess.js",
+      "reader": "content/js/home/home-tabs.js"
+    },
+    {
+      "symbol": "TenonRailAudioAccessFresh",
+      "writer": "content/js/tenonrailAudioAccessFresh.js",
+      "reader": "content/js/home/home-recommend.js"
+    },
+    {
+      "symbol": "TENONRAIL_IMG_PIXEL",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/js/home/home-catalog.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/js/home/home-catalog.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/js/home/home-dirs.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/js/home/home-guji.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/js/home/home-recommend.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/js/home/home-strips.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/js/home/home-tabs.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/js/homeHejiTypeRec.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/js/homeShell.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/js/homeTabCardRec.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/js/homeWorkGridItem.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/js/tenonrailHomeRecFail.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/js/tenonrailHomeRecommend.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/js/tenonrailHomeRecommendApply.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/js/tenonrailHomeRecommendKick.js"
+    },
+    {
+      "symbol": "TenonRailNativeApp",
+      "writer": "content/js/tenonrailNativeApp.js",
+      "reader": "content/js/home/home-guji.js"
+    },
+    {
+      "symbol": "TenonRailNativeApp",
+      "writer": "content/js/tenonrailNativeApp.js",
+      "reader": "content/js/home/home-strips.js"
+    },
+    {
+      "symbol": "TenonRailNativeApp",
+      "writer": "content/js/tenonrailNativeApp.js",
+      "reader": "content/js/home/home-tabs.js"
+    },
+    {
+      "symbol": "TenonRailNativeApp",
+      "writer": "content/js/tenonrailNativeApp.js",
+      "reader": "content/js/homeShell.js"
+    },
+    {
+      "symbol": "TENONRAIL_BOOTSTRAP",
+      "writer": "content/js/tenonrailNativeApp.js",
+      "reader": "content/js/homeWorkGridItem.js"
+    },
+    {
+      "symbol": "SdyIslandHost",
+      "writer": "content/js/vue-islands/island-host.js",
+      "reader": "content/js/vue-islands/home-host.js"
+    },
+    {
+      "symbol": "SdyHomeChromeReady",
+      "writer": "content/js/tenonrailHomeChromeReady.js",
+      "reader": "content/js/tenonrailHomeLaneHold.js"
+    },
+    {
+      "symbol": "SdyTenonrailFonts",
+      "writer": "content/js/tenonrailFonts.js",
+      "reader": "content/js/home/home-guji.js"
+    }
+  ]
+}

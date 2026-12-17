@@ -1,0 +1,332 @@
+{
+  "startedAt": "2026-11-16T09:57:27.925Z",
+  "durationMs": 247313,
+  "total": 7,
+  "ok": 2,
+  "fail": 3,
+  "skip": 2,
+  "slow": 2,
+  "bySuite": {
+    "home": {
+      "ok": 2,
+      "fail": 3,
+      "skip": 2,
+      "slow": 2
+    }
+  },
+  "sound": {
+    "n": 3,
+    "min": 3610,
+    "p50": 6081,
+    "p90": 30029,
+    "max": 30029
+  },
+  "open": {
+    "n": 3,
+    "min": 352,
+    "p50": 4631,
+    "p90": 6577,
+    "max": 6577
+  },
+  "lyric": {
+    "n": 3,
+    "min": 352,
+    "p50": 4631,
+    "p90": 6577,
+    "max": 6577
+  },
+  "next": {
+    "n": 0,
+    "min": 0,
+    "p50": 0,
+    "p90": 0,
+    "max": 0
+  },
+  "rows": [
+    {
+      "suite": "home",
+      "case": "recommended-tap",
+      "ok": true,
+      "skip": false,
+      "level": "slow",
+      "reason": "",
+      "soundMs": 3610,
+      "openMs": 4631,
+      "lyricMs": 4631,
+      "detail": {
+        "n": 1,
+        "badSound": 0,
+        "badMatch": 0,
+        "unverified": 0,
+        "samples": [
+          {
+            "i": 0,
+            "sel": "#home-work-grid .home-work-item[data-work-id]",
+            "id": "7525",
+            "title": "青玉案·一年春事都来几",
+            "soundMs": 3610,
+            "at": 1794823067428,
+            "endAt": 1794823071065,
+            "mark": null,
+            "playing": true,
+            "t": 25,
+            "via": "tap",
+            "want": "",
+            "sameCurrent": false,
+            "openMs": 4631,
+            "lyricMs": 4631,
+            "match": {
+              "checked": true,
+              "titleOk": true,
+              "textOk": true,
+              "workTitle": "欧阳修/李清照《青玉案·一年春事都来几》",
+              "expectHead": "一年春事都来几早过了三之二绿暗红嫣浑可事绿杨庭院",
+              "gotHead": "青玉案一年春事都来几欧阳修或李清照宋代一年春事都",
+              "introOk": true,
+              "reason": ""
+            }
+          }
+        ]
+      }
+    },
+    {
+      "suite": "home",
+      "case": "surfaces",
+      "ok": true,
+      "skip": false,
+      "level": "slow",
+      "reason": "",
+      "soundMs": 6081,
+      "openMs": 6577,
+      "lyricMs": 6577,
+      "detail": {
+        "n": 2,
+        "badSound": 0,
+        "badMatch": 0,
+        "unverified": 1,
+        "samples": [
+          {
+            "i": 0,
+            "sel": ".home-foryou-row[data-work-id]",
+            "id": "9189",
+            "title": "洞箫赋",
+            "soundMs": 1932,
+            "at": 1794823087666,
+            "endAt": 1794823089640,
+            "mark": {
+              "t0": 1794823086606,
+              "auth": 330,
+              "prep": 659,
+              "wait": 1,
+              "play": 209,
+              "native": 1,
+              "authBag": {
+                "offlineTimedOut": 1,
+                "offlineMs": 303
+              }
+            },
+            "playing": true,
+            "t": 0.092,
+            "via": "tap",
+            "want": "",
+            "sameCurrent": false,
+            "openMs": 2449,
+            "lyricMs": 2449,
+            "match": {
+              "checked": true,
+              "titleOk": true,
+              "textOk": true,
+              "workTitle": "王褒《洞箫赋》",
+              "expectHead": "原夫箫干之所生兮于江南之丘墟洞条畅而罕节兮标敷纷",
+              "gotHead": "洞箫赋王褒两汉原夫箫干之所生兮于江南之丘墟洞条畅",
+              "introOk": true,
+              "reason": ""
+            }
+          },
+          {
+            "i": 0,
+            "sel": "#discover-rank-pager .work-row-btn",
+            "id": "5292",
+            "title": "浣溪沙·残雪凝辉冷画屏",
+            "soundMs": 10230,
+            "at": 1794823097452,
+            "endAt": 1794823107743,
+            "mark": {
+              "t0": 1794823104508,
+              "auth": 327,
+              "prep": 690,
+              "wait": 0,
+              "play": 184,
+              "native": 1,
+              "authBag": {
+                "offlineTimedOut": 1,
+                "offlineMs": 302
+              }
+            },
+            "playing": true,
+            "t": 0.138,
+            "via": "tap",
+            "want": "",
+            "sameCurrent": false,
+            "openMs": 10705,
+            "lyricMs": 10705,
+            "match": {
+              "checked": false,
+              "reason": "no-work-oracle",
+              "titleOk": false,
+              "textOk": false
+            }
+          }
+        ]
+      }
+    },
+    {
+      "suite": "home",
+      "case": "slides-each",
+      "ok": true,
+      "skip": true,
+      "level": "ok",
+      "reason": "no-slides",
+      "detail": null
+    },
+    {
+      "suite": "home",
+      "case": "grid-each",
+      "ok": false,
+      "skip": false,
+      "level": "slow",
+      "reason": "no-sound",
+      "soundMs": 30029,
+      "openMs": 352,
+      "lyricMs": 352,
+      "detail": {
+        "n": 3,
+        "badSound": 2,
+        "badMatch": 0,
+        "unverified": 2,
+        "samples": [
+          {
+            "i": 0,
+            "sel": "#home-work-grid .home-work-item[data-work-id]",
+            "id": "7525",
+            "title": "青玉案·一年春事都来几",
+            "soundMs": 0,
+            "at": 1794823144800,
+            "endAt": 1794823144808,
+            "mark": null,
+            "playing": true,
+            "t": 0.239,
+            "via": "tap",
+            "want": "",
+            "sameCurrent": false,
+            "openMs": 352,
+            "lyricMs": 352,
+            "match": {
+              "checked": true,
+              "titleOk": true,
+              "textOk": true,
+              "workTitle": "欧阳修/李清照《青玉案·一年春事都来几》",
+              "expectHead": "一年春事都来几早过了三之二绿暗红嫣浑可事绿杨庭院",
+              "gotHead": "青玉案一年春事都来几欧阳修或李清照宋代一年春事都",
+              "introOk": true,
+              "reason": ""
+            }
+          },
+          {
+            "i": 1,
+            "sel": "#home-work-grid .home-work-item[data-work-id]",
+            "id": "1256",
+            "title": "道德经",
+            "soundMs": 30025,
+            "at": 1794823151570,
+            "endAt": 1794823181708,
+            "mark": null,
+            "playing": true,
+            "t": 35.949,
+            "via": "tap",
+            "want": "",
+            "sameCurrent": false,
+            "openMs": null,
+            "lyricMs": null,
+            "match": null
+          },
+          {
+            "i": 2,
+            "sel": "#home-work-grid .home-work-item[data-work-id]",
+            "id": "4464",
+            "title": "东征赋",
+            "soundMs": 30033,
+            "at": 1794823182937,
+            "endAt": 1794823213217,
+            "mark": null,
+            "playing": true,
+            "t": 30.34,
+            "via": "tap",
+            "want": "",
+            "sameCurrent": false,
+            "openMs": null,
+            "lyricMs": null,
+            "match": null
+          }
+        ]
+      }
+    },
+    {
+      "suite": "home",
+      "case": "buttons",
+      "ok": false,
+      "skip": false,
+      "level": "fail",
+      "reason": "no-track-for-buttons",
+      "detail": {
+        "sel": "#home-work-grid .home-work-item[data-work-id]",
+        "i": 0,
+        "sound": {
+          "ok": false,
+          "reason": "over-limit",
+          "ms": 30016,
+          "id": "7525",
+          "title": "青玉案·一年春事都来几",
+          "playing": true,
+          "t": 29.884,
+          "mark": null,
+          "ldTok": 8,
+          "maxGap": 92,
+          "via": "tap",
+          "want": "",
+          "sameCurrent": false,
+          "elapsedMs": 30037,
+          "at": 1794823223796,
+          "endAt": 1794823253833,
+          "engineMs": -1,
+          "freezeMs": 92,
+          "markToken": 8,
+          "markTrackId": "7525",
+          "markFresh": true,
+          "level": "fail"
+        },
+        "open": null,
+        "match": null,
+        "cutPending": 0
+      }
+    },
+    {
+      "suite": "home",
+      "case": "next",
+      "ok": false,
+      "skip": false,
+      "level": "fail",
+      "reason": "no-track",
+      "detail": null
+    },
+    {
+      "suite": "home",
+      "case": "d0-preload-next",
+      "ok": true,
+      "skip": true,
+      "level": "ok",
+      "reason": "d0-inactive",
+      "detail": null
+    }
+  ]
+}

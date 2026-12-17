@@ -1,0 +1,13 @@
+{
+  "godFileLines": 1500,
+  "godFnLines": 150,
+  "doorFnLines": 50,
+  "scanTimeoutMs": 120000,
+  "ratchet": true,
+  "retireGodLimits": true,
+  "security": [
+    { "id": "pem", "re": "BEGIN (RSA |OPENSSH )?PRIVATE KEY" },
+    { "id": "aws", "re": "AKIA[0-9A-Z]{16}" },
+    { "id": "sk", "re": "sk-[A-Za-z0-9]{20,}" }
+  ]
+}

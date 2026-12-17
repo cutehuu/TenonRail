@@ -1,0 +1,985 @@
+{
+  "schema": 1,
+  "updatedAt": "2026-12-15T17:55:51.578Z",
+  "byType": {
+    "snapshot-untracked-required": {
+      "preventKey": "snapshot-untracked-required",
+      "hint": "建快照前零件必须已入库；未跟踪则先入库，不准退回主树体检",
+      "expandCount": 1,
+      "lastAt": "2026-11-21T14:20:00.000Z",
+      "lastMethodId": "commit-untracked-required",
+      "lastHeal": true,
+      "samples": [
+        {
+          "at": "2026-11-21T14:20:00.000Z",
+          "methodId": "commit-untracked-required",
+          "healOk": true,
+          "blob": "F53 建岛器 / F55 快照闸 / F56 总册 / 发版只读快照库",
+          "source": "absorb-2026-11-21"
+        }
+      ]
+    },
+    "single-writer-e2e": {
+      "preventKey": "e2e-git-env-isolate",
+      "hint": "挂钩实测临时仓剥掉父进程 GIT_DIR / GIT_INDEX_FILE，发版叠跑不再串仓",
+      "expandCount": 1,
+      "lastAt": "2026-11-21T14:20:00.000Z",
+      "lastMethodId": "nested-git-env",
+      "lastHeal": true,
+      "samples": [
+        {
+          "at": "2026-11-21T14:20:00.000Z",
+          "methodId": "nested-git-env",
+          "healOk": true,
+          "blob": "e2e-second-writer|e2e-holder|e2e-draft",
+          "source": "absorb-2026-11-21"
+        }
+      ]
+    },
+    "preflight-suite-product": {
+      "preventKey": "preflight-suite-product",
+      "hint": "writer-exit 收口 + 点名套件 --only 复核",
+      "expandCount": 9,
+      "samples": [
+        {
+          "at": "2026-11-21T16:43:02.534Z",
+          "methodId": "suite-machine-shape",
+          "healOk": false,
+          "blob": "regression-local | qa_local | node exited with code 1 | 灰区监督续修：红因不明 | 失败清单：local/ship-ready, local/ship-machine, local/ship-rerun-local, local/domain-fold, local/suite-domain-ship, locks/ota-hotupdate-debt | local/ship-ready, local/ship-machine, local/ship-rerun-local, local/domain-fold, local/suite-domain-ship, locks/ota-hotupdate-debt | 失败清单",
+          "source": "deploy"
+        },
+        {
+          "at": "2026-11-21T16:57:43.267Z",
+          "methodId": "writer-flush",
+          "healOk": true,
+          "blob": "regression-local | qa_local | node exited with code 1 | 灰区监督续修：红因不明 | 失败清单：local/ship-ready, local/ship-machine, local/ship-rerun-local, local/domain-fold, local/suite-domain-ship, locks/ota-hotupdate-debt | local/ship-ready, local/ship-machine, local/ship-rerun-local, local/domain-fold, local/suite-domain-ship, locks/ota-hotupdate-debt | 失败清单",
+          "source": "deploy"
+        },
+        {
+          "at": "2026-11-22T17:00:33.302Z",
+          "methodId": "suite-machine-shape",
+          "healOk": true,
+          "blob": "regression-local | qa_local | node exited with code 1 | 灰区监督续修：红因不明 | 失败清单：local/ship-machine | local/ship-machine | 失败清单",
+          "source": "deploy"
+        },
+        {
+          "at": "2026-11-23T07:50:41.928Z",
+          "methodId": "suite-machine-shape",
+          "healOk": false,
+          "blob": "(step) | apk_build | node exited with code 1 | 红区转人：产品件 | 断言红：代码质量下降：content/js/divineModeEarlyInit/tenonrailStarfieldGlow.js 行201>201 函数块186>184（最大函数块变长） | 断言红：代码质量下降：content/js/tenonrailProfilePhone.js 行227>227 函数块165>163（最大函数块变长） | 断言红：代码质量下降：content/js/tenonrailMomentsPublishUi.js 行701>701 函数块164>85（最大函数块变长） | 断言红：质检被拦处理：docs/鲁班锁-质检被拦处理实施方案.md | 断言红：e2e-holder：持锁写者带 TENONRAIL_WRITER=托管 且机器已记账 → 提交成功 | 断言红：e2e-docs-on",
+          "source": "deploy"
+        },
+        {
+          "at": "2026-11-23T20:22:31.522Z",
+          "methodId": "suite-machine-shape",
+          "healOk": false,
+          "blob": "(step) | apk_build | node exited with code 1 | 红区转人：判据松紧/阈值/棘轮 | 断言红：反向验证：去掉 GIT_DIR 隔离且沙箱确在 git 仓内 ⇒ 件数被污染、扫=1 判据必红 | 套件红：local/syntax-changed | 断言红：A2 计数不符红 | 断言红：A4 clean HEAD 过期红 | 断言红：A5 clean 失败红 | 断言红：R13 fresh 缺字段＝红（不许静默判绿） | 断言红：R14 head 相等但 fresh=false 仍红（判据以 fresh 为唯一口径） | 套件红：local/ship-ready | …另有 11 条红因 | 反向验证：去掉 GIT_DIR 隔离且沙箱确在 git 仓内 ⇒ 件数被污染、扫=1 判据必红 | 断言红 | local/syntax-changed | ",
+          "source": "deploy"
+        },
+        {
+          "at": "2026-12-01T06:16:49.374Z",
+          "methodId": "suite-machine-shape",
+          "healOk": false,
+          "blob": "regression-local | qa_local | node exited with code 1 | 红区转人：判据松紧/阈值/棘轮 | clean套件红：[clean-smoke] chunk 1/11 FAIL 11s anchor-rot | clean套件红：[clean-smoke] chunk 8/11 FAIL 7s preflight-blockers | clean套件红：[clean-smoke] chunk 10/11 FAIL 64s ship-machine | clean套件红：[clean-smoke] diagnose anchor-rot exit=1 | 断言红：腐烂锚点不比基线多（棘轮只减不增）　新增 1：regression/local/ship-machine.cjs→closeStopRepair | clean套件红：[clean-s",
+          "source": "evolution"
+        },
+        {
+          "at": "2026-12-01T06:20:11.898Z",
+          "methodId": "writer-flush",
+          "healOk": false,
+          "blob": "regression-local | qa_local | node exited with code 1 | 红区转人：判据松紧/阈值/棘轮 | clean套件红：[clean-smoke] chunk 1/11 FAIL 11s anchor-rot | clean套件红：[clean-smoke] chunk 8/11 FAIL 7s preflight-blockers | clean套件红：[clean-smoke] chunk 10/11 FAIL 64s ship-machine | clean套件红：[clean-smoke] diagnose anchor-rot exit=1 | 断言红：腐烂锚点不比基线多（棘轮只减不增）　新增 1：regression/local/ship-machine.cjs→closeStopRepair | clean套件红：[clean-s",
+          "source": "evolution"
+        },
+        {
+          "at": "2026-12-01T07:07:04.043Z",
+          "methodId": "suite-machine-shape",
+          "healOk": true,
+          "blob": "regression-local | qa_local | node exited with code 1 | 红区转人：行为断言红（改产品还是改断言要人定） | clean套件红：[clean-smoke] chunk 4/5 FAIL 146s registry-sync,preflight-blockers | clean套件红：[clean-smoke] chunk 5/5 FAIL 85s ship-rail,ship-machine | clean套件红：[clean-smoke] diagnose registry-sync exit=1 | 断言红：派生表全部跟上（宿主表/三轨/计数/套件登记）　表 ship-rail 不新鲜：[ship-rail] 红：派生件不新鲜（2 个套件轨道变了，例：local/p0-include-heart,p0-include-heart）；",
+          "source": "evolution"
+        },
+        {
+          "at": "2026-12-03T17:41:14.917Z",
+          "methodId": "suite-machine-shape",
+          "healOk": true,
+          "blob": "machine-edit/seal | {\"code\":2,\"verify\":{\"ok\":true,\"fails\":[],\"ran\":1},\"out\":\"[commit] 拒绝：暂存面非空（1 件）——先把别人的面落下或撤回，别在上面叠：\\n  - regression/local/ship-snapshot.cjs\\n[commit] 若暂存面已与 --file 点名一致（如交付重试），加 --reuse-staged --apply\\n[seal-commit] 红\\n[文档管家·只读] 文档管家 --check：docs 根滞留 28／已交付稿未归档 39／夹具留档 0（不清）／无主副产物 0\\n\"} | seal-mismatch：{\"code\":2,\"verify\":{\"ok\":true,\"fails\":[],\"ran\":1},\"out\":\"[commit] 拒绝：暂存面非空（1",
+          "source": "evolution"
+        }
+      ],
+      "lastAt": "2026-12-03T17:41:14.917Z",
+      "lastMethodId": "suite-machine-shape",
+      "lastHeal": true,
+      "prescription": {
+        "at": "2026-12-03T17:41:14.917Z",
+        "methodId": "suite-machine-shape",
+        "hint": "writer-exit 收口 + 点名套件 --only 复核",
+        "preventKey": "preflight-suite-product",
+        "blob": "machine-edit/seal | {\"code\":2,\"verify\":{\"ok\":true,\"fails\":[],\"ran\":1},\"out\":\"[commit] 拒绝：暂存面非空（1 件）——先把别人的面落下或撤回，别在上面叠：\\n  - regression/local/ship-snapshot.cjs\\n[commit] 若暂存面已与 --file 点名一致（如交付重试），加 --reuse-staged --apply\\n[seal-commit] 红\\n[文档管家·只读] 文档管家 --check：docs 根滞留 28／已交付稿未归档 39／夹具留档 0（不清）／无主副产"
+      }
+    },
+    "heal-follow-resume": {
+      "preventKey": "heal-follow-resume",
+      "hint": "空转停后 followNextRoad：窄灰区收口 → --ack → 有入库或本 HEAD 首次放行才 resume，禁止再打全量等绿灯",
+      "expandCount": 1,
+      "lastAt": "2026-11-21T15:00:00.000Z",
+      "lastMethodId": "follow-next-road",
+      "lastHeal": true,
+      "samples": [
+        {
+          "at": "2026-11-21T15:00:00.000Z",
+          "methodId": "follow-next-road",
+          "healOk": true,
+          "blob": "停空转写下一步修单仍 exit 1；gray-tail 把 docs/wip 脏树塞进自证；refresh-clean 在 heal 内打全量",
+          "source": "absorb-2026-11-21"
+        }
+      ]
+    },
+    "suite-fail-generic": {
+      "preventKey": "suite-fail-generic",
+      "hint": "suite-pass-scope + suite-machine --check",
+      "expandCount": 87,
+      "samples": [
+        {
+          "at": "2026-11-21T15:11:34.346Z",
+          "methodId": "sync-negative-lock",
+          "healOk": false,
+          "blob": "(step) | preflight | node exited with code 1 | 灰区监督续修：套件红（要定位到具体判据） | 套件红：docs-fallback-audit | docs-fallback-audit | 套件红",
+          "source": "deploy"
+        },
+        {
+          "at": "2026-11-21T18:40:18.661Z",
+          "methodId": "suite-machine-shape",
+          "healOk": false,
+          "blob": "regression-local | qa_local | node exited with code 1 | 灰区监督续修：红因不明 | 失败清单：local/tenonrail-page-build-16f25a-heart, local/tenonrail-page-build-heart, local/syntax-changed | local/tenonrail-page-build-16f25a-heart, local/tenonrail-page-build-heart, local/syntax-changed | 失败清单",
+          "source": "deploy"
+        },
+        {
+          "at": "2026-11-21T19:41:12.203Z",
+          "methodId": "suite-machine-shape",
+          "healOk": false,
+          "blob": "regression-local | qa_local | node exited with code 1 | 红区转人：行为断言红（改产品还是改断言要人定） | 断言红：PHPGATE 反跑：三档全空＋strict ⇒ exit 2（缺运行时＝没跑，不再当过） | 断言红：PHPGATE 反跑：普通模式只 WARN＋退出码不变，报告行写 missing | 套件红：local/syntax-changed | 断言红：套件缺 name 出口（不可点名的绿不算绿；规范 §4.2-673 同族） | 套件红：(unnamed) | 断言红：fixture | 套件红：local/fixture-red | 失败清单：local/syntax-changed | PHPGATE 反跑：三档全空＋strict ⇒ exit 2（缺运行时＝没跑，不再当过） | 断言红 | PHPGATE 反跑：普",
+          "source": "deploy"
+        },
+        {
+          "at": "2026-11-21T19:50:56.598Z",
+          "methodId": "sync-negative-lock",
+          "healOk": false,
+          "blob": "regression-local | qa_local | node exited with code 1 | 红区转人：行为断言红（改产品还是改断言要人定） | 断言红：PHPGATE 反跑：三档全空＋strict ⇒ exit 2（缺运行时＝没跑，不再当过） | 断言红：PHPGATE 反跑：普通模式只 WARN＋退出码不变，报告行写 missing | 套件红：local/syntax-changed | 断言红：套件缺 name 出口（不可点名的绿不算绿；规范 §4.2-673 同族） | 套件红：(unnamed) | 断言红：fixture | 套件红：local/fixture-red | 失败清单：local/syntax-changed | PHPGATE 反跑：三档全空＋strict ⇒ exit 2（缺运行时＝没跑，不再当过） | 断言红 | PHPGATE 反跑：普",
+          "source": "deploy"
+        },
+        {
+          "at": "2026-11-22T06:04:03.816Z",
+          "methodId": "suite-machine-shape",
+          "healOk": false,
+          "blob": "regression-local | qa_local | node exited with code 1 | 红区转人：行为断言红（改产品还是改断言要人定） | 断言红：PHPGATE 反跑：三档全空＋strict ⇒ exit 2（缺运行时＝没跑，不再当过） | 断言红：PHPGATE 反跑：普通模式只 WARN＋退出码不变，报告行写 missing | 套件红：local/syntax-changed | 断言红：套件缺 name 出口（不可点名的绿不算绿；规范 §4.2-673 同族） | 套件红：(unnamed) | 断言红：fixture | 套件红：local/fixture-red | 失败清单：local/syntax-changed | PHPGATE 反跑：三档全空＋strict ⇒ exit 2（缺运行时＝没跑，不再当过） | 断言红 | PHPGATE 反跑：普",
+          "source": "preflight-full-red"
+        },
+        {
+          "at": "2026-11-22T06:06:10.680Z",
+          "methodId": "suite-machine-shape",
+          "healOk": false,
+          "blob": "(recheck) | preflight-recheck | [FAIL] 壳落后禁热更 | [FAIL] !/ 壳落后仍 applyOta | [regression] suite FAIL: local/listing-switch-gate | [regression] FAIL list (1): local/listing-switch-gate | [regression] FAIL list: local/listing-switch-gate | [FAIL] 壳落后禁热更 | [FAIL] !/ 壳落后仍 applyOta | [regression] suite FAIL: local/listing-switch-gate | [regression] FAIL list (1): local/listing-switch-gate | [regression] F",
+          "source": "preflight-recheck"
+        },
+        {
+          "at": "2026-11-22T06:07:32.073Z",
+          "methodId": "sync-negative-lock",
+          "healOk": false,
+          "blob": "(step) | preflight | node exited with code 1 | 灰区监督续修：套件红（要定位到具体判据） | 套件红：local/listing-switch-gate | local/listing-switch-gate | 套件红",
+          "source": "deploy"
+        },
+        {
+          "at": "2026-11-22T06:57:35.573Z",
+          "methodId": "suite-machine-shape",
+          "healOk": false,
+          "blob": "regression-local | qa_local | node exited with code 1 | 红区转人：产品件 | 断言红：APK gate still runs OTA when required | 套件红：locks/splash-boot-debt | 断言红：missing mobile/www/app/your-project/js/tenonrailNativeOta.js ota failure writes accept probe | 套件红：locks/ota-hotupdate-debt | 失败清单：local/hero-9a5bca-heart, seven-platform-channel-heart, locks/splash-boot-debt, locks/ota-hotupdate-debt | APK gate still runs OT",
+          "source": "deploy"
+        },
+        {
+          "at": "2026-11-22T07:07:28.218Z",
+          "methodId": "sync-negative-lock",
+          "healOk": false,
+          "blob": "regression-local | qa_local | node exited with code 1 | 红区转人：产品件 | 断言红：APK gate still runs OTA when required | 套件红：locks/splash-boot-debt | 断言红：missing mobile/www/app/your-project/js/tenonrailNativeOta.js ota failure writes accept probe | 套件红：locks/ota-hotupdate-debt | 失败清单：local/hero-9a5bca-heart, seven-platform-channel-heart, locks/splash-boot-debt, locks/ota-hotupdate-debt | APK gate still runs OT",
+          "source": "deploy"
+        },
+        {
+          "at": "2026-11-22T07:30:43.661Z",
+          "methodId": "suite-machine-shape",
+          "healOk": false,
+          "blob": "regression-local | qa_local | node exited with code 1 | 红区转人：产品件 | 断言红：APK gate still runs OTA when required | 套件红：locks/splash-boot-debt | 断言红：missing mobile/www/app/your-project/js/tenonrailNativeOta.js ota failure writes accept probe | 套件红：locks/ota-hotupdate-debt | 失败清单：seven-platform-channel-heart, locks/splash-boot-debt, locks/ota-hotupdate-debt | APK gate still runs OTA when required | 断言红 | l",
+          "source": "deploy"
+        },
+        {
+          "at": "2026-11-22T08:22:21.610Z",
+          "methodId": "suite-machine-shape",
+          "healOk": false,
+          "blob": "regression-local | qa_local | node exited with code 1 | 红区转人：产品件 | 断言红：APK gate still runs OTA when required | 套件红：locks/splash-boot-debt | 断言红：missing mobile/www/app/your-project/js/tenonrailNativeOta.js ota failure writes accept probe | 套件红：locks/ota-hotupdate-debt | 失败清单：seven-platform-channel-heart, locks/splash-boot-debt, locks/ota-hotupdate-debt | APK gate still runs OTA when required | 断言红 | l",
+          "source": "deploy"
+        },
+        {
+          "at": "2026-11-22T08:57:07.648Z",
+          "methodId": "suite-machine-shape",
+          "healOk": false,
+          "blob": "regression-local | qa_local | node exited with code 1 | 红区转人：产品件 | 断言红：APK gate still runs OTA when required | 套件红：locks/splash-boot-debt | 断言红：missing mobile/www/app/your-project/js/tenonrailNativeOta.js ota failure writes accept probe | 套件红：locks/ota-hotupdate-debt | 失败清单：seven-platform-channel-heart, locks/splash-boot-debt, locks/ota-hotupdate-debt | APK gate still runs OTA when required | 断言红 | l",
+          "source": "deploy"
+        },
+        {
+          "at": "2026-11-22T09:09:41.823Z",
+          "methodId": "suite-machine-shape",
+          "healOk": false,
+          "blob": "regression-local | qa_local | node exited with code 1 | 红区转人：产品件 | 断言红：APK gate still runs OTA when required | 套件红：locks/splash-boot-debt | 断言红：missing mobile/www/app/your-project/js/tenonrailNativeOta.js ota failure writes accept probe | 套件红：locks/ota-hotupdate-debt | 失败清单：seven-platform-channel-heart, locks/splash-boot-debt, locks/ota-hotupdate-debt | APK gate still runs OTA when required | 断言红 | l",
+          "source": "deploy"
+        },
+        {
+          "at": "2026-11-22T09:33:23.093Z",
+          "methodId": "suite-machine-shape",
+          "healOk": false,
+          "blob": "regression-local | qa_local | node exited with code 1 | 红区转人：产品件 | 断言红：APK gate still runs OTA when required | 套件红：locks/splash-boot-debt | 断言红：missing mobile/www/app/your-project/js/tenonrailNativeOta.js ota failure writes accept probe | 套件红：locks/ota-hotupdate-debt | 失败清单：locks/splash-boot-debt, locks/ota-hotupdate-debt | APK gate still runs OTA when required | 断言红 | locks/splash-boot-debt | 套件红 | ",
+          "source": "deploy"
+        },
+        {
+          "at": "2026-11-23T08:33:51.818Z",
+          "methodId": "suite-machine-shape",
+          "healOk": false,
+          "blob": "(step) | apk_build | node exited with code 1 | 红区转人：产品件 | 断言红：代码质量下降：content/js/divineModeEarlyInit/tenonrailStarfieldGlow.js 行201>201 函数块186>184（最大函数块变长） | 断言红：代码质量下降：content/js/tenonrailProfilePhone.js 行227>227 函数块165>163（最大函数块变长） | 断言红：代码质量下降：content/js/tenonrailMomentsPublishUi.js 行701>701 函数块164>85（最大函数块变长） | 断言红：质检被拦处理：docs/鲁班锁-质检被拦处理实施方案.md | 断言红：A2 计数不符红 | 断言红：A4 clean HEAD 过期红 | 断言红：A5 clean 失败红 | 断言红：R13 ",
+          "source": "deploy"
+        },
+        {
+          "at": "2026-11-23T08:46:59.248Z",
+          "methodId": "sync-negative-lock",
+          "healOk": false,
+          "blob": "(step) | apk_build | node exited with code 1 | 红区转人：产品件 | 断言红：代码质量下降：content/js/divineModeEarlyInit/tenonrailStarfieldGlow.js 行201>201 函数块186>184（最大函数块变长） | 断言红：代码质量下降：content/js/tenonrailProfilePhone.js 行227>227 函数块165>163（最大函数块变长） | 断言红：代码质量下降：content/js/tenonrailMomentsPublishUi.js 行701>701 函数块164>85（最大函数块变长） | 断言红：质检被拦处理：docs/鲁班锁-质检被拦处理实施方案.md | 断言红：PHPGATE 反跑：三档全空＋strict ⇒ exit 2（缺运行时＝没跑，不再当过） | 断言红：PHPGATE 反跑",
+          "source": "deploy"
+        },
+        {
+          "at": "2026-11-23T09:16:35.561Z",
+          "methodId": "suite-machine-shape",
+          "healOk": false,
+          "blob": "(step) | apk_build | node exited with code 1 | 红区转人：行为断言红（改产品还是改断言要人定） | 断言红：A2 计数不符红 | 断言红：A4 clean HEAD 过期红 | 断言红：A5 clean 失败红 | 断言红：R13 fresh 缺字段＝红（不许静默判绿） | 断言红：R14 head 相等但 fresh=false 仍红（判据以 fresh 为唯一口径） | 套件红：local/ship-ready | 断言红：套件缺 name 出口（不可点名的绿不算绿；规范 §4.2-673 同族） | 套件红：(unnamed) | …另有 3 条红因 | A2 计数不符红 | 断言红 | A4 clean HEAD 过期红 | 断言红 | A5 clean 失败红 | 断言红 | R13 fresh 缺字段＝红（不许静默判绿） | 断言红",
+          "source": "deploy"
+        },
+        {
+          "at": "2026-11-23T10:49:26.574Z",
+          "methodId": "suite-machine-shape",
+          "healOk": true,
+          "blob": "(step) | preflight | node exited with code 1 | 灰区监督续修：套件红（要定位到具体判据） | 套件红：local/tool-registry |   正路：先修 | [seal-commit] 红 | local/tool-registry |   正路：先修 | [seal-commit] 红 | 套件红",
+          "source": "deploy"
+        },
+        {
+          "at": "2026-11-23T17:00:34.691Z",
+          "methodId": "suite-machine-shape",
+          "healOk": false,
+          "blob": "draft/fill | 语义槽：小改套件不在盘上：regression/local/store-buttons-heart.cjs | draft-machine-gap：语义槽：小改套件不在盘上：regression/local/store-buttons-heart.cjs | 语义槽：小改套件不在盘上：regression/local/store-buttons-heart.cjs",
+          "source": "evolution"
+        },
+        {
+          "at": "2026-11-23T21:48:40.214Z",
+          "methodId": "suite-machine-shape",
+          "healOk": false,
+          "blob": "(step) | apk_build | node exited with code 1 | 红区转人：行为断言红（改产品还是改断言要人定） | 断言红：反向验证：去掉 GIT_DIR 隔离且沙箱确在 git 仓内 ⇒ 件数被污染、扫=1 判据必红 | 套件红：local/syntax-changed | 断言红：A2 计数不符红 | 断言红：A4 clean HEAD 过期红 | 断言红：A5 clean 失败红 | 断言红：R13 fresh 缺字段＝红（不许静默判绿） | 断言红：R14 head 相等但 fresh=false 仍红（判据以 fresh 为唯一口径） | 套件红：local/ship-ready | …另有 7 条红因 | 反向验证：去掉 GIT_DIR 隔离且沙箱确在 git 仓内 ⇒ 件数被污染、扫=1 判据必红 | 断言红 | local/syntax-cha",
+          "source": "deploy"
+        }
+      ],
+      "lastAt": "2026-12-13T12:17:05.767Z",
+      "lastMethodId": "suite-machine-shape",
+      "lastHeal": false,
+      "prescription": {
+        "at": "2026-12-12T13:14:49.186Z",
+        "methodId": "sync-negative-lock",
+        "hint": "suite-pass-scope + suite-machine --check",
+        "preventKey": "suite-fail-generic",
+        "blob": "machine-edit/seal | {\"code\":2,\"verify\":{\"ok\":true,\"fails\":[],\"ran\":0},\"out\":\"[commit] 拒绝：暂存面非空（5 件）——先把别人的面落下或撤回，别在上面叠：\\n  - regression/ci-subset.json\\n  - regression/local/content-version-lists-js-sync-b967f0-heart.cjs\\n  - regression/manifests/ship-rail.json\\n  - regression/run.cjs\\n  - regression"
+      }
+    },
+    "roster-drift": {
+      "preventKey": "roster-drift",
+      "hint": "clean-roster-sync + suite-count --write",
+      "expandCount": 1,
+      "samples": [
+        {
+          "at": "2026-11-21T17:25:55.108Z",
+          "methodId": "roster-sync",
+          "healOk": false,
+          "blob": "(step) | ship_ready | node exited with code 1 | 红区转人：行为断言红（改产品还是改断言要人定） | 断言红：clean total 与 incloud 不符 | 断言红：套件清单：既在 incloud 又在 localOnly：regression/local/domain-fold.cjs | clean total 与 incloud 不符 | 断言红 | 套件清单：既在 incloud 又在 localOnly：regression/local/domain-fold.cjs | 断言红",
+          "source": "deploy"
+        }
+      ],
+      "lastAt": "2026-11-21T17:25:55.108Z",
+      "lastMethodId": "roster-sync",
+      "lastHeal": false
+    },
+    "stale-clean-report": {
+      "preventKey": "stale-clean-report",
+      "hint": "edit-tail --follow / machine-commit；发版 heal allowDuringShip",
+      "expandCount": 8,
+      "samples": [
+        {
+          "at": "2026-11-21T17:28:27.659Z",
+          "methodId": "seal-if-needed",
+          "healOk": true,
+          "blob": "(step) | ship_ready | node exited with code 1 | 红区转人：行为断言红（改产品还是改断言要人定） | 断言红：clean 报告未覆盖当前产品树（HEAD 过期或期间改过产品件，须 tenonrail-ship-ready.cjs --write 重跑） | 断言红：clean total 与 incloud 不符 | 断言红：clean 产品失败 6（不自动重跑） | clean 报告未覆盖当前产品树（HEAD 过期或期间改过产品件，须 tenonrail-ship-ready.cjs --write 重跑） | 断言红 | clean total 与 incloud 不符 | 断言红 | clean 产品失败 6（不自动重跑） | 断言红",
+          "source": "deploy"
+        },
+        {
+          "at": "2026-11-23T05:28:00.465Z",
+          "methodId": "fix-before-refresh",
+          "healOk": false,
+          "blob": "regression-local | qa_local | node exited with code 1 | 红区转人：行为断言红（改产品还是改断言要人定） | 断言红：A2 计数不符红 | 断言红：A4 clean HEAD 过期红 | 断言红：A5 clean 失败红 | 断言红：R13 fresh 缺字段＝红（不许静默判绿） | 断言红：R14 head 相等但 fresh=false 仍红（判据以 fresh 为唯一口径） | A2 计数不符红 | 断言红 | A4 clean HEAD 过期红 | 断言红 | A5 clean 失败红 | 断言红 | R13 fresh 缺字段＝红（不许静默判绿） | 断言红 | R14 head 相等但 fresh=false 仍红（判据以 fresh 为唯一口径） | 断言红",
+          "source": "deploy"
+        },
+        {
+          "at": "2026-11-23T05:42:47.504Z",
+          "methodId": "fix-before-refresh",
+          "healOk": false,
+          "blob": "regression-local | qa_local | node exited with code 1 | 红区转人：行为断言红（改产品还是改断言要人定） | 断言红：A2 计数不符红 | 断言红：A4 clean HEAD 过期红 | 断言红：A5 clean 失败红 | 断言红：R13 fresh 缺字段＝红（不许静默判绿） | 断言红：R14 head 相等但 fresh=false 仍红（判据以 fresh 为唯一口径） | A2 计数不符红 | 断言红 | A4 clean HEAD 过期红 | 断言红 | A5 clean 失败红 | 断言红 | R13 fresh 缺字段＝红（不许静默判绿） | 断言红 | R14 head 相等但 fresh=false 仍红（判据以 fresh 为唯一口径） | 断言红",
+          "source": "deploy"
+        },
+        {
+          "at": "2026-12-06T08:48:36.620Z",
+          "methodId": "fix-before-refresh",
+          "healOk": false,
+          "blob": "machine-edit/seal | {\"code\":1,\"verify\":{\"ok\":true,\"fails\":[],\"ran\":1},\"out\":\"[commit] 已提交 3cd6bbd0f（4 件）\\n[commit] ! HEAD 里出现点名之外的文件：regression/manifests/ci-clean-smoke.hygiene.json, regression/manifests/ci-clean-smoke.json, regression/manifests/ci-clean-smoke.ship.json, scripts/tenonrail-virus-clock.cjs\\n[seal-commit] 红\\n[文 | seal-mismatch：{\"code\":1,\"verify\":{\"ok\":true,\"fails\":[],\"ran\":1},\"out\":\"[commi",
+          "source": "evolution"
+        },
+        {
+          "at": "2026-12-06T08:51:05.607Z",
+          "methodId": "seal-if-needed",
+          "healOk": false,
+          "blob": "machine-edit/seal | {\"code\":1,\"verify\":{\"ok\":true,\"fails\":[],\"ran\":1},\"out\":\"[commit] 已提交 3cd6bbd0f（4 件）\\n[commit] ! HEAD 里出现点名之外的文件：regression/manifests/ci-clean-smoke.hygiene.json, regression/manifests/ci-clean-smoke.json, regression/manifests/ci-clean-smoke.ship.json, scripts/tenonrail-virus-clock.cjs\\n[seal-commit] 红\\n[文 | seal-mismatch：{\"code\":1,\"verify\":{\"ok\":true,\"fails\":[],\"ran\":1},\"out\":\"[commi",
+          "source": "evolution"
+        },
+        {
+          "at": "2026-12-06T22:05:21.732Z",
+          "methodId": "fix-before-refresh",
+          "healOk": false,
+          "blob": "machine-edit/seal | {\"code\":1,\"verify\":{\"ok\":true,\"fails\":[],\"ran\":1},\"out\":\"[commit] 已提交 cb664a1d4（3 件）\\n[commit] ! HEAD 里出现点名之外的文件：regression/manifests/ci-clean-smoke.hygiene.json, regression/manifests/ci-clean-smoke.json, regression/manifests/ci-clean-smoke.ship.json\\n[seal-commit] 红\\n[文档管家·只读] 文档管家 --check：docs 根滞留 | seal-mismatch：{\"code\":1,\"verify\":{\"ok\":true,\"fails\":[],\"ran\":1},\"out\":\"[commi",
+          "source": "evolution"
+        },
+        {
+          "at": "2026-12-06T22:33:46.513Z",
+          "methodId": "fix-before-refresh",
+          "healOk": false,
+          "blob": "machine-edit/seal | {\"code\":1,\"verify\":{\"ok\":true,\"fails\":[],\"ran\":1},\"out\":\"[commit] 已提交 cb664a1d4（3 件）\\n[commit] ! HEAD 里出现点名之外的文件：regression/manifests/ci-clean-smoke.hygiene.json, regression/manifests/ci-clean-smoke.json, regression/manifests/ci-clean-smoke.ship.json\\n[seal-commit] 红\\n[文档管家·只读] 文档管家 --check：docs 根滞留 | seal-mismatch：{\"code\":1,\"verify\":{\"ok\":true,\"fails\":[],\"ran\":1},\"out\":\"[commi",
+          "source": "evolution"
+        },
+        {
+          "at": "2026-12-07T00:02:51.369Z",
+          "methodId": "fix-before-refresh",
+          "healOk": false,
+          "blob": "machine-edit/seal | {\"code\":1,\"verify\":{\"ok\":true,\"fails\":[],\"ran\":1},\"out\":\"[commit] 已提交 cb664a1d4（3 件）\\n[commit] ! HEAD 里出现点名之外的文件：regression/manifests/ci-clean-smoke.hygiene.json, regression/manifests/ci-clean-smoke.json, regression/manifests/ci-clean-smoke.ship.json\\n[seal-commit] 红\\n[文档管家·只读] 文档管家 --check：docs 根滞留 | seal-mismatch：{\"code\":1,\"verify\":{\"ok\":true,\"fails\":[],\"ran\":1},\"out\":\"[commi",
+          "source": "evolution"
+        }
+      ],
+      "lastAt": "2026-12-07T00:02:51.369Z",
+      "lastMethodId": "fix-before-refresh",
+      "lastHeal": false
+    },
+    "stale-mirror": {
+      "preventKey": "stale-mirror",
+      "hint": "page-build --write 重建三镜像（锁读 mobile/www / page-build 台账过期时自动）",
+      "expandCount": 22,
+      "samples": [
+        {
+          "at": "2026-11-22T13:23:39.176Z",
+          "methodId": "refresh-mirror",
+          "healOk": false,
+          "blob": "regression-local | qa_local | node exited with code 1 | 红区转人：产品件 | 断言红：capacitor.plugins.json does not list com.tenonrail.app (custom plugins need registerPlugin) | 断言红：living-room JS has songDuYunBootPlug | 断言红：splash hide restores transparent status overlay | 套件红：locks/native-custom-plugins | 断言红：missing mobile/www/app/your-project/js/tenonrailNativeOta.js ota failure writes accept probe | 套件红：lock",
+          "source": "deploy"
+        },
+        {
+          "at": "2026-11-22T13:38:37.412Z",
+          "methodId": "refresh-mirror",
+          "healOk": false,
+          "blob": "regression-local | qa_local | node exited with code 1 | 红区转人：产品件 | 断言红：capacitor.plugins.json does not list com.tenonrail.app (custom plugins need registerPlugin) | 断言红：living-room JS has songDuYunBootPlug | 断言红：splash hide restores transparent status overlay | 套件红：locks/native-custom-plugins | 断言红：missing mobile/www/app/your-project/js/tenonrailNativeOta.js ota failure writes accept probe | 套件红：lock",
+          "source": "deploy"
+        },
+        {
+          "at": "2026-11-22T13:53:21.032Z",
+          "methodId": "refresh-mirror",
+          "healOk": false,
+          "blob": "regression-local | qa_local | node exited with code 1 | 红区转人：产品件 | 断言红：capacitor.plugins.json does not list com.tenonrail.app (custom plugins need registerPlugin) | 断言红：living-room JS has songDuYunBootPlug | 断言红：splash hide restores transparent status overlay | 套件红：locks/native-custom-plugins | 断言红：missing mobile/www/app/your-project/js/tenonrailNativeOta.js ota failure writes accept probe | 套件红：lock",
+          "source": "deploy"
+        },
+        {
+          "at": "2026-11-22T15:13:41.726Z",
+          "methodId": "refresh-mirror",
+          "healOk": false,
+          "blob": "counterproof-all | qa_local | node exited with code 1 | 红区转人：行为断言红（改产品还是改断言要人定） | 断言红：docs/wip/_int/_release-commit-counterproof.cjs  1s  共 11 条 | 断言红：A5 选择器不碰 docs 普通稿、.workbuddy、tools（别窗在途件一个都不能带进来；只放行机器账本与反证） => picked=regression/domains/page-build.json denied= | 反证红数：1 | 反证红：_release-commit-counterproof.cjs | docs/wip/_int/_release-commit-counterproof.cjs  1s  共 11 条 | 断言红 | A5 选择器不碰 docs 普通稿、",
+          "source": "deploy"
+        },
+        {
+          "at": "2026-11-22T15:26:20.067Z",
+          "methodId": "refresh-mirror",
+          "healOk": false,
+          "blob": "counterproof-all | qa_local | node exited with code 1 | 红区转人：行为断言红（改产品还是改断言要人定） | 断言红：docs/wip/_int/_release-commit-counterproof.cjs  1s  共 11 条 | 断言红：A5 选择器不碰 docs 普通稿、.workbuddy、tools（别窗在途件一个都不能带进来；只放行机器账本与反证） => picked=regression/domains/page-build.json denied= | 反证红数：1 | 反证红：_release-commit-counterproof.cjs | docs/wip/_int/_release-commit-counterproof.cjs  1s  共 11 条 | 断言红 | A5 选择器不碰 docs 普通稿、",
+          "source": "deploy"
+        },
+        {
+          "at": "2026-11-30T08:27:07.385Z",
+          "methodId": "refresh-mirror",
+          "healOk": false,
+          "blob": "regression-local | qa_local | node exited with code 1 | 红区转人：判据松紧/阈值/棘轮 | clean套件红：[clean-smoke] chunk 1/5 FAIL 10s apk-asset-drift,arch-parts-sync,a3-catch-migrate | clean套件红：[clean-smoke] chunk 2/5 FAIL 135s dep-graph | clean套件红：[clean-smoke] chunk 3/5 FAIL 94s mainactivity-heart,machine-resume | clean套件红：[clean-smoke] chunk 4/5 FAIL 104s release-shell-bump-gate,tenonrail-no-handwrite,part-registry,re",
+          "source": "evolution"
+        },
+        {
+          "at": "2026-11-30T09:18:58.466Z",
+          "methodId": "refresh-mirror",
+          "healOk": false,
+          "blob": "regression-local | qa_local | node exited with code 1 | 红区转人：产品件 | clean套件红：[clean-smoke] chunk 1/4 FAIL 7s apk-asset-drift,arch-parts-sync,a3-catch-migrate,contract-registry | clean套件红：[clean-smoke] chunk 2/4 FAIL 199s mainactivity-heart,machine-resume | clean套件红：[clean-smoke] chunk 3/4 FAIL 64s release-shell-bump-gate,tenonrail-no-handwrite,part-registry,ship-rail,release-red-open,supply-scan | clean套",
+          "source": "evolution"
+        },
+        {
+          "at": "2026-11-30T09:52:07.741Z",
+          "methodId": "refresh-mirror",
+          "healOk": false,
+          "blob": "regression-local | qa_local | node exited with code 1 | 红区转人：产品件 | clean套件红：[clean-smoke] chunk 1/3 FAIL 8s apk-asset-drift,arch-parts-sync,a3-catch-migrate,contract-registry | clean套件红：[clean-smoke] chunk 2/3 FAIL 218s mainactivity-heart,machine-resume | clean套件红：[clean-smoke] chunk 3/3 FAIL 32s release-shell-bump-gate,tenonrail-no-handwrite,ship-rail,release-red-open,writing-machine,supply-scan | clea",
+          "source": "evolution"
+        },
+        {
+          "at": "2026-11-30T18:42:32.381Z",
+          "methodId": "refresh-mirror",
+          "healOk": false,
+          "blob": "regression-local | qa_local | node exited with code 1 | 红区转人：行为断言红（改产品还是改断言要人定） | clean套件红：[clean-smoke] chunk 3/3 FAIL 36s tenonrail-no-handwrite,release-red-open,release-scope-rule | clean套件红：[clean-smoke] diagnose tenonrail-no-handwrite exit=1 | 断言红：受保护文件改动均有机器账物证（无手写）　无账件 1：regression/domains/page-build.json | clean套件红：[clean-smoke] diagnose release-red-open exit=1 | 断言红：立刻修单不在盘（真红必须真消，不是记着）　在盘：docs/wip/_",
+          "source": "evolution"
+        },
+        {
+          "at": "2026-11-30T19:06:38.843Z",
+          "methodId": "refresh-mirror",
+          "healOk": false,
+          "blob": "regression-local | qa_local | node exited with code 1 | 红区转人：判据松紧/阈值/棘轮 | clean套件红：[clean-smoke] chunk 2/11 FAIL 12s cover-instant | clean套件红：[clean-smoke] chunk 3/11 FAIL 172s domain-shape-guard | clean套件红：[clean-smoke] chunk 9/11 FAIL 36s tenonrail-no-handwrite,release-red-open,release-scope-rule | clean套件红：[clean-smoke] diagnose cover-instant exit=1 | 断言红：随机封面本地资源 260 张齐（APK assets） | clean套件红：[clean",
+          "source": "evolution"
+        },
+        {
+          "at": "2026-11-30T19:36:52.878Z",
+          "methodId": "refresh-mirror",
+          "healOk": false,
+          "blob": "regression-local | qa_local | node exited with code 1 | 红区转人：判据松紧/阈值/棘轮 | clean套件红：[clean-smoke] chunk 2/11 FAIL 10s cover-instant | clean套件红：[clean-smoke] chunk 3/11 FAIL 183s domain-shape-guard | clean套件红：[clean-smoke] chunk 9/11 FAIL 37s tenonrail-no-handwrite,release-red-open,release-scope-rule | clean套件红：[clean-smoke] diagnose cover-instant exit=1 | 断言红：随机封面本地资源 260 张齐（APK assets） | clean套件红：[clean",
+          "source": "evolution"
+        },
+        {
+          "at": "2026-11-30T20:19:06.221Z",
+          "methodId": "refresh-mirror",
+          "healOk": false,
+          "blob": "regression-local | qa_local | node exited with code 1 | 红区转人：判据松紧/阈值/棘轮 | clean套件红：[clean-smoke] chunk 1/11 FAIL 11s arch-parts-sync | clean套件红：[clean-smoke] chunk 2/11 FAIL 12s cover-instant | clean套件红：[clean-smoke] chunk 3/11 FAIL 191s domain-shape-guard | clean套件红：[clean-smoke] chunk 9/11 FAIL 36s tenonrail-no-handwrite,release-red-open,release-scope-rule | clean套件红：[clean-smoke] diagnose arch-parts-",
+          "source": "evolution"
+        },
+        {
+          "at": "2026-11-30T20:40:37.350Z",
+          "methodId": "refresh-mirror",
+          "healOk": false,
+          "blob": "regression-local | qa_local | node exited with code 1 | 红区转人：行为断言红（改产品还是改断言要人定） | clean套件红：[clean-smoke] chunk 2/11 FAIL 10s cover-instant | clean套件红：[clean-smoke] chunk 9/11 FAIL 31s tenonrail-no-handwrite,release-red-open | clean套件红：[clean-smoke] diagnose cover-instant exit=1 | 断言红：随机封面本地资源 260 张齐（APK assets） | clean套件红：[clean-smoke] diagnose tenonrail-no-handwrite exit=1 | 断言红：受保护文件改动均有机器账物证（无手写）　无账件 1：reg",
+          "source": "evolution"
+        },
+        {
+          "at": "2026-11-30T20:53:39.272Z",
+          "methodId": "refresh-mirror",
+          "healOk": false,
+          "blob": "regression-local | qa_local | node exited with code 1 | 红区转人：行为断言红（改产品还是改断言要人定） | clean套件红：[clean-smoke] chunk 2/11 FAIL 8s cover-instant | clean套件红：[clean-smoke] chunk 7/11 FAIL 47s part-registry | clean套件红：[clean-smoke] chunk 9/11 FAIL 27s tenonrail-no-handwrite,release-red-open | clean套件红：[clean-smoke] diagnose cover-instant exit=1 | 断言红：随机封面本地资源 260 张齐（APK assets） | clean套件红：[clean-smoke] diagnose p",
+          "source": "evolution"
+        },
+        {
+          "at": "2026-11-30T21:10:02.115Z",
+          "methodId": "refresh-mirror",
+          "healOk": false,
+          "blob": "regression-local | qa_local | node exited with code 1 | 红区转人：行为断言红（改产品还是改断言要人定） | clean套件红：[clean-smoke] chunk 7/11 FAIL 48s part-registry | clean套件红：[clean-smoke] chunk 9/11 FAIL 28s tenonrail-no-handwrite,release-red-open | clean套件红：[clean-smoke] diagnose part-registry exit=1 | 断言红：孤儿零件为零（盘上有、无册认领 ⇒ 红）　scripts/lib/tenonrail-ledger-probe.cjs | clean套件红：[clean-smoke] diagnose tenonrail-no-handwrite exit=1 | 断言红：受保护",
+          "source": "evolution"
+        },
+        {
+          "at": "2026-11-30T21:30:15.405Z",
+          "methodId": "refresh-mirror",
+          "healOk": false,
+          "blob": "regression-local | qa_local | node exited with code 1 | 红区转人：行为断言红（改产品还是改断言要人定） | clean套件红：[clean-smoke] chunk 1/11 FAIL 8s arch-parts-sync | clean套件红：[clean-smoke] chunk 9/11 FAIL 29s tenonrail-no-handwrite,release-red-open | clean套件红：[clean-smoke] diagnose arch-parts-sync exit=1 | 断言红：③ 每件都在技术手册里写明（加零件不写手册 ⇒ 红）　ledger-probe | 断言红：⑤ 总纲手册也写了每个零件（架构机手册缺件 ⇒ 红）　ledger-probe | clean套件红：[clean-smoke] diagnos",
+          "source": "evolution"
+        },
+        {
+          "at": "2026-11-30T21:46:05.857Z",
+          "methodId": "refresh-mirror",
+          "healOk": false,
+          "blob": "regression-local | qa_local | node exited with code 1 | 红区转人：行为断言红（改产品还是改断言要人定） | clean套件红：[clean-smoke] chunk 1/11 FAIL 8s arch-parts-sync | clean套件红：[clean-smoke] chunk 9/11 FAIL 30s tenonrail-no-handwrite,release-red-open | clean套件红：[clean-smoke] diagnose arch-parts-sync exit=1 | 断言红：③ 每件都在技术手册里写明（加零件不写手册 ⇒ 红）　ledger-probe | 断言红：⑤ 总纲手册也写了每个零件（架构机手册缺件 ⇒ 红）　ledger-probe | clean套件红：[clean-smoke] diagnos",
+          "source": "evolution"
+        },
+        {
+          "at": "2026-11-30T22:03:42.674Z",
+          "methodId": "refresh-mirror",
+          "healOk": false,
+          "blob": "regression-local | qa_local | node exited with code 1 | 红区转人：行为断言红（改产品还是改断言要人定） | clean套件红：[clean-smoke] chunk 9/11 FAIL 29s tenonrail-no-handwrite,release-red-open | clean套件红：[clean-smoke] diagnose tenonrail-no-handwrite exit=1 | 断言红：受保护文件改动均有机器账物证（无手写）　无账件 1：regression/domains/page-build.json | clean套件红：[clean-smoke] diagnose release-red-open exit=1 | 断言红：立刻修单不在盘（真红必须真消，不是记着）　在盘：docs/wip/_修红器-立刻修.md（召唤日志未 a",
+          "source": "evolution"
+        },
+        {
+          "at": "2026-11-30T22:21:03.776Z",
+          "methodId": "refresh-mirror",
+          "healOk": false,
+          "blob": "regression-local | qa_local | node exited with code 1 | 红区转人：行为断言红（改产品还是改断言要人定） | clean套件红：[clean-smoke] chunk 9/11 FAIL 30s tenonrail-no-handwrite | clean套件红：[clean-smoke] diagnose tenonrail-no-handwrite exit=1 | 断言红：受保护文件改动均有机器账物证（无手写）　无账件 1：regression/domains/page-build.json | clean红数：1 | clean判据未过：须 清单件全覆盖、pass=ran、ran≥incloud、fail=[]、组内红=0（失败 1 条（线=all）：tenonrail-no-handwrite；pass≠ran：716≠717；组内红/超时 1 块） | [cl",
+          "source": "evolution"
+        },
+        {
+          "at": "2026-11-30T22:40:17.990Z",
+          "methodId": "refresh-mirror",
+          "healOk": false,
+          "blob": "regression-local | qa_local | node exited with code 1 | 红区转人：行为断言红（改产品还是改断言要人定） | clean套件红：[clean-smoke] chunk 9/11 FAIL 32s tenonrail-no-handwrite | clean套件红：[clean-smoke] diagnose tenonrail-no-handwrite exit=1 | 断言红：受保护文件改动均有机器账物证（无手写）　无账件 1：regression/domains/page-build.json | clean红数：1 | clean判据未过：须 清单件全覆盖、pass=ran、ran≥incloud、fail=[]、组内红=0（失败 1 条（线=all）：tenonrail-no-handwrite；pass≠ran：716≠717；组内红/超时 1 块） | [cl",
+          "source": "evolution"
+        }
+      ],
+      "lastAt": "2026-11-30T23:10:28.429Z",
+      "lastMethodId": "refresh-mirror",
+      "lastHeal": false
+    },
+    "suite-negative-lock-fail": {
+      "preventKey": "suite-negative-lock-fail",
+      "hint": "tenonrail-negative-lock-live（fill 焊 heart / page-build 后自动跟读）",
+      "expandCount": 13,
+      "samples": [
+        {
+          "at": "2026-11-23T06:40:05.074Z",
+          "methodId": "sync-negative-lock",
+          "healOk": false,
+          "blob": "regression-local | qa_local | node exited with code 1 | 红区转人：行为断言红（改产品还是改断言要人定） | 断言红：P4 bootstrap 只改 html class（负锁） | 断言红：e2e-holder：持锁写者带 TENONRAIL_WRITER=托管 且机器已记账 → 提交成功 | 断言红：e2e-docs-only：锁内纯文档提交仍放行 | 断言红：e2e-draft-seeded：机器 seed 过的稿可提交 | 断言红：A2 计数不符红 | 断言红：A4 clean HEAD 过期红 | 断言红：A5 clean 失败红 | 断言红：R13 fresh 缺字段＝红（不许静默判绿） | …另有 2 条红因 | P4 bootstrap 只改 html class（负锁） | 断言红 | e2e-holder：持锁写者带 TENONRAIL_W",
+          "source": "deploy"
+        },
+        {
+          "at": "2026-11-23T21:07:48.100Z",
+          "methodId": "sync-negative-lock",
+          "healOk": false,
+          "blob": "regression-local | qa_local | node exited with code 1 | 红区转人：产品件 | 断言红：content/js/tenonrailSocialMessage.js:150 仍有现网原文（负锁） | 断言红：content/js/tenonrailUserWorks.js:863 仍有现网原文（负锁） | 断言红：rememberFav 转调骨 | 断言红：syncByIds 两段都转调骨 | 断言红：交付门：树脏是状态槽 4，不是可交付（清单未知时保守拦）　本刀清单未知 ⇒ 保守退 4；不重合放行由 tenonrail-draft-deliver 里的 product-lane 判据负责 | content/js/tenonrailSocialMessage.js:150 仍有现网原文（负锁） | 断言红 | content/js/tenonrailUserWorks.js",
+          "source": "deploy"
+        },
+        {
+          "at": "2026-11-24T07:47:16.616Z",
+          "methodId": "sync-negative-lock",
+          "healOk": true,
+          "blob": "regression-local | qa_local | node exited with code 1 | 红区转人：判据松紧/阈值/棘轮 | 断言红：腐烂锚点不比基线多（棘轮只减不增）　新增 1：regression/local/artifact-hash.cjs→verifySidecar(storeLocal); | 断言红：商店包也比对 | 断言红：③ 在册条目只许减不许增　content/js/tenonrailContentProfile.js 257->265 | 断言红：content/js/tenonrailUserWorks.js:836 仍有现网原文（负锁） | 断言红：上传面期待同名 | 腐烂锚点不比基线多（棘轮只减不增）　新增 1：regression/local/artifact-hash.cjs→verifySidecar(storeLocal); | 断言红 | 商",
+          "source": "deploy"
+        },
+        {
+          "at": "2026-11-26T18:39:48.222Z",
+          "methodId": "sync-negative-lock",
+          "healOk": false,
+          "blob": "regression-local | qa_local | node exited with code 1 | 红区转人：产品件 | clean套件红：[clean-smoke] chunk 1/5 FAIL 12s content-js-sdylazylists-js-sy-heart,check-update-cut,cut-want-open | clean套件红：[clean-smoke] chunk 2/5 FAIL 149s heart-drift,lazy-lists-profile | clean套件红：[clean-smoke] chunk 3/5 FAIL 67s p3-cut-timeout-ms,play-bind-track | clean套件红：[clean-smoke] chunk 4/5 FAIL 27s quality-fn-inventory | cle",
+          "source": "evolution"
+        },
+        {
+          "at": "2026-11-26T18:50:20.652Z",
+          "methodId": "sync-negative-lock",
+          "healOk": false,
+          "blob": "regression-local | qa_local | node exited with code 1 | 红区转人：产品件 | clean套件红：[clean-smoke] chunk 1/2 FAIL 180s content-js-sdylazylists-js-sy-heart,heart-drift,check-update-cut,lazy-lists-profile,cut-want-open | clean套件红：[clean-smoke] chunk 2/2 FAIL 48s sdyplayersource-songduyu-heart,ship-rail,quality-fn-inventory,site-speed-supplement,p3-cut-timeout-ms,play-bind-track | clean套件红：[clean-smoke] diagn",
+          "source": "evolution"
+        },
+        {
+          "at": "2026-11-26T18:59:59.847Z",
+          "methodId": "sync-negative-lock",
+          "healOk": false,
+          "blob": "regression-local | qa_local | node exited with code 1 | 红区转人：产品件 | clean套件红：[clean-smoke] chunk 1/2 FAIL 179s content-js-sdylazylists-js-sy-heart,heart-drift,check-update-cut,lazy-lists-profile,cut-want-open | clean套件红：[clean-smoke] chunk 2/2 FAIL 47s sdyplayersource-songduyu-heart,ship-rail,quality-fn-inventory,site-speed-supplement,p3-cut-timeout-ms,play-bind-track | clean套件红：[clean-smoke] diagn",
+          "source": "evolution"
+        },
+        {
+          "at": "2026-11-26T19:11:57.000Z",
+          "methodId": "sync-negative-lock",
+          "healOk": false,
+          "blob": "regression-local | qa_local | node exited with code 1 | 红区转人：产品件 | clean套件红：[clean-smoke] chunk 1/2 FAIL 176s content-js-sdylazylists-js-sy-heart | clean套件红：[clean-smoke] chunk 2/2 FAIL 47s sdyplayersource-songduyu-heart,ship-rail,quality-fn-inventory,site-speed-supplement,p3-cut-timeout-ms,play-bind-track | clean套件红：[clean-smoke] diagnose content-js-sdylazylists-js-sy-heart exit=1 | clean套件红：[cle",
+          "source": "evolution"
+        },
+        {
+          "at": "2026-11-26T19:21:35.640Z",
+          "methodId": "sync-negative-lock",
+          "healOk": false,
+          "blob": "regression-local | qa_local | node exited with code 1 | 红区转人：产品件 | clean套件红：[clean-smoke] chunk 1/2 FAIL 180s content-js-sdylazylists-js-sy-heart,p3-cut-timeout-ms | clean套件红：[clean-smoke] chunk 2/2 FAIL 52s sdyplayersource-songduyu-heart,ship-rail,quality-fn-inventory,site-speed-supplement,play-bind-track | clean套件红：[clean-smoke] diagnose content-js-sdylazylists-js-sy-heart exit=1 | clean套件红：[cle",
+          "source": "evolution"
+        },
+        {
+          "at": "2026-11-26T19:31:14.340Z",
+          "methodId": "sync-negative-lock",
+          "healOk": false,
+          "blob": "regression-local | qa_local | node exited with code 1 | 红区转人：产品件 | clean套件红：[clean-smoke] chunk 1/2 FAIL 182s content-js-sdylazylists-js-sy-heart | clean套件红：[clean-smoke] chunk 2/2 FAIL 48s sdyplayersource-songduyu-heart,ship-rail,quality-fn-inventory,site-speed-supplement,play-bind-track | clean套件红：[clean-smoke] diagnose content-js-sdylazylists-js-sy-heart exit=1 | clean套件红：[clean-smoke] diagnose",
+          "source": "evolution"
+        },
+        {
+          "at": "2026-11-28T06:17:52.846Z",
+          "methodId": "sync-negative-lock",
+          "healOk": false,
+          "blob": "regression-local | qa_local | node exited with code 1 | 红区转人：产品件 | clean套件红：[clean-smoke] chunk 1/5 FAIL 9s bug-de0992-heart,bug-ad5484-heart,bug-a07ec8-heart,bug-f8dd-heart,android10-heart | clean套件红：[clean-smoke] chunk 2/5 FAIL 152s heart-drift,heart-smoke | clean套件红：[clean-smoke] chunk 4/5 FAIL 42s playlist-dual-heart,playlist-button-heart,ship-rail,quality-fn-inventory,quality-split-only,playb",
+          "source": "evolution"
+        },
+        {
+          "at": "2026-12-04T15:45:24.923Z",
+          "methodId": "sync-negative-lock",
+          "healOk": false,
+          "blob": "regression-local | qa_local | node exited with code 1 | 红区转人：产品件 | clean套件红：[clean-smoke] chunk 2/11 FAIL 18s content-js-home-home-catalog-js-f9dba-heart,content-js-video-pager-video-pager-fef25-heart,content-js-video-pager-video-pager-e4b42-heart,content-js-video-pager-video-pager-e1a-heart,content-js-video-pager-video-pager-ff-heart | clean套件红：[clean-smoke] diagnose content-js-home-home-catalog-",
+          "source": "evolution"
+        },
+        {
+          "at": "2026-12-07T15:39:50.649Z",
+          "methodId": "sync-negative-lock",
+          "healOk": false,
+          "blob": "regression-local | qa_local | node exited with code 1 | 红区转人：产品件 | clean套件红：[clean-smoke] chunk 3/6 FAIL 136s d608-heart,d2aa0-heart | clean套件红：[clean-smoke] diagnose d608-heart exit=1 | 断言红：content/js/video-pager/video-pager-playback.js:109 仍有现网原文（负锁） | clean套件红：[clean-smoke] diagnose d2aa0-heart exit=1 | clean红数：2 | clean判据未过：须 清单件全覆盖、pass=ran、ran≥incloud、fail=[]、组内红=0（失败 2 条（线=all）：d608-heart,d",
+          "source": "evolution"
+        },
+        {
+          "at": "2026-12-15T17:55:51.577Z",
+          "methodId": "sync-negative-lock",
+          "healOk": false,
+          "blob": "kickoff/apply | cut-evidence 红：本刀复验未闭合：本刀点名红 local/content-js-sdystatusbar-js-bce8a-heart,local/registry-sync [FAIL] content/js/tenonrailStatusBar.js:378 替换锚符合开刀相位（负锁/反向锁）；[FAIL] 加套件自动跟表（suite-count --add 尾部调 registry-sync） | tool-anomaly：cut-evidence 红：本刀复验未闭合：本刀点名红 local/content-js-sdystatusbar-js-bce8a-heart,local/ | cut-evidence 红：本刀复验未闭合：本刀点名红 local/content-js-sdystatusbar-js-bce8a-heart,local/regi",
+          "source": "evolution"
+        }
+      ],
+      "lastAt": "2026-12-15T17:55:51.577Z",
+      "lastMethodId": "sync-negative-lock",
+      "lastHeal": false,
+      "prescription": {
+        "at": "2026-11-24T07:47:16.616Z",
+        "methodId": "sync-negative-lock",
+        "hint": "tenonrail-negative-lock-live（fill 焊 heart / page-build 后自动跟读）",
+        "preventKey": "suite-negative-lock-fail",
+        "blob": "regression-local | qa_local | node exited with code 1 | 红区转人：判据松紧/阈值/棘轮 | 断言红：腐烂锚点不比基线多（棘轮只减不增）　新增 1：regression/local/artifact-hash.cjs→verifySidecar(storeLocal); | 断言红：商店包也比对 | 断言红：③ 在册条目只许减不许增　content/js/tenonrailContentProfile.js 257->265 | 断言红：content/js/tenonrailUserWorks.js:836 仍有现网原文（负锁） | 断言红：上传面期"
+      }
+    },
+    "clean-ledger-raise": {
+      "preventKey": "preflight-suite-product",
+      "hint": "writer-exit 收口 + 点名套件 --only 复核",
+      "expandCount": 1,
+      "samples": [
+        {
+          "at": "2026-11-23T23:13:46.735Z",
+          "methodId": "refresh-clean",
+          "healOk": true,
+          "blob": "regression-local | qa_local | node exited with code 1 | 红区转人：判据松紧/阈值/棘轮 | 断言红：棘轮：未登记跨域边 ≤ 0（现读 2，目标 0；修法：node docs/wip/_int/contract-autofill.cjs --all） | 棘轮：未登记跨域边 ≤ 0（现读 2，目标 0；修法：node docs/wip/_int/contract-autofill.cjs --all） | 断言红",
+          "source": "deploy"
+        }
+      ],
+      "lastAt": "2026-11-23T23:13:46.735Z",
+      "lastMethodId": "refresh-clean",
+      "lastHeal": true,
+      "prescription": {
+        "at": "2026-11-23T23:13:46.735Z",
+        "methodId": "refresh-clean",
+        "hint": "writer-exit 收口 + 点名套件 --only 复核",
+        "preventKey": "preflight-suite-product",
+        "blob": "regression-local | qa_local | node exited with code 1 | 红区转人：判据松紧/阈值/棘轮 | 断言红：棘轮：未登记跨域边 ≤ 0（现读 2，目标 0；修法：node docs/wip/_int/contract-autofill.cjs --all） | 棘轮：未登记跨域边 ≤ 0（现读 2，目标 0；修法：node docs/wip/_int/contract-autofill.cjs --all） | 断言红"
+      }
+    },
+    "ship-account": {
+      "preventKey": "ship-account",
+      "hint": "发版机 --repair 记账 + suite-count 三道账",
+      "expandCount": 21,
+      "samples": [
+        {
+          "at": "2026-12-02T16:49:02.645Z",
+          "methodId": "repair-account",
+          "healOk": true,
+          "blob": "machine-edit/seal | {\"code\":\"verify-fail\",\"fails\":[\"scripts/lib/tenonrail-console-gate.cjs：自证命令退 1：自证红 ＝ 没改完，不记账 · [FAIL] ask→seed等价放行（自然语言写稿不卡）\"]} | seal-mismatch：{\"code\":\"verify-fail\",\"fails\":[\"scripts/lib/tenonrail-console-gate.cjs：自证命令退 1：自证红 ＝ 没 | {\"code\":\"verify-fail\",\"fails\":[\"scripts/lib/tenonrail-console-gate.cjs：自证命令退 1：自证红 ＝ 没改完，不记账 · [FAIL] ask→seed等价放行（自然语言写稿不卡）\"]}",
+          "source": "evolution"
+        },
+        {
+          "at": "2026-12-02T16:56:16.674Z",
+          "methodId": "register-suites",
+          "healOk": true,
+          "blob": "machine-edit/seal | {\"code\":\"verify-fail\",\"fails\":[\"scripts/lib/tenonrail-console-gate.cjs：自证命令退 1：自证红 ＝ 没改完，不记账 · [FAIL] ask→seed等价放行（自然语言写稿不卡）\"]} | seal-mismatch：{\"code\":\"verify-fail\",\"fails\":[\"scripts/lib/tenonrail-console-gate.cjs：自证命令退 1：自证红 ＝ 没 | {\"code\":\"verify-fail\",\"fails\":[\"scripts/lib/tenonrail-console-gate.cjs：自证命令退 1：自证红 ＝ 没改完，不记账 · [FAIL] ask→seed等价放行（自然语言写稿不卡）\"]}",
+          "source": "evolution"
+        },
+        {
+          "at": "2026-12-04T06:59:20.856Z",
+          "methodId": "repair-account",
+          "healOk": false,
+          "blob": "machine-edit/seal | {\"code\":\"verify-fail\",\"fails\":[\"scripts/deploy.local.env：自证命令退 1：自证红 ＝ 没改完，不记账 ·   code: 'ERR_UNKNOWN_FILE_EXTENSION' | } | Node.js v22.22.2\"]} | seal-mismatch：{\"code\":\"verify-fail\",\"fails\":[\"scripts/deploy.local.env：自证命令退 1：自证红 ＝ 没改完，不记账 · | {\"code\":\"verify-fail\",\"fails\":[\"scripts/deploy.local.env：自证命令退 1：自证红 ＝ 没改完，不记账 ·   code: 'ERR_UNKNOWN_FILE_EXTENSION' | } | Node.js v22.2",
+          "source": "evolution"
+        },
+        {
+          "at": "2026-12-04T10:13:05.765Z",
+          "methodId": "repair-account",
+          "healOk": false,
+          "blob": "machine-edit/seal | {\"code\":\"verify-fail\",\"fails\":[\"regression/local/.acl-probe.cjs：自证命令退 2：自证红 ＝ 没改完，不记账 · [regression] --only=.acl-probe matched 0 suites | [regression] 候选名（前 10）：locks/access-deny api-dialect-empty locks/apk-check-prompt locks/apk-version-source locks/app-shell-debt locks/app-shell-settlement locks/a | seal-mismatch：{\"code\":\"verify-fail\",\"fails\":[\"regression/local/.acl-probe.cjs",
+          "source": "evolution"
+        },
+        {
+          "at": "2026-12-07T10:26:02.386Z",
+          "methodId": "repair-account",
+          "healOk": false,
+          "blob": "machine-edit/seal | {\"code\":\"verify-fail\",\"fails\":[\"scripts/lib/tenonrail-chain-ir.cjs：自证命令退 1：自证红 ＝ 没改完，不记账 · [FAIL] 链 manifest 可读 | [FAIL] 链段数 ≥ 4 | [FAIL] 链校验无 fail\"]} | seal-mismatch：{\"code\":\"verify-fail\",\"fails\":[\"scripts/lib/tenonrail-chain-ir.cjs：自证命令退 1：自证红 ＝ 没改完，不 | {\"code\":\"verify-fail\",\"fails\":[\"scripts/lib/tenonrail-chain-ir.cjs：自证命令退 1：自证红 ＝ 没改完，不记账 · [FAIL] 链 manifest 可读 | [FAIL] 链段数 ≥ 4 | [FAIL] 链校验无",
+          "source": "evolution"
+        },
+        {
+          "at": "2026-12-07T11:47:26.520Z",
+          "methodId": "repair-account",
+          "healOk": false,
+          "blob": "machine-edit/seal | {\"code\":\"verify-fail\",\"fails\":[\"scripts/lib/tenonrail-chain-ir.cjs：自证命令退 1：自证红 ＝ 没改完，不记账 · [FAIL] 链 manifest 可读 | [FAIL] 链段数 ≥ 4 | [FAIL] 链校验无 fail\"]} | seal-mismatch：{\"code\":\"verify-fail\",\"fails\":[\"scripts/lib/tenonrail-chain-ir.cjs：自证命令退 1：自证红 ＝ 没改完，不 | {\"code\":\"verify-fail\",\"fails\":[\"scripts/lib/tenonrail-chain-ir.cjs：自证命令退 1：自证红 ＝ 没改完，不记账 · [FAIL] 链 manifest 可读 | [FAIL] 链段数 ≥ 4 | [FAIL] 链校验无",
+          "source": "evolution"
+        },
+        {
+          "at": "2026-12-07T15:06:47.544Z",
+          "methodId": "repair-account",
+          "healOk": false,
+          "blob": "machine-edit/seal | {\"code\":\"verify-fail\",\"fails\":[\"scripts/tenonrail-plan-gate.cjs：自证命令退 1：自证红 ＝ 没改完，不记账 · [FAIL] 自检不抛异常：judgePreMod is not defined\"]} | seal-mismatch：{\"code\":\"verify-fail\",\"fails\":[\"scripts/tenonrail-plan-gate.cjs：自证命令退 1：自证红 ＝ 没改完，不记账  | {\"code\":\"verify-fail\",\"fails\":[\"scripts/tenonrail-plan-gate.cjs：自证命令退 1：自证红 ＝ 没改完，不记账 · [FAIL] 自检不抛异常：judgePreMod is not defined\"]}",
+          "source": "evolution"
+        },
+        {
+          "at": "2026-12-07T15:08:47.690Z",
+          "methodId": "register-suites",
+          "healOk": false,
+          "blob": "machine-edit/seal | {\"code\":\"verify-fail\",\"fails\":[\"scripts/tenonrail-plan-gate.cjs：自证命令退 1：自证红 ＝ 没改完，不记账 · [FAIL] 自检不抛异常：judgePreMod is not defined\"]} | seal-mismatch：{\"code\":\"verify-fail\",\"fails\":[\"scripts/tenonrail-plan-gate.cjs：自证命令退 1：自证红 ＝ 没改完，不记账  | {\"code\":\"verify-fail\",\"fails\":[\"scripts/tenonrail-plan-gate.cjs：自证命令退 1：自证红 ＝ 没改完，不记账 · [FAIL] 自检不抛异常：judgePreMod is not defined\"]}",
+          "source": "evolution"
+        },
+        {
+          "at": "2026-12-08T00:50:08.177Z",
+          "methodId": "repair-account",
+          "healOk": false,
+          "blob": "machine-edit/seal | {\"code\":\"verify-fail\",\"fails\":[\"regression/local/docs-steward.cjs：自证命令退 1：自证红 ＝ 没改完，不记账 ·   [FAIL] 分流口径规矩在馆且 supersedes 旧绝对版　命中 0 |   [FAIL] 当前分流裁决可从仓内机器记忆回读 |   [FAIL] query 对当前问题真命中并给上下文\"]} | seal-mismatch：{\"code\":\"verify-fail\",\"fails\":[\"regression/local/docs-steward.cjs：自证命令退 1：自证红 ＝  | {\"code\":\"verify-fail\",\"fails\":[\"regression/local/docs-steward.cjs：自证命令退 1：自证红 ＝ 没改完，不记账 ·",
+          "source": "evolution"
+        },
+        {
+          "at": "2026-12-08T01:42:26.732Z",
+          "methodId": "register-suites",
+          "healOk": false,
+          "blob": "machine-edit/seal | {\"code\":\"verify-fail\",\"fails\":[\"regression/local/docs-steward.cjs：自证命令退 1：自证红 ＝ 没改完，不记账 ·   [FAIL] 分流口径规矩在馆且 supersedes 旧绝对版　命中 0 |   [FAIL] 当前分流裁决可从仓内机器记忆回读 |   [FAIL] query 对当前问题真命中并给上下文\"]} | seal-mismatch：{\"code\":\"verify-fail\",\"fails\":[\"regression/local/docs-steward.cjs：自证命令退 1：自证红 ＝  | {\"code\":\"verify-fail\",\"fails\":[\"regression/local/docs-steward.cjs：自证命令退 1：自证红 ＝ 没改完，不记账 ·",
+          "source": "evolution"
+        },
+        {
+          "at": "2026-12-09T06:25:07.098Z",
+          "methodId": "repair-account",
+          "healOk": false,
+          "blob": "machine-edit/seal | {\"code\":\"verify-fail\",\"fails\":[\"scripts/lib/tenonrail-first-thought-guide.cjs：自证命令退 1：自证红 ＝ 没改完，不记账 · [FAIL] 每个中控意图都由本角色的环节给出操作、下一步和迷糊点\"]} | seal-mismatch：{\"code\":\"verify-fail\",\"fails\":[\"scripts/lib/tenonrail-first-thought-guide.cjs：自证命令退 1： | {\"code\":\"verify-fail\",\"fails\":[\"scripts/lib/tenonrail-first-thought-guide.cjs：自证命令退 1：自证红 ＝ 没改完，不记账 · [FAIL] 每个中控意图都由本角色的环节给出操作、下一步和迷糊点\"]}",
+          "source": "evolution"
+        },
+        {
+          "at": "2026-12-09T08:28:03.214Z",
+          "methodId": "register-suites",
+          "healOk": false,
+          "blob": "machine-edit/seal | {\"code\":\"verify-fail\",\"fails\":[\"regression/local/video-pager-orient.cjs：自证命令退 2：自证红 ＝ 没改完，不记账 · [regression] --only=video-pager-orient matched 0 suites | [regression] 候选名（前 10）：locks/access-deny api-dialect-empty locks/apk-check-prompt locks/apk-version-source locks/app-shell-debt locks/app-shell-se | seal-mismatch：{\"code\":\"verify-fail\",\"fails\":[\"regression/local/video-pager-or",
+          "source": "evolution"
+        },
+        {
+          "at": "2026-12-09T08:30:36.636Z",
+          "methodId": "repair-account",
+          "healOk": false,
+          "blob": "machine-edit/seal | {\"code\":\"verify-fail\",\"fails\":[\"regression/local/video-pager-orient.cjs：自证命令退 2：自证红 ＝ 没改完，不记账 · [regression] --only=video-pager-orient matched 0 suites | [regression] 候选名（前 10）：locks/access-deny api-dialect-empty locks/apk-check-prompt locks/apk-version-source locks/app-shell-debt locks/app-shell-se | seal-mismatch：{\"code\":\"verify-fail\",\"fails\":[\"regression/local/video-pager-or",
+          "source": "evolution"
+        },
+        {
+          "at": "2026-12-09T17:51:18.612Z",
+          "methodId": "repair-account",
+          "healOk": false,
+          "blob": "machine-edit/seal | {\"code\":\"verify-fail\",\"fails\":[\"scripts/lib/tenonrail-paths.cjs：自证命令退 1：自证红 ＝ 没改完，不记账 · [FAIL] project 认得当前接管项目\"]} | seal-mismatch：{\"code\":\"verify-fail\",\"fails\":[\"scripts/lib/tenonrail-paths.cjs：自证命令退 1：自证红 ＝ 没改完，不记账  | {\"code\":\"verify-fail\",\"fails\":[\"scripts/lib/tenonrail-paths.cjs：自证命令退 1：自证红 ＝ 没改完，不记账 · [FAIL] project 认得当前接管项目\"]}",
+          "source": "evolution"
+        },
+        {
+          "at": "2026-12-09T17:55:01.833Z",
+          "methodId": "register-suites",
+          "healOk": false,
+          "blob": "machine-edit/seal | {\"code\":\"verify-fail\",\"fails\":[\"scripts/lib/tenonrail-paths.cjs：自证命令退 1：自证红 ＝ 没改完，不记账 · [FAIL] project 认得当前接管项目\"]} | seal-mismatch：{\"code\":\"verify-fail\",\"fails\":[\"scripts/lib/tenonrail-paths.cjs：自证命令退 1：自证红 ＝ 没改完，不记账  | {\"code\":\"verify-fail\",\"fails\":[\"scripts/lib/tenonrail-paths.cjs：自证命令退 1：自证红 ＝ 没改完，不记账 · [FAIL] project 认得当前接管项目\"]}",
+          "source": "evolution"
+        },
+        {
+          "at": "2026-12-09T19:04:05.487Z",
+          "methodId": "repair-account",
+          "healOk": false,
+          "blob": "machine-edit/seal | {\"code\":\"verify-fail\",\"fails\":[\"regression/local/arch-parts-sync.cjs：自证命令退 1：自证红 ＝ 没改完，不记账 ·   [FAIL] ③ 每件都在技术手册里写明（加零件不写手册 ⇒ 红）　safe-patch,lock-boot,lesson-gate,rename-kit |   [FAIL] ⑤ 总纲手册也写了每个零件（架构机手册缺件 ⇒ 红）　safe-patch,lock-boot,lesson-gate,draft-rollback |   [FAIL] ⑦ 每件必有全中文展示名 name（不许拉丁字母）　safe | seal-mismatch：{\"code\":\"verify-fail\",\"fails\":[\"regression/local/arch-parts-syn",
+          "source": "evolution"
+        },
+        {
+          "at": "2026-12-09T19:07:33.440Z",
+          "methodId": "register-suites",
+          "healOk": false,
+          "blob": "machine-edit/seal | {\"code\":\"verify-fail\",\"fails\":[\"regression/local/arch-parts-sync.cjs：自证命令退 1：自证红 ＝ 没改完，不记账 ·   [FAIL] ③ 每件都在技术手册里写明（加零件不写手册 ⇒ 红）　safe-patch,lock-boot,lesson-gate,rename-kit |   [FAIL] ⑤ 总纲手册也写了每个零件（架构机手册缺件 ⇒ 红）　safe-patch,lock-boot,lesson-gate,draft-rollback |   [FAIL] ⑦ 每件必有全中文展示名 name（不许拉丁字母）　safe | seal-mismatch：{\"code\":\"verify-fail\",\"fails\":[\"regression/local/arch-parts-syn",
+          "source": "evolution"
+        },
+        {
+          "at": "2026-12-10T19:08:31.136Z",
+          "methodId": "repair-account",
+          "healOk": false,
+          "blob": "machine-edit/seal | {\"code\":\"verify-fail\",\"fails\":[\"regression/local/docs-steward.cjs：自证命令退 1：自证红 ＝ 没改完，不记账 ·   [FAIL] 分流口径规矩在馆且 supersedes 旧绝对版　命中 0 |   [FAIL] 当前分流裁决可从仓内机器记忆回读 |   [FAIL] query 对当前问题真命中并给上下文\"]} | seal-mismatch：{\"code\":\"verify-fail\",\"fails\":[\"regression/local/docs-steward.cjs：自证命令退 1：自证红 ＝  | {\"code\":\"verify-fail\",\"fails\":[\"regression/local/docs-steward.cjs：自证命令退 1：自证红 ＝ 没改完，不记账 ·",
+          "source": "evolution"
+        },
+        {
+          "at": "2026-12-10T19:50:39.636Z",
+          "methodId": "repair-account",
+          "healOk": false,
+          "blob": "machine-edit/seal | {\"code\":\"verify-fail\",\"fails\":[\"regression/local/docs-steward.cjs：自证命令退 1：自证红 ＝ 没改完，不记账 ·   [FAIL] 分流口径规矩在馆且 supersedes 旧绝对版　命中 0 |   [FAIL] 当前分流裁决可从仓内机器记忆回读 |   [FAIL] query 对当前问题真命中并给上下文\"]} | seal-mismatch：{\"code\":\"verify-fail\",\"fails\":[\"regression/local/docs-steward.cjs：自证命令退 1：自证红 ＝  | {\"code\":\"verify-fail\",\"fails\":[\"regression/local/docs-steward.cjs：自证命令退 1：自证红 ＝ 没改完，不记账 ·",
+          "source": "evolution"
+        },
+        {
+          "at": "2026-12-11T06:39:46.746Z",
+          "methodId": "repair-account",
+          "healOk": false,
+          "blob": "machine-edit/seal | {\"code\":\"verify-fail\",\"fails\":[\"regression/local/docs-steward.cjs：自证命令退 1：自证红 ＝ 没改完，不记账 ·   [FAIL] 分流口径规矩在馆且 supersedes 旧绝对版　命中 0 |   [FAIL] 当前分流裁决可从仓内机器记忆回读 |   [FAIL] query 对当前问题真命中并给上下文\"]} | seal-mismatch：{\"code\":\"verify-fail\",\"fails\":[\"regression/local/docs-steward.cjs：自证命令退 1：自证红 ＝  | {\"code\":\"verify-fail\",\"fails\":[\"regression/local/docs-steward.cjs：自证命令退 1：自证红 ＝ 没改完，不记账 ·",
+          "source": "evolution"
+        }
+      ],
+      "lastAt": "2026-12-11T07:10:42.408Z",
+      "lastMethodId": "repair-account",
+      "lastHeal": false,
+      "prescription": {
+        "at": "2026-12-02T16:56:16.674Z",
+        "methodId": "register-suites",
+        "hint": "发版机 --repair 记账 + suite-count 三道账",
+        "preventKey": "ship-account",
+        "blob": "machine-edit/seal | {\"code\":\"verify-fail\",\"fails\":[\"scripts/lib/tenonrail-console-gate.cjs：自证命令退 1：自证红 ＝ 没改完，不记账 · [FAIL] ask→seed等价放行（自然语言写稿不卡）\"]} | seal-mismatch：{\"code\":\"verify-fail\",\"fails\":[\"scripts/lib/tenonrail-console-gate.cjs：自证命令退 1：自证红 ＝ 没 | {\"code\":\"verify-fail\",\"fails\":[\"scripts/lib/tenonrail-console-gat"
+      }
+    },
+    "half-archive": {
+      "preventKey": "half-archive",
+      "hint": "sweep partial + rollback-shadow --check",
+      "expandCount": 1,
+      "samples": [
+        {
+          "at": "2026-12-02T17:46:33.004Z",
+          "methodId": "sweep-partial",
+          "healOk": true,
+          "blob": "machine-memory/write | 机器记忆 2c34e7e38390：【ask逐字分析纪律·12-03 01:43主人令·产生端】主人明确：'给ask一个纪律，在收到我任何需求的时候，都要让ask自动收到一个提示：接受到要求的时候，必须逐字分析，拆解要求。不要漏看。' 背景：主人连续批评我'看要求只看一半'(写稿用法只看--help半截、排障漏查日志、把口令拆A/B)。正路（产生端）：收到任何需求的那一刻自动输出纪律提示——逐字分析、拆解要求、不要漏看。挂在中控ma | capability-gap：机器记忆 2c34e7e38390：【ask逐字分析纪律·12-03 01:43主人令·产生端】主人明确：'给ask一个纪律，在收到我任何需求的时候，都要让as | 机器记忆 2c34e7e38390：【ask逐字分析纪律·12-03 01:43主人令·产生端】主人明确：'给ask",
+          "source": "evolution"
+        }
+      ],
+      "lastAt": "2026-12-02T17:46:33.004Z",
+      "lastMethodId": "sweep-partial",
+      "lastHeal": true,
+      "prescription": {
+        "at": "2026-12-02T17:46:33.004Z",
+        "methodId": "sweep-partial",
+        "hint": "sweep partial + rollback-shadow --check",
+        "preventKey": "half-archive",
+        "blob": "machine-memory/write | 机器记忆 2c34e7e38390：【ask逐字分析纪律·12-03 01:43主人令·产生端】主人明确：'给ask一个纪律，在收到我任何需求的时候，都要让ask自动收到一个提示：接受到要求的时候，必须逐字分析，拆解要求。不要漏看。' 背景：主人连续批评我'看要求只看一半'(写稿用法只看--help半截、排障漏查日志、把口令拆A/B)。正路（产生端）：收到任何需求的那一刻自动输出纪律提示——逐字分析、拆解要求、不要漏看。挂在中控ma | capability-gap：机器记忆 2c34e7e38390：【ask逐字分析纪律·12-03 01:43主"
+      }
+    },
+    "s6-unlabeled": {
+      "preventKey": "s6-unlabeled",
+      "hint": "suite-count --add 三道账+标签+edit-tail 跟尾入库",
+      "expandCount": 2,
+      "samples": [
+        {
+          "at": "2026-12-10T14:53:28.188Z",
+          "methodId": "label-batch",
+          "healOk": false,
+          "blob": "regression-local | qa_local | node exited with code 1 | 红区转人：判据松紧/阈值/棘轮 | clean套件红：[clean-smoke] chunk 1/6 FAIL 8s accept-req-gate,anchor-rot,arch-machine-e2e,behavior-table-sync,behavior-table-freeze | clean套件红：[clean-smoke] chunk 2/6 FAIL 24s console-defense,code-quality-arch | clean套件红：[clean-smoke] chunk 3/6 FAIL 152s deploy-hotfiles,follow-read-source-chain,docs-steward,heart-anchor-fresh,kni",
+          "source": "evolution"
+        },
+        {
+          "at": "2026-12-10T15:30:35.382Z",
+          "methodId": "label-batch",
+          "healOk": false,
+          "blob": "regression-local | qa_local | node exited with code 1 | 红区转人：判据松紧/阈值/棘轮 | clean套件红：[clean-smoke] chunk 1/6 FAIL 8s accept-req-gate,anchor-rot,arch-machine-e2e,behavior-table-sync,behavior-table-freeze | clean套件红：[clean-smoke] chunk 2/6 FAIL 21s console-defense,code-quality-arch | clean套件红：[clean-smoke] chunk 3/6 FAIL 143s follow-read-source-chain,docs-steward,knife-postflight,knife-speed-tools,mac",
+          "source": "evolution"
+        }
+      ],
+      "lastAt": "2026-12-10T15:30:35.382Z",
+      "lastMethodId": "label-batch",
+      "lastHeal": false
+    }
+  },
+  "classGuards": {
+    "preflight-blockers": {
+      "guard": "regression/local/preflight-blockers.cjs",
+      "fix": "scripts/tenonrail-release-commit.cjs",
+      "wiredHits": 10,
+      "why": "四类各钉断言且各有机器能力（CLASS_FIX 已接）",
+      "at": "2026-11-23T16:23:05.619Z"
+    },
+    "suite-register-gap": {
+      "guard": "regression/local/unregistered-suite-gate.cjs",
+      "fix": "scripts/tenonrail-single-writer.cjs",
+      "wiredHits": 9,
+      "why": "这条单是旧红文本的重复召唤：锚已重钉（:34→:38，8b7b1be51）、例外已续期并点明类（9bdd1a342），两套件复跑全绿",
+      "at": "2026-11-25T08:03:29.324Z"
+    },
+    "preflight-old-round": {
+      "guard": "regression/local/preflight-blockers.cjs",
+      "fix": "scripts/lib/tenonrail-summon-inbox.cjs",
+      "wiredHits": 7,
+      "why": "probe",
+      "at": "2026-11-23T17:15:43.980Z"
+    },
+    "virus-clock-lag": {
+      "guard": "regression/local/preflight-blockers.cjs",
+      "fix": "scripts/tenonrail-self-heal.cjs#virus-clock",
+      "wiredHits": 3,
+      "why": "四类各钉断言且各有机器能力（CLASS_FIX 已接）",
+      "at": "2026-11-23T16:22:25.129Z"
+    },
+    "stale-index-residue": {
+      "guard": "regression/local/preflight-blockers.cjs",
+      "fix": "scripts/tenonrail-release-commit.cjs",
+      "wiredHits": 10,
+      "why": "暂存面残留自动撤出",
+      "at": "2026-11-23T17:19:48.687Z"
+    },
+    "heal-loop-exhausted": {
+      "guard": "regression/local/preflight-blockers.cjs",
+      "fix": "scripts/tenonrail-evolution-machine.cjs",
+      "wiredHits": 13,
+      "why": "本轮 preflight 停点真因是发版时钟戳落后于 preflight 收口提交 4bf695e8（不是代码红）：已 --bump 并将在本笔入库；其余收口项均绿",
+      "at": "2026-11-24T04:57:10.101Z"
+    },
+    "heal-loop-stop": {
+      "guard": "regression/local/preflight-blockers.cjs",
+      "fix": "scripts/tenonrail-evolution-machine.cjs",
+      "wiredHits": 13,
+      "why": "qa_local 四条红已逐条修：artifact-hash 商店断言改六厂商、心件 836 负锁翻向、install 265→251 并下调册子、下载通道逐条声明；复跑六套件全绿",
+      "at": "2026-11-24T07:59:04.956Z"
+    },
+    "heart-drift": {
+      "guard": "regression/local/heart-drift.cjs",
+      "fix": "scripts/tenonrail-heart-drift-fix.cjs",
+      "wiredHits": 2,
+      "why": "2026-11-24 主人：只有闸不算防红——心脏锁断言的产品字面已不在时，tenonrail-heart-drift-fix 自动把正向锁翻向；判据 local/heart-drift 报漂移，self-heal 每轮自动调它。",
+      "at": "2026-11-24T08:08:28.509Z"
+    },
+    "counterproof-callsite-drift": {
+      "guard": "docs/wip/_int/_quality-artifact-counterproof.cjs",
+      "fix": "scripts/tenonrail-counterproof-all.cjs",
+      "wiredHits": 2,
+      "why": "本轮 qa_local 的 counterproof-all 已 OK（日志 56/63 行），A9 在快照与主树都是 14/14；此单是上一轮被掐链的迟到重投",
+      "at": "2026-11-24T13:12:02.339Z"
+    },
+    "sweep-host-table-drift": {
+      "guard": "regression/local/sweep-machine.cjs",
+      "fix": "regression/local/sweep-machine.cjs",
+      "wiredHits": 7,
+      "why": "旧召唤（sweep 宿主表 20/19 + block-deliver 桶定义）两处均早修并入库；本轮 qa_local 的两条红在工作树复跑已绿（arch-parts-sync、seal-machine-plan），快照取自当时的中间态",
+      "at": "2026-11-24T18:07:08.233Z"
+    },
+    "probe-env-gate-false-red": {
+      "guard": "regression/local/ship-machine.cjs",
+      "fix": "regression/local/ship-machine.cjs",
+      "wiredHits": 20,
+      "why": "负向锁探路（故意传 --genre 并断言退 5）不再被探路净环境闸判红；闸 selfCheck 有正反两例，条件从结构里消失",
+      "at": "2026-11-25T08:18:50.047Z"
+    },
+    "machine-gate-ratchet-drift": {
+      "guard": "regression/local/chain-red-record.cjs",
+      "fix": "scripts/tenonrail-self-heal.cjs#s6-floor-recalibrate",
+      "wiredHits": 1,
+      "why": "断言改盯真正落盘的机器账本入口；apk_build 的 opts 形态不再钉死，env 由 ship-rerun-local 锁",
+      "at": "2026-11-25T10:00:38.634Z"
+    },
+    "counterproof-env-precondition": {
+      "guard": "regression/local/syntax-changed.cjs",
+      "fix": "scripts/tenonrail-counterproof-all.cjs",
+      "wiredHits": 2,
+      "why": "能力账已同笔入库（guard+fix+wiredHits），快照里不会再缺 guard；类正则补 unguarded",
+      "at": "2026-11-25T09:42:26.660Z"
+    },
+    "red-cause-opaque": {
+      "guard": "regression/local/landed-escape.cjs",
+      "fix": "scripts/lib/tenonrail-red-causes.cjs",
+      "wiredHits": 2,
+      "why": "landed-escape真稿三件齐假红：判据读易变真稿d8207a，其产品被后续刀改动⇒landed/exact=false。根修:check支持reader注入(opts.reader)，套件改冻结内存夹具自造稿/产品/套件内容，判据测check逻辑本身不依赖真稿时态；guard=landed-escape.cjs含red-cause-opaque冻结夹具三件齐断言，退化即翻红",
+      "at": "2026-11-27T21:27:42.923Z"
+    },
+    "fix-exhausted": {
+      "guard": "regression/local/machine-interlock.cjs",
+      "fix": "scripts/tenonrail-evolution-machine.cjs",
+      "wiredHits": 20,
+      "why": "工单红(part-duplicate/content-player-heart)今日已从产生端根治：零件name/provides读头注、无头注拒登记(e6b0a0da1)；补fix-exhausted类防红登记(machine-interlock接缝+CLASS_FIX)，过期工单按正路销账",
+      "at": "2026-11-26T13:03:42.068Z"
+    },
+    "chunk-relocation-stale-order-assert": {
+      "guard": "regression/local/ship-spec-lock.cjs",
+      "fix": "scripts/tenonrail-suite-brush.cjs",
+      "wiredHits": 5,
+      "why": "结构消除:判据不读version-list具体包与相对顺序,代码搬家不可能再触发假红;复发时判据刷strategy型翻向自修",
+      "at": "2026-11-28T22:24:37.589Z"
+    },
+    "reader-baseline-drift": {
+      "guard": "regression/local/n2-route-batch4-2.cjs",
+      "fix": "scripts/tenonrail-api-success-keys.cjs",
+      "wiredHits": 1,
+      "why": "读方漂移根治:判读方前去注释(注释不再算读方)+judge分契约判红读方跟账;产生条件从结构上消除,审计判machine-level",
+      "at": "2026-11-29T08:59:44.862Z"
+    }
+  }
+}

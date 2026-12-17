@@ -1,0 +1,9 @@
+{
+  "domain": "edge-fetch",
+  "plan": "docs/鲁班锁-请求静默丢参体检实施方案.md",
+  "empty": {
+    "listen.miss": "听时没报上",
+    "listen.reject": "接口拒绝",
+    "listen.short": "不满一秒不上报"
+  }
+}

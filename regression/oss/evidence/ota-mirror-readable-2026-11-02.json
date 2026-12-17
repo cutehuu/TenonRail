@@ -1,0 +1,48 @@
+{
+  "knife": "OSS-MIRROR-READABLE",
+  "capturedAt": "2026-11-02T06:05:00Z",
+  "head": "46d49f43",
+  "manifest": {
+    "stableUrl": "https://example.com/your-project/app/mobile/native-stable/manifest.json",
+    "stableStatus": 200,
+    "stableBytes": 130950,
+    "revision": "1793463977",
+    "fileCount": 696,
+    "minShellCode": 685,
+    "bundleBase": "https://example.com/your-project/app/mobile/native/",
+    "bundleBaseOss": "https://songdu2.oss.songdu.yun/ota/latest/1793463977/",
+    "zipUrl": "https://example.com/your-project/app/mobile/native/1793463977.zip",
+    "zipUrlOssLength": 156,
+    "zipUrlOssExpires": 1825000004
+  },
+  "probes": {
+    "zip_oss_get": 200,
+    "zip_oss_get_bytes": 16350111,
+    "zip_oss_head": 403,
+    "zip_oss_head_code": "SignatureDoesNotMatch",
+    "zip_oss_get_range": 206,
+    "zip_oss_get_range_bytes": 1024,
+    "file_oss_anon": 403,
+    "file_oss_anon_code": "AccessDenied",
+    "file_oss_sample": "js/audio-player.js",
+    "file_oss_missing_rev": 403,
+    "file_oss_missing_rev_code": "AccessDenied",
+    "file_site_sample": 200,
+    "file_site_sample_bytes": 896,
+    "site_zip_range": 206,
+    "serverHeader": "AliyunOSS",
+    "hasOssRequestId": true
+  },
+  "chain": {
+    "downloadBases": "mobile/www/tenonrailNativeOta.js:737",
+    "probeOneUrl": "mobile/www/tenonrailNativeOta.js:1116",
+    "fileUrlFromBase": "mobile/www/tenonrailNativeOta.js:723",
+    "viaSummary": "mobile/www/tenonrailNativeOta.js:1573",
+    "writer": "scripts/ota-oss-pack.cjs:441",
+    "writerSkipBranch": "scripts/ota-oss-pack.cjs:482",
+    "clientSignedHits": 0
+  },
+  "verdict": "整包签名腿可读（GET 200），逐文件裸路径腿匿名 403 AccessDenied ⇒ 客户端 via 恒 site；HEAD 探测报的 403 是签名按方法所致，不是腿坏。",
+  "incidentRestated": "11-02 04:3x prune 误删的用户侧影响＝0；实害＝丢回滚件（可重建）。",
+  "expiresAt": "2026-11-16"
+}

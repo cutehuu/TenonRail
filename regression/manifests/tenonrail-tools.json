@@ -1,0 +1,1659 @@
+{
+  "version": 1,
+  "at": "2026-12-16T06:56:03.783Z",
+  "note": "工具登记册：每个 scripts/tenonrail-*.cjs 必须在此有一行。kind=manual 的必须写 when（什么时候跑），说不出来就该删。",
+  "tools": {
+    "scripts/tenonrail-agent-boot.cjs": {
+      "refs": 8,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 7，见调用方）",
+      "intents": [
+        "status"
+      ]
+    },
+    "scripts/tenonrail-api-dialect-baseline.cjs": {
+      "refs": 11,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 11，见调用方）"
+    },
+    "scripts/tenonrail-api-dialect.cjs": {
+      "refs": 30,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 30，见调用方）"
+    },
+    "scripts/tenonrail-api-dynamic-keys.cjs": {
+      "refs": 6,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 6，见调用方）"
+    },
+    "scripts/tenonrail-api-success-keys.cjs": {
+      "refs": 8,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 7，见调用方）"
+    },
+    "scripts/tenonrail-archon-detach.cjs": {
+      "refs": 2,
+      "kind": "manual",
+      "status": "active",
+      "when": "随现有调用点触发（refs 2，见调用方）"
+    },
+    "scripts/tenonrail-archon-entrance-hook.cjs": {
+      "refs": 3,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 2，见调用方）"
+    },
+    "scripts/tenonrail-audit-machine.cjs": {
+      "refs": 18,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 10，见调用方）",
+      "intents": [
+        "audit"
+      ]
+    },
+    "scripts/tenonrail-backup.cjs": {
+      "refs": 2,
+      "kind": "core",
+      "status": "active",
+      "when": "要做整站备份（git bundle + docs 归档 + 站点库 dump + 上传/轮转）时"
+    },
+    "scripts/tenonrail-band-coldhot.cjs": {
+      "refs": 7,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 2，见调用方）"
+    },
+    "scripts/tenonrail-band-scoreboard.cjs": {
+      "refs": 6,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 2，见调用方）"
+    },
+    "scripts/tenonrail-batch-pipeline.cjs": {
+      "refs": 6,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 6，见调用方）"
+    },
+    "scripts/tenonrail-bootstrap-repair.cjs": {
+      "refs": 1,
+      "kind": "manual",
+      "status": "active",
+      "when": "随现有调用点触发（refs 1，见调用方）"
+    },
+    "scripts/tenonrail-bridge-surface.cjs": {
+      "refs": 7,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 5，见调用方）"
+    },
+    "scripts/tenonrail-build-device-map.cjs": {
+      "refs": 1,
+      "kind": "manual",
+      "status": "active",
+      "when": "换机/加设备后重建 adb 设备映射"
+    },
+    "scripts/tenonrail-catch-log-audit.cjs": {
+      "refs": 6,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 6，见调用方）"
+    },
+    "scripts/tenonrail-chain-run.cjs": {
+      "refs": 14,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 0，见调用方）",
+      "intents": [
+        "chain"
+      ]
+    },
+    "scripts/tenonrail-ci-clean-smoke.cjs": {
+      "refs": 46,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 37，见调用方）",
+      "intents": [
+        "verify"
+      ]
+    },
+    "scripts/tenonrail-ci-remote-gate.cjs": {
+      "refs": 2,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 2，见调用方）"
+    },
+    "scripts/tenonrail-ci-subset.cjs": {
+      "refs": 15,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 11，见调用方）"
+    },
+    "scripts/tenonrail-clean-desk.cjs": {
+      "refs": 6,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 4，见调用方）",
+      "intents": [
+        "clean"
+      ]
+    },
+    "scripts/tenonrail-clean-roster-sync.cjs": {
+      "refs": 10,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 9，见调用方）"
+    },
+    "scripts/tenonrail-commit-audit.cjs": {
+      "refs": 4,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 3，见调用方）"
+    },
+    "scripts/tenonrail-commit.cjs": {
+      "refs": 38,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 31，见调用方）",
+      "intents": [
+        "submit"
+      ]
+    },
+    "scripts/tenonrail-console.cjs": {
+      "refs": 161,
+      "kind": "core",
+      "status": "active",
+      "when": "中控台唯一对外入口:自然语言路由+派发账"
+    },
+    "scripts/tenonrail-continue.cjs": {
+      "refs": 15,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 6，见调用方）"
+    },
+    "scripts/tenonrail-correctness-scan.cjs": {
+      "refs": 9,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 8，见调用方）"
+    },
+    "scripts/tenonrail-counterproof-all.cjs": {
+      "refs": 10,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 4，见调用方）"
+    },
+    "scripts/tenonrail-counterproof-lint.cjs": {
+      "refs": 4,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 2，见调用方）"
+    },
+    "scripts/tenonrail-cover-local.cjs": {
+      "refs": 3,
+      "kind": "core",
+      "status": "active",
+      "when": "随机封面本地化:下载260张固定图+压WebP+同步APK+判据"
+    },
+    "scripts/tenonrail-crash-fingerprint.cjs": {
+      "refs": 4,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 3，见调用方）"
+    },
+    "scripts/tenonrail-cross-repo-contract.cjs": {
+      "refs": 2,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 2，见调用方）"
+    },
+    "scripts/tenonrail-cut-retro.cjs": {
+      "refs": 101,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 100，见调用方）"
+    },
+    "scripts/tenonrail-daily-debug.cjs": {
+      "refs": 20,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 12，见调用方）",
+      "intents": [
+        "debug"
+      ]
+    },
+    "scripts/tenonrail-db-drill.cjs": {
+      "refs": 4,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 4，见调用方）"
+    },
+    "scripts/tenonrail-debt-board.cjs": {
+      "refs": 4,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 4，见调用方）"
+    },
+    "scripts/tenonrail-debt-readings.cjs": {
+      "refs": 2,
+      "kind": "manual",
+      "status": "active",
+      "when": "每轮收口前量一次债读数（债榜/未修复清单的取数口径）"
+    },
+    "scripts/tenonrail-debt-register.cjs": {
+      "refs": 6,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 6，见调用方）"
+    },
+    "scripts/tenonrail-debug-part-mold.cjs": {
+      "refs": 9,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 7，见调用方）"
+    },
+    "scripts/tenonrail-debug-settle.cjs": {
+      "refs": 20,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 20，见调用方）"
+    },
+    "scripts/tenonrail-dep-baseline.cjs": {
+      "refs": 6,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 6，见调用方）"
+    },
+    "scripts/tenonrail-dep-graph.cjs": {
+      "refs": 53,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 39，见调用方）"
+    },
+    "scripts/tenonrail-dep-scan.cjs": {
+      "refs": 3,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 3，见调用方）"
+    },
+    "scripts/tenonrail-deploy-history.cjs": {
+      "refs": 4,
+      "kind": "core",
+      "status": "active",
+      "when": "问发版方式历史/打包记录/APK-OTA漂移时：node scripts/tenonrail-deploy-history.cjs --by=day|--drift"
+    },
+    "scripts/tenonrail-deploy-log-seal.cjs": {
+      "refs": 2,
+      "kind": "manual",
+      "status": "active",
+      "when": "发布日志封存：--check 看读数，--apply 执行；发版收尾会自动调用（产出端自收口），普通进程对该目录无权限"
+    },
+    "scripts/tenonrail-deploy-preflight.cjs": {
+      "refs": 28,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 23，见调用方）"
+    },
+    "scripts/tenonrail-deploy-timeline.cjs": {
+      "refs": 3,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 3，见调用方）"
+    },
+    "scripts/tenonrail-dialogue-backfill.cjs": {
+      "refs": 1,
+      "kind": "core",
+      "status": "active",
+      "when": "对话账漏记时、或接手新窗口要补齐历史主人原话时（直读宿主会话原文，幂等补账）",
+      "intents": [
+        "dialogue"
+      ]
+    },
+    "scripts/tenonrail-doc-facts.cjs": {
+      "refs": 5,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 4，见调用方）"
+    },
+    "scripts/tenonrail-docs-closure.cjs": {
+      "refs": 3,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 2，见调用方）"
+    },
+    "scripts/tenonrail-docs-place.cjs": {
+      "refs": 5,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 5，见调用方）"
+    },
+    "scripts/tenonrail-docs-steward.cjs": {
+      "refs": 11,
+      "kind": "manual",
+      "status": "active",
+      "when": "文档管理唯一入口：入口问'文档放哪/归档/清副产物'时跑 --check；入库机退出钩只读调它；已交付稿补索引才加 --apply"
+    },
+    "scripts/tenonrail-domain-deps.cjs": {
+      "refs": 14,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 6，见调用方）"
+    },
+    "scripts/tenonrail-domain-scaffold.cjs": {
+      "refs": 4,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 4，见调用方）"
+    },
+    "scripts/tenonrail-domain-shape.cjs": {
+      "refs": 2,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 2，见调用方）"
+    },
+    "scripts/tenonrail-domain-wiring.cjs": {
+      "refs": 1,
+      "kind": "manual",
+      "status": "active",
+      "when": "排障时量某域的内外走线（今天救过命：`<域> --dead-audit` 判死出口）；写稿机 --analyze 的取证面也读它"
+    },
+    "scripts/tenonrail-draft-intent.cjs": {
+      "refs": 4,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 2，见调用方）"
+    },
+    "scripts/tenonrail-draft-machine.cjs": {
+      "refs": 83,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 68，见调用方）",
+      "intents": [
+        "draft"
+      ]
+    },
+    "scripts/tenonrail-draft-probe.cjs": {
+      "refs": 1,
+      "kind": "manual",
+      "status": "active",
+      "when": "写稿机主链要跑反例探针（--ask 全链）时"
+    },
+    "scripts/tenonrail-draft-rollback.cjs": {
+      "refs": 8,
+      "kind": "manual",
+      "status": "active",
+      "when": "探针稿/测试副产物要撤回时"
+    },
+    "scripts/tenonrail-draft-selfcheck.cjs": {
+      "refs": 14,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 11，见调用方）"
+    },
+    "scripts/tenonrail-drafts-archiver.cjs": {
+      "refs": 11,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 5，见调用方）"
+    },
+    "scripts/tenonrail-drive-root.cjs": {
+      "refs": 1,
+      "kind": "manual",
+      "status": "active",
+      "when": "由 .cursor/rules/docs-place.mdc 引用：文档落点规则里的根判定"
+    },
+    "scripts/tenonrail-edit-tail-hook.cjs": {
+      "refs": 5,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 3，见调用方）"
+    },
+    "scripts/tenonrail-edit-tail.cjs": {
+      "refs": 23,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 19，见调用方）"
+    },
+    "scripts/tenonrail-emu-apk.cjs": {
+      "refs": 3,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 3，见调用方）"
+    },
+    "scripts/tenonrail-emu-asserts.cjs": {
+      "refs": 2,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 2，见调用方）"
+    },
+    "scripts/tenonrail-emu-boot.cjs": {
+      "refs": 2,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 2，见调用方）"
+    },
+    "scripts/tenonrail-emu-cdp.cjs": {
+      "refs": 10,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 10，见调用方）"
+    },
+    "scripts/tenonrail-emu-daily.cjs": {
+      "refs": 6,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 6，见调用方）"
+    },
+    "scripts/tenonrail-emu-gate.cjs": {
+      "refs": 17,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 6，见调用方）"
+    },
+    "scripts/tenonrail-emu-instant-play.cjs": {
+      "refs": 2,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 2，见调用方）"
+    },
+    "scripts/tenonrail-emu-last-two.cjs": {
+      "refs": 2,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 2，见调用方）"
+    },
+    "scripts/tenonrail-emu-paths.cjs": {
+      "refs": 2,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 2，见调用方）"
+    },
+    "scripts/tenonrail-emu-preflight.cjs": {
+      "refs": 4,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 4，见调用方）"
+    },
+    "scripts/tenonrail-ephemeral-roots.cjs": {
+      "refs": 6,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 3，见调用方）"
+    },
+    "scripts/tenonrail-eta.cjs": {
+      "refs": 5,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 5，见调用方）"
+    },
+    "scripts/tenonrail-evolution-machine.cjs": {
+      "refs": 55,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 37，见调用方）"
+    },
+    "scripts/tenonrail-evolution-rhythm.cjs": {
+      "refs": 16,
+      "kind": "core",
+      "status": "active",
+      "when": "进化机节奏器:机器自判HOLD(发版中不动)/COLLECT(收齐红)/HEAL(绿区自修),不需人干预"
+    },
+    "scripts/tenonrail-evolve-hook.cjs": {
+      "refs": 2,
+      "kind": "manual",
+      "status": "active",
+      "when": "由 .cursor/hooks.json 挂载：写稿机/落刀机收工后触发进化机 intake"
+    },
+    "scripts/tenonrail-fill-domain-shelves.cjs": {
+      "refs": 3,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 3，见调用方）"
+    },
+    "scripts/tenonrail-free-id.cjs": {
+      "refs": 5,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 4，见调用方）"
+    },
+    "scripts/tenonrail-git-hygiene.cjs": {
+      "refs": 18,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 15，见调用方）"
+    },
+    "scripts/tenonrail-git-stage-app.cjs": {
+      "refs": 2,
+      "kind": "manual",
+      "status": "active",
+      "when": "应用入库请从项目目录走鲁班锁入库机，先查 --guide 或 --status，按实际产品路径点名。此入口只读，不生成暂存清单。"
+    },
+    "scripts/tenonrail-global-ledger.cjs": {
+      "refs": 5,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 2，见调用方）"
+    },
+    "scripts/tenonrail-global-map.cjs": {
+      "refs": 2,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 2，见调用方）"
+    },
+    "scripts/tenonrail-god-class.cjs": {
+      "refs": 5,
+      "kind": "manual",
+      "status": "active",
+      "when": "上帝类要调查、拆分改造要入册时"
+    },
+    "scripts/tenonrail-hand-knife-hook.cjs": {
+      "refs": 11,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 7，见调用方）"
+    },
+    "scripts/tenonrail-handover.cjs": {
+      "refs": 7,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 7，见调用方）"
+    },
+    "scripts/tenonrail-health.cjs": {
+      "refs": 3,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 2，见调用方）"
+    },
+    "scripts/tenonrail-heart-drift-fix.cjs": {
+      "refs": 11,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 11，见调用方）"
+    },
+    "scripts/tenonrail-heartbeat.cjs": {
+      "refs": 6,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 6，见调用方）"
+    },
+    "scripts/tenonrail-impact-subset.cjs": {
+      "refs": 9,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 6，见调用方）"
+    },
+    "scripts/tenonrail-intent-keeper.cjs": {
+      "refs": 2,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 1，见调用方）"
+    },
+    "scripts/tenonrail-intent-map.cjs": {
+      "refs": 19,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 4，见调用方）"
+    },
+    "scripts/tenonrail-island-build.cjs": {
+      "refs": 10,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 9，见调用方）"
+    },
+    "scripts/tenonrail-island-census.cjs": {
+      "refs": 4,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 3，见调用方）"
+    },
+    "scripts/tenonrail-island-onboard.cjs": {
+      "refs": 41,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 30，见调用方）"
+    },
+    "scripts/tenonrail-judgment-pen.cjs": {
+      "refs": 4,
+      "kind": "core",
+      "status": "active",
+      "when": "判官笔:写稿阶段审落刀正文,预判判据冲突并随稿带patch"
+    },
+    "scripts/tenonrail-kickoff-cut.cjs": {
+      "refs": 40,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 33，见调用方）",
+      "intents": [
+        "cut"
+      ]
+    },
+    "scripts/tenonrail-knife-line.cjs": {
+      "refs": 30,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 23，见调用方）"
+    },
+    "scripts/tenonrail-knife-postflight.cjs": {
+      "refs": 19,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 12，见调用方）"
+    },
+    "scripts/tenonrail-knife-tester.cjs": {
+      "refs": 14,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 10，见调用方）"
+    },
+    "scripts/tenonrail-ledger-drift.cjs": {
+      "refs": 3,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 3，见调用方）"
+    },
+    "scripts/tenonrail-ledger-migrate.cjs": {
+      "refs": 2,
+      "kind": "manual",
+      "status": "active",
+      "when": "固定运行账要搬进机器记忆馆时"
+    },
+    "scripts/tenonrail-lesson-gate.cjs": {
+      "refs": 2,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 1，见调用方）"
+    },
+    "scripts/tenonrail-line-orchestrator.cjs": {
+      "refs": 21,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 15，见调用方）"
+    },
+    "scripts/tenonrail-local-parallel.cjs": {
+      "refs": 2,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 2，见调用方）"
+    },
+    "scripts/tenonrail-lock-boot.cjs": {
+      "refs": 8,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 6，见调用方）"
+    },
+    "scripts/tenonrail-lock-seal.cjs": {
+      "refs": 3,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 2，见调用方）"
+    },
+    "scripts/tenonrail-lock-values.cjs": {
+      "refs": 6,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 6，见调用方）"
+    },
+    "scripts/tenonrail-loop-guard.cjs": {
+      "refs": 8,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 7，见调用方）"
+    },
+    "scripts/tenonrail-machine-router.cjs": {
+      "refs": 9,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 8，见调用方）"
+    },
+    "scripts/tenonrail-managed-guard.cjs": {
+      "refs": 4,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 4，见调用方）"
+    },
+    "scripts/tenonrail-maturity-table.cjs": {
+      "refs": 3,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 3，见调用方）"
+    },
+    "scripts/tenonrail-memory-recall-hook.cjs": {
+      "refs": 2,
+      "kind": "manual",
+      "status": "active",
+      "when": "挂 .cursor/hooks.json 的 beforeSubmitPrompt：每次提交问题自动按题检索机器记忆 top-5 注入上下文；hook 自动跑，不手工调"
+    },
+    "scripts/tenonrail-migrate-gate.cjs": {
+      "refs": 4,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 4，见调用方）"
+    },
+    "scripts/tenonrail-mirror-check.cjs": {
+      "refs": 10,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 7，见调用方）"
+    },
+    "scripts/tenonrail-module-readiness.cjs": {
+      "refs": 2,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 2，见调用方）"
+    },
+    "scripts/tenonrail-mutation-gate.cjs": {
+      "refs": 2,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 2，见调用方）"
+    },
+    "scripts/tenonrail-native-perf-curve.cjs": {
+      "refs": 2,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 2，见调用方）"
+    },
+    "scripts/tenonrail-net-e2e.cjs": {
+      "refs": 2,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 2，见调用方）"
+    },
+    "scripts/tenonrail-nginx-probe.cjs": {
+      "refs": 1,
+      "kind": "manual",
+      "status": "active",
+      "when": "现网 502/静态资源 404 时先探 nginx 口径"
+    },
+    "scripts/tenonrail-no-wait-hook.cjs": {
+      "refs": 2,
+      "kind": "manual",
+      "status": "active",
+      "when": "由 .cursor/hooks.json 挂载：拦截 sleep/轮询类命令（WorkBuddy 的 Bash 不读该配置，属已知）"
+    },
+    "scripts/tenonrail-ops-door.cjs": {
+      "refs": 2,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 0，见调用方）"
+    },
+    "scripts/tenonrail-ota-escape.cjs": {
+      "refs": 2,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 2，见调用方）"
+    },
+    "scripts/tenonrail-ota-keepset-refresh.cjs": {
+      "refs": 9,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 7，见调用方）"
+    },
+    "scripts/tenonrail-ota-matrix.cjs": {
+      "refs": 2,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 2，见调用方）"
+    },
+    "scripts/tenonrail-page-build.cjs": {
+      "refs": 32,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 23，见调用方）"
+    },
+    "scripts/tenonrail-parity-checker.cjs": {
+      "refs": 2,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 2，见调用方）"
+    },
+    "scripts/tenonrail-part-catalog.cjs": {
+      "refs": 26,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 19，见调用方）",
+      "intents": [
+        "part"
+      ]
+    },
+    "scripts/tenonrail-part-ir-scan.cjs": {
+      "refs": 1,
+      "kind": "manual",
+      "status": "active",
+      "when": "批量补零件交换物 ir：--check 看三档统计，--out=<路径> 产出补好的零件册"
+    },
+    "scripts/tenonrail-path-rename.cjs": {
+      "refs": 3,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 3，见调用方）"
+    },
+    "scripts/tenonrail-pathfinder.cjs": {
+      "refs": 11,
+      "kind": "manual",
+      "status": "active",
+      "when": "给现网加诊断探针时跑：owner 说探路者/绿色通道探针，或展开动画/切前台闪等悬案要采现场证据（专用清单 js-13-probe，直传不发版）",
+      "intents": [
+        "probe"
+      ]
+    },
+    "scripts/tenonrail-peel-gate.cjs": {
+      "refs": 4,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 4，见调用方）"
+    },
+    "scripts/tenonrail-plan-anchor-check.cjs": {
+      "refs": 5,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 4，见调用方）"
+    },
+    "scripts/tenonrail-plan-apply.cjs": {
+      "refs": 13,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 10，见调用方）"
+    },
+    "scripts/tenonrail-plan-cut.cjs": {
+      "refs": 60,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 53，见调用方）"
+    },
+    "scripts/tenonrail-plan-docs-tidy.cjs": {
+      "refs": 3,
+      "kind": "manual",
+      "status": "active",
+      "when": "文档收口前清残留目录/空壳（docs 落点整理）"
+    },
+    "scripts/tenonrail-plan-exec-log.cjs": {
+      "refs": 13,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 12，见调用方）"
+    },
+    "scripts/tenonrail-plan-gate.cjs": {
+      "refs": 194,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 174，见调用方）"
+    },
+    "scripts/tenonrail-plan-impact.cjs": {
+      "refs": 9,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 5，见调用方）"
+    },
+    "scripts/tenonrail-plan-preflight.cjs": {
+      "refs": 28,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 25，见调用方）"
+    },
+    "scripts/tenonrail-plan-retro.cjs": {
+      "refs": 94,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 91，见调用方）"
+    },
+    "scripts/tenonrail-plan-selfcheck.cjs": {
+      "refs": 2,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 2，见调用方）"
+    },
+    "scripts/tenonrail-preflight-fast.cjs": {
+      "refs": 2,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 2，见调用方）"
+    },
+    "scripts/tenonrail-preflight.cjs": {
+      "refs": 3,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 3，见调用方）"
+    },
+    "scripts/tenonrail-prevention-audit.cjs": {
+      "refs": 6,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 5，见调用方）"
+    },
+    "scripts/tenonrail-probe-baseline.cjs": {
+      "refs": 8,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 5，见调用方）"
+    },
+    "scripts/tenonrail-probe-contract-audit.cjs": {
+      "refs": 5,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 5，见调用方）"
+    },
+    "scripts/tenonrail-probe-env-gate.cjs": {
+      "refs": 6,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 5，见调用方）"
+    },
+    "scripts/tenonrail-probe-lifecycle.cjs": {
+      "refs": 6,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 6，见调用方）"
+    },
+    "scripts/tenonrail-process-watchdog.cjs": {
+      "refs": 9,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 9，见调用方）"
+    },
+    "scripts/tenonrail-product-dirty-remedy.cjs": {
+      "refs": 1,
+      "kind": "manual",
+      "status": "active",
+      "when": "发版前产品件脏了、又分不清该起稿还是该收口时跑（AGENTS 点名）"
+    },
+    "scripts/tenonrail-product-lane.cjs": {
+      "refs": 9,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 9，见调用方）"
+    },
+    "scripts/tenonrail-project-edit.cjs": {
+      "refs": 4,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 1，见调用方）"
+    },
+    "scripts/tenonrail-promote-stable.cjs": {
+      "refs": 7,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 7，见调用方）"
+    },
+    "scripts/tenonrail-ps1-sanity.cjs": {
+      "refs": 1,
+      "kind": "manual",
+      "status": "active",
+      "when": "手工查仓内 .ps1 是否被截断（长度<100 或开头无 #/=）。当前无自动调用点：原写「给 edit-guard 记账用」但 edit-guard 未调它；且只认仓内路径，管不到仓外启动器。"
+    },
+    "scripts/tenonrail-q2-independence.cjs": {
+      "refs": 1,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 1，见调用方）"
+    },
+    "scripts/tenonrail-qa-changed.cjs": {
+      "refs": 3,
+      "kind": "core",
+      "status": "active",
+      "when": "要查本轮 git 质检缺项时"
+    },
+    "scripts/tenonrail-qa-ensure-suite-locks.cjs": {
+      "refs": 2,
+      "kind": "manual",
+      "status": "active",
+      "when": "新增/改动套件后补锁件时跑（配合三审三核）"
+    },
+    "scripts/tenonrail-qa-gates-explain.cjs": {
+      "refs": 2,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 2，见调用方）"
+    },
+    "scripts/tenonrail-qa-say.cjs": {
+      "refs": 4,
+      "kind": "core",
+      "status": "active",
+      "when": "要把质检口令转成质量扫描时"
+    },
+    "scripts/tenonrail-quality-receipt.cjs": {
+      "refs": 9,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 9，见调用方）"
+    },
+    "scripts/tenonrail-quality-scan.cjs": {
+      "refs": 35,
+      "kind": "core",
+      "status": "active",
+      "when": "要分域质量体检（质检）时"
+    },
+    "scripts/tenonrail-queue-checklist.cjs": {
+      "refs": 3,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 3，见调用方）"
+    },
+    "scripts/tenonrail-queue-next.cjs": {
+      "refs": 8,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 8，见调用方）"
+    },
+    "scripts/tenonrail-queue.cjs": {
+      "refs": 17,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 17，见调用方）"
+    },
+    "scripts/tenonrail-reads-backfill.cjs": {
+      "refs": 6,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 5，见调用方）"
+    },
+    "scripts/tenonrail-reads-clear.cjs": {
+      "refs": 10,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 6，见调用方）"
+    },
+    "scripts/tenonrail-red-dispatch.cjs": {
+      "refs": 2,
+      "kind": "core",
+      "status": "active",
+      "when": "四期闸门红分流器:验红→分流到判据刷/判官笔/修红器/进化机+loop-guard",
+      "intents": [
+        "redfix"
+      ]
+    },
+    "scripts/tenonrail-red-lab.cjs": {
+      "refs": 10,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 3，见调用方）"
+    },
+    "scripts/tenonrail-red-repair-machine.cjs": {
+      "refs": 27,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 25，见调用方）"
+    },
+    "scripts/tenonrail-red-summon-hook.cjs": {
+      "refs": 5,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 5，见调用方）"
+    },
+    "scripts/tenonrail-red-trace.cjs": {
+      "refs": 7,
+      "kind": "core",
+      "status": "active",
+      "when": "防红追溯:同类红再来查上次修法深度,不够根强制向上溯源"
+    },
+    "scripts/tenonrail-red-verify.cjs": {
+      "refs": 6,
+      "kind": "core",
+      "status": "active",
+      "when": "验红器(退出码口径抓FAIL)/判据刷(红因分型自动修判据)"
+    },
+    "scripts/tenonrail-red-watch.cjs": {
+      "refs": 5,
+      "kind": "manual",
+      "status": "active",
+      "when": "起发版时挂成后台作业：单子一出现就退出，用作业结束通知把红推到发版窗（--wait=<秒>）；--once 只查一次"
+    },
+    "scripts/tenonrail-registry-sync.cjs": {
+      "refs": 6,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 7，见调用方）"
+    },
+    "scripts/tenonrail-regression-from-bug.cjs": {
+      "refs": 3,
+      "kind": "core",
+      "status": "active",
+      "when": "故障转回归用例提案:读修红账按故障类生成回归提案入进化账"
+    },
+    "scripts/tenonrail-release-auto.cjs": {
+      "refs": 30,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 22，见调用方）"
+    },
+    "scripts/tenonrail-release-commit.cjs": {
+      "refs": 26,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 22，见调用方）"
+    },
+    "scripts/tenonrail-release-guard.cjs": {
+      "refs": 21,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 14，见调用方）"
+    },
+    "scripts/tenonrail-release-guardian.cjs": {
+      "refs": 4,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 3，见调用方）",
+      "intents": [
+        "guardian"
+      ]
+    },
+    "scripts/tenonrail-release-when-quiet.cjs": {
+      "refs": 1,
+      "kind": "manual",
+      "status": "active",
+      "when": "两个窗同时在改机器件时用：等 HEAD 静止 N 秒、无 git 锁、无在飞链，再起发版（--stable=180 --timeout=5400）"
+    },
+    "scripts/tenonrail-repair-dan.cjs": {
+      "refs": 3,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 3，见调用方）"
+    },
+    "scripts/tenonrail-repair-table.cjs": {
+      "refs": 9,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 7，见调用方）"
+    },
+    "scripts/tenonrail-repair-ticket.cjs": {
+      "refs": 3,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 3，见调用方）"
+    },
+    "scripts/tenonrail-req-accept.cjs": {
+      "refs": 8,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 8，见调用方）"
+    },
+    "scripts/tenonrail-review-chain.cjs": {
+      "refs": 21,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 5，见调用方）"
+    },
+    "scripts/tenonrail-rollback-drill.cjs": {
+      "refs": 6,
+      "kind": "core",
+      "status": "active",
+      "when": "要做回滚演练记录时"
+    },
+    "scripts/tenonrail-rollback-shadow.cjs": {
+      "refs": 9,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 8，见调用方）"
+    },
+    "scripts/tenonrail-rootcause-to-claims.cjs": {
+      "refs": 8,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 5，见调用方）"
+    },
+    "scripts/tenonrail-round-clock.cjs": {
+      "refs": 13,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 13，见调用方）"
+    },
+    "scripts/tenonrail-seal-commit.cjs": {
+      "refs": 37,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 33，见调用方）"
+    },
+    "scripts/tenonrail-seal-machine.cjs": {
+      "refs": 16,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 14，见调用方）"
+    },
+    "scripts/tenonrail-seam-census.cjs": {
+      "refs": 4,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 3，见调用方）"
+    },
+    "scripts/tenonrail-security-scan.cjs": {
+      "refs": 5,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 5，见调用方）"
+    },
+    "scripts/tenonrail-self-heal.cjs": {
+      "refs": 12,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 13，见调用方）"
+    },
+    "scripts/tenonrail-shell-version.cjs": {
+      "refs": 45,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 38，见调用方）"
+    },
+    "scripts/tenonrail-ship-door1.cjs": {
+      "refs": 7,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 7，见调用方）"
+    },
+    "scripts/tenonrail-ship-machine.cjs": {
+      "refs": 27,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 22，见调用方）"
+    },
+    "scripts/tenonrail-ship-rail.cjs": {
+      "refs": 21,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 18，见调用方）"
+    },
+    "scripts/tenonrail-ship-ready.cjs": {
+      "refs": 37,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 29，见调用方）"
+    },
+    "scripts/tenonrail-single-writer.cjs": {
+      "refs": 26,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 22，见调用方）"
+    },
+    "scripts/tenonrail-slo-alert.cjs": {
+      "refs": 2,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 2，见调用方）"
+    },
+    "scripts/tenonrail-slo-report.cjs": {
+      "refs": 4,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 4，见调用方）"
+    },
+    "scripts/tenonrail-slot-cover.cjs": {
+      "refs": 3,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 1，见调用方）"
+    },
+    "scripts/tenonrail-smart-query.cjs": {
+      "refs": 1,
+      "kind": "core",
+      "status": "active",
+      "when": "有效查询:同窗缓存不重拉+dump内精确匹配命中即停+输出裁剪只给摘要字段"
+    },
+    "scripts/tenonrail-split-domain-debt.cjs": {
+      "refs": 5,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 5，见调用方）"
+    },
+    "scripts/tenonrail-split-machine.cjs": {
+      "refs": 6,
+      "kind": "manual",
+      "status": "active",
+      "when": "上帝类要拆子文件/拆巨函数时"
+    },
+    "scripts/tenonrail-subtitle-cold.cjs": {
+      "refs": 2,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 2，见调用方）"
+    },
+    "scripts/tenonrail-suite-ask.cjs": {
+      "refs": 2,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 1，见调用方）"
+    },
+    "scripts/tenonrail-suite-brush.cjs": {
+      "refs": 8,
+      "kind": "core",
+      "status": "active",
+      "when": "验红器(退出码口径抓FAIL)/判据刷(红因分型自动修判据)"
+    },
+    "scripts/tenonrail-suite-count.cjs": {
+      "refs": 55,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 50，见调用方）"
+    },
+    "scripts/tenonrail-suite-graduate.cjs": {
+      "refs": 5,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 5，见调用方）"
+    },
+    "scripts/tenonrail-suite-label-fill.cjs": {
+      "refs": 6,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 6，见调用方）"
+    },
+    "scripts/tenonrail-suite-machine.cjs": {
+      "refs": 221,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 187，见调用方）",
+      "intents": [
+        "suite"
+      ]
+    },
+    "scripts/tenonrail-suite-manager.cjs": {
+      "refs": 5,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 4，见调用方）"
+    },
+    "scripts/tenonrail-suite-product-root.cjs": {
+      "refs": 1,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 0，见调用方）"
+    },
+    "scripts/tenonrail-suite-reads.cjs": {
+      "refs": 17,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 15，见调用方）"
+    },
+    "scripts/tenonrail-suite-stats.cjs": {
+      "refs": 9,
+      "kind": "core",
+      "status": "active",
+      "when": "要统计套件真读数时"
+    },
+    "scripts/tenonrail-supervisor-round.cjs": {
+      "refs": 6,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 5，见调用方）"
+    },
+    "scripts/tenonrail-supply-scan.cjs": {
+      "refs": 2,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 2，见调用方）"
+    },
+    "scripts/tenonrail-sweep-hosts.cjs": {
+      "refs": 13,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 10，见调用方）"
+    },
+    "scripts/tenonrail-sweep-machine.cjs": {
+      "refs": 12,
+      "kind": "core",
+      "status": "active",
+      "when": "要清扫垃圾/缓存/过期侧车时"
+    },
+    "scripts/tenonrail-synthetic-monitor.cjs": {
+      "refs": 2,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 2，见调用方）"
+    },
+    "scripts/tenonrail-takeover.cjs": {
+      "refs": 6,
+      "kind": "manual",
+      "status": "active",
+      "when": "随现有调用点触发（refs 3，见调用方）"
+    },
+    "scripts/tenonrail-entrance-hook.cjs": {
+      "refs": 8,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 5，见调用方）"
+    },
+    "scripts/tenonrail-package.cjs": {
+      "refs": 9,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 3，见调用方）"
+    },
+    "scripts/tenonrail-test-layers.cjs": {
+      "refs": 2,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 2，见调用方）"
+    },
+    "scripts/tenonrail-test-machine.cjs": {
+      "refs": 3,
+      "kind": "core",
+      "status": "active",
+      "when": "五期测试机:沙箱隔离模拟产品施工+影子账+无残留"
+    },
+    "scripts/tenonrail-throttle.cjs": {
+      "refs": 2,
+      "kind": "core",
+      "status": "active",
+      "when": "节流器:brief精简开机屏/phase阶段汇报/audit降本审计"
+    },
+    "scripts/tenonrail-tmp-janitor.cjs": {
+      "refs": 6,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 4，见调用方）"
+    },
+    "scripts/tenonrail-token-meter.cjs": {
+      "refs": 9,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 7，见调用方）"
+    },
+    "scripts/tenonrail-tool-registry.cjs": {
+      "refs": 11,
+      "kind": "manual",
+      "status": "active",
+      "when": "本册的维护入口：新增工具后 `--sync`，提交前 `--check`，处置时 `--report`"
+    },
+    "scripts/tenonrail-tool-search.cjs": {
+      "refs": 1,
+      "kind": "core",
+      "status": "active",
+      "when": "工具按需检索:按关键词搜231件工具册只返回精简清单省token"
+    },
+    "scripts/tenonrail-ui-matrix.cjs": {
+      "refs": 2,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 2，见调用方）"
+    },
+    "scripts/tenonrail-ui-smoke.cjs": {
+      "refs": 3,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 3，见调用方）"
+    },
+    "scripts/tenonrail-version-lists.cjs": {
+      "refs": 12,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 8，见调用方）"
+    },
+    "scripts/tenonrail-virus-clock.cjs": {
+      "refs": 33,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 28，见调用方）"
+    },
+    "scripts/tenonrail-vue-island-budget.cjs": {
+      "refs": 5,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 4，见调用方）"
+    },
+    "scripts/tenonrail-vue-runtime-exports.cjs": {
+      "refs": 3,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 2，见调用方）"
+    },
+    "scripts/tenonrail-watch-seal.cjs": {
+      "refs": 9,
+      "kind": "manual",
+      "status": "active",
+      "when": "由 .cursor/hooks.json 挂载：盯锁件封印（三审三核 lock）"
+    },
+    "scripts/tenonrail-wide-reader-evidence.cjs": {
+      "refs": 1,
+      "kind": "manual",
+      "status": "active",
+      "when": "改 `reads` 前后取证宽读者（防 C1 类：读集写宽了等于恒跑）"
+    },
+    "scripts/tenonrail-workflow-audit.cjs": {
+      "refs": 21,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 16，见调用方）"
+    },
+    "scripts/tenonrail-worklog.cjs": {
+      "refs": 9,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 3，见调用方）"
+    },
+    "scripts/tenonrail-write-baseline.cjs": {
+      "refs": 5,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 4，见调用方）"
+    },
+    "scripts/tenonrail-write-guard.cjs": {
+      "refs": 4,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 4，见调用方）"
+    },
+    "scripts/tenonrail-writer-exit.cjs": {
+      "refs": 6,
+      "kind": "core",
+      "status": "active",
+      "when": "随现有调用点触发（refs 5，见调用方）"
+    },
+    "scripts/lib/tenonrail-safe-patch.cjs": {
+      "refs": 0,
+      "kind": "lib",
+      "status": "active",
+      "when": ""
+    },
+    "scripts/tenonrail-read-trace.cjs": {
+      "refs": 0,
+      "kind": "core",
+      "status": "removed",
+      "when": "（新登记，待补何时用）",
+      "removedAt": "2026-12-08T11:37:19.053Z",
+      "successor": "scripts/tenonrail-read-trace.cjs",
+      "removedWhy": "工具改名为tenonrail前缀以去掉鲁班锁缩写，旧件由新件完全取代"
+    },
+    "scripts/tenonrail-deploy-heal-loop.cjs": {
+      "refs": 4,
+      "kind": "core",
+      "status": "removed",
+      "when": "2026-11-24",
+      "successor": "scripts/deploy-orchestrator.cjs",
+      "removedWhy": "2026-11-24 主人令：heal-loop 自动 resume 无意义（红了即停→修→防红→再跑，补完防红本来从头跑）；由编排器红即停路径取代，入口不再转发"
+    },
+    "scripts/tenonrail-anchor-rot.cjs": {
+      "refs": 1,
+      "kind": "manual",
+      "status": "removed",
+      "when": "起发版时挂成后台作业：单子一出现就退出，用作业结束通知把红推到发版窗（--wait=<秒>）；--once 只查一次",
+      "removedAt": "2026-11-24T11:17:04.696Z",
+      "successor": "regression/local/anchor-rot.cjs",
+      "removedWhy": "R3：普查逻辑已内联到 local/anchor-rot，独立 CLI 不再需要"
+    },
+    "scripts/tenonrail-draft-resign.cjs": {
+      "refs": 0,
+      "kind": "manual",
+      "status": "removed",
+      "when": "起发版时挂成后台作业：单子一出现就退出，用作业结束通知把红推到发版窗（--wait=<秒>）；--once 只查一次",
+      "removedAt": "2026-11-24T11:17:26.465Z",
+      "successor": "scripts/lib/tenonrail-deliver-receipt.cjs",
+      "removedWhy": "R3：续签并入凭据库 --resign"
+    },
+    "scripts/tenonrail-file-hot.cjs": {
+      "refs": 0,
+      "kind": "manual",
+      "status": "removed",
+      "when": "起发版时挂成后台作业：单子一出现就退出，用作业结束通知把红推到发版窗（--wait=<秒>）；--once 只查一次",
+      "removedAt": "2026-11-24T11:17:24.294Z",
+      "successor": "scripts/lib/tenonrail-file-mtime.cjs",
+      "removedWhy": "R3：并窗热窗判定迁入 lib，machine-rules 已改指向"
+    },
+    "scripts/tenonrail-arch-intake.cjs": {
+      "refs": 0,
+      "kind": "manual",
+      "status": "removed",
+      "when": "（一次性：架构机 intake 早期原型，已被 tenonrail-evolution-machine --intake 取代 ⇒ 可删）",
+      "removedAt": "2026-11-23T09:49:12.871Z",
+      "successor": "tenonrail-evolution-machine --intake",
+      "removedWhy": "架构机 intake 早期原型，已被 tenonrail-evolution-machine --intake 取代"
+    },
+    "scripts/tenonrail-bug-inspector.cjs": {
+      "refs": 0,
+      "kind": "manual",
+      "status": "removed",
+      "when": "（一次性：排障早期原型，已被 tenonrail-daily-debug 取代 ⇒ 可删）",
+      "removedAt": "2026-11-23T09:49:15.182Z",
+      "successor": "tenonrail-daily-debug",
+      "removedWhy": "排障早期原型，已被 tenonrail-daily-debug 取代"
+    },
+    "scripts/tenonrail-cut-router.cjs": {
+      "refs": 0,
+      "kind": "manual",
+      "status": "removed",
+      "when": "（一次性：落刀路由早期件，已被 machine-router 取代 ⇒ 可删）",
+      "removedAt": "2026-11-23T09:49:17.382Z",
+      "successor": "tenonrail-machine-router",
+      "removedWhy": "落刀路由早期件，已被 machine-router 取代"
+    },
+    "scripts/tenonrail-domain-switch.cjs": {
+      "refs": 0,
+      "kind": "manual",
+      "status": "removed",
+      "when": "（一次性：域切换实验件，已被 path-map 机制取代 ⇒ 可删）",
+      "removedAt": "2026-11-23T09:49:19.500Z",
+      "successor": "scripts/tenonrail-path-rename.cjs",
+      "removedWhy": "域切换实验件，已被 path-map + tenonrail-path-rename 取代"
+    },
+    "scripts/tenonrail-draft-ledger-fill.cjs": {
+      "refs": 0,
+      "kind": "manual",
+      "status": "removed",
+      "when": "（一次性：写稿台账补填，已被 tenonrail-draft-machine --fill 取代 ⇒ 可删）",
+      "removedAt": "2026-11-23T09:49:21.669Z",
+      "successor": "tenonrail-draft-machine --fill",
+      "removedWhy": "写稿台账补填，已被 tenonrail-draft-machine --fill 取代"
+    },
+    "scripts/tenonrail-native-page-session-peel.cjs": {
+      "refs": 0,
+      "kind": "manual",
+      "status": "removed",
+      "when": "原生页会话剥离的一次性工具（已用完；如无新增场景可删）",
+      "removedAt": "2026-11-23T09:49:26.057Z",
+      "successor": "none",
+      "removedWhy": "一次性剥离工具，任务已完成且无复用场景（git 可恢复）"
+    },
+    "scripts/tenonrail-virus-line.cjs": {
+      "refs": 0,
+      "kind": "manual",
+      "status": "removed",
+      "when": "（一次性：病毒线历史件，已被 virus-clock 取代 ⇒ 可删）",
+      "removedAt": "2026-11-23T09:49:23.811Z",
+      "successor": "tenonrail-virus-clock",
+      "removedWhy": "病毒线历史件，已被 virus-clock 取代"
+    }
+  }
+}

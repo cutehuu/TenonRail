@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "knownRed": [
+    {
+      "id": "A1",
+      "check": "signed-url",
+      "evidence": "另计",
+      "expires": "2026-12-31"
+    },
+    {
+      "id": "A4",
+      "check": "cold-lyric",
+      "evidence": "另计",
+      "expires": "2026-12-31"
+    },
+    {
+      "id": "A2A3",
+      "check": "standby",
+      "evidence": "另计",
+      "expires": "2026-12-31"
+    }
+  ]
+}

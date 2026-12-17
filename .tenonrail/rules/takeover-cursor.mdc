@@ -1,0 +1,60 @@
+---
+description: 接管期专用（Qoder 不可用时由 Cursor 单写者跑降级全流程）；非接管期一律不生效，主人说「接管/按 takeover 跑」或存在 `docs/wip/_接管期.txt` 时才打开
+alwaysApply: false
+---
+
+# 鲁班锁 · Cursor 接管期操作规程
+
+**定位**：接管期＝保住进度不中断，不等于恢复原吞吐。原流程的四窗协作（派单窗读两个写窗 `activeTurnId`、同步窗推主窗、cron 熔断自动复位）在 Cursor 里没有等价能力，本规程把它们降级成**单写者＋文件信箱＋只报不投**，并把不可逆动作明确挂起。
+
+## 0. 先自证在不在接管期（不做就先停）
+
+- 现读 `docs/wip/_接管期.txt`。不存在 → 本规则不适用，按 `AGENTS.md` 常规口径走，退出。
+- 存在则逐字照它执行；它的三行固定为 `since=`、`scope=`、`release=`。`release=` 不是 `armed:主人口令 <时刻>` 时，**禁止**任何 `deploy:fast` / `deploy:web-fast` / `ota_fast` / `publish*` / `promote-stable`。
+
+## 1. 开局五查（缺一不起轮）
+
+```
+node scripts/tenonrail-managed-guard.cjs --check        # 锁/停文件/后台任务；EXIT=2 就只报不抢
+node scripts/tenonrail-workflow-audit.cjs --check       # 心跳龄/孤儿锁/已投未标/双通道/计数链/clean 过期
+node scripts/tenonrail-queue.cjs --check                # 队列合法性＋批间预写＋nextWriter
+node scripts/tenonrail-process-watchdog.cjs --check
+node scripts/tenonrail-handover.cjs --check
+```
+
+- `git log -1`、`git status --porcelain` 现读并记进本轮，别沿用记忆或旧轮正文里的 SHA。
+- 写锁与心跳（格式照 `_托管.lock` 现有四行：开锁时间／上限 60 分钟／当前项／收尾删锁），写完立刻
+  `node scripts/tenonrail-heartbeat.cjs --name=managed --note=开锁:<id>`；每件开工前再一次（`开工:<id>`），收尾再一次（`收尾:<id>`／`running让位`／`idle无件`）。
+
+## 2. 轮内只做这三类事
+
+1. **切已验收的稿**：队列里 `status=ready` 且 `dispatch_prompt_file` 在盘的件。顺序：先读 `_托管控制.txt` 的 `next=`，其次按数组序。
+2. **机械收口**：五件套 `node scripts/tenonrail-knife-postflight.cjs --plan=<稿>`（内含 ci-subset/handover 的 `--write` 与 clean 就地重跑），翻面笔入库 `docs/wip/*-gap3.lock`／`*-check3.lock`（§4.2-712 是硬闸，缺锁＝不算收口）。
+3. **只读体检与登记**：把红/警原样写进本轮摘要。缺稿时先登记。主人写「继续」时，按进度自判：下一笔没有稿就写，稿已过闸还没落刀就开。不得因为缺「写」或「开」这两个字停住。
+
+**接管期禁止**：主人没写「继续」时，不自行写新方案或返修稿；开新判据类刀（放宽预算/基线、翻三表、改阈值）；`git reset`/`revert`/改已提交历史；`git add -A`；整份重写 `_队列.json`（只许 `--mark`）；跑第二路派单/同步任务。主人 2026-11-07 11:28 令：再说「继续」，按进度自判写或开，继续推进。这条压过上面的「缺稿不代写」。
+
+## 3. 闸与提交顺序（照抄，不简省）
+
+- 落刀：`node scripts/tenonrail-plan-apply.cjs --plan=<稿> --check` → 现读红清单逐条对稿内申报 → 落刀笔（产品或闸面件＋`regression/run.cjs` 注册行＋新套件件同笔）。
+- 随刀：新套件计数 `node scripts/tenonrail-suite-count.cjs --add <文件>`；病毒钟 `node scripts/tenonrail-virus-clock.cjs --bump`（产品件与 `regression/local/virus-stamp.txt` 同笔）。
+- 复跑：`node regression/run.cjs local`（重跑/反证一律带 `TENONRAIL_EVOLVE_RERUN=1`，否则是缓存回放）；发版侧只用 `node scripts/ship-native-app.cjs --check`（**只验闸不打包**；该脚本不带旗标会 publish，禁止裸跑）。
+- 行尾：需要 LF 只许命令级 `git -c core.autocrlf=false …`；**禁止** `git config core.autocrlf …`（linked worktree 共用 `.git/config`，一条就把主树翻掉）。提交前 `tenonrail-knife-postflight` 会机器拦 autocrlf 与带 CR 的暂存 blob，命中就停，复位与 `--renormalize` 由人执行。
+- 提交：`git commit --only -- <本件精确路径…>`，提交前 `git diff --cached --name-only` 必须只含本件；说明前缀写 `[TAKEOVER-cursor]`。默认不 commit，例外只有开刀/翻面两笔（`docs/鲁班锁-方案审后开刀固定流程-2026-10-29.md`）。
+
+## 4. 与 Qoder 侧写者的并发（今天真撞过，别再来一次）
+
+- 锁在位且 mtime 在 60 分钟内 → 只输出「running 让位」，不写任何共享件。
+- 待发件 `_代写窗待发.txt` 是别人的投递槽：写前先核存在，存在就不覆盖，改落 `docs/wip/_派单-<ID>-<日期>.txt` 留底。
+- 同一时刻只允许一条派单通道。接管期默认**关掉派单**，只由人手工取件（两派单方同分钟动队列会把同一件投两窗并互盖 `dispatchedAt`）。
+
+## 5. 每轮收尾（固定四步）
+
+1. 更新 `docs/wip/_托管交接.md` 顶部 auto 块（队列/当前项/下轮开工点/最近提交）＋一条本轮产出，摘要里写明 `[TAKEOVER-cursor]` 与本轮 SHA 清单。
+2. `node scripts/tenonrail-process-watchdog.cjs --digest` 原样贴「下轮开工点」。
+3. 心跳 `收尾:<id>`，然后删锁。
+4. 把红/警与「等主人/等 Qoder 恢复」的清单追加进 `docs/wip/_接管期-待裁.txt`（只追加，不重排别人的行）。
+
+## 6. 退出与对账
+
+Qoder 恢复后：主人删 `_接管期.txt`；本窗停止起轮。对账口径＝`git log --grep='TAKEOVER-cursor'` 列全部接管笔 ＋ `_接管期-待裁.txt` 逐条交回主窗，别把自己读过的数字当已落地。

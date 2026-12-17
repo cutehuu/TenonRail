@@ -1,0 +1,3590 @@
+{
+  "note": "验收表每一行必须有对应 TenonRailCrashLog.accept（或 acceptOnce / sheetAccept 等包装）。人提到某一行没实现，查 source=accept、message 含 probe。",
+  "nodes": [
+    {
+      "see": "挂钩登记 about.vue-island",
+      "probe": "about.vue-island",
+      "file": "content/js/vue-islands/about-host.js"
+    },
+    {
+      "see": "排障验收表头是现象原因",
+      "probe": "accept.table.bug",
+      "file": "scripts/tenonrail-req-accept.cjs"
+    },
+    {
+      "see": "需求验收表头是要求现状",
+      "probe": "accept.table.req",
+      "file": "scripts/tenonrail-req-accept.cjs"
+    },
+    {
+      "see": "游客点动态被挡回首页能查到 denied",
+      "probe": "access.deny",
+      "file": "content/js/tenonrailContentEnv.js"
+    },
+    {
+      "see": "非站长看不见用户表能查到 denied",
+      "probe": "access.deny",
+      "file": "content/js/tenonrailProfileCore.js"
+    },
+    {
+      "see": "打开学习菜单被挡能查到 denied",
+      "probe": "access.deny",
+      "file": "content/player-shell/tenonrailPlayerOpenStudy.js"
+    },
+    {
+      "see": "挂钩登记 access.deny",
+      "probe": "access.deny",
+      "file": "content/player-shell/tenonrailPlayerStudySheet.js"
+    },
+    {
+      "see": "网页端能加上第二个账号并点列表切换",
+      "probe": "account.switch",
+      "file": "content/js/native/native-accounts.js"
+    },
+    {
+      "see": "APP端添加账号后账号列表页增量更新",
+      "probe": "account.switch",
+      "file": "content/js/tenonrailProfileAccount.js"
+    },
+    {
+      "see": "古籍标签页顶部同一推荐池抽 3 本",
+      "probe": "ancient.guji-rec",
+      "file": "content/js/home/home-guji.js"
+    },
+    {
+      "see": "探针里的 href 也不要截",
+      "probe": "apk-gate.href",
+      "file": "content/js/tenonrailApkGate.js"
+    },
+    {
+      "see": "安装插头找不到插座",
+      "probe": "apk-gate.href",
+      "file": "content/js/tenonrailInstallApk.js"
+    },
+    {
+      "see": "安装插座没有插头",
+      "probe": "apk-gate.href",
+      "file": "content/js/tenonrailInstallSocket.js"
+    },
+    {
+      "see": "验收探针 apk-gate.ota",
+      "probe": "apk-gate.ota",
+      "file": "content/js/native/native-ota.js"
+    },
+    {
+      "see": "挂钩登记 apk-gate.player-ui",
+      "probe": "apk-gate.player-ui",
+      "file": "content/js/tenonrailApkGate.js"
+    },
+    {
+      "see": "验收探针 apk-gate.prompt",
+      "probe": "apk-gate.prompt",
+      "file": "content/js/tenonrailApkGate.js"
+    },
+    {
+      "see": "验收探针 apk-gate.purge",
+      "probe": "apk-gate.purge",
+      "file": "content/js/tenonrailApkGate.js"
+    },
+    {
+      "see": "验收探针 apk-gate.resolve",
+      "probe": "apk-gate.resolve",
+      "file": "content/js/tenonrailApkGate.js"
+    },
+    {
+      "see": "用户从 OSS 下安装包",
+      "probe": "apk.dm",
+      "file": "content/js/tenonrailApkGate.js"
+    },
+    {
+      "see": "系统下载器失败要写下原因码",
+      "probe": "apk.dm-fail",
+      "file": "mobile/android/app/src/main/java/com/your-project/app/StatusBarPlugin.java"
+    },
+    {
+      "see": "旧壳能保持在App内部下载",
+      "probe": "apk.dual",
+      "file": "content/js/tenonrailApkGate.js"
+    },
+    {
+      "see": "apk下载应该是首选OSS，但是如果OSS下载如果不成功，自动后退站点直链",
+      "probe": "apk.fallback",
+      "file": "content/js/tenonrailApkGate.js"
+    },
+    {
+      "see": "OSS优先，回退用本站，用户无感切换",
+      "probe": "apk.fallback",
+      "file": "mobile/android/app/src/main/java/com/your-project/app/StatusBarPlugin.java"
+    },
+    {
+      "see": "打包后传到 OSS",
+      "probe": "apk.oss",
+      "file": "content/js/tenonrailApkGate.js"
+    },
+    {
+      "see": "OSS 签名地址用 Java GET 而不是系统下载器",
+      "probe": "apk.oss-get",
+      "file": "mobile/android/app/src/main/java/com/your-project/app/StatusBarPlugin.java"
+    },
+    {
+      "see": "正在下载完成后会自动装的文字气泡只出现一次",
+      "probe": "apk.toast",
+      "file": "content/js/tenonrailApkGate.js"
+    },
+    {
+      "see": "站长用户表能看见条数",
+      "probe": "app-users.list",
+      "file": "api/app-users.php"
+    },
+    {
+      "see": "一次只拉首页，点页码再拉",
+      "probe": "app-users.list",
+      "file": "content/js/tenonrailProfileAdminUsers.js"
+    },
+    {
+      "see": "App 在场写入失败无 persist",
+      "probe": "app.presence",
+      "file": "content/js/tenonrailAppPresence.js"
+    },
+    {
+      "see": "申请页打开时管理员一标签站长两标签",
+      "probe": "apply.page",
+      "file": "content/js/tenonrailProfilePromoters.js"
+    },
+    {
+      "see": "周期表挂钩登记 behavior.heartbeat（隐藏期到底停没停）",
+      "probe": "behavior.heartbeat",
+      "file": "content/js/tenonrail-behavior-logger.js"
+    },
+    {
+      "see": "二级详情左书右介绍、三级居中书本、三级列表用封面",
+      "probe": "catalog.guji-book",
+      "file": "content/js/home/home-catalog.js"
+    },
+    {
+      "see": "古籍二级/三级详情右上角推荐入首页池",
+      "probe": "catalog.home-rec",
+      "file": "content/js/home/home-guji.js"
+    },
+    {
+      "see": "清单本地增量失败",
+      "probe": "catalog.index",
+      "file": "content/js/tenonrailCatalogIndex.js"
+    },
+    {
+      "see": "目录作品列表分段加载失败才入库",
+      "probe": "catalog.works.page",
+      "file": "content/js/home/home-catalog.js"
+    },
+    {
+      "see": "听单作品列表分段加载失败才入库",
+      "probe": "catalog.works.page",
+      "file": "content/js/tenonrailCatalogWorksScroll.js"
+    },
+    {
+      "see": "有旧邮箱的，就像手机号的修改那样，显示掩码的邮箱，先验证旧邮箱，再验证新邮箱，都要收码",
+      "probe": "change-email.old-mail",
+      "file": "content/js/tenonrailProfileAccount.js"
+    },
+    {
+      "see": "如果没有旧邮箱的，则验证手机号，手机收验证码",
+      "probe": "change-email.old-sms",
+      "file": "content/js/tenonrailProfileAccount.js"
+    },
+    {
+      "see": "验收探针 change-email.save",
+      "probe": "change-email.save",
+      "file": "content/js/tenonrailProfileAccount.js"
+    },
+    {
+      "see": "再验新邮箱，新邮箱收验证码",
+      "probe": "change-email.send",
+      "file": "content/js/tenonrailProfileAccount.js"
+    },
+    {
+      "see": "挂钩登记 change-password.save",
+      "probe": "change-password.save",
+      "file": "content/js/tenonrailProfilePassword.js"
+    },
+    {
+      "see": "挂钩登记 change-password.send",
+      "probe": "change-password.send",
+      "file": "content/js/tenonrailProfilePassword.js"
+    },
+    {
+      "see": "挂钩登记 change-phone.save",
+      "probe": "change-phone.save",
+      "file": "content/js/tenonrailProfilePhone.js"
+    },
+    {
+      "see": "挂钩登记 change-phone.send",
+      "probe": "change-phone.send",
+      "file": "content/js/tenonrailProfilePhone.js"
+    },
+    {
+      "see": "挂钩登记 cloud.webgl",
+      "probe": "cloud.webgl",
+      "file": "content/js/divineModeEarlyInit/plugins/background/volumetricCloudWebGLPlugin.js"
+    },
+    {
+      "see": "挂钩登记 cloud.webgl",
+      "probe": "cloud.webgl",
+      "file": "content/player-shell/mode/chazuoPluginRunner.js"
+    },
+    {
+      "see": "验收探针 color-mode.lyrics",
+      "probe": "color-mode.lyrics",
+      "file": "content/player-shell/lyrics-panel/lyrics-render.js"
+    },
+    {
+      "see": "验收探针 color-mode.paint",
+      "probe": "color-mode.paint",
+      "file": "content/player-shell/mode/playerModeRegistry.js"
+    },
+    {
+      "see": "挂钩登记 contact.copy",
+      "probe": "contact.copy",
+      "file": "content/js/vue-islands/contact-bridge.js"
+    },
+    {
+      "see": "挂钩登记 contact.owner",
+      "probe": "contact.owner",
+      "file": "content/js/tenonrailProfilePrivacy.js"
+    },
+    {
+      "see": "挂钩登记 contact.vue-island",
+      "probe": "contact.vue-island",
+      "file": "content/js/vue-islands/contact-host.js"
+    },
+    {
+      "see": "挂钩登记 cover-color.extract",
+      "probe": "cover-color.extract",
+      "file": "content/player-shell/mode/coverColorExtractor.js"
+    },
+    {
+      "see": "挂钩登记 cover-color.extract",
+      "probe": "cover-color.extract",
+      "file": "content/player-shell/mode/immersiveModeBase.js"
+    },
+    {
+      "see": "挂钩登记 cover-color.extract",
+      "probe": "cover-color.extract",
+      "file": "content/player-shell/mode/playerModeRegistry.js"
+    },
+    {
+      "see": "2026-11-29 bug5封面一半不出:记每张图onload/onerror",
+      "probe": "cover.load",
+      "file": "content/js/homeWorkGridItem.js"
+    },
+    {
+      "see": "打开排障台能看见探针条数",
+      "probe": "crash.obs.desk",
+      "file": "api/crash-log.php"
+    },
+    {
+      "see": "观测开关读失败仍 fail-open",
+      "probe": "crash.obs.gate",
+      "file": "content/js/tenonrailCrashLog.js"
+    },
+    {
+      "see": "挂钩登记 delete-account.save",
+      "probe": "delete-account.save",
+      "file": "content/js/tenonrailProfilePrivacy.js"
+    },
+    {
+      "see": "挂钩登记 delete-account.send",
+      "probe": "delete-account.send",
+      "file": "content/js/tenonrailProfilePrivacy.js"
+    },
+    {
+      "see": "合集页列出茶座同款全部合集",
+      "probe": "dir.collection-list",
+      "file": "content/js/home/home-dirs.js"
+    },
+    {
+      "see": "类型页列出茶座同款全部类型按字数排",
+      "probe": "dir.type-list",
+      "file": "content/js/home/home-dirs.js"
+    },
+    {
+      "see": "点作者榜进入作者详情（头像简介作品列表）",
+      "probe": "discover.author.open",
+      "file": "content/js/tenonrailDiscoverCatalogOpen.js"
+    },
+    {
+      "see": "挂钩登记 discover.category.open",
+      "probe": "discover.category.open",
+      "file": "content/js/tenonrailDiscoverCatalogOpen.js"
+    },
+    {
+      "see": "发现新作听单合集来自 snap，空块藏掉",
+      "probe": "discover.feed",
+      "file": "content/js/discoverRank.js"
+    },
+    {
+      "see": "点作者榜作者后系统后退或返回发现关掉列表回到浏览",
+      "probe": "discover.list.close",
+      "file": "content/js/discoverRank.js"
+    },
+    {
+      "see": "catalog 简介最多 8 行，超出 ui-miss",
+      "probe": "discover.list.intro",
+      "file": "content/js/tenonrailCatalogIntro.js"
+    },
+    {
+      "see": "发现列表点播放全部",
+      "probe": "discover.list.play-all",
+      "file": "content/js/discoverListChrome.js"
+    },
+    {
+      "see": "底栏点发现进浏览主页不是残留作者列表",
+      "probe": "discover.open",
+      "file": "content/js/discoverRank.js"
+    },
+    {
+      "see": "排行榜三页有数据或空文案，打开发现不现场算",
+      "probe": "discover.rank",
+      "file": "content/js/discoverRank.js"
+    },
+    {
+      "see": "三榜点行打开 catalog",
+      "probe": "discover.rank",
+      "file": "content/js/discoverRankFillTag.js"
+    },
+    {
+      "see": "古籍榜封面统一占位图 2:3",
+      "probe": "discover.rank",
+      "file": "content/js/tenonrailDiscoverRankGujiCover.js"
+    },
+    {
+      "see": "听写路径灌榜计数失败或快照空",
+      "probe": "discover.rank",
+      "file": "includes/sdy_discover_snap.php"
+    },
+    {
+      "see": "神光套用零件未开刀",
+      "probe": "divine.apply",
+      "file": "content/js/divineModeEarlyInit/tenonrailDivineApply.js"
+    },
+    {
+      "see": "字色零件没挂上",
+      "probe": "divine.char-color",
+      "file": "content/js/divineModeEarlyInit/pluginSelectorUI.js"
+    },
+    {
+      "see": "神光字色零件未开刀",
+      "probe": "divine.char-color",
+      "file": "content/js/divineModeEarlyInit/tenonrailPluginCharColor.js"
+    },
+    {
+      "see": "星空光晕零件未开刀",
+      "probe": "divine.glow",
+      "file": "content/js/divineModeEarlyInit/tenonrailStarfieldGlow.js"
+    },
+    {
+      "see": "解锁零件没挂上",
+      "probe": "divine.unlock",
+      "file": "content/js/divineModeEarlyInit/screenRotationManager.js"
+    },
+    {
+      "see": "神光解锁零件未开刀",
+      "probe": "divine.unlock",
+      "file": "content/js/divineModeEarlyInit/tenonrailScreenUnlock.js"
+    },
+    {
+      "see": "模拟器日常失败",
+      "probe": "emu.daily",
+      "file": "scripts/tenonrail-emu-daily.cjs"
+    },
+    {
+      "see": "挂钩登记 event.duration-clamp",
+      "probe": "event.duration-clamp",
+      "file": "api/log-user-event.php"
+    },
+    {
+      "see": "跟读唱针臂",
+      "probe": "follow-read.arm",
+      "file": "content/player-shell/tenonrailPlayerFollowRearm.js"
+    },
+    {
+      "see": "点跟读后出现是否录音；不录音只开跟读；无字幕无框",
+      "probe": "follow-read.ask",
+      "file": "content/player-shell/tenonrailPlayerFollowProbe.js"
+    },
+    {
+      "see": "授权层打开时登记 follow-read.ask",
+      "probe": "follow-read.ask",
+      "file": "content/player-shell/tenonrailPlayerFollowRecSheet.js"
+    },
+    {
+      "see": "挂钩登记 follow-read.chrome",
+      "probe": "follow-read.chrome",
+      "file": "content/js/nativePlayerAcceptFollow.js"
+    },
+    {
+      "see": "跟读按钮套装显隐与当前模式",
+      "probe": "follow-read.chrome",
+      "file": "content/player-shell/tenonrailPlayerFollowChrome.js"
+    },
+    {
+      "see": "关播放页且有录音段弹出是否保存",
+      "probe": "follow-read.close-save",
+      "file": "content/player-shell/tenonrailPlayerFollowSaveSheet.js"
+    },
+    {
+      "see": "跳句时中间句也入录音队列",
+      "probe": "follow-read.cue",
+      "file": "content/player-shell/followRead.js"
+    },
+    {
+      "see": "跟读选录音后第一次进入",
+      "probe": "follow-read.enter",
+      "file": "content/player-shell/tenonrailPlayerBindExtras.js"
+    },
+    {
+      "see": "挂钩登记 follow-read.enter",
+      "probe": "follow-read.enter",
+      "file": "content/player-shell/tenonrailPlayerFollowProbe.js"
+    },
+    {
+      "see": "朗读进入失败或开启",
+      "probe": "follow-read.enter",
+      "file": "content/player-shell/tenonrailPlayerReadAloud.js"
+    },
+    {
+      "see": "退出跟读的时间点",
+      "probe": "follow-read.exit",
+      "file": "content/player-shell/tenonrailPlayerFollowMode.js"
+    },
+    {
+      "see": "跟读声不能当作品音频导出",
+      "probe": "follow-read.export",
+      "file": "content/player-shell/tenonrailPlayerAudioExport.js"
+    },
+    {
+      "see": "点听单作品跟读 fab 探针不再 400",
+      "probe": "follow-read.fab",
+      "file": "api/follow-read/probe.php"
+    },
+    {
+      "see": "学习左侧蓝钮，has=0 隐藏",
+      "probe": "follow-read.fab",
+      "file": "content/js/tenonrailRepairDanRound.js"
+    },
+    {
+      "see": "点听单作品跟读 glyph 探针不再 400",
+      "probe": "follow-read.glyph",
+      "file": "api/follow-read/probe.php"
+    },
+    {
+      "see": "主播放钮按原声播放态，录音中红点",
+      "probe": "follow-read.glyph",
+      "file": "content/player-shell/tenonrailPlayerMainPlay.js"
+    },
+    {
+      "see": "末句倒计时结束自动停录并问是否保存",
+      "probe": "follow-read.last",
+      "file": "content/player-shell/followRead.js"
+    },
+    {
+      "see": "登录用户能否查出自己的录音行；无行 list 空数组 has=0",
+      "probe": "follow-read.list",
+      "file": "api/follow-read/list.php"
+    },
+    {
+      "see": "点听单作品跟读 lock 探针不再 400",
+      "probe": "follow-read.lock",
+      "file": "api/follow-read/probe.php"
+    },
+    {
+      "see": "主播放钮不锁，只控原声",
+      "probe": "follow-read.lock",
+      "file": "content/player-shell/tenonrailPlayerMyRead.js"
+    },
+    {
+      "see": "已允许录音，跟读在跑，句停时没有在录（或保存时没有片段）",
+      "probe": "follow-read.mic",
+      "file": "content/player-shell/tenonrailPlayerFollowArm.js"
+    },
+    {
+      "see": "挂钩登记 follow-read.model-ready",
+      "probe": "follow-read.model-ready",
+      "file": "content/player-shell/playerCore.js"
+    },
+    {
+      "see": "跟读中冻结上一曲下一曲进度条，关页弹出保存",
+      "probe": "follow-read.nav",
+      "file": "content/player-shell/tenonrailPlayerFollowChrome.js"
+    },
+    {
+      "see": "刀A迁出 follow-read.off ·刀F",
+      "probe": "follow-read.off",
+      "file": "content/js/nativePlayerAcceptSeek.js"
+    },
+    {
+      "see": "挂钩登记 follow-read.off",
+      "probe": "follow-read.off",
+      "file": "content/js/nativePlayerCloseAction.js"
+    },
+    {
+      "see": "跟读时播放钮左侧出现关闭跟读，点后退出跟读且按钮消失",
+      "probe": "follow-read.off",
+      "file": "content/player-shell/tenonrailPlayerFollowMode.js"
+    },
+    {
+      "see": "跟读每句录音起停字节",
+      "probe": "follow-read.part",
+      "file": "content/player-shell/full/full-player-init.js"
+    },
+    {
+      "see": "切自己的声音，无录音看见还没有录音",
+      "probe": "follow-read.play",
+      "file": "content/js/tenonrailFollowPlayProbe.js"
+    },
+    {
+      "see": "跟读停句才录麦，关跟读问是否保存",
+      "probe": "follow-read.rec",
+      "file": "content/player-shell/tenonrailPlayerFollowProbe.js"
+    },
+    {
+      "see": "朗读开始录制",
+      "probe": "follow-read.rec",
+      "file": "content/player-shell/tenonrailPlayerReadAloud.js"
+    },
+    {
+      "see": "选录音层关掉后原生钮能点",
+      "probe": "follow-read.sheet",
+      "file": "content/js/nativePlayerWebSheet.js"
+    },
+    {
+      "see": "点听单作品跟读 sleep 探针不再 400",
+      "probe": "follow-read.sleep",
+      "file": "api/follow-read/probe.php"
+    },
+    {
+      "see": "挂钩登记 follow-read.sleep",
+      "probe": "follow-read.sleep",
+      "file": "content/js/nativePlayerAcceptFollow.js"
+    },
+    {
+      "see": "关闭跟读的按钮中间始终有一个定时器的时钟图标",
+      "probe": "follow-read.sleep",
+      "file": "content/js/tenonrailRepairDanRound.js"
+    },
+    {
+      "see": "跟读范读与录音状态切换",
+      "probe": "follow-read.state",
+      "file": "content/player-shell/followRead.js"
+    },
+    {
+      "see": "服务器保存成品后记拼接",
+      "probe": "follow-read.stitch",
+      "file": "api/follow-read/upload.php"
+    },
+    {
+      "see": "挂钩登记 follow-read.stitch",
+      "probe": "follow-read.stitch",
+      "file": "content/player-shell/followReadWebMic.js"
+    },
+    {
+      "see": "保存成功后按句号记拼接",
+      "probe": "follow-read.stitch",
+      "file": "content/player-shell/tenonrailPlayerFollowSaveProbe.js"
+    },
+    {
+      "see": "保存超时或待补传仍记拼接失败",
+      "probe": "follow-read.stitch",
+      "file": "content/player-shell/tenonrailPlayerFollowSaveResult.js"
+    },
+    {
+      "see": "跟读录音按句号拼接，缺句补静音",
+      "probe": "follow-read.stitch",
+      "file": "content/player-shell/tenonrailPlayerFollowSaveSheet.js"
+    },
+    {
+      "see": "挂钩登记 follow-read.take-missing",
+      "probe": "follow-read.take-missing",
+      "file": "content/player-shell/tenonrailPlayerSource.js"
+    },
+    {
+      "see": "跟读点击经跟读接口入库",
+      "probe": "follow-read.tap",
+      "file": "api/follow-read/probe.php"
+    },
+    {
+      "see": "末句跟读将结束时，再点学习里的「跟读」退不出",
+      "probe": "follow-read.tap",
+      "file": "content/player-shell/tenonrailPlayerFollowProbe.js"
+    },
+    {
+      "see": "保存失败后再保存，接口说「这首正在保存」",
+      "probe": "follow-read.upload",
+      "file": "api/follow-read/upload.php"
+    },
+    {
+      "see": "挂钩登记 follow-read.warm",
+      "probe": "follow-read.warm",
+      "file": "content/player-shell/tenonrailPlayerFollowArm.js"
+    },
+    {
+      "see": "服务器保存成品后按秒查波形",
+      "probe": "follow-read.wav-check",
+      "file": "api/follow-read/upload.php"
+    },
+    {
+      "see": "挂钩登记 follow-read.wav-check",
+      "probe": "follow-read.wav-check",
+      "file": "content/player-shell/followReadWebMic.js"
+    },
+    {
+      "see": "拼接完成后整段按句查波形",
+      "probe": "follow-read.wav-check",
+      "file": "content/player-shell/tenonrailPlayerFollowSaveProbe.js"
+    },
+    {
+      "see": "网页跟读停句用浏览器麦，拒麦跟读仍开无 toast",
+      "probe": "follow-read.webmic",
+      "file": "content/player-shell/followReadWebMic.js"
+    },
+    {
+      "see": "点主播放立刻切原声并跟原声进度",
+      "probe": "follow-read.work-play",
+      "file": "content/player-shell/tenonrailPlayerMainPlay.js"
+    },
+    {
+      "see": "打开关注或粉丝列表能看见条数",
+      "probe": "follow.list.load",
+      "file": "content/js/personal-home/personal-home-message.js"
+    },
+    {
+      "see": "个人主页关注取关并出探针",
+      "probe": "follow.toggle",
+      "file": "content/js/personal-home/personal-home-message.js"
+    },
+    {
+      "see": "开页超过两秒拆 openPlugMs 与绑字段",
+      "probe": "full-player.open",
+      "file": "content/js/tenonrailLyricBindReport.js"
+    },
+    {
+      "see": "模式队列超过两秒记下 queueMs",
+      "probe": "full-player.open",
+      "file": "content/js/tenonrailOpenSheetDefer.js"
+    },
+    {
+      "see": "验收探针 full-player.open",
+      "probe": "full-player.open",
+      "file": "content/player-shell/tenonrailPlayerOpenClose.js"
+    },
+    {
+      "see": "挂钩登记 hero.expand.probe",
+      "probe": "hero.expand.probe",
+      "file": "content/player-shell/tenonrailPlayerHeroExpand.js"
+    },
+    {
+      "see": "刀 Y 迁出 home-chrome.close",
+      "probe": "home-chrome.close",
+      "file": "content/js/tenonrailRepairDanRound.js"
+    },
+    {
+      "see": "刀 Y 迁出 home-chrome.open",
+      "probe": "home-chrome.open",
+      "file": "content/js/tenonrailRepairDanRound.js"
+    },
+    {
+      "see": "验收探针 home-search.focus",
+      "probe": "home-search.focus",
+      "file": "content/js/tenonrailSocialChrome.js"
+    },
+    {
+      "see": "验收探针 home-search.submit",
+      "probe": "home-search.submit",
+      "file": "content/js/tenonrailSocialChrome.js"
+    },
+    {
+      "see": "首页推荐作者横条可横滑",
+      "probe": "home.author-rec",
+      "file": "content/js/home/home-strips.js"
+    },
+    {
+      "see": "首页各块并行，不互相挡会话和点作品",
+      "probe": "home.boot",
+      "file": "content/js/tenonrailContentBoot.js"
+    },
+    {
+      "see": "网页端刷新视频页会先闪首页",
+      "probe": "home.cat",
+      "file": "content/js/homeShell.js"
+    },
+    {
+      "see": "点分类进目录能看见条数",
+      "probe": "home.catalog.load",
+      "file": "content/js/home/home-catalog.js"
+    },
+    {
+      "see": "首页空文案记下是格子还是开屏写的",
+      "probe": "home.empty-copy",
+      "file": "content/js/tenonrailHomeChromeReady.js"
+    },
+    {
+      "see": "首页为你推荐只取用户喜欢",
+      "probe": "home.foryou",
+      "file": "content/js/home/home-strips.js"
+    },
+    {
+      "see": "首页为你推荐失败层 abort/err",
+      "probe": "home.foryou",
+      "file": "content/js/tenonrailHomeRecFail.js"
+    },
+    {
+      "see": "App 首页古籍封面书名用拙楷",
+      "probe": "home.guji-face",
+      "file": "content/js/home/home-guji.js"
+    },
+    {
+      "see": "首页推荐古籍横条可横滑，书本样式",
+      "probe": "home.guji-rec",
+      "file": "content/js/home/home-guji.js"
+    },
+    {
+      "see": "首页推荐合集横条",
+      "probe": "home.heji-rec",
+      "file": "content/js/homeHejiTypeRec.js"
+    },
+    {
+      "see": "首页 init 不抢第一手",
+      "probe": "home.init-skip-fetch",
+      "file": "content/js/homeShell.js"
+    },
+    {
+      "see": "推荐页六块都结算再揭开屏",
+      "probe": "home.mods.ready",
+      "file": "content/js/home/home-tabs.js"
+    },
+    {
+      "see": "验收探针 home.nav-reset",
+      "probe": "home.nav-reset",
+      "file": "content/js/tenonrailContentNav.js"
+    },
+    {
+      "see": "推荐横条竖滑整页、滑到头切标签",
+      "probe": "home.rec-swipe",
+      "file": "content/js/home/home-tabs.js"
+    },
+    {
+      "see": "首页推荐换序点击归属错配（按住后重绘，抬手命中另一格）",
+      "probe": "home.rec.click-owner",
+      "file": "content/js/home/home-recommend.js"
+    },
+    {
+      "see": "2026-11-29 bug6下滑卡死:记每发gen/stale/结果,定位结果被gen守卫吞",
+      "probe": "home.rec.trace",
+      "file": "content/js/tenonrailHomeRecommend.js"
+    },
+    {
+      "see": "验收探针 home.recommend",
+      "probe": "home.recommend",
+      "file": "content/js/tenonrailHomeRecommendApply.js"
+    },
+    {
+      "see": "推荐进车道前 kick",
+      "probe": "home.recommend",
+      "file": "content/js/tenonrailHomeRecommendKick.js"
+    },
+    {
+      "see": "首页只在当前 Tab 才拉数据",
+      "probe": "home.tab-load",
+      "file": "content/js/homeShell.js"
+    },
+    {
+      "see": "首页推荐体裁横条",
+      "probe": "home.ticai-rec",
+      "file": "content/js/homeHejiTypeRec.js"
+    },
+    {
+      "see": "首页幻灯片下推荐听单横条可横滑",
+      "probe": "home.tingdan-rec",
+      "file": "content/js/home/home-strips.js"
+    },
+    {
+      "see": "首页推荐类型横条",
+      "probe": "home.type-rec",
+      "file": "content/js/homeHejiTypeRec.js"
+    },
+    {
+      "see": "首页就绪后迷你条和随机页各定一首",
+      "probe": "home.warm",
+      "file": "content/js/tenonrailHomeWarm.js"
+    },
+    {
+      "see": "预热池没有可播的随机作品",
+      "probe": "home.warm",
+      "file": "content/js/tenonrailHomeWarmPull.js"
+    },
+    {
+      "see": "打开受邀人能看见条数",
+      "probe": "invitees.list",
+      "file": "content/js/tenonrailProfileInvitees.js"
+    },
+    {
+      "see": "挂钩登记 js.async-fail（诊断探针层）",
+      "probe": "js.async-fail",
+      "file": "content/js/nativePlayDiagProbe.js"
+    },
+    {
+      "see": "挂钩登记 js.async-fail",
+      "probe": "js.async-fail",
+      "file": "content/js/tenonrailAsyncFail.js"
+    },
+    {
+      "see": "下载页点下载能看见成功或失败",
+      "probe": "legal.web.download",
+      "file": "download/index.html"
+    },
+    {
+      "see": "打开听单能看见条数",
+      "probe": "library.playlist.open",
+      "file": "content/js/tenonrailLibrary.js"
+    },
+    {
+      "see": "为你推荐空或 get-fail",
+      "probe": "like.foryou",
+      "file": "includes/sdy_home_foryou_fill.php"
+    },
+    {
+      "see": "首页半池空",
+      "probe": "like.home",
+      "file": "includes/sdy_home_rec_like_left.php"
+    },
+    {
+      "see": "自选词空",
+      "probe": "like.pick",
+      "file": "includes/sdy_random_pick.php"
+    },
+    {
+      "see": "无喜欢词",
+      "probe": "like.pool",
+      "file": "includes/sdy_like_pool_none.php"
+    },
+    {
+      "see": "随机池 throw",
+      "probe": "like.random",
+      "file": "api/random/pool.php"
+    },
+    {
+      "see": "验收探针 list.play-all",
+      "probe": "list.play-all",
+      "file": "content/js/tenonrailContentPlay.js"
+    },
+    {
+      "see": "听时上报被接口拒绝",
+      "probe": "listen.report",
+      "file": "content/js/tenonrailAudioAccess.js"
+    },
+    {
+      "see": "验收探针 login.after-logout",
+      "probe": "login.after-logout",
+      "file": "content/js/tenonrailContentProfile.js"
+    },
+    {
+      "see": "挂钩登记 login.sheet",
+      "probe": "login.sheet",
+      "file": "content/js/tenonrailContentNav.js"
+    },
+    {
+      "see": "登录后状态栏变成浅色",
+      "probe": "login.status-bar",
+      "file": "content/js/tenonrailLoginModal.js"
+    },
+    {
+      "see": "点登录能看见成功或失败",
+      "probe": "login.submit",
+      "file": "content/js/tenonrailLoginModal.js"
+    },
+    {
+      "see": "验收探针 login.wx-guest",
+      "probe": "login.wx-guest",
+      "file": "content/js/tenonrailContentEnv.js"
+    },
+    {
+      "see": "keep 图标缺图才记",
+      "probe": "loop.icon",
+      "file": "content/player-shell/tenonrailPlayerSyncUi.js"
+    },
+    {
+      "see": "验收探针 lyric-font.face",
+      "probe": "lyric-font.face",
+      "file": "content/js/tenonrailFonts.js"
+    },
+    {
+      "see": "验收探针 lyric-font.glyph",
+      "probe": "lyric-font.glyph",
+      "file": "content/js/divineModeEarlyInit/mixins/char-wrapping.js"
+    },
+    {
+      "see": "挂钩登记 lyric-font.glyph",
+      "probe": "lyric-font.glyph",
+      "file": "content/js/nativePlayerAcceptCloud.js"
+    },
+    {
+      "see": "验收探针 lyric-seek.line",
+      "probe": "lyric-seek.line",
+      "file": "content/player-shell/lyrics-panel/lyrics-render.js"
+    },
+    {
+      "see": "开页绑句块的句数和字体耗时",
+      "probe": "lyric.bind",
+      "file": "content/js/tenonrailLyricBindReport.js"
+    },
+    {
+      "see": "网页全屏字幕跟进度",
+      "probe": "lyric.clock",
+      "file": "content/player-shell/lyricClockPulse.js"
+    },
+    {
+      "see": "App 时钟字幕跟进度",
+      "probe": "lyric.clock",
+      "file": "mobile/android/app/src/main/java/com/your-project/app/SdyLyricClockAccept.java"
+    },
+    {
+      "see": "沉浸切经典后拼音钮空过 / 宿主丢失",
+      "probe": "lyric.pinyin",
+      "file": "content/player-shell/lyricsPinyinApply.js"
+    },
+    {
+      "see": "拆句云端 GET/POST",
+      "probe": "lyric.split",
+      "file": "api/lyric-split.php"
+    },
+    {
+      "see": "正文合上时云拆句还在飞",
+      "probe": "lyric.split",
+      "file": "content/player-shell/lyricSplitPrefetch.js"
+    },
+    {
+      "see": "歌词面板读写拆句缓存",
+      "probe": "lyric.split",
+      "file": "content/player-shell/lyrics-panel/lyrics-split.js"
+    },
+    {
+      "see": "原生页下发无字幕提示",
+      "probe": "lyric.yinduiyi",
+      "file": "content/js/nativePlayerPush.js"
+    },
+    {
+      "see": "单篇歌词 hydrate 失败",
+      "probe": "lyric.yinduiyi",
+      "file": "content/js/tenonrailFillTrackLyrics.js"
+    },
+    {
+      "see": "loaded 仍推槽 / work.php 失败 get-fail",
+      "probe": "lyric.yinduiyi",
+      "file": "content/js/tenonrailLyricRetry.js"
+    },
+    {
+      "see": "纯色晚到取色回写 color-hex",
+      "probe": "lyric.yinduiyi",
+      "file": "content/js/tenonrailNativeColorLate.js"
+    },
+    {
+      "see": "晚到色 setVisual/bindCover 零件",
+      "probe": "lyric.yinduiyi",
+      "file": "content/js/tenonrailNativeColorLateApply.js"
+    },
+    {
+      "see": "歌词先画屏内再补屏外",
+      "probe": "lyric.yinduiyi",
+      "file": "content/player-shell/lyrics-panel/lyrics-toolbar.js"
+    },
+    {
+      "see": "无字幕提示只在短字幕进度条下",
+      "probe": "lyric.yinduiyi",
+      "file": "content/player-shell/tenonrailPlayerNoSrtHint.js"
+    },
+    {
+      "see": "挂钩登记 lyric.yiwen",
+      "probe": "lyric.yiwen",
+      "file": "content/player-shell/tenonrailLyricsYiwen.js"
+    },
+    {
+      "see": "锁屏/通知跟引擎曲",
+      "probe": "media-session.follow",
+      "file": "content/js/tenonrailMediaSession.js"
+    },
+    {
+      "see": "验收探针 message-list.notif",
+      "probe": "message-list.notif",
+      "file": "content/js/messageListModule.js"
+    },
+    {
+      "see": "挂钩登记 message-list.notif",
+      "probe": "message-list.notif",
+      "file": "content/js/notificationModule.js"
+    },
+    {
+      "see": "验收探针 message.back",
+      "probe": "message.back",
+      "file": "content/js/tenonrailSocialNav.js"
+    },
+    {
+      "see": "验收探针 message.block",
+      "probe": "message.block",
+      "file": "content/js/tenonrailMessageBlock.js"
+    },
+    {
+      "see": "输入零件未开刀",
+      "probe": "message.composer",
+      "file": "content/js/tenonrailMessageComposer.js"
+    },
+    {
+      "see": "点手机键盘的换行应该只换行，点输入框右侧的发送才发送",
+      "probe": "message.composer.enter",
+      "file": "content/js/tenonrailMessageComposer.js"
+    },
+    {
+      "see": "超过三行右上角外扩，点到15行",
+      "probe": "message.composer.expand",
+      "file": "content/js/message-detail/message-composer.js"
+    },
+    {
+      "see": "发布时输入框内容不闪",
+      "probe": "message.composer.flash",
+      "file": "content/js/message-detail/message-composer.js"
+    },
+    {
+      "see": "初始一行，换行再长高到上限",
+      "probe": "message.composer.grow",
+      "file": "content/js/message-detail/message-composer.js"
+    },
+    {
+      "see": "消息发出去之后，键盘不要自动收回去，输入框焦点也要保持",
+      "probe": "message.composer.keep",
+      "file": "content/js/tenonrailMessageComposer.js"
+    },
+    {
+      "see": "键盘弹出时输入框一起升起",
+      "probe": "message.composer.lift",
+      "file": "content/js/message-detail/message-composer.js"
+    },
+    {
+      "see": "发出后列表预览是最新一条",
+      "probe": "message.composer.preview",
+      "file": "content/js/message-detail/message-composer.js"
+    },
+    {
+      "see": "有内容才出现发送按钮",
+      "probe": "message.composer.send-on",
+      "file": "content/js/message-detail/message-composer.js"
+    },
+    {
+      "see": "按钮在输入框右侧",
+      "probe": "message.composer.send-side",
+      "file": "content/js/message-detail/message-composer.js"
+    },
+    {
+      "see": "消息初始状态跟着键盘一起抬上来",
+      "probe": "message.composer.thread",
+      "file": "content/js/message-detail/message-composer.js"
+    },
+    {
+      "see": "点开消息详情一直正在加载",
+      "probe": "message.detail.load",
+      "file": "content/js/message-detail/message-load.js"
+    },
+    {
+      "see": "有了红点时正文应落到本地，点开直接看本地",
+      "probe": "message.list.absorb",
+      "file": "content/js/message-list-absorb.js"
+    },
+    {
+      "see": "改成本地落盘，新的增量",
+      "probe": "message.list.disk",
+      "file": "content/js/messageListModule.js"
+    },
+    {
+      "see": "消息发出应该显示对方未读多少条但是消息列表中的状态却是已读的状态",
+      "probe": "message.list.other-unread",
+      "file": "content/js/messageListModule.js"
+    },
+    {
+      "see": "看完消息回到消息列表，红点没有消失（无徽标 persist）",
+      "probe": "message.list.self-dot",
+      "file": "content/js/message-list-unread.js"
+    },
+    {
+      "see": "看完消息回到消息列表，红点没有消失",
+      "probe": "message.list.self-dot",
+      "file": "content/js/messageListModule.js"
+    },
+    {
+      "see": "换账号登录未读红点要马上是这个号的",
+      "probe": "message.list.switch",
+      "file": "content/js/messageListModule.js"
+    },
+    {
+      "see": "列表零件未开刀",
+      "probe": "message.paint",
+      "file": "content/js/tenonrailMessagePaint.js"
+    },
+    {
+      "see": "轮询零件未开刀",
+      "probe": "message.poll",
+      "file": "content/js/tenonrailMessagePoll.js"
+    },
+    {
+      "see": "App 回前台或断线后，列表/未读仍和服务器一致",
+      "probe": "message.ws.down",
+      "file": "content/js/tenonrailMessageRealtime.js"
+    },
+    {
+      "see": "人在消息列表，对方新来一条，那一行预览和红点自己更新",
+      "probe": "message.ws.list",
+      "file": "content/js/messageListModule.js"
+    },
+    {
+      "see": "两个人都开着对话页，一方发出，另一方不必退出再进，气泡自己出来",
+      "probe": "message.ws.push",
+      "file": "content/js/tenonrailMessageRealtime.js"
+    },
+    {
+      "see": "两个人都开着对话页，一方发出，另一方不必退出再进，气泡自己出来",
+      "probe": "message.ws.thread",
+      "file": "content/js/message-detail/message-poll.js"
+    },
+    {
+      "see": "两个人都开着对话页，一方发出，另一方不必退出再进，气泡自己出来",
+      "probe": "message.ws.up",
+      "file": "content/js/tenonrailMessageRealtime.js"
+    },
+    {
+      "see": "打开私信列表能看见条数",
+      "probe": "messages.list.load",
+      "file": "content/js/messageListModule.js"
+    },
+    {
+      "see": "验收探针 mini-bar.expand",
+      "probe": "mini-bar.expand",
+      "file": "content/js/tenonrailContentPlayer.js"
+    },
+    {
+      "see": "揭页后再记迷你条空白",
+      "probe": "mini-bar.expand",
+      "file": "content/js/tenonrailOpenSheetDefer.js"
+    },
+    {
+      "see": "挂钩登记 mini-bar.expand",
+      "probe": "mini-bar.expand",
+      "file": "content/player-shell/tenonrailPlayerOpenClose.js"
+    },
+    {
+      "see": "验收探针 mini-bar.hit",
+      "probe": "mini-bar.hit",
+      "file": "content/player-shell/miniPlayerBar.js"
+    },
+    {
+      "see": "迷你条切曲加载态结算",
+      "probe": "mini-bar.loading",
+      "file": "content/js/tenonrailContentPlayer.js"
+    },
+    {
+      "see": "迷你条加载态亮/卸正证",
+      "probe": "mini-bar.loading",
+      "file": "content/player-shell/tenonrailMiniSyncTrack.js"
+    },
+    {
+      "see": "挂钩登记 mode-fab.icon",
+      "probe": "mode-fab.icon",
+      "file": "content/player-shell/mode/playerModeSheet.js"
+    },
+    {
+      "see": "挂钩登记 mode-sheet.back",
+      "probe": "mode-sheet.back",
+      "file": "content/player-shell/mode/playerModeSheet.js"
+    },
+    {
+      "see": "挂钩登记 mode-sheet.hit",
+      "probe": "mode-sheet.hit",
+      "file": "content/player-shell/mode/playerModeSheet.js"
+    },
+    {
+      "see": "验收探针 mode-sheet.list",
+      "probe": "mode-sheet.list",
+      "file": "content/player-shell/mode/playerModeSheet.js"
+    },
+    {
+      "see": "验收探针 mode-sheet.pick ·刀F",
+      "probe": "mode-sheet.pick",
+      "file": "content/js/nativePlayerAcceptMode.js"
+    },
+    {
+      "see": "挂钩登记 mode-sheet.pick",
+      "probe": "mode-sheet.pick",
+      "file": "content/player-shell/mode/playerModeSheet.js"
+    },
+    {
+      "see": "挂钩登记 mode-sheet.plugin",
+      "probe": "mode-sheet.plugin",
+      "file": "content/player-shell/mode/chazuoPluginRunner.js"
+    },
+    {
+      "see": "刀A迁出 mode-sheet.surface ·刀F",
+      "probe": "mode-sheet.surface",
+      "file": "content/js/nativePlayerAcceptMode.js"
+    },
+    {
+      "see": "验收探针 mode-sheet.surface",
+      "probe": "mode-sheet.surface",
+      "file": "content/js/nativePlayerMode.js"
+    },
+    {
+      "see": "挂钩登记 mode-sheet.surface",
+      "probe": "mode-sheet.surface",
+      "file": "content/player-shell/mode/playerModeRegistry.js"
+    },
+    {
+      "see": "评论也可以删除",
+      "probe": "moment.delete",
+      "file": "content/js/momentDetailModule.js"
+    },
+    {
+      "see": "挂钩登记 moment.delete",
+      "probe": "moment.delete",
+      "file": "content/js/personal-home/personal-home-core.js"
+    },
+    {
+      "see": "删除后页内立刻去掉该动态",
+      "probe": "moment.delete",
+      "file": "content/js/tenonrailMomentsFeed.js"
+    },
+    {
+      "see": "挂钩登记 moment.delete",
+      "probe": "moment.delete",
+      "file": "content/js/tenonrailSocialMoment.js"
+    },
+    {
+      "see": "删除自己动态里别人的评论时可以删除并拉黑",
+      "probe": "moment.delete.block",
+      "file": "content/js/momentDetailModule.js"
+    },
+    {
+      "see": "挂钩登记 moment.delete.block",
+      "probe": "moment.delete.block",
+      "file": "content/js/personal-home/personal-home-moments.js"
+    },
+    {
+      "see": "动态详情慢或加载失败",
+      "probe": "moment.detail.load",
+      "file": "content/js/momentDetailModule.js"
+    },
+    {
+      "see": "动态页发送失败坏 JSON",
+      "probe": "moment.publish",
+      "file": "content/js/momentsPublish.js"
+    },
+    {
+      "see": "展开后底边贴键盘，上边盖住顶栏，状态栏白底；展开时抬高动态容器层级",
+      "probe": "moment.publish.expand",
+      "file": "content/js/tenonrailMomentsPublishUi.js"
+    },
+    {
+      "see": "标题行默藏，正文或标题焦点或有字才显示",
+      "probe": "moment.publish.title-row",
+      "file": "content/js/momentsComposerPin.js"
+    },
+    {
+      "see": "评论区节点不在时记下",
+      "probe": "moments.comment",
+      "file": "content/js/tenonrailMomentsFeed.js"
+    },
+    {
+      "see": "进动态页筛选用户条",
+      "probe": "moments.filter.load",
+      "file": "content/js/tenonrailMomentsFilter.js"
+    },
+    {
+      "see": "点赞没反应时记下未登录或请求失败",
+      "probe": "moments.like",
+      "file": "content/js/tenonrailMomentsFeed.js"
+    },
+    {
+      "see": "点动态才拉动态列表",
+      "probe": "moments.list.load",
+      "file": "content/js/tenonrailMomentsList.js"
+    },
+    {
+      "see": "挂钩登记 native-action.pick",
+      "probe": "native-action.pick",
+      "file": "content/js/nativePlayerCloseAction.js"
+    },
+    {
+      "see": "挂钩登记 native-action.pick",
+      "probe": "native-action.pick",
+      "file": "content/js/tenonrailNativeCloseBind.js"
+    },
+    {
+      "see": "挂钩登记 native-action.pick",
+      "probe": "native-action.pick",
+      "file": "content/player-shell/full/full-player-api.js"
+    },
+    {
+      "see": "挂钩登记 native-bg.apply",
+      "probe": "native-bg.apply",
+      "file": "content/js/nativePlayerAcceptFog.js"
+    },
+    {
+      "see": "验收探针 native-boot.listen-pulse",
+      "probe": "native-boot.listen-pulse",
+      "file": "content/js/tenonrailCrashLog.js"
+    },
+    {
+      "see": "验收探针 native-boot.page-as-img",
+      "probe": "native-boot.page-as-img",
+      "file": "content/js/tenonrailCrashLog.js"
+    },
+    {
+      "see": "挂钩登记 native-boot.script-query",
+      "probe": "native-boot.script-query",
+      "file": "content/js/tenonrailCrashLog.js"
+    },
+    {
+      "see": "挂钩登记 native-chrome.comment ·刀F",
+      "probe": "native-chrome.comment",
+      "file": "content/js/nativePlayerAcceptAction.js"
+    },
+    {
+      "see": "验收探针 native-chrome.fav ·刀F",
+      "probe": "native-chrome.fav",
+      "file": "content/js/nativePlayerAcceptAction.js"
+    },
+    {
+      "see": "挂钩登记 native-chrome.minimal",
+      "probe": "native-chrome.minimal",
+      "file": "content/js/nativePlayerAcceptChrome.js"
+    },
+    {
+      "see": "验收探针 native-chrome.sleep",
+      "probe": "native-chrome.sleep",
+      "file": "content/js/nativePlayerAcceptFollow.js"
+    },
+    {
+      "see": "验收探针 native-chrome.split",
+      "probe": "native-chrome.split",
+      "file": "content/js/nativePlayerAcceptSplit.js"
+    },
+    {
+      "see": "挂钩登记 native-chrome.transport",
+      "probe": "native-chrome.transport",
+      "file": "content/js/tenonrailNativeCloseBind.js"
+    },
+    {
+      "see": "关页监听零件未开刀",
+      "probe": "native-close.bind",
+      "file": "content/js/tenonrailNativeCloseBind.js"
+    },
+    {
+      "see": "关页零件缺失",
+      "probe": "native-close.miss",
+      "file": "content/js/nativePlayerClose.js"
+    },
+    {
+      "see": "挂钩登记 native-cloud.chrome",
+      "probe": "native-cloud.chrome",
+      "file": "content/js/nativePlayerAcceptCloud.js"
+    },
+    {
+      "see": "组件化刀 A 背景注册表失败",
+      "probe": "native-compose.bg",
+      "file": "mobile/android/app/src/main/java/com/your-project/app/SdyPlayerBg.java"
+    },
+    {
+      "see": "组件化刀 B–D 零件 layout-miss",
+      "probe": "native-compose.part",
+      "file": "mobile/android/app/src/main/java/com/your-project/app/SdyChromeParts.java"
+    },
+    {
+      "see": "原生封面 miss",
+      "probe": "native-cover.paint",
+      "file": "mobile/android/app/src/main/java/com/your-project/app/SdyCoverCache.java"
+    },
+    {
+      "see": "进页纯色零件未开刀",
+      "probe": "native-enter.color",
+      "file": "content/js/tenonrailNativeEnterColor.js"
+    },
+    {
+      "see": "进页纯色零件缺失",
+      "probe": "native-enter.miss",
+      "file": "content/js/nativePlayerEnterColor.js"
+    },
+    {
+      "see": "验收探针 native-fog.frame",
+      "probe": "native-fog.frame",
+      "file": "content/js/nativePlayerAcceptCloud.js"
+    },
+    {
+      "see": "验收探针 native-fog.jank",
+      "probe": "native-fog.jank",
+      "file": "content/js/nativePlayerAcceptFog.js"
+    },
+    {
+      "see": "验收探针 native-fx.pin",
+      "probe": "native-fx.pin",
+      "file": "content/js/nativePlayerAcceptFx.js"
+    },
+    {
+      "see": "挂钩登记 native-fx.toggle",
+      "probe": "native-fx.toggle",
+      "file": "content/js/nativePlayerCloseAction.js"
+    },
+    {
+      "see": "挂钩登记 native-fx.toggle",
+      "probe": "native-fx.toggle",
+      "file": "content/js/nativePlayerFx.js"
+    },
+    {
+      "see": "挂钩登记 native-gl.bg",
+      "probe": "native-gl.bg",
+      "file": "content/js/nativePlayerAcceptCloud.js"
+    },
+    {
+      "see": "刀A迁出 native-gl.bg",
+      "probe": "native-gl.bg",
+      "file": "content/js/nativePlayerAcceptFog.js"
+    },
+    {
+      "see": "刀 Y 迁出 native-gl.bg",
+      "probe": "native-gl.bg",
+      "file": "content/js/nativePlayerAcceptMode.js"
+    },
+    {
+      "see": "刀D迁出 native-gl.bg",
+      "probe": "native-gl.bg",
+      "file": "content/js/nativePlayerColor.js"
+    },
+    {
+      "see": "刀M迁出 native-gl.bg",
+      "probe": "native-gl.bg",
+      "file": "content/js/nativePlayerEnterFog.js"
+    },
+    {
+      "see": "挂钩登记 native-icon.src",
+      "probe": "native-icon.src",
+      "file": "content/js/nativePlayerAcceptCloud.js"
+    },
+    {
+      "see": "挂钩登记 native-immersive.bg",
+      "probe": "native-immersive.bg",
+      "file": "content/js/nativePlayerAcceptImmersive.js"
+    },
+    {
+      "see": "验收探针 native-lock.hide",
+      "probe": "native-lock.hide",
+      "file": "content/js/nativePlayerAcceptUi.js"
+    },
+    {
+      "see": "锁屏后字幕 vis native-lock.lyrics",
+      "probe": "native-lock.lyrics",
+      "file": "content/js/nativePlayerAcceptLockLyrics.js"
+    },
+    {
+      "see": "挂钩登记 native-lock.reveal",
+      "probe": "native-lock.reveal",
+      "file": "content/js/nativePlayerAcceptUi.js"
+    },
+    {
+      "see": "挂钩登记 native-login.suspend",
+      "probe": "native-login.suspend",
+      "file": "content/js/nativePlayerClose.js"
+    },
+    {
+      "see": "验收探针 native-loop.cycle",
+      "probe": "native-loop.cycle",
+      "file": "content/js/tenonrailNativeCloseBind.js"
+    },
+    {
+      "see": "验收探针 native-lyrics.chrome ·刀F",
+      "probe": "native-lyrics.chrome",
+      "file": "content/js/nativePlayerAcceptLyrics.js"
+    },
+    {
+      "see": "挂钩登记 native-lyrics.ink",
+      "probe": "native-lyrics.ink",
+      "file": "content/js/nativePlayerAcceptCloud.js"
+    },
+    {
+      "see": "歌词包空行带 packN",
+      "probe": "native-lyrics.open",
+      "file": "content/js/nativePlayCuePack.js"
+    },
+    {
+      "see": "验收探针 native-lyrics.open",
+      "probe": "native-lyrics.open",
+      "file": "content/js/nativePlayerAcceptCloud.js"
+    },
+    {
+      "see": "挂钩登记 native-lyrics.open",
+      "probe": "native-lyrics.open",
+      "file": "content/js/nativePlayerAcceptOrient.js"
+    },
+    {
+      "see": "维修单空盒补推歌词",
+      "probe": "native-lyrics.open",
+      "file": "content/js/tenonrailRepairDanAccept.js"
+    },
+    {
+      "see": "挂钩登记 native-lyrics.open",
+      "probe": "native-lyrics.open",
+      "file": "content/js/tenonrailRepairDanRound.js"
+    },
+    {
+      "see": "挂钩登记 native-lyrics.stroke",
+      "probe": "native-lyrics.stroke",
+      "file": "content/js/nativePlayerAcceptCloud.js"
+    },
+    {
+      "see": "验收探针 native-lyrics.toggle ·刀F",
+      "probe": "native-lyrics.toggle",
+      "file": "content/js/nativePlayerAcceptLyrics.js"
+    },
+    {
+      "see": "验收探针 native-lyrics.view",
+      "probe": "native-lyrics.view",
+      "file": "content/js/tenonrailNativeCloseBind.js"
+    },
+    {
+      "see": "挂钩登记 native-lyrics.wrap",
+      "probe": "native-lyrics.wrap",
+      "file": "content/js/nativePlayerAcceptCloud.js"
+    },
+    {
+      "see": "挂钩登记 native-mode.audio",
+      "probe": "native-mode.audio",
+      "file": "content/player-shell/mode/chazuoPluginRunner.js"
+    },
+    {
+      "see": "挂钩登记 native-mode.list",
+      "probe": "native-mode.list",
+      "file": "content/js/nativePlayerMode.js"
+    },
+    {
+      "see": "挂钩登记 native-mode.pick",
+      "probe": "native-mode.pick",
+      "file": "content/js/tenonrailNativeCloseBind.js"
+    },
+    {
+      "see": "挂钩登记 native-mode.web-hidden",
+      "probe": "native-mode.web-hidden",
+      "file": "content/js/nativePlayerAcceptMode.js"
+    },
+    {
+      "see": "挂钩登记 native-orient.band",
+      "probe": "native-orient.band",
+      "file": "content/js/nativePlayerAcceptOrient.js"
+    },
+    {
+      "see": "挂钩登记 native-orient.bg",
+      "probe": "native-orient.bg",
+      "file": "content/js/nativePlayerAcceptOrient.js"
+    },
+    {
+      "see": "挂钩登记 native-orient.bg",
+      "probe": "native-orient.bg",
+      "file": "content/js/nativePlayerAcceptUi.js"
+    },
+    {
+      "see": "挂钩登记 native-orient.box",
+      "probe": "native-orient.box",
+      "file": "content/js/nativePlayerAcceptOrient.js"
+    },
+    {
+      "see": "挂钩登记 native-orient.clip",
+      "probe": "native-orient.clip",
+      "file": "content/js/nativePlayerAcceptOrient.js"
+    },
+    {
+      "see": "挂钩登记 native-orient.colz",
+      "probe": "native-orient.colz",
+      "file": "content/js/nativePlayerAcceptOrient.js"
+    },
+    {
+      "see": "挂钩登记 native-orient.cover",
+      "probe": "native-orient.cover",
+      "file": "content/js/nativePlayerAcceptOrient.js"
+    },
+    {
+      "see": "验收探针 native-orient.fab",
+      "probe": "native-orient.fab",
+      "file": "content/js/nativePlayerAcceptOrient.js"
+    },
+    {
+      "see": "验收探针 native-orient.fog",
+      "probe": "native-orient.fog",
+      "file": "content/js/nativePlayerAcceptOrient.js"
+    },
+    {
+      "see": "挂钩登记 native-orient.host",
+      "probe": "native-orient.host",
+      "file": "content/js/nativePlayerAcceptOrient.js"
+    },
+    {
+      "see": "验收探针 native-orient.nav",
+      "probe": "native-orient.nav",
+      "file": "content/js/nativePlayerAcceptOrient.js"
+    },
+    {
+      "see": "挂钩登记 native-orient.safe",
+      "probe": "native-orient.safe",
+      "file": "content/js/nativePlayerAcceptOrient.js"
+    },
+    {
+      "see": "挂钩登记 native-orient.status",
+      "probe": "native-orient.status",
+      "file": "content/js/nativePlayerAcceptOrient.js"
+    },
+    {
+      "see": "验收探针 native-orient.toggle",
+      "probe": "native-orient.toggle",
+      "file": "content/js/tenonrailNativeCloseBind.js"
+    },
+    {
+      "see": "挂钩登记 native-orient.web",
+      "probe": "native-orient.web",
+      "file": "content/js/nativePlayerAcceptOrient.js"
+    },
+    {
+      "see": "刀 AB native-perf.tick 采样",
+      "probe": "native-perf.tick",
+      "file": "content/js/nativePlayerHost.js"
+    },
+    {
+      "see": "切曲前方缓冲窗",
+      "probe": "native-play.ahead",
+      "file": "content/js/tenonrailAheadBuffer.js"
+    },
+    {
+      "see": "补队 fillNative 缺邻下标 no-deps",
+      "probe": "native-play.ahead",
+      "file": "content/js/tenonrailAheadFillDeps.js"
+    },
+    {
+      "see": "前方窗未齐只挂当前",
+      "probe": "native-play.ahead",
+      "file": "content/js/tenonrailAheadStage.js"
+    },
+    {
+      "see": "点的 id 必须进窗",
+      "probe": "native-play.ahead",
+      "file": "content/js/tenonrailAheadWant.js"
+    },
+    {
+      "see": "attachOne 裸 yp 不 addNext",
+      "probe": "native-play.ahead",
+      "file": "content/js/tenonrailAheadYp.js"
+    },
+    {
+      "see": "补队后挂邻失败 no-buf",
+      "probe": "native-play.ahead",
+      "file": "content/js/tenonrailRandomRefillAhead.js"
+    },
+    {
+      "see": "切曲/时钟层字段",
+      "probe": "native-play.buffer",
+      "file": "content/js/nativePlayDiagProbe.js"
+    },
+    {
+      "see": "维修单切曲 id-mismatch 揭页后",
+      "probe": "native-play.buffer",
+      "file": "content/js/tenonrailRepairDanAccept.js"
+    },
+    {
+      "see": "离线 workId 缓存命中",
+      "probe": "native-play.cache",
+      "file": "content/player-shell/nativePlaylistSeek.js"
+    },
+    {
+      "see": "切曲/时钟/随机开页层字段",
+      "probe": "native-play.cut",
+      "file": "content/js/nativePlayIronProbe.js"
+    },
+    {
+      "see": "cut extra refillDid/engHas/ypDirect",
+      "probe": "native-play.cut",
+      "file": "content/js/tenonrailAheadCutLayer.js"
+    },
+    {
+      "see": "挂钩登记 native-play.cut · prepareOrSkip/seek/loadCut · miniH/hold/playAlt",
+      "probe": "native-play.cut",
+      "file": "content/js/tenonrailAheadProbeExtra.js"
+    },
+    {
+      "see": "flush 验 nat 空包 flush-nat-miss / 挂钩登记 native-play.cut",
+      "probe": "native-play.cut",
+      "file": "content/js/tenonrailCutAlign.js"
+    },
+    {
+      "see": "切曲没有播放核",
+      "probe": "native-play.cut",
+      "file": "content/js/tenonrailLoadCut.js"
+    },
+    {
+      "see": "当前和下一首补拉字幕",
+      "probe": "native-play.cut",
+      "file": "content/js/tenonrailLyricNextPrefetch.js"
+    },
+    {
+      "see": "paint-empty 再推后验槽与结算 emit",
+      "probe": "native-play.cut",
+      "file": "content/js/tenonrailLyricPaintAfter.js"
+    },
+    {
+      "see": "包落地 packLandedWait",
+      "probe": "native-play.cut",
+      "file": "content/js/tenonrailLyricPaintLand.js"
+    },
+    {
+      "see": "paint-empty await 再推失败",
+      "probe": "native-play.cut",
+      "file": "content/js/tenonrailLyricPaintRepush.js"
+    },
+    {
+      "see": "paint-empty 再推原生",
+      "probe": "native-play.cut",
+      "file": "content/js/tenonrailLyricPaintSettleCut.js"
+    },
+    {
+      "see": "切曲 miss 先画再停旧声",
+      "probe": "native-play.cut",
+      "file": "content/js/tenonrailMiniPaintNow.js"
+    },
+    {
+      "see": "连点下一首清旧句",
+      "probe": "native-play.cut",
+      "file": "content/js/tenonrailNextLane.js"
+    },
+    {
+      "see": "Clear 无 title clear-no-title / 挂钩登记 native-play.cut",
+      "probe": "native-play.cut",
+      "file": "content/js/tenonrailNextLaneClear.js"
+    },
+    {
+      "see": "拆句晚到 sid!==tid 不推原生 挂钩登记 native-play.cut",
+      "probe": "native-play.cut",
+      "file": "content/player-shell/lyricSplitMiss.js"
+    },
+    {
+      "see": "seek 过期签 seek-stale-exp / 挂钩登记 native-play.cut",
+      "probe": "native-play.cut",
+      "file": "content/player-shell/nativePlaylistSeekHit.js"
+    },
+    {
+      "see": "切窗卡住 cut-stuck / 挂钩登记 native-play.cut",
+      "probe": "native-play.cut",
+      "file": "content/player-shell/tenonrailPlayerNative.js"
+    },
+    {
+      "see": "切曲空档",
+      "probe": "native-play.gap",
+      "file": "content/player-shell/nativePlaylistTimeout.js"
+    },
+    {
+      "see": "切曲没有 seek",
+      "probe": "native-play.list",
+      "file": "content/js/tenonrailCutMissHit.js"
+    },
+    {
+      "see": "没命中但这一首还在预取",
+      "probe": "native-play.list",
+      "file": "content/js/tenonrailMissWait.js"
+    },
+    {
+      "see": "prepareOrSkip 同 tid 已齐跳过 prepare",
+      "probe": "native-play.list",
+      "file": "content/player-shell/nativePlaylist.js"
+    },
+    {
+      "see": "引擎播放列表结算",
+      "probe": "native-play.list",
+      "file": "content/player-shell/nativePlaylistPrepare.js"
+    },
+    {
+      "see": "同一首已在下不再重开",
+      "probe": "native-play.list",
+      "file": "content/player-shell/tenonrailKeepSource.js"
+    },
+    {
+      "see": "前方缓冲预签 / prime 失败",
+      "probe": "native-play.prefetch",
+      "file": "content/js/tenonrailAheadBuffer.js"
+    },
+    {
+      "see": "prefetch engHas / eng-lag",
+      "probe": "native-play.prefetch",
+      "file": "content/js/tenonrailAheadProbeExtra.js"
+    },
+    {
+      "see": "锁屏切曲",
+      "probe": "native-play.skip",
+      "file": "content/player-shell/tenonrailPlayerNative.js"
+    },
+    {
+      "see": "定时网页浮层开层后雾 vis",
+      "probe": "native-play.sleep-sheet",
+      "file": "content/js/nativePlaySleepProbe.js"
+    },
+    {
+      "see": "验收探针 native-player.boot",
+      "probe": "native-player.boot",
+      "file": "content/js/tenonrailNativePlayer.js"
+    },
+    {
+      "see": "验收探针 native-player.script",
+      "probe": "native-player.script",
+      "file": "content/js/tenonrailNativeApp.js"
+    },
+    {
+      "see": "挂钩登记 native-queue.open ·刀F",
+      "probe": "native-queue.open",
+      "file": "content/js/nativePlayerAcceptAction.js"
+    },
+    {
+      "see": "验收探针 native-seek.color ·刀F",
+      "probe": "native-seek.color",
+      "file": "content/js/nativePlayerAcceptSeek.js"
+    },
+    {
+      "see": "挂钩登记 native-seek.head",
+      "probe": "native-seek.head",
+      "file": "content/js/nativePlayDiagProbe.js"
+    },
+    {
+      "see": "验收探针 native-seek.row ·刀F",
+      "probe": "native-seek.row",
+      "file": "content/js/nativePlayerAcceptSeek.js"
+    },
+    {
+      "see": "验收探针 native-sheet.fog ·刀F",
+      "probe": "native-sheet.fog",
+      "file": "content/js/nativePlayerAcceptSheet.js"
+    },
+    {
+      "see": "验收探针 native-sheet.hide",
+      "probe": "native-sheet.hide",
+      "file": "content/js/tenonrailLibrary.js"
+    },
+    {
+      "see": "验收探针 native-sheet.hit",
+      "probe": "native-sheet.hit",
+      "file": "content/js/nativePlayerSheet.js"
+    },
+    {
+      "see": "刀A迁出 native-sheet.open ·刀F",
+      "probe": "native-sheet.open",
+      "file": "content/js/nativePlayerAcceptSheet.js"
+    },
+    {
+      "see": "验收探针 native-sheet.open",
+      "probe": "native-sheet.open",
+      "file": "content/js/nativePlayerWebSheet.js"
+    },
+    {
+      "see": "挂钩登记 native-sheet.out",
+      "probe": "native-sheet.out",
+      "file": "content/js/tenonrailNativeCloseBind.js"
+    },
+    {
+      "see": "挂钩登记 native-sheet.playlist ·刀F",
+      "probe": "native-sheet.playlist",
+      "file": "content/js/nativePlayerAcceptSheet.js"
+    },
+    {
+      "see": "App 上允许/取消录音层后，底下播放钮点不着，或学习再点跟读没反应",
+      "probe": "native-sheet.release",
+      "file": "content/js/nativePlayerWebSheet.js"
+    },
+    {
+      "see": "挂钩登记 native-sheet.search ·刀F",
+      "probe": "native-sheet.search",
+      "file": "content/js/nativePlayerAcceptSheet.js"
+    },
+    {
+      "see": "验收探针 native-sheet.show",
+      "probe": "native-sheet.show",
+      "file": "content/js/tenonrailLibrary.js"
+    },
+    {
+      "see": "验收探针 native-sheet.tap",
+      "probe": "native-sheet.tap",
+      "file": "content/js/nativePlayerCloseAction.js"
+    },
+    {
+      "see": "刀M迁出 native-skin.ambient",
+      "probe": "native-skin.ambient",
+      "file": "content/js/nativePlayerEnterFog.js"
+    },
+    {
+      "see": "验收探针 native-skin.ambient",
+      "probe": "native-skin.ambient",
+      "file": "content/js/nativePlayerFx.js"
+    },
+    {
+      "see": "刀M迁出 native-skin.bg fog",
+      "probe": "native-skin.bg",
+      "file": "content/js/nativePlayerEnterFog.js"
+    },
+    {
+      "see": "荷塘 GIF 等字幕后再 pin",
+      "probe": "native-skin.bg",
+      "file": "content/js/nativePlayerGif.js"
+    },
+    {
+      "see": "刀M迁出 native-skin.bg color",
+      "probe": "native-skin.bg",
+      "file": "content/js/tenonrailNativeEnterColor.js"
+    },
+    {
+      "see": "验收探针 native-skin.effect",
+      "probe": "native-skin.effect",
+      "file": "content/js/nativePlayerFx.js"
+    },
+    {
+      "see": "挂钩登记 native-sleep.set",
+      "probe": "native-sleep.set",
+      "file": "content/js/tenonrailNativeCloseBind.js"
+    },
+    {
+      "see": "验收探针 native-ui.close ·刀F",
+      "probe": "native-ui.close",
+      "file": "content/js/nativePlayerAcceptClose.js"
+    },
+    {
+      "see": "挂钩登记 native-ui.close",
+      "probe": "native-ui.close",
+      "file": "content/player-shell/tenonrailPlayerOpenClose.js"
+    },
+    {
+      "see": "验收探针 native-ui.handoff",
+      "probe": "native-ui.handoff",
+      "file": "content/js/native/native-player-bridge.js"
+    },
+    {
+      "see": "刀 Y 迁出 native-ui.handoff",
+      "probe": "native-ui.handoff",
+      "file": "content/js/nativePlayerAcceptMode.js"
+    },
+    {
+      "see": "刀A迁出 native-ui.handoff",
+      "probe": "native-ui.handoff",
+      "file": "content/js/nativePlayerAcceptUi.js"
+    },
+    {
+      "see": "挂钩登记 native-ui.handoff",
+      "probe": "native-ui.handoff",
+      "file": "content/js/nativePlayerEnter.js"
+    },
+    {
+      "see": "无短板刀 D 迁出 native-ui.handoff",
+      "probe": "native-ui.handoff",
+      "file": "content/js/nativePlayerOpen.js"
+    },
+    {
+      "see": "刀G Probe 直调 chromeLayout",
+      "probe": "native-ui.handoff",
+      "file": "mobile/android/app/src/main/java/com/your-project/app/SdyPlayerProbe.java"
+    },
+    {
+      "see": "挂钩登记 native-ui.open-pad",
+      "probe": "native-ui.open-pad",
+      "file": "content/js/nativePlayerAcceptUi.js"
+    },
+    {
+      "see": "验收探针 native-ui.sheet-out",
+      "probe": "native-ui.sheet-out",
+      "file": "content/js/tenonrailNativeCloseBind.js"
+    },
+    {
+      "see": "挂钩登记 native-ui.shell",
+      "probe": "native-ui.shell",
+      "file": "content/js/nativePlayerAcceptUi.js"
+    },
+    {
+      "see": "APP内刷新，不要走开屏动画",
+      "probe": "native-ui.splash",
+      "file": "content/js/native/native-splash.js"
+    },
+    {
+      "see": "开屏揭开零件",
+      "probe": "native-ui.splash",
+      "file": "content/js/tenonrailShellSplash.js"
+    },
+    {
+      "see": "挂钩登记 native-ui.vinyl",
+      "probe": "native-ui.vinyl",
+      "file": "content/js/nativePlayerAcceptUi.js"
+    },
+    {
+      "see": "拉取等待、取消或失败",
+      "probe": "net.sched",
+      "file": "content/js/tenonrailFetchLane.js"
+    },
+    {
+      "see": "播放鉴权只挤掉预取",
+      "probe": "net.sched",
+      "file": "content/js/tenonrailFetchLaneLeave.js"
+    },
+    {
+      "see": "预取留坑给当前曲",
+      "probe": "net.sched",
+      "file": "content/js/tenonrailFetchLaneReserve.js"
+    },
+    {
+      "see": "连点只取消过期点播",
+      "probe": "net.sched",
+      "file": "content/js/tenonrailFetchLaneStale.js"
+    },
+    {
+      "see": "当前页直通失败",
+      "probe": "net.sched",
+      "file": "content/js/tenonrailPageDirectFetch.js"
+    },
+    {
+      "see": "点播直取 HTTP 失败",
+      "probe": "net.sched",
+      "file": "content/js/tenonrailPlayDirectFetch.js"
+    },
+    {
+      "see": "当前曲 work 进车道失败",
+      "probe": "net.sched",
+      "file": "content/js/tenonrailPlayFirstLane.js"
+    },
+    {
+      "see": "点播 get_audio 直取失败",
+      "probe": "net.sched",
+      "file": "content/js/tenonrailAudioAccess.js"
+    },
+    {
+      "see": "挂钩登记 notify-settings.open",
+      "probe": "notify-settings.open",
+      "file": "content/js/native/native-notify.js"
+    },
+    {
+      "see": "打开通知能看见条数",
+      "probe": "notify.list.load",
+      "file": "content/js/notificationModule.js"
+    },
+    {
+      "see": "挂钩登记 offline.idb",
+      "probe": "offline.idb",
+      "file": "content/js/tenonrailOfflineStore.js"
+    },
+    {
+      "see": "验收探针 ota-download.profile-progress",
+      "probe": "ota-download.profile-progress",
+      "file": "content/js/tenonrailAppBuildInfo.js"
+    },
+    {
+      "see": "验收探针 ota.auto-behind",
+      "probe": "ota.auto-behind",
+      "file": "content/js/tenonrailAppBuildInfo.js"
+    },
+    {
+      "see": "新装开屏 2s/6s 仍未揭：格子还是动图挡住",
+      "probe": "ota.boot.gate",
+      "file": "content/js/native/native-splash.js"
+    },
+    {
+      "see": "进程启动到揭屏进首页一共多久",
+      "probe": "ota.boot.reveal",
+      "file": "content/js/native/native-splash.js"
+    },
+    {
+      "see": "验收探针 ota.check.fail",
+      "probe": "ota.check.fail",
+      "file": "content/js/native/native-ota.js"
+    },
+    {
+      "see": "验收探针 ota.check.start",
+      "probe": "ota.check.start",
+      "file": "content/js/native/native-ota.js"
+    },
+    {
+      "see": "刷新提示已显示时核对揭屏状态",
+      "probe": "ota.dialog.reveal",
+      "file": "content/js/native/native-ota.js"
+    },
+    {
+      "see": "刷新提示出现时核对目标、启动和已应用版本",
+      "probe": "ota.dialog.show",
+      "file": "content/js/native/native-ota.js"
+    },
+    {
+      "see": "覆盖安装还是卸载清数据",
+      "probe": "ota.install.kind",
+      "file": "mobile/www/tenonrailNativeOta.js"
+    },
+    {
+      "see": "差量热更先 OSS 目录，失败仍走站点",
+      "probe": "ota.oss.dir",
+      "file": "mobile/www/tenonrailNativeOta.js"
+    },
+    {
+      "see": "热更发版 OSS PUT 失败时站点树仍可用",
+      "probe": "ota.oss.put",
+      "file": "scripts/ota-oss-pack.cjs"
+    },
+    {
+      "see": "热更结算写出耗时和 zip 或 seed 或 dir",
+      "probe": "ota.oss.seed",
+      "file": "mobile/www/tenonrailNativeOta.js"
+    },
+    {
+      "see": "空目录首次 zip 失败仍 seed+差量；两侧都失败见更新未完成",
+      "probe": "ota.oss.zip",
+      "file": "mobile/www/tenonrailNativeOta.js"
+    },
+    {
+      "see": "热更包从 OSS 还是站点、是否 zip、下载耗时",
+      "probe": "ota.pack.dl",
+      "file": "mobile/www/tenonrailNativeOta.js"
+    },
+    {
+      "see": "解压后 promote 是否正常及耗时",
+      "probe": "ota.pack.promote",
+      "file": "mobile/www/tenonrailNativeOta.js"
+    },
+    {
+      "see": "从 APK 复制到磁盘是否顺利及耗时",
+      "probe": "ota.pack.seed",
+      "file": "mobile/www/tenonrailNativeOta.js"
+    },
+    {
+      "see": "zip 解压是否顺利及耗时",
+      "probe": "ota.pack.unzip",
+      "file": "mobile/www/tenonrailNativeOta.js"
+    },
+    {
+      "see": "2026-11-29 bug1新装包仍弹刷新框:记apkGate状态与弹框条件",
+      "probe": "ota.stage.probe",
+      "file": "content/js/native/native-ota.js"
+    },
+    {
+      "see": "验收探针 ota.stay",
+      "probe": "ota.stay",
+      "file": "content/js/tenonrailShellOtaStay.js"
+    },
+    {
+      "see": "验收探针 overlay-stack.close",
+      "probe": "overlay-stack.close",
+      "file": "content/js/overlayStack.js"
+    },
+    {
+      "see": "验收探针 overlay-stack.hwback",
+      "probe": "overlay-stack.hwback",
+      "file": "content/js/overlayStack.js"
+    },
+    {
+      "see": "验收探针 overlay-stack.pop",
+      "probe": "overlay-stack.pop",
+      "file": "content/js/overlayStack.js"
+    },
+    {
+      "see": "页面快照写入合并读数（flush 次数/耗时/包大小）",
+      "probe": "page.last",
+      "file": "content/js/tenonrailPageLast.js"
+    },
+    {
+      "see": "挂钩登记 pay.notify",
+      "probe": "pay.notify",
+      "file": "includes/tenonrail_pay_core.php"
+    },
+    {
+      "see": "挂钩登记 pay.vip-intro",
+      "probe": "pay.vip-intro",
+      "file": "content/js/tenonrailVipPay.js"
+    },
+    {
+      "see": "会员介绍页本地 UI",
+      "probe": "pay.vip-intro",
+      "file": "content/js/vipIntroModule.js"
+    },
+    {
+      "see": "验收探针 pay.vip-overlay",
+      "probe": "pay.vip-overlay",
+      "file": "content/js/tenonrailVipPay.js"
+    },
+    {
+      "see": "挂钩登记 pay.vip-paid",
+      "probe": "pay.vip-paid",
+      "file": "content/js/tenonrailVipPay.js"
+    },
+    {
+      "see": "蓝兔插头找不到支付插座",
+      "probe": "pay.vip-pay",
+      "file": "content/js/tenonrailPayLantu.js"
+    },
+    {
+      "see": "支付插座没有插头",
+      "probe": "pay.vip-pay",
+      "file": "content/js/tenonrailPaySocket.js"
+    },
+    {
+      "see": "支付当场下单",
+      "probe": "pay.vip-pay",
+      "file": "content/js/vipIntroModule.js"
+    },
+    {
+      "see": "验收探针 pay.vip-top",
+      "probe": "pay.vip-top",
+      "file": "content/js/tenonrailVipPay.js"
+    },
+    {
+      "see": "挂钩登记 personal-home.behavior",
+      "probe": "personal-home.behavior",
+      "file": "content/js/tenonrailPersonalBehavior.js"
+    },
+    {
+      "see": "关注零件未开刀",
+      "probe": "personal-home.follow",
+      "file": "content/js/tenonrailPersonalFollow.js"
+    },
+    {
+      "see": "头像零件未开刀",
+      "probe": "personal-home.hero",
+      "file": "content/js/tenonrailPersonalHero.js"
+    },
+    {
+      "see": "验收探针 personal-home.hero-layout",
+      "probe": "personal-home.hero-layout",
+      "file": "content/js/personal-home/personal-home-init.js"
+    },
+    {
+      "see": "行为零件未开刀",
+      "probe": "personal-home.log",
+      "file": "content/js/tenonrailPersonalBehavior.js"
+    },
+    {
+      "see": "挂钩登记 personal-home.moments",
+      "probe": "personal-home.moments",
+      "file": "content/js/tenonrailPersonalMoments.js"
+    },
+    {
+      "see": "验收探针 personal-home.msg-back",
+      "probe": "personal-home.msg-back",
+      "file": "content/js/tenonrailSocialNav.js"
+    },
+    {
+      "see": "验收探针 personal-home.open",
+      "probe": "personal-home.open",
+      "file": "content/js/personal-home/personal-home-init.js"
+    },
+    {
+      "see": "验收探针 personal-home.stats",
+      "probe": "personal-home.stats",
+      "file": "content/js/personal-home/personal-home-init.js"
+    },
+    {
+      "see": "个人主页两个头衔同一行",
+      "probe": "personal-home.titles",
+      "file": "content/js/personal-home/personal-home-init.js"
+    },
+    {
+      "see": "声音标题字幕绑定",
+      "probe": "play.bind",
+      "file": "content/js/tenonrailPlayBindTrack.js"
+    },
+    {
+      "see": "新鲜地址与 prepare 绑定漏口",
+      "probe": "play.bind",
+      "file": "content/js/tenonrailPlayBindWrap.js"
+    },
+    {
+      "see": "灭屏曲终进下一首或过期停住",
+      "probe": "play.lock.end",
+      "file": "content/player-shell/nativeLockEnd.js"
+    },
+    {
+      "see": "补歌词 work.php 失败仍先听",
+      "probe": "play.open.cues",
+      "file": "content/js/nativePlayerCues.js"
+    },
+    {
+      "see": "开页字幕跟进度",
+      "probe": "play.open.cues",
+      "file": "content/js/nativePlayerGif.js"
+    },
+    {
+      "see": "合正文 id 对不上不写入",
+      "probe": "play.open.cues",
+      "file": "content/js/nativePlayerTrack.js"
+    },
+    {
+      "see": "格子画完预取没挂上",
+      "probe": "play.prefetch.ready",
+      "file": "content/js/homeWorkGridItem.js"
+    },
+    {
+      "see": "为你推荐按下预取没挂上",
+      "probe": "play.prefetch.ready",
+      "file": "content/js/tenonrailHomeForYouPress.js"
+    },
+    {
+      "see": "点击前预取没准备好",
+      "probe": "play.prefetch.ready",
+      "file": "content/js/tenonrailPrefetchArm.js"
+    },
+    {
+      "see": "挂钩登记 play.slot",
+      "probe": "play.slot",
+      "file": "content/js/tenonrailPlaySlotsPark.js"
+    },
+    {
+      "see": "验收探针 player-doc.fields",
+      "probe": "player-doc.fields",
+      "file": "content/js/playerDocExport.js"
+    },
+    {
+      "see": "验收探针 player-doc.font",
+      "probe": "player-doc.font",
+      "file": "content/js/playerDocExport.js"
+    },
+    {
+      "see": "验收探针 player-doc.open",
+      "probe": "player-doc.open",
+      "file": "content/js/playerDocExport.js"
+    },
+    {
+      "see": "验收探针 player-doc.paginate",
+      "probe": "player-doc.paginate",
+      "file": "content/js/playerDocExport.js"
+    },
+    {
+      "see": "验收探针 player-doc.pdf",
+      "probe": "player-doc.pdf",
+      "file": "content/js/playerDocExport.js"
+    },
+    {
+      "see": "验收探针 player-doc.py",
+      "probe": "player-doc.py",
+      "file": "content/js/playerDocExport.js"
+    },
+    {
+      "see": "挂钩登记 player-doc.save",
+      "probe": "player-doc.save",
+      "file": "content/js/native/native-share.js"
+    },
+    {
+      "see": "挂钩登记 player-doc.save",
+      "probe": "player-doc.save",
+      "file": "content/js/playerDocExport.js"
+    },
+    {
+      "see": "挂钩登记 player-doc.wechat",
+      "probe": "player-doc.wechat",
+      "file": "content/js/native/native-share.js"
+    },
+    {
+      "see": "验收探针 player-doc.wechat",
+      "probe": "player-doc.wechat",
+      "file": "content/js/playerDocExport.js"
+    },
+    {
+      "see": "验收探针 player-doc.zoom",
+      "probe": "player-doc.zoom",
+      "file": "content/js/playerDocExport.js"
+    },
+    {
+      "see": "水墨页字体下载应成为永久缓存",
+      "probe": "player-font.get",
+      "file": "content/js/tenonrailThemeEngine.js"
+    },
+    {
+      "see": "验收探针 player-guest.other",
+      "probe": "player-guest.other",
+      "file": "content/js/tenonrailContentEnv.js"
+    },
+    {
+      "see": "挂钩登记 player-image.scenic",
+      "probe": "player-image.scenic",
+      "file": "content/player-shell/mode/playerModeRegistry.js"
+    },
+    {
+      "see": "验收探针 player-keep.play",
+      "probe": "player-keep.play",
+      "file": "content/player-shell/tenonrailPlayerKeepPlay.js"
+    },
+    {
+      "see": "验收探针 player-share.copy",
+      "probe": "player-share.copy",
+      "file": "content/js/native/native-share.js"
+    },
+    {
+      "see": "App 分享菜单点朋友圈发出落地页链接",
+      "probe": "player-share.moments",
+      "file": "content/player-shell/tenonrailPlayerBindExtras.js"
+    },
+    {
+      "see": "验收探针 player-share.wechat",
+      "probe": "player-share.wechat",
+      "file": "content/js/native/native-share.js"
+    },
+    {
+      "see": "挂钩登记 player-sheet.close",
+      "probe": "player-sheet.close",
+      "file": "content/player-shell/tenonrailPlayerOpenClose.js"
+    },
+    {
+      "see": "验收探针 player-sheet.home-lift",
+      "probe": "player-sheet.home-lift",
+      "file": "content/player-shell/tenonrailPlayerKeepPlay.js"
+    },
+    {
+      "see": "验收探针 player-skin.apply",
+      "probe": "player-skin.apply",
+      "file": "content/js/tenonrailThemeEngine.js"
+    },
+    {
+      "see": "验收探针 player-skin.catalog",
+      "probe": "player-skin.catalog",
+      "file": "content/js/tenonrailThemeEngine.js"
+    },
+    {
+      "see": "验收探针 player-skin.pack",
+      "probe": "player-skin.pack",
+      "file": "content/js/tenonrailThemeEngine.js"
+    },
+    {
+      "see": "商店 zip 分块读 cache",
+      "probe": "player-skin.pack",
+      "file": "content/js/tenonrailThemePackChunk.js"
+    },
+    {
+      "see": "挂钩登记 player-skin.pack",
+      "probe": "player-skin.pack",
+      "file": "content/js/tenonrailThemePackFetch.js"
+    },
+    {
+      "see": "商店 zip OSS 签名出口",
+      "probe": "player-skin.pack",
+      "file": "content/js/tenonrailThemePackUrl.js"
+    },
+    {
+      "see": "网页点立即使用应直接套背景图，不走商店包下载",
+      "probe": "player-skin.preview",
+      "file": "content/player-shell/mode/playerModePreviewHit.js"
+    },
+    {
+      "see": "验收探针 player-skin.thumb",
+      "probe": "player-skin.thumb",
+      "file": "content/player-shell/mode/playerModeSheet.js"
+    },
+    {
+      "see": "网页点立即使用应直接套背景图，不走商店包下载",
+      "probe": "player-skin.web-gif",
+      "file": "content/js/tenonrailThemeEngine.js"
+    },
+    {
+      "see": "连点下一首过期 play 停在旧曲目",
+      "probe": "player-start.load",
+      "file": "content/player-shell/nativePlayStale.js"
+    },
+    {
+      "see": "音频加载超时带在等的曲",
+      "probe": "player-start.load",
+      "file": "content/player-shell/nativePlaylistTimeout.js"
+    },
+    {
+      "see": "验收探针 player-start.load",
+      "probe": "player-start.load",
+      "file": "content/player-shell/tenonrailPlayStartAccept.js"
+    },
+    {
+      "see": "换曲后进度未动或引擎 id 对不上",
+      "probe": "player-start.work",
+      "file": "content/js/tenonrailCutTimeStale.js"
+    },
+    {
+      "see": "点播 500ms 仍无声",
+      "probe": "player-start.work",
+      "file": "content/js/tenonrailCutWantWatch.js"
+    },
+    {
+      "see": "验收探针 player-start.work",
+      "probe": "player-start.work",
+      "file": "content/js/tenonrailPlayWorkSettle.js"
+    },
+    {
+      "see": "验收探针 player-wxshare.play",
+      "probe": "player-wxshare.play",
+      "file": "content/js/tenonrailPlayWork.js"
+    },
+    {
+      "see": "验收探针 player-wxshare.silence",
+      "probe": "player-wxshare.silence",
+      "file": "content/js/tenonrailWxGuestSilence.js"
+    },
+    {
+      "see": "播放页点赞收藏角标 ≥1 才显示",
+      "probe": "player.act-count",
+      "file": "content/js/tenonrailRandomActCount.js"
+    },
+    {
+      "see": "朗读没有不录音分支，直接进录制",
+      "probe": "player.aloud.rec",
+      "file": "content/player-shell/tenonrailPlayerFollowArm.js"
+    },
+    {
+      "see": "点朗读不要弹出跟读录音对话框",
+      "probe": "player.aloud.sheet",
+      "file": "content/player-shell/tenonrailPlayerFollowArm.js"
+    },
+    {
+      "see": "没字幕文件不显示朗读，和跟读同一条件",
+      "probe": "player.aloud.timed",
+      "file": "content/player-shell/tenonrailPlayerStudySheet.js"
+    },
+    {
+      "see": "地址带 myRead=1 但无录音或切源失败",
+      "probe": "player.bind.myread",
+      "file": "content/player-shell/tenonrailPlayerBind.js"
+    },
+    {
+      "see": "点评论能看见浮层 vis z sheetKind",
+      "probe": "player.comments.open",
+      "file": "content/js/tenonrailWorkCommentPage.js"
+    },
+    {
+      "see": "播放页遮罩节点不在",
+      "probe": "player.dim",
+      "file": "content/player-shell/tenonrailPlayerDim.js"
+    },
+    {
+      "see": "假横屏判断没有 body 也没有 panel",
+      "probe": "player.fake-land",
+      "file": "content/player-shell/tenonrailPlayerFakeLand.js"
+    },
+    {
+      "see": "挂钩登记 player.follow-read.hint",
+      "probe": "player.follow-read.hint",
+      "file": "content/js/nativePlayerAcceptFollow.js"
+    },
+    {
+      "see": "刀F迁出 player.follow-read.hint",
+      "probe": "player.follow-read.hint",
+      "file": "content/js/nativePlayerAcceptSeek.js"
+    },
+    {
+      "see": "选择录音后进度条下请点击播放开始跟读录制，点播放后范读中与录制中",
+      "probe": "player.follow-read.hint",
+      "file": "content/player-shell/tenonrailPlayerFollowChrome.js"
+    },
+    {
+      "see": "有无时间轴没有歌词面板",
+      "probe": "player.follow-timed",
+      "file": "content/player-shell/tenonrailPlayerFollowTimed.js"
+    },
+    {
+      "see": "沉浸判断没有模式表",
+      "probe": "player.immersive",
+      "file": "content/player-shell/tenonrailPlayerImmersive.js"
+    },
+    {
+      "see": "持续播放曲终接上下一首，失败才记",
+      "probe": "player.keep",
+      "file": "content/js/tenonrailKeepPlay.js"
+    },
+    {
+      "see": "播放页点赞计入作品赞",
+      "probe": "player.like",
+      "file": "content/js/tenonrailWorkLikeBtn.js"
+    },
+    {
+      "see": "长短偏好读存储失败",
+      "probe": "player.lyric-pref",
+      "file": "content/player-shell/tenonrailPlayerLyricPref.js"
+    },
+    {
+      "see": "跟读钮显隐零件缺少 FabSync",
+      "probe": "player.my-read-fab",
+      "file": "content/player-shell/tenonrailPlayerMyReadFab.js"
+    },
+    {
+      "see": "点队列能看见浮层 vis z sheetKind",
+      "probe": "player.queue.open",
+      "file": "content/player-shell/tenonrailPlayerPlaylistSheet.js"
+    },
+    {
+      "see": "播放页右上角搜索失败写搜索失败并登记 player.search",
+      "probe": "player.search",
+      "file": "content/player-shell/tenonrailPlayerSearchDrop.js"
+    },
+    {
+      "see": "跳句没有歌词面板",
+      "probe": "player.seek-lyric",
+      "file": "content/player-shell/tenonrailPlayerSeekLyric.js"
+    },
+    {
+      "see": "点分享能看见浮层 vis z sheetKind",
+      "probe": "player.share.open",
+      "file": "content/player-shell/tenonrailPlayerShareSheet.js"
+    },
+    {
+      "see": "挂钩登记 player.study.audio",
+      "probe": "player.study.audio",
+      "file": "content/js/native/native-share.js"
+    },
+    {
+      "see": "网页或App导出音频",
+      "probe": "player.study.audio",
+      "file": "content/player-shell/tenonrailPlayerAudioExport.js"
+    },
+    {
+      "see": "学习浮层两边不切内容，图标完整显示",
+      "probe": "player.study.clip",
+      "file": "content/player-shell/tenonrailPlayerStudySheet.js"
+    },
+    {
+      "see": "学习浮层约1.6倍高，两行图标完整露出",
+      "probe": "player.study.height",
+      "file": "content/player-shell/tenonrailPlayerStudySheet.js"
+    },
+    {
+      "see": "点学习出现跟读下载文档下载音频菜单",
+      "probe": "player.study.open",
+      "file": "content/player-shell/tenonrailPlayerStudySheet.js"
+    },
+    {
+      "see": "点学习菜单三项",
+      "probe": "player.study.pick",
+      "file": "content/player-shell/tenonrailPlayerBindExtras.js"
+    },
+    {
+      "see": "学习浮层一行四个图标，超出换行，不左右滑",
+      "probe": "player.study.wrap",
+      "file": "content/player-shell/tenonrailPlayerStudySheet.js"
+    },
+    {
+      "see": "封面同步没有唱片",
+      "probe": "player.sync-cover",
+      "file": "content/player-shell/tenonrailPlayerSyncCover.js"
+    },
+    {
+      "see": "进页字幕同步没有歌词面板",
+      "probe": "player.sync-lyrics",
+      "file": "content/player-shell/tenonrailPlayerSyncLyrics.js"
+    },
+    {
+      "see": "当前曲没有播放核",
+      "probe": "player.track-fetch",
+      "file": "content/player-shell/tenonrailPlayerTrackFetch.js"
+    },
+    {
+      "see": "宽大于高读不到窗口尺寸",
+      "probe": "player.viewport",
+      "file": "content/player-shell/tenonrailPlayerViewport.js"
+    },
+    {
+      "see": "播放列表古籍标签显示二级·三级",
+      "probe": "playlist.book-tab",
+      "file": "content/player-shell/miniPlayerBar.js"
+    },
+    {
+      "see": "听单详情右上角推荐入首页池",
+      "probe": "playlist.home-rec",
+      "file": "content/js/tenonrailLibrary.js"
+    },
+    {
+      "see": "列表滚动分页失败",
+      "probe": "playlist.page",
+      "file": "content/player-shell/miniPlaylistWindow.js"
+    },
+    {
+      "see": "播放列表点选出声慢或未命中",
+      "probe": "playlist.pick",
+      "file": "content/js/tenonrailContentPlay.js"
+    },
+    {
+      "see": "点播放列表 playAt 前换队",
+      "probe": "playlist.pick",
+      "file": "content/js/tenonrailPlaylistPickCut.js"
+    },
+    {
+      "see": "开着播放列表换曲不整表",
+      "probe": "playlist.sheet",
+      "file": "content/player-shell/tenonrailPlaylistSheetKeep.js"
+    },
+    {
+      "see": "播放列表静默预取失败",
+      "probe": "playlist.warm",
+      "file": "content/player-shell/miniPlaylistWarmAccept.js"
+    },
+    {
+      "see": "列表邻窗开层居中 curV/midY",
+      "probe": "playlist.window",
+      "file": "content/player-shell/miniPlaylistWindow.js"
+    },
+    {
+      "see": "打开列表切邻窗 busy/pin/无高亮",
+      "probe": "playlist.window",
+      "file": "content/player-shell/tenonrailPlaylistOpenPinProbe.js"
+    },
+    {
+      "see": "点我同意后进客厅",
+      "probe": "privacy-gate.accept",
+      "file": "mobile/www/bootstrap.js"
+    },
+    {
+      "see": "点暂不使用退出App",
+      "probe": "privacy-gate.decline",
+      "file": "mobile/www/bootstrap.js"
+    },
+    {
+      "see": "初次安装未同意时弹出白色小对话框",
+      "probe": "privacy-gate.show",
+      "file": "mobile/www/bootstrap.js"
+    },
+    {
+      "see": "已同意过不再弹隐私卡",
+      "probe": "privacy-gate.skip",
+      "file": "mobile/www/bootstrap.js"
+    },
+    {
+      "see": "验收探针 privacy.dm-allow",
+      "probe": "privacy.dm-allow",
+      "file": "content/js/tenonrailProfilePrivacy.js"
+    },
+    {
+      "see": "挂钩登记 profile.apk-tap",
+      "probe": "profile.apk-tap",
+      "file": "content/js/tenonrailApkGate.js"
+    },
+    {
+      "see": "验收探针 profile.apk-tap",
+      "probe": "profile.apk-tap",
+      "file": "content/js/tenonrailAppBuildInfo.js"
+    },
+    {
+      "see": "申请零件未开刀",
+      "probe": "profile.apply",
+      "file": "content/js/tenonrailProfileApply.js"
+    },
+    {
+      "see": "个人中心换头像超过10MB或上传失败",
+      "probe": "profile.avatar",
+      "file": "content/js/tenonrailProfileAccount.js"
+    },
+    {
+      "see": "个人中心主页设置一行申请下一行",
+      "probe": "profile.home.btns",
+      "file": "content/js/tenonrailProfileCore.js"
+    },
+    {
+      "see": "个人中心整卡点不动（主页/设置/申请/四个区间全没反应）——init 到底有没有跑，按当时的 readyState 分诊",
+      "probe": "profile.init",
+      "file": "content/js/profileCenterModule.js"
+    },
+    {
+      "see": "我的录音申请和删除在标题下一行",
+      "probe": "profile.my-read.actions-row",
+      "file": "content/js/tenonrailUserWorks.js"
+    },
+    {
+      "see": "挂钩登记 profile.native-switch",
+      "probe": "profile.native-switch",
+      "file": "content/js/tenonrailAppBuildInfo.js"
+    },
+    {
+      "see": "验收探针 profile.ota-badge",
+      "probe": "profile.ota-badge",
+      "file": "content/js/tenonrailAppBuildInfo.js"
+    },
+    {
+      "see": "点刷新后，整页消失",
+      "probe": "profile.ota-refresh",
+      "file": "content/js/native/native-ota.js"
+    },
+    {
+      "see": "有热更时点检查更新才揭页，没有则提示已是最新",
+      "probe": "profile.ota-refresh",
+      "file": "content/js/tenonrailProfileUpdate.js"
+    },
+    {
+      "see": "顶栏和底部导航先就位",
+      "probe": "profile.ota-refresh.enter",
+      "file": "content/js/native/native-splash.js"
+    },
+    {
+      "see": "点我的录音只拉录音",
+      "probe": "profile.overlay.load",
+      "file": "content/js/tenonrailUserWorks.js"
+    },
+    {
+      "see": "改密零件未开刀",
+      "probe": "profile.password",
+      "file": "content/js/tenonrailProfilePassword.js"
+    },
+    {
+      "see": "改号零件未开刀",
+      "probe": "profile.phone",
+      "file": "content/js/tenonrailProfilePhone.js"
+    },
+    {
+      "see": "兑换零件未开刀",
+      "probe": "profile.redeem",
+      "file": "content/js/tenonrailProfileRedeem.js"
+    },
+    {
+      "see": "个人中心今日7天30天读明细累计走日表加近窗",
+      "probe": "profile.stats.daily",
+      "file": "content/js/profileUserStats.js"
+    },
+    {
+      "see": "个人中心今日在线/今日收听不再卡在 --（时长与名次拆两发；时长超时也不把已画出来的数字写回占位）",
+      "probe": "profile.stats.seconds-fail",
+      "file": "content/js/profileUserStats.js"
+    },
+    {
+      "see": "按水位记录全站作品总数和总时长",
+      "probe": "profile.work-stat",
+      "file": "content/js/profileUserStats.js"
+    },
+    {
+      "see": "维修单统计失败层字段",
+      "probe": "profile.work-stat",
+      "file": "content/js/tenonrailRepairDanAccept.js"
+    },
+    {
+      "see": "挂钩登记 promoter.apply",
+      "probe": "promoter.apply",
+      "file": "content/js/tenonrailProfilePromoters.js"
+    },
+    {
+      "see": "挂钩登记 promoter.approve",
+      "probe": "promoter.approve",
+      "file": "content/js/tenonrailApproveFail.js"
+    },
+    {
+      "see": "打开推荐官能看见条数",
+      "probe": "promoter.list",
+      "file": "content/js/tenonrailProfilePromoters.js"
+    },
+    {
+      "see": "挂钩登记 promoter.mine",
+      "probe": "promoter.mine",
+      "file": "content/js/tenonrailProfilePromoters.js"
+    },
+    {
+      "see": "挂钩登记 promoter.paid",
+      "probe": "promoter.paid",
+      "file": "includes/tenonrail_pay_core.php"
+    },
+    {
+      "see": "挂钩登记 promoter.payout",
+      "probe": "promoter.payout",
+      "file": "content/js/tenonrailProfilePromoters.js"
+    },
+    {
+      "see": "挂钩登记 promoter.refund",
+      "probe": "promoter.refund",
+      "file": "includes/tenonrail_pay_core.php"
+    },
+    {
+      "see": "首页点播激活体裁链失败才记",
+      "probe": "queue.activate",
+      "file": "content/js/tenonrailQueueActivate.js"
+    },
+    {
+      "see": "曲终下一首空队列才记",
+      "probe": "queue.next",
+      "file": "content/js/tenonrailQueueActivate.js"
+    },
+    {
+      "see": "随机页角标下发失败",
+      "probe": "random.count",
+      "file": "content/js/nativePlayerAction.js"
+    },
+    {
+      "see": "切歌雾色按封面 URL 缓存",
+      "probe": "random.fog",
+      "file": "content/js/nativePlayerColor.js"
+    },
+    {
+      "see": "随机页改走主引擎后起播失败",
+      "probe": "random.open.main-engine",
+      "file": "content/js/tenonrailActCommit.js"
+    },
+    {
+      "see": "随机续播与队首复用",
+      "probe": "random.page",
+      "file": "content/js/nativePlayDiagProbe.js"
+    },
+    {
+      "see": "App 随机 host 几何揭页后",
+      "probe": "random.page",
+      "file": "content/js/nativePlayIronRandom.js"
+    },
+    {
+      "see": "离开随机页仍报 random.page",
+      "probe": "random.page",
+      "file": "content/js/tenonrailAudioLeave.js"
+    },
+    {
+      "see": "随机开页慢与雾色揭页",
+      "probe": "random.page",
+      "file": "content/js/tenonrailRandomFinishOpen.js"
+    },
+    {
+      "see": "底栏随机点一下挂钩；随机关页还原模式",
+      "probe": "random.page",
+      "file": "content/js/tenonrailRandomOpen.js"
+    },
+    {
+      "see": "底栏随机会话 leave/accept",
+      "probe": "random.page",
+      "file": "content/js/tenonrailRandomPage.js"
+    },
+    {
+      "see": "离开随机页 leave 结算",
+      "probe": "random.page",
+      "file": "content/js/tenonrailRandomPageLeave.js"
+    },
+    {
+      "see": "随机页有字幕才出正文行 vis",
+      "probe": "random.page",
+      "file": "content/js/tenonrailRandomWebCue.js"
+    },
+    {
+      "see": "随机列表还在飞时不取消这条",
+      "probe": "random.page",
+      "file": "content/js/tenonrailRandomWebFog.js"
+    },
+    {
+      "see": "网页雾色没有页面时",
+      "probe": "random.page",
+      "file": "content/js/tenonrailRandomWebFogPaint.js"
+    },
+    {
+      "see": "网页随机云雾插件没挂上",
+      "probe": "random.page",
+      "file": "content/js/tenonrailRandomWebProbe.js"
+    },
+    {
+      "see": "挂钩登记 random.page",
+      "probe": "random.page",
+      "file": "content/js/tenonrailRandomWebProbeUi.js"
+    },
+    {
+      "see": "挂钩登记 random.page",
+      "probe": "random.page",
+      "file": "content/js/tenonrailRandomWebUi.js"
+    },
+    {
+      "see": "挂钩登记 random.page",
+      "probe": "random.page",
+      "file": "includes/sdy_random_pool.php"
+    },
+    {
+      "see": "随机页自选勾选即存，全清变随机",
+      "probe": "random.pick",
+      "file": "content/js/tenonrailRandomPick.js"
+    },
+    {
+      "see": "关自选未改标签不换队",
+      "probe": "random.pick",
+      "file": "content/js/tenonrailRandomPickApply.js"
+    },
+    {
+      "see": "原生自选钮无 setActionChrome 报 no-btn",
+      "probe": "random.pick",
+      "file": "content/js/tenonrailRandomPickNative.js"
+    },
+    {
+      "see": "随机池拉取失败层",
+      "probe": "random.queue",
+      "file": "content/js/tenonrailRandomPoolFetch.js"
+    },
+    {
+      "see": "挂钩登记 random.queue",
+      "probe": "random.queue",
+      "file": "content/js/tenonrailRandomQueue.js"
+    },
+    {
+      "see": "随机连播再抽后三首失败",
+      "probe": "random.queue",
+      "file": "content/js/tenonrailRandomSkip.js"
+    },
+    {
+      "see": "随机队尾不绕回顶数",
+      "probe": "random.queue",
+      "file": "content/player-shell/tenonrailPlayerCoreNext.js"
+    },
+    {
+      "see": "随机早切下一首换人",
+      "probe": "random.skip",
+      "file": "content/js/tenonrailRandomSkip.js"
+    },
+    {
+      "see": "随机下一首出声耗时",
+      "probe": "random.skip",
+      "file": "content/js/tenonrailRandomSkipLoad.js"
+    },
+    {
+      "see": "播录音循环切成播完停止，回范读还原",
+      "probe": "record.loop",
+      "file": "content/js/tenonrailRecordLoop.js"
+    },
+    {
+      "see": "挂钩登记 redeem.list",
+      "probe": "redeem.list",
+      "file": "content/js/tenonrailProfileRedeem.js"
+    },
+    {
+      "see": "验收探针 redeem.save",
+      "probe": "redeem.save",
+      "file": "content/js/tenonrailProfileRedeem.js"
+    },
+    {
+      "see": "兑换码能看见成功或失败",
+      "probe": "redeem.use",
+      "file": "content/js/tenonrailProfileRedeem.js"
+    },
+    {
+      "see": "维修单兑换失败层字段",
+      "probe": "redeem.use",
+      "file": "content/js/tenonrailRepairDanAccept.js"
+    },
+    {
+      "see": "挂钩登记 register.invite-paste",
+      "probe": "register.invite-paste",
+      "file": "content/js/tenonrailLoginModal.js"
+    },
+    {
+      "see": "挂钩登记 register.quick",
+      "probe": "register.quick",
+      "file": "content/js/tenonrailLoginModal.js"
+    },
+    {
+      "see": "内测关于页分列内测版本和正式版本，普通人仍看最新版本",
+      "probe": "release.about.latest",
+      "file": "content/js/tenonrailProfileUpdate.js"
+    },
+    {
+      "see": "换壳接口按身份返回 latest 或 stable",
+      "probe": "release.channel.apk",
+      "file": "content/js/tenonrailApkGate.js"
+    },
+    {
+      "see": "站长在关于页确认后把当前内测线转为正式版",
+      "probe": "release.promote",
+      "file": "content/js/tenonrailReleasePromote.js"
+    },
+    {
+      "see": "发版全面严格体检",
+      "probe": "scan.all-strict",
+      "file": "scripts/tenonrail-quality-scan.cjs"
+    },
+    {
+      "see": "发版 local 含本轮体检",
+      "probe": "scan.changed.auto",
+      "file": "scripts/tenonrail-quality-scan.cjs"
+    },
+    {
+      "see": "按域体检",
+      "probe": "scan.domain",
+      "file": "scripts/tenonrail-quality-scan.cjs"
+    },
+    {
+      "see": "逻辑只跑已有套件",
+      "probe": "scan.logic-suite",
+      "file": "scripts/tenonrail-quality-scan.cjs"
+    },
+    {
+      "see": "不自动草稿域名",
+      "probe": "scan.no-draft",
+      "file": "scripts/tenonrail-quality-scan.cjs"
+    },
+    {
+      "see": "不引入 Semgrep 当发版闸",
+      "probe": "scan.no-semgrep",
+      "file": "scripts/tenonrail-quality-scan.cjs"
+    },
+    {
+      "see": "报告含安全上帝类未入图",
+      "probe": "scan.report",
+      "file": "scripts/tenonrail-quality-scan.cjs"
+    },
+    {
+      "see": "规则包语法安全上帝类",
+      "probe": "scan.rules",
+      "file": "scripts/tenonrail-quality-scan.cjs"
+    },
+    {
+      "see": "口令空有原文",
+      "probe": "scan.say.empty",
+      "file": "scripts/lib/tenonrail-qa-say.cjs"
+    },
+    {
+      "see": "口令对不上域有原文",
+      "probe": "scan.say.miss",
+      "file": "scripts/lib/tenonrail-qa-say.cjs"
+    },
+    {
+      "see": "脚手架缺参有原文",
+      "probe": "scan.scaffold.need",
+      "file": "scripts/tenonrail-domain-scaffold.cjs"
+    },
+    {
+      "see": "未入图红未入质检域",
+      "probe": "scan.unmap",
+      "file": "scripts/tenonrail-quality-scan.cjs"
+    },
+    {
+      "see": "收起时无滚动零件才记",
+      "probe": "scroll.hold",
+      "file": "content/js/nativePlayerCloseChrome.js"
+    },
+    {
+      "see": "收起播放页滚动写回错位才记",
+      "probe": "scroll.hold",
+      "file": "content/js/tenonrailScrollHold.js"
+    },
+    {
+      "see": "restore 闪顶/错位才记",
+      "probe": "scroll.hold",
+      "file": "content/js/tenonrailScrollHoldRestore.js"
+    },
+    {
+      "see": "不在顶端下滑只滚页面，到顶后再下滑才刷新",
+      "probe": "tenonrail.ptr",
+      "file": "content/js/tenonrailPullRefresh.js"
+    },
+    {
+      "see": "搜索落地或结果条数",
+      "probe": "search.run",
+      "file": "content/js/searchPage.js"
+    },
+    {
+      "see": "挂钩登记 settings-main.vue-island",
+      "probe": "settings-main.vue-island",
+      "file": "content/js/vue-islands/settings-main-host.js"
+    },
+    {
+      "see": "喜欢池 PHP 出口",
+      "probe": "settings.likes",
+      "file": "api/listen-pref.php"
+    },
+    {
+      "see": "设置我的喜欢池",
+      "probe": "settings.likes",
+      "file": "content/js/profilePlaybackLikes.js"
+    },
+    {
+      "see": "验收探针 settings.ota-reload",
+      "probe": "settings.ota-reload",
+      "file": "content/js/tenonrailAppBuildInfo.js"
+    },
+    {
+      "see": "设置播放入口",
+      "probe": "settings.playback",
+      "file": "content/js/profilePlaybackLikes.js"
+    },
+    {
+      "see": "播放进度页内勾选期限，无系统下拉",
+      "probe": "settings.progress-keep",
+      "file": "content/js/tenonrailProgressKeep.js"
+    },
+    {
+      "see": "验收探针 settings.update-dot",
+      "probe": "settings.update-dot",
+      "file": "content/js/tenonrailProfileUpdate.js"
+    },
+    {
+      "see": "设置/关于先画缓存版号",
+      "probe": "settings.ver-cache",
+      "file": "content/js/tenonrailAppBuildInfo.js"
+    },
+    {
+      "see": "验收探针 settings.ver-line",
+      "probe": "settings.ver-line",
+      "file": "content/js/tenonrailAppBuildInfo.js"
+    },
+    {
+      "see": "挂钩登记 share-app.wechat",
+      "probe": "share-app.wechat",
+      "file": "content/js/tenonrailContentProfile.js"
+    },
+    {
+      "see": "朋友圈落地页打开这一首",
+      "probe": "share-landing.boot",
+      "file": "share/share.js"
+    },
+    {
+      "see": "落地页可去下载或尝试打开 App",
+      "probe": "share-landing.cta",
+      "file": "share/share.js"
+    },
+    {
+      "see": "落地页有字幕显示当前句，没有 SRT 则不显示",
+      "probe": "share-landing.lyric",
+      "file": "share/share.js"
+    },
+    {
+      "see": "落地页能播这首原声",
+      "probe": "share-landing.play",
+      "file": "share/share.js"
+    },
+    {
+      "see": "记录分享音频的可用性检查结果",
+      "probe": "share.audio.probe",
+      "file": "content/js/tenonrailAudioAccess.js"
+    },
+    {
+      "see": "从分享入口播放时核对作品和播放器是否就绪",
+      "probe": "share.play",
+      "file": "content/js/discoverRank.js"
+    },
+    {
+      "see": "分享菜单分享到广场；坏 JSON 记 bad-json/http/bodyHead",
+      "probe": "share.square",
+      "file": "content/player-shell/shareSquarePost.js"
+    },
+    {
+      "see": "旧壳契约拒绝：壳号低于清单 min_shell_code 就不挂播放器（拒绝即不 attach）",
+      "probe": "shell-contract.refuse",
+      "file": "content/js/native/native-player-bridge.js"
+    },
+    {
+      "see": "挂钩登记 shell-lyrics.long-top",
+      "probe": "shell-lyrics.long-top",
+      "file": "content/player-shell/lyrics-panel/lyrics-render.js"
+    },
+    {
+      "see": "验收探针 shell-lyrics.set",
+      "probe": "shell-lyrics.set",
+      "file": "content/player-shell/tenonrailLyricsYiwen.js"
+    },
+    {
+      "see": "挂钩登记 sleep-timer.custom",
+      "probe": "sleep-timer.custom",
+      "file": "content/player-shell/sleepTimer.js"
+    },
+    {
+      "see": "挂钩登记 sleep-timer.custom-default",
+      "probe": "sleep-timer.custom-default",
+      "file": "content/player-shell/sleepTimer.js"
+    },
+    {
+      "see": "其他的点名到的再落盘",
+      "probe": "splash.disk",
+      "file": "content/js/native/native-splash.js"
+    },
+    {
+      "see": "开屏还是没有动画",
+      "probe": "splash.gif",
+      "file": "content/js/native/native-splash.js"
+    },
+    {
+      "see": "我的录音申请分享到广场待审",
+      "probe": "square.apply",
+      "file": "content/js/tenonrailUserWorks.js"
+    },
+    {
+      "see": "发现页会员投稿列表条数",
+      "probe": "square.feed",
+      "file": "content/js/discoverRank.js"
+    },
+    {
+      "see": "我的录音广场申请列表能打到 mine.php",
+      "probe": "square.mine",
+      "file": "content/js/tenonrailUserWorks.js"
+    },
+    {
+      "see": "发现会员投稿点更多进全屏分页",
+      "probe": "square.more",
+      "file": "content/js/discoverSquareMore.js"
+    },
+    {
+      "see": "点会员投稿或动态卡播 share 音频",
+      "probe": "square.play",
+      "file": "content/js/discoverRank.js"
+    },
+    {
+      "see": "分享申请通过或拒绝并出探针",
+      "probe": "square.review",
+      "file": "content/js/tenonrailProfilePromoters.js"
+    },
+    {
+      "see": "播放壳没有迷你条",
+      "probe": "standby.bar",
+      "file": "content/player-shell/index.js"
+    },
+    {
+      "see": "随机页交接没接上或曲目对不上",
+      "probe": "standby.take",
+      "file": "content/js/tenonrailAudioStandby.js"
+    },
+    {
+      "see": "迷你条在播时第二只没备上",
+      "probe": "standby.warm",
+      "file": "content/js/tenonrailAudioStandby.js"
+    },
+    {
+      "see": "验收探针 statusbar.chrome",
+      "probe": "statusbar.chrome",
+      "file": "content/js/tenonrailStatusBar.js"
+    },
+    {
+      "see": "登录后状态栏变成浅色",
+      "probe": "statusbar.icons",
+      "file": "content/js/tenonrailStatusBar.js"
+    },
+    {
+      "see": "挂钩登记 statusbar.layer",
+      "probe": "statusbar.layer",
+      "file": "content/js/tenonrailStatusBar.js"
+    },
+    {
+      "see": "验收探针 statusbar.overlay",
+      "probe": "statusbar.overlay",
+      "file": "content/js/tenonrailStatusBar.js"
+    },
+    {
+      "see": "页面刷新时状态栏先短一截再展开整页下沉",
+      "probe": "statusbar.sat",
+      "file": "content/js/tenonrailStatusBar.js"
+    },
+    {
+      "see": "相关资料接口剥完前后各列长度",
+      "probe": "study.extras",
+      "file": "api/work-extras.php"
+    },
+    {
+      "see": "点学习菜单相关资料：click / 浮层 overlay / 拉数",
+      "probe": "study.extras",
+      "file": "content/player-shell/fullPlayerStudyExtras.js"
+    },
+    {
+      "see": "相关资料零件没挂上 no-fn",
+      "probe": "study.extras",
+      "file": "content/player-shell/tenonrailPlayerBindExtras.js"
+    },
+    {
+      "see": "学习钮会员登录可见，菜单项按会员/高级会员/永久VIP分档。入口 fullPlayerView.js 转调",
+      "probe": "study.gate",
+      "file": "content/player-shell/tenonrailPlayerOpenStudy.js"
+    },
+    {
+      "see": "学习键显隐零件缺 els 失败",
+      "probe": "study.gate",
+      "file": "content/player-shell/tenonrailPlayerStudyGate.js"
+    },
+    {
+      "see": "挂钩登记 study.gate",
+      "probe": "study.gate",
+      "file": "content/player-shell/tenonrailPlayerStudySheet.js"
+    },
+    {
+      "see": "短字幕学习钉对不上列表中心才记",
+      "probe": "study.pin",
+      "file": "content/js/tenonrailStudyPin.js"
+    },
+    {
+      "see": "缓存一首能看见成功或失败",
+      "probe": "sync.cache.download",
+      "file": "content/js/tenonrailAudioCache.js"
+    },
+    {
+      "see": "同步发件箱能看见条数",
+      "probe": "sync.outbox",
+      "file": "content/sync/syncEngine.js"
+    },
+    {
+      "see": "同步拉取能看见空或成功",
+      "probe": "sync.pull",
+      "file": "content/sync/syncEngine.js"
+    },
+    {
+      "see": "作者标签页顶推荐横条",
+      "probe": "tab.author-rec",
+      "file": "content/js/homeTabCardRec.js"
+    },
+    {
+      "see": "刷新哪一页就加载哪一页，首页不抢",
+      "probe": "tab.data-first",
+      "file": "content/js/tenonrailContentNav.js"
+    },
+    {
+      "see": "合集标签页顶推荐横条",
+      "probe": "tab.heji-rec",
+      "file": "content/js/homeHejiTypeRec.js"
+    },
+    {
+      "see": "挂钩登记 user-rank.open",
+      "probe": "user-rank.open",
+      "file": "content/js/profileUserStats.js"
+    },
+    {
+      "see": "点卡片刀 N 未装则提示，本刀不播",
+      "probe": "video.card",
+      "file": "content/js/tenonrailHomeVideo.js"
+    },
+    {
+      "see": "评论复用播放页层，未登录弹登录",
+      "probe": "video.comment",
+      "file": "content/js/video-pager/video-pager-meta.js"
+    },
+    {
+      "see": "视频页有些作品没显示封面",
+      "probe": "video.cover",
+      "file": "content/js/tenonrailHomeVideo.js"
+    },
+    {
+      "see": "赞为挑拇指，收藏心形，评论三点气泡，分享箭头",
+      "probe": "video.fav",
+      "file": "content/js/video-pager/video-pager-meta.js"
+    },
+    {
+      "see": "双列刷封面，有竖屏优先竖屏，只有横屏的也进列表",
+      "probe": "video.feed",
+      "file": "content/js/tenonrailHomeVideo.js"
+    },
+    {
+      "see": "横屏左上角返回应切回竖屏",
+      "probe": "video.land.back",
+      "file": "content/js/video-pager/video-pager-chrome.js"
+    },
+    {
+      "see": "原生片在 WebView 下，开播把首页层打透明才能看见画面",
+      "probe": "video.layer",
+      "file": "content/js/video-pager/video-pager-chrome.js"
+    },
+    {
+      "see": "双击赞只加不取消，红心可取消",
+      "probe": "video.like",
+      "file": "content/js/video-pager/video-pager-meta.js"
+    },
+    {
+      "see": "开播停听书",
+      "probe": "video.mutex",
+      "file": "content/js/video-pager/video-pager-chrome.js"
+    },
+    {
+      "see": "点击暂停正中白色播放钮",
+      "probe": "video.pause.icon",
+      "file": "content/js/video-pager/video-pager-seek.js"
+    },
+    {
+      "see": "打开视频页记下播放",
+      "probe": "video.play",
+      "file": "content/js/video-pager/video-pager-nav.js"
+    },
+    {
+      "see": "验收探针 video.play",
+      "probe": "video.play",
+      "file": "content/js/video-pager/video-pager-playback.js"
+    },
+    {
+      "see": "原生预缓冲下一条，滑过去用已缓冲的片",
+      "probe": "video.preload",
+      "file": "content/js/video-pager/video-pager-playback.js"
+    },
+    {
+      "see": "原生进度由 Java 推到网页，不再 400ms 问一次",
+      "probe": "video.progress",
+      "file": "content/js/video-pager/video-pager-seek.js"
+    },
+    {
+      "see": "额度用尽停播",
+      "probe": "video.quota",
+      "file": "content/js/video-pager/video-pager-playback.js"
+    },
+    {
+      "see": "横屏片画面下方全屏观看",
+      "probe": "video.rotate",
+      "file": "content/js/video-pager/video-pager-chrome.js"
+    },
+    {
+      "see": "底进度条可拖，左右手势改进度",
+      "probe": "video.seek",
+      "file": "content/js/video-pager/video-pager-seek.js"
+    },
+    {
+      "see": "复制视频深链，App 可微信",
+      "probe": "video.share",
+      "file": "content/js/video-pager/video-pager-share.js"
+    },
+    {
+      "see": "挂钩登记 video.sheet",
+      "probe": "video.sheet",
+      "file": "content/js/video-pager/video-pager-share.js"
+    },
+    {
+      "see": "上下滑两屏滚动过渡",
+      "probe": "video.slide",
+      "file": "content/js/video-pager/video-pager-slide.js"
+    },
+    {
+      "see": "关A再开B先闪A",
+      "probe": "video.swap",
+      "file": "content/js/video-pager/video-pager-playback.js"
+    },
+    {
+      "see": "登录后首页推荐之后出现视频分类",
+      "probe": "video.tab",
+      "file": "content/js/home/home-tabs.js"
+    },
+    {
+      "see": "视频标题改为放在左下角并解析作品标题",
+      "probe": "video.title",
+      "file": "content/js/video-pager/video-pager-meta.js"
+    },
+    {
+      "see": "切条先出封面或已解码帧，不要先黑屏",
+      "probe": "video.uncover",
+      "file": "content/js/video-pager/video-pager-playback.js"
+    },
+    {
+      "see": "网页鼠标滚动切换上下视频",
+      "probe": "video.wheel",
+      "file": "content/js/video-pager/video-pager-chrome.js"
+    },
+    {
+      "see": "网页刷新动态发现个人中心停在原页不闪首页",
+      "probe": "web.tab-restore",
+      "file": "content/js/tenonrailContentNav.js"
+    },
+    {
+      "see": "全屏评论关层 park 还原",
+      "probe": "work-comment.close",
+      "file": "content/js/tenonrailWorkCommentPage.js"
+    },
+    {
+      "see": "评论输入随键盘抬起 lift",
+      "probe": "work-comment.lift",
+      "file": "content/js/tenonrailWorkCommentLift.js"
+    },
+    {
+      "see": "开层结算 boxH 在 Lift",
+      "probe": "work-comment.open",
+      "file": "content/js/tenonrailWorkCommentLift.js"
+    },
+    {
+      "see": "全屏评论开层后 fullH park，半截 ui-miss",
+      "probe": "work-comment.open",
+      "file": "content/js/tenonrailWorkCommentPage.js"
+    },
+    {
+      "see": "拉评论失败 load-fail",
+      "probe": "work-comment.open",
+      "file": "content/js/tenonrailWorkCommentThread.js"
+    },
+    {
+      "see": "评论零件未挂 toast no-api",
+      "probe": "work-comment.open",
+      "file": "content/player-shell/tenonrailPlayerWorkComments.js"
+    },
+    {
+      "see": "全屏评论发送结算",
+      "probe": "work-comment.send",
+      "file": "content/js/tenonrailWorkCommentThread.js"
+    }
+  ]
+}

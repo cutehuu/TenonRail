@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "budgetMin": 30,
+  "consecutive": 3,
+  "hardCapMin": 60,
+  "staleDays": 30
+}

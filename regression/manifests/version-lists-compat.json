@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "project": "your-project",
+  "source": "aa186835f8bcfe3918e5c9bad86c68cc784bb01f",
+  "entries": [
+    {
+      "file": "js/audio-player.js",
+      "sha256": "7a61db5eaf02e7ed0cef33928cada1f5df8fe0f9cc120c73cb5654072bfc4f67",
+      "name": "SdyAudioPlayer",
+      "provider": "player-shell/playerCore.js",
+      "symbol": "SdyPlayerCore",
+      "use": "unused"
+    },
+    {
+      "file": "js/tenonrailSync.js",
+      "sha256": "0cc34ec1a4a3c8c666f9c4ae31c02c9cf6a8a3c219f27f4738156e66d250dec2",
+      "name": "TenonRailSync",
+      "provider": "sync/syncEngine.js",
+      "symbol": "TenonRailSync",
+      "use": "provided"
+    },
+    {
+      "file": "sync/localStore.js",
+      "sha256": "efb90e2eacfd714235f05f5bd76d2661c0320b829ebd72772e8dc9daeb72dd78",
+      "name": "SdyLocalStore",
+      "provider": "js/tenonrailOfflineStore.js",
+      "symbol": "TenonRailOfflineStore",
+      "use": "fallback",
+      "reader": "sync/syncEngine.js"
+    }
+  ]
+}

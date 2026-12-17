@@ -1,0 +1,31 @@
+{
+  "domain": "lyric-display-slim",
+  "schema": "tenonrail-contract-v1",
+  "empty": {
+    "cue.wrong-track": "无关作品字幕",
+    "cue.stale-slot": "旧字留槽",
+    "cue.prefetch-paint": "邻曲预取进展示槽"
+  },
+  "inbound": [
+    {
+      "symbol": "SdyLyricPaintAfter",
+      "writer": "content/js/tenonrailLyricPaintAfter.js",
+      "reader": "content/js/tenonrailNextLaneClear.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/js/tenonrailNextLaneClear.js"
+    },
+    {
+      "symbol": "TenonRailNativeApp",
+      "writer": "content/js/tenonrailNativeApp.js",
+      "reader": "content/js/tenonrailNextLaneClear.js"
+    },
+    {
+      "symbol": "SdyFullPlayerView",
+      "writer": "content/player-shell/fullPlayerView.js",
+      "reader": "content/js/tenonrailNextLaneClear.js"
+    }
+  ]
+}

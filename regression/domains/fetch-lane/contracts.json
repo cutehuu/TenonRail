@@ -1,0 +1,9 @@
+{
+  "domain": "fetch-lane",
+  "plan": "docs/鲁班锁-拉取调度分层实施方案.md",
+  "empty": {
+    "home.fail": "推荐加载失败",
+    "random.fail": "随机失败",
+    "random.empty": "还没有可播的随机作品"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "domain": "quality-scan",
+  "plan": "docs/鲁班锁-分域质量体检实施方案.md",
+  "empty": {
+    "scan.domain.missing": "没有这个质检域",
+    "scan.unmap": "未入质检域：",
+    "scan.scaffold.need": "域脚手架缺少 id 或 paths",
+    "scan.changed.empty": "本轮没有须扫描的源文件",
+    "scan.sec.empty": "本域安全正则空",
+    "scan.files.empty": "本域没有源文件",
+    "scan.suites.empty": "本域还没有质检套件",
+    "scan.probe.none": "本轮未新增探针名",
+    "scan.timeout": "扫描超时",
+    "scan.debt.none": "已迁出的域债锁：无",
+    "scan.say.empty": "口令是空的",
+    "scan.say.miss": "口令对不上质检域",
+    "scan.ratchet.grow": "代码质量下降：",
+    "scan.ratchet.new": "新文件超过质量上限：",
+    "scan.ratchet.raise": "基线上调：",
+    "scan.ratchet.missing": "质量基线缺少文件：",
+    "scan.ratchet.stale": "基线未随质量上升更新：",
+    "scan.ratchet.leftover": "基线残留已删文件：",
+    "scan.ratchet.mismatch": "基线与实测不一致：",
+    "scan.ratchet.none": "质量基线文件不存在"
+  }
+}

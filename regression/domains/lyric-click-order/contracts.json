@@ -1,0 +1,9 @@
+{
+  "domain": "lyric-click-order",
+  "plan": "docs/鲁班锁-切曲字幕仍按旧点击出现维修实施方案.md",
+  "empty": {
+    "lyric": "字幕还是上一首",
+    "title": "先出一行标题",
+    "late": "字幕经常延迟出现"
+  }
+}

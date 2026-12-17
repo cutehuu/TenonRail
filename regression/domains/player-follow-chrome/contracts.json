@@ -1,0 +1,8 @@
+{
+  "empty": {
+    "hint": "请点击播放，开始跟读",
+    "exitFollow": "关闭跟读",
+    "exitAloud": "关闭朗读",
+    "miss": "请更新 App"
+  }
+}

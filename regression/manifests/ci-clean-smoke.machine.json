@@ -1,0 +1,1799 @@
+{
+  "tree": "worktree",
+  "root": "<MACHINE_HOME>\\.tmp\\tenonrail-ci-clean-8v58SB\\repo",
+  "version": 1,
+  "executionProof": 1,
+  "startedAt": "2026-12-02T10:38:01.689Z",
+  "executed": [
+    "arch-machine-e2e",
+    "chain-red-record",
+    "clean-decision",
+    "dep-raise-chain",
+    "docs-fallback-audit",
+    "domain-shape-guard",
+    "emu-judge",
+    "local/a11-stale-gate-fix",
+    "local/android-d88-heart",
+    "local/apk-asset-drift",
+    "local/arch-parts-sync",
+    "local/assert-contract-sync",
+    "local/audio-core-wait-heart",
+    "local/audit-chain-dims",
+    "local/audit-machine",
+    "local/bug-479734-heart",
+    "local/bug-53d332-heart",
+    "local/bug-a07ec8-heart",
+    "local/bug-a4bafb-heart",
+    "local/bug-a802a4-heart",
+    "local/bug-ad508a-heart",
+    "local/bug-ad5484-heart",
+    "local/bug-b416-heart",
+    "local/bug-c98702-heart",
+    "local/bug-ca4e-heart",
+    "local/bug-de0992-heart",
+    "local/bug-e21-heart",
+    "local/bug-f8dd-heart",
+    "local/bug-fee-heart",
+    "local/bug-heart",
+    "local/bug7-api-discover-ranks-f63-heart",
+    "local/c380c-heart",
+    "local/c4a9e4-heart",
+    "local/c64-heart",
+    "local/cell-route",
+    "local/chazuo-divinemodeearlyi-heart",
+    "local/ci-subset",
+    "local/claim-pipe-escape",
+    "local/code-tracer",
+    "local/commit-audit",
+    "local/console-defense",
+    "local/content-aae658-heart",
+    "local/content-js-native-native-ota-js-ap-heart",
+    "local/content-js-sdylazylists-js-app-830261-heart",
+    "local/content-js-sdylazylists-js-app-heart",
+    "local/content-js-sdylazylists-js-heart",
+    "local/content-js-sdylazylists-js-sy-heart",
+    "local/content-js-sdyp-d1aed-heart",
+    "local/content-js-sdyp-d204b-heart",
+    "local/content-js-sdyp-eb86a-heart",
+    "local/content-js-sdyp-ff30-heart",
+    "local/content-js-sdypagela-b2c858-heart",
+    "local/content-js-vue-is-a197-heart",
+    "local/content-js-vue-islands-player-min-heart",
+    "local/content-js-vue-islands-player-pla-f868e0-heart",
+    "local/content-pl-aa936-heart",
+    "local/content-pl-c920f2-heart",
+    "local/content-pl-ef44b7-heart",
+    "local/content-player-af6e-heart",
+    "local/content-player-cd4ac-heart",
+    "local/content-player-sh-d8207a-heart",
+    "local/content-player-shel-ade-heart",
+    "local/content-player-shell-sdyplayersou-heart",
+    "local/content-player-shell-sdyplayersour-heart",
+    "local/content-player-shell-sdyplayersync-e082d-heart",
+    "local/coverage-log-guard",
+    "local/crash-log-accept",
+    "local/crash-log-accept-freeze",
+    "local/cross-repo-contract",
+    "local/cut-lyric-land",
+    "local/d1-988886-heart",
+    "local/debug-handoff",
+    "local/deploy-single-entry",
+    "local/derived-pen-guard",
+    "local/doc-consistency",
+    "local/docs-closure",
+    "local/docs-steward",
+    "local/draft-evo-handoff",
+    "local/draft-guide",
+    "local/draft-repair",
+    "local/draft-route",
+    "local/evolve-spawn-env",
+    "local/exit-code-vocabulary",
+    "local/expand-blank-heart",
+    "local/f60e-heart",
+    "local/fast-lane-industry-best",
+    "local/five-tweaks",
+    "local/follow-read-source-chain",
+    "local/free-id",
+    "local/handbook-timeout-gate",
+    "local/kickoff-cut",
+    "local/knife-completed-relocate",
+    "local/knife-cost",
+    "local/knife-evo-handoff",
+    "local/knife-mass-replace",
+    "local/knife-postflight",
+    "local/knife-route",
+    "local/knife-tester-heart",
+    "local/landed-escape",
+    "local/lesson-to-capability",
+    "local/loop-guard",
+    "local/lyric-split-short",
+    "local/machine-interlock",
+    "local/machine-router",
+    "local/mainactivity-heart",
+    "local/mobil-heart",
+    "local/msg-list-peel",
+    "local/n2-route-batch10d",
+    "local/n2-route-batch9",
+    "local/n2-route-batch9b",
+    "local/n2-route-batch9c",
+    "local/n2-route-batch9d",
+    "local/no-other-project-leftovers",
+    "local/old-suite-freeze",
+    "local/ota-loaded-evidence",
+    "local/p0-b26-heart",
+    "local/p0-b6fa8-heart",
+    "local/p0-include-heart",
+    "local/p0-includes-tenonrail-nativ-e6240-heart",
+    "local/p0-zip-a76b31-heart",
+    "local/p0-zip-b6d7-heart",
+    "local/p3-final-evidence-sisbtx-heart",
+    "local/part-auto-dispatch",
+    "local/part-duplicate",
+    "local/part-registry",
+    "local/play-open-cues",
+    "local/player-lyric-stuck",
+    "local/player-shared",
+    "local/playlist-dual-heart",
+    "local/preflight-blockers",
+    "local/prevention-audit",
+    "local/product-lane",
+    "local/qa-change-gate",
+    "local/quality-receipt-guard",
+    "local/quality-split-decision",
+    "local/quality-split-only",
+    "local/read-recorder-blindspots",
+    "local/reads-backfill",
+    "local/red-lab",
+    "local/red-prevention-coverage",
+    "local/red-prevention-guards",
+    "local/red-prevention-standard",
+    "local/release-nlp-decide-gate",
+    "local/release-progress-gate",
+    "local/release-red-open",
+    "local/release-scope-rule",
+    "local/release-selfheal-verify",
+    "local/release-shell-bump-gate",
+    "local/release-single-source",
+    "local/repair-gap-report",
+    "local/s6-impact",
+    "local/screen-one-id",
+    "local/tenonrail-no-handwrite",
+    "local/sdyfetch-e5b019-heart",
+    "local/sdyplayersource-songduyu-heart",
+    "local/seal-machine-plan",
+    "local/seam-census",
+    "local/seam-tree-declaration",
+    "local/shell-fingerprint-gate",
+    "local/shell-note-chain",
+    "local/ship-machine",
+    "local/ship-quality-gate",
+    "local/ship-rerun-local",
+    "local/snapshot-env-live-escape",
+    "local/split-machine-guard",
+    "local/suite-assert-count",
+    "local/suite-count-source",
+    "local/suite-domain-label",
+    "local/suite-identity",
+    "local/suite-roster-ghost",
+    "local/sweep-machine",
+    "local/tech-self-decide",
+    "local/test-layers",
+    "local/tool-registry",
+    "local/tool-selfcomplete",
+    "local/version-lists-recursion",
+    "local/vue-islands-host-bridg-heart",
+    "local/vue-islands-host-heart",
+    "path-rename-guard",
+    "plan-gate-semantics",
+    "registry-sync",
+    "ship-rail",
+    "snapshot-seed-gap",
+    "suite-name-forbid-survive",
+    "suite-registry-cover",
+    "unregistered-suite-gate"
+  ],
+  "at": "2026-12-02T10:47:14.907Z",
+  "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+  "productHead": "420037f44aad",
+  "verifyHead": "1c3715e32b92",
+  "baseHead": "59c4f04225b004e53113d7c12a380539d86934b8",
+  "total": 228,
+  "selection": {
+    "mode": "incr",
+    "reason": "redo",
+    "baseline": "511c67b5a9ef7fc043a1241e632ec9c720ca70ff",
+    "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+    "names": [
+      "a11-stale-gate-fix",
+      "android-d88-heart",
+      "apk-asset-drift",
+      "arch-machine-e2e",
+      "arch-parts-sync",
+      "assert-contract-sync",
+      "audio-core-wait-heart",
+      "audit-chain-dims",
+      "audit-machine",
+      "bug-479734-heart",
+      "bug-53d332-heart",
+      "bug-a07ec8-heart",
+      "bug-a4bafb-heart",
+      "bug-a802a4-heart",
+      "bug-ad508a-heart",
+      "bug-ad5484-heart",
+      "bug-b416-heart",
+      "bug-c98702-heart",
+      "bug-ca4e-heart",
+      "bug-de0992-heart",
+      "bug-e21-heart",
+      "bug-f8dd-heart",
+      "bug-fee-heart",
+      "bug-heart",
+      "bug7-api-discover-ranks-f63-heart",
+      "c380c-heart",
+      "c4a9e4-heart",
+      "c64-heart",
+      "cell-route",
+      "chain-red-record",
+      "chazuo-divinemodeearlyi-heart",
+      "ci-subset",
+      "claim-pipe-escape",
+      "clean-decision",
+      "code-tracer",
+      "commit-audit",
+      "console-defense",
+      "content-aae658-heart",
+      "content-js-native-native-ota-js-ap-heart",
+      "content-js-sdylazylists-js-app-830261-heart",
+      "content-js-sdylazylists-js-app-heart",
+      "content-js-sdylazylists-js-heart",
+      "content-js-sdylazylists-js-sy-heart",
+      "content-js-sdyp-d1aed-heart",
+      "content-js-sdyp-d204b-heart",
+      "content-js-sdyp-eb86a-heart",
+      "content-js-sdyp-ff30-heart",
+      "content-js-sdypagela-b2c858-heart",
+      "content-js-vue-is-a197-heart",
+      "content-js-vue-islands-player-min-heart",
+      "content-js-vue-islands-player-pla-f868e0-heart",
+      "content-pl-aa936-heart",
+      "content-pl-c920f2-heart",
+      "content-pl-ef44b7-heart",
+      "content-player-af6e-heart",
+      "content-player-cd4ac-heart",
+      "content-player-sh-d8207a-heart",
+      "content-player-shel-ade-heart",
+      "content-player-shell-sdyplayersou-heart",
+      "content-player-shell-sdyplayersour-heart",
+      "content-player-shell-sdyplayersync-e082d-heart",
+      "coverage-log-guard",
+      "crash-log-accept-freeze",
+      "crash-log-accept",
+      "cross-repo-contract",
+      "cut-lyric-land",
+      "d1-988886-heart",
+      "debug-handoff",
+      "dep-raise-chain",
+      "deploy-single-entry",
+      "derived-pen-guard",
+      "doc-consistency",
+      "docs-closure",
+      "docs-fallback-audit",
+      "docs-steward",
+      "domain-shape-guard",
+      "draft-evo-handoff",
+      "draft-guide",
+      "draft-repair",
+      "draft-route",
+      "emu-judge",
+      "evolve-spawn-env",
+      "exit-code-vocabulary",
+      "expand-blank-heart",
+      "f60e-heart",
+      "fast-lane-industry-best",
+      "five-tweaks",
+      "follow-read-source-chain",
+      "free-id",
+      "handbook-timeout-gate",
+      "kickoff-cut",
+      "knife-completed-relocate",
+      "knife-cost",
+      "knife-evo-handoff",
+      "knife-mass-replace",
+      "knife-postflight",
+      "knife-route",
+      "knife-tester-heart",
+      "landed-escape",
+      "lesson-to-capability",
+      "loop-guard",
+      "lyric-split-short",
+      "machine-interlock",
+      "machine-router",
+      "mainactivity-heart",
+      "mobil-heart",
+      "msg-list-peel",
+      "n2-route-batch10d",
+      "n2-route-batch9",
+      "n2-route-batch9b",
+      "n2-route-batch9c",
+      "n2-route-batch9d",
+      "no-other-project-leftovers",
+      "old-suite-freeze",
+      "ota-loaded-evidence",
+      "p0-b26-heart",
+      "p0-b6fa8-heart",
+      "p0-include-heart",
+      "p0-includes-tenonrail-nativ-e6240-heart",
+      "p0-zip-a76b31-heart",
+      "p0-zip-b6d7-heart",
+      "p3-final-evidence-sisbtx-heart",
+      "part-auto-dispatch",
+      "part-duplicate",
+      "part-registry",
+      "path-rename-guard",
+      "plan-gate-semantics",
+      "play-open-cues",
+      "player-lyric-stuck",
+      "player-shared",
+      "playlist-dual-heart",
+      "preflight-blockers",
+      "prevention-audit",
+      "product-lane",
+      "qa-change-gate",
+      "quality-receipt-guard",
+      "quality-split-decision",
+      "quality-split-only",
+      "read-recorder-blindspots",
+      "reads-backfill",
+      "red-lab",
+      "red-prevention-coverage",
+      "red-prevention-guards",
+      "red-prevention-standard",
+      "registry-sync",
+      "release-nlp-decide-gate",
+      "release-progress-gate",
+      "release-red-open",
+      "release-scope-rule",
+      "release-selfheal-verify",
+      "release-shell-bump-gate",
+      "release-single-source",
+      "repair-gap-report",
+      "s6-impact",
+      "screen-one-id",
+      "tenonrail-no-handwrite",
+      "sdyfetch-e5b019-heart",
+      "sdyplayersource-songduyu-heart",
+      "seal-machine-plan",
+      "seam-census",
+      "seam-tree-declaration",
+      "shell-fingerprint-gate",
+      "shell-note-chain",
+      "ship-machine",
+      "ship-quality-gate",
+      "ship-rail",
+      "ship-rerun-local",
+      "snapshot-env-live-escape",
+      "snapshot-seed-gap",
+      "split-machine-guard",
+      "suite-assert-count",
+      "suite-count-source",
+      "suite-domain-label",
+      "suite-identity",
+      "suite-name-forbid-survive",
+      "suite-registry-cover",
+      "suite-roster-ghost",
+      "sweep-machine",
+      "tech-self-decide",
+      "test-layers",
+      "tool-registry",
+      "tool-selfcomplete",
+      "unregistered-suite-gate",
+      "version-lists-recursion",
+      "vue-islands-host-bridg-heart",
+      "vue-islands-host-heart"
+    ],
+    "reuse": [
+      "artifact-hash",
+      "ci-remote-gate",
+      "contract-registry",
+      "cut-guard",
+      "cut-hunk-apply",
+      "db-connect-paths",
+      "deploy-secrets-guard",
+      "domain-intra-cycle",
+      "emu-golden-fresh-dump",
+      "emu-golden-srt-window",
+      "emu-golden",
+      "emu-preflight",
+      "eta-tool",
+      "exact-cite-keep",
+      "handover-governance",
+      "health-one-shot",
+      "island-counterproof-sync",
+      "ledger-fail-name",
+      "line-orchestrator",
+      "machine-road",
+      "managed-guard-takeover",
+      "module-readiness",
+      "p4-09-baseline-seek",
+      "page-single-build",
+      "plan-authoring-accel",
+      "plan-auto-evolve",
+      "plan-diff-check",
+      "plan-evolve-compare",
+      "plan-forbid-paste",
+      "plan-list-line",
+      "plan-session-span",
+      "plan-true-evolve",
+      "queue-state",
+      "room-once",
+      "round-idle-pick",
+      "scc-baseline-exception",
+      "tenonrail-ship-ready-heart",
+      "supervisor-round",
+      "two-artifacts",
+      "ui-smoke",
+      "unit-tests",
+      "wip-file-cap"
+    ],
+    "skipped": []
+  },
+  "skippedBySnapshot": [],
+  "ran": 228,
+  "ranList": [
+    "arch-machine-e2e",
+    "chain-red-record",
+    "clean-decision",
+    "cut-guard",
+    "cut-hunk-apply",
+    "dep-raise-chain",
+    "docs-fallback-audit",
+    "domain-shape-guard",
+    "emu-judge",
+    "exact-cite-keep",
+    "island-counterproof-sync",
+    "ledger-fail-name",
+    "line-orchestrator",
+    "local/a11-stale-gate-fix",
+    "local/android-d88-heart",
+    "local/apk-asset-drift",
+    "local/arch-parts-sync",
+    "local/artifact-hash",
+    "local/assert-contract-sync",
+    "local/audio-core-wait-heart",
+    "local/audit-chain-dims",
+    "local/audit-machine",
+    "local/bug-479734-heart",
+    "local/bug-53d332-heart",
+    "local/bug-a07ec8-heart",
+    "local/bug-a4bafb-heart",
+    "local/bug-a802a4-heart",
+    "local/bug-ad508a-heart",
+    "local/bug-ad5484-heart",
+    "local/bug-b416-heart",
+    "local/bug-c98702-heart",
+    "local/bug-ca4e-heart",
+    "local/bug-de0992-heart",
+    "local/bug-e21-heart",
+    "local/bug-f8dd-heart",
+    "local/bug-fee-heart",
+    "local/bug-heart",
+    "local/bug7-api-discover-ranks-f63-heart",
+    "local/c380c-heart",
+    "local/c4a9e4-heart",
+    "local/c64-heart",
+    "local/cell-route",
+    "local/chazuo-divinemodeearlyi-heart",
+    "local/ci-remote-gate",
+    "local/ci-subset",
+    "local/claim-pipe-escape",
+    "local/code-tracer",
+    "local/commit-audit",
+    "local/console-defense",
+    "local/content-aae658-heart",
+    "local/content-js-native-native-ota-js-ap-heart",
+    "local/content-js-sdylazylists-js-app-830261-heart",
+    "local/content-js-sdylazylists-js-app-heart",
+    "local/content-js-sdylazylists-js-heart",
+    "local/content-js-sdylazylists-js-sy-heart",
+    "local/content-js-sdyp-d1aed-heart",
+    "local/content-js-sdyp-d204b-heart",
+    "local/content-js-sdyp-eb86a-heart",
+    "local/content-js-sdyp-ff30-heart",
+    "local/content-js-sdypagela-b2c858-heart",
+    "local/content-js-vue-is-a197-heart",
+    "local/content-js-vue-islands-player-min-heart",
+    "local/content-js-vue-islands-player-pla-f868e0-heart",
+    "local/content-pl-aa936-heart",
+    "local/content-pl-c920f2-heart",
+    "local/content-pl-ef44b7-heart",
+    "local/content-player-af6e-heart",
+    "local/content-player-cd4ac-heart",
+    "local/content-player-sh-d8207a-heart",
+    "local/content-player-shel-ade-heart",
+    "local/content-player-shell-sdyplayersou-heart",
+    "local/content-player-shell-sdyplayersour-heart",
+    "local/content-player-shell-sdyplayersync-e082d-heart",
+    "local/contract-registry",
+    "local/coverage-log-guard",
+    "local/crash-log-accept",
+    "local/crash-log-accept-freeze",
+    "local/cross-repo-contract",
+    "local/cut-lyric-land",
+    "local/d1-988886-heart",
+    "local/db-connect-paths",
+    "local/debug-handoff",
+    "local/deploy-secrets-guard",
+    "local/deploy-single-entry",
+    "local/derived-pen-guard",
+    "local/doc-consistency",
+    "local/docs-closure",
+    "local/docs-steward",
+    "local/domain-intra-cycle",
+    "local/draft-evo-handoff",
+    "local/draft-guide",
+    "local/draft-repair",
+    "local/draft-route",
+    "local/emu-golden",
+    "local/emu-golden-fresh-dump",
+    "local/emu-golden-srt-window",
+    "local/emu-preflight",
+    "local/eta-tool",
+    "local/evolve-spawn-env",
+    "local/exit-code-vocabulary",
+    "local/expand-blank-heart",
+    "local/f60e-heart",
+    "local/fast-lane-industry-best",
+    "local/five-tweaks",
+    "local/follow-read-source-chain",
+    "local/free-id",
+    "local/handbook-timeout-gate",
+    "local/handover-governance",
+    "local/health-one-shot",
+    "local/kickoff-cut",
+    "local/knife-completed-relocate",
+    "local/knife-cost",
+    "local/knife-evo-handoff",
+    "local/knife-mass-replace",
+    "local/knife-postflight",
+    "local/knife-route",
+    "local/knife-tester-heart",
+    "local/landed-escape",
+    "local/lesson-to-capability",
+    "local/loop-guard",
+    "local/lyric-split-short",
+    "local/machine-interlock",
+    "local/machine-road",
+    "local/machine-router",
+    "local/mainactivity-heart",
+    "local/managed-guard-takeover",
+    "local/mobil-heart",
+    "local/module-readiness",
+    "local/msg-list-peel",
+    "local/n2-route-batch10d",
+    "local/n2-route-batch9",
+    "local/n2-route-batch9b",
+    "local/n2-route-batch9c",
+    "local/n2-route-batch9d",
+    "local/no-other-project-leftovers",
+    "local/old-suite-freeze",
+    "local/ota-loaded-evidence",
+    "local/p0-b26-heart",
+    "local/p0-b6fa8-heart",
+    "local/p0-include-heart",
+    "local/p0-includes-tenonrail-nativ-e6240-heart",
+    "local/p0-zip-a76b31-heart",
+    "local/p0-zip-b6d7-heart",
+    "local/p3-final-evidence-sisbtx-heart",
+    "local/page-single-build",
+    "local/part-auto-dispatch",
+    "local/part-duplicate",
+    "local/part-registry",
+    "local/plan-diff-check",
+    "local/play-open-cues",
+    "local/player-lyric-stuck",
+    "local/player-shared",
+    "local/playlist-dual-heart",
+    "local/preflight-blockers",
+    "local/prevention-audit",
+    "local/product-lane",
+    "local/qa-change-gate",
+    "local/quality-receipt-guard",
+    "local/quality-split-decision",
+    "local/quality-split-only",
+    "local/queue-state",
+    "local/read-recorder-blindspots",
+    "local/reads-backfill",
+    "local/red-lab",
+    "local/red-prevention-coverage",
+    "local/red-prevention-guards",
+    "local/red-prevention-standard",
+    "local/release-nlp-decide-gate",
+    "local/release-progress-gate",
+    "local/release-red-open",
+    "local/release-scope-rule",
+    "local/release-selfheal-verify",
+    "local/release-shell-bump-gate",
+    "local/release-single-source",
+    "local/repair-gap-report",
+    "local/room-once",
+    "local/round-idle-pick",
+    "local/s6-impact",
+    "local/scc-baseline-exception",
+    "local/screen-one-id",
+    "local/tenonrail-no-handwrite",
+    "local/sdyfetch-e5b019-heart",
+    "local/sdyplayersource-songduyu-heart",
+    "local/seal-machine-plan",
+    "local/seam-census",
+    "local/seam-tree-declaration",
+    "local/shell-fingerprint-gate",
+    "local/shell-note-chain",
+    "local/ship-machine",
+    "local/ship-quality-gate",
+    "local/ship-rerun-local",
+    "local/snapshot-env-live-escape",
+    "local/split-machine-guard",
+    "local/suite-assert-count",
+    "local/suite-count-source",
+    "local/suite-domain-label",
+    "local/suite-identity",
+    "local/suite-roster-ghost",
+    "local/supervisor-round",
+    "local/sweep-machine",
+    "local/tech-self-decide",
+    "local/test-layers",
+    "local/tool-registry",
+    "local/tool-selfcomplete",
+    "local/two-artifacts",
+    "local/ui-smoke",
+    "local/unit-tests",
+    "local/version-lists-recursion",
+    "local/vue-islands-host-bridg-heart",
+    "local/vue-islands-host-heart",
+    "local/wip-file-cap",
+    "p4-09-baseline-seek",
+    "path-rename-guard",
+    "plan-authoring-accel",
+    "plan-auto-evolve",
+    "plan-evolve-compare",
+    "plan-forbid-paste",
+    "plan-gate-semantics",
+    "plan-list-line",
+    "plan-session-span",
+    "plan-true-evolve",
+    "registry-sync",
+    "tenonrail-ship-ready-heart",
+    "ship-rail",
+    "snapshot-seed-gap",
+    "suite-name-forbid-survive",
+    "suite-registry-cover",
+    "unregistered-suite-gate"
+  ],
+  "pass": 224,
+  "fail": [
+    "knife-postflight",
+    "quality-receipt-guard",
+    "tenonrail-no-handwrite",
+    "red-prevention-coverage"
+  ],
+  "skipped": 0,
+  "uncovered": [],
+  "extra": [],
+  "dupName": [],
+  "chunkRed": 2,
+  "incompleteChunks": [],
+  "chunks": 4,
+  "diagnose": [
+    {
+      "name": "knife-postflight",
+      "exit": 1,
+      "fails": [
+        "  [FAIL] K58 反锁：批量面不许新增豁免开关（--skip-clean／process.env／--force 三形都不许出现，名单只许 plan 与 evidence 两键）",
+        "  [FAIL] K67 反锁⑤：区间取证只此一家、不许拿旗标或环境变量绕（取证实现定义一枚、调用五处；七条 fail-closed 一支不少；--force／process.env／--skip-clean 三形在正文里都不许出现）"
+      ],
+      "initialFails": [
+        "[FAIL] K58 反锁：批量面不许新增豁免开关（--skip-clean／process.env／--force 三形都不许出现，名单只许 plan 与 evidence 两键）",
+        "[FAIL] K67 反锁⑤：区间取证只此一家、不许拿旗标或环境变量绕（取证实现定义一枚、调用五处；七条 fail-closed 一支不少；--force／process.env／--skip-clean 三形在正文里都不许出现）"
+      ]
+    },
+    {
+      "name": "quality-receipt-guard",
+      "exit": 0,
+      "fails": [
+        "[preflight] ! 源码侧红线（质量棘轮） → 待人工：本轮源树质量棘轮红 ⇒ 拒起发版（不是包的问题）：[FAIL] changed input"
+      ],
+      "initialFails": [
+        "[FAIL] 只读凭据经正式产生端更新，回读后保留原权限",
+        "[FAIL] 绿回执写入指定仓且由 Git 回读，稳定指纹可复用"
+      ]
+    },
+    {
+      "name": "tenonrail-no-handwrite",
+      "exit": 1,
+      "fails": [
+        "  [FAIL] 无账件 1：regression/manifests/knife-cost-readings.json"
+      ],
+      "initialFails": [
+        "[FAIL] 无账件 1：regression/manifests/knife-cost-readings.json"
+      ]
+    },
+    {
+      "name": "red-prevention-coverage",
+      "exit": 1,
+      "fails": [
+        "  [FAIL] ② 报告里每条红都映射到某个防红类或已登记的 knownReds（都没 ⇒ 修完没做防红）　[FAIL] 账本馆：总账无孤儿行（每条都能在物理册找到） | [FAIL] 账本馆：总账无孤儿行（每条都能在物理册找到） | [FAIL] 随机封面本地资源 260 张齐（APK assets）"
+      ],
+      "initialFails": [
+        "[FAIL] ② 报告里每条红都映射到某个防红类或已登记的 knownReds（都没 ⇒ 修完没做防红）　[FAIL] 账本馆：总账无孤儿行（每条都能在物理册找到） | [FAIL] 账本馆：总账无孤儿行（每条都能在物理册找到） | [FAIL] 随机封面本地资源 260 张齐（APK assets）"
+      ]
+    }
+  ],
+  "greenReceipts": {
+    "artifact-hash": {
+      "head": "511c67b5a9ef7fc043a1241e632ec9c720ca70ff",
+      "at": "2026-12-02T10:20:09.937Z",
+      "startedAt": "2026-12-02T10:09:27.765Z"
+    },
+    "ci-remote-gate": {
+      "head": "511c67b5a9ef7fc043a1241e632ec9c720ca70ff",
+      "at": "2026-12-02T10:20:09.937Z",
+      "startedAt": "2026-12-02T10:09:27.765Z"
+    },
+    "cut-guard": {
+      "head": "511c67b5a9ef7fc043a1241e632ec9c720ca70ff",
+      "at": "2026-12-02T10:20:09.937Z",
+      "startedAt": "2026-12-02T10:09:27.765Z"
+    },
+    "cut-hunk-apply": {
+      "head": "511c67b5a9ef7fc043a1241e632ec9c720ca70ff",
+      "at": "2026-12-02T10:20:09.937Z",
+      "startedAt": "2026-12-02T10:09:27.765Z"
+    },
+    "db-connect-paths": {
+      "head": "511c67b5a9ef7fc043a1241e632ec9c720ca70ff",
+      "at": "2026-12-02T10:20:09.937Z",
+      "startedAt": "2026-12-02T10:09:27.765Z"
+    },
+    "domain-intra-cycle": {
+      "head": "511c67b5a9ef7fc043a1241e632ec9c720ca70ff",
+      "at": "2026-12-02T10:20:09.937Z",
+      "startedAt": "2026-12-02T10:09:27.765Z"
+    },
+    "emu-golden-fresh-dump": {
+      "head": "511c67b5a9ef7fc043a1241e632ec9c720ca70ff",
+      "at": "2026-12-02T10:20:09.937Z",
+      "startedAt": "2026-12-02T10:09:27.765Z"
+    },
+    "emu-golden-srt-window": {
+      "head": "511c67b5a9ef7fc043a1241e632ec9c720ca70ff",
+      "at": "2026-12-02T10:20:09.937Z",
+      "startedAt": "2026-12-02T10:09:27.765Z"
+    },
+    "emu-golden": {
+      "head": "511c67b5a9ef7fc043a1241e632ec9c720ca70ff",
+      "at": "2026-12-02T10:20:09.937Z",
+      "startedAt": "2026-12-02T10:09:27.765Z"
+    },
+    "emu-preflight": {
+      "head": "511c67b5a9ef7fc043a1241e632ec9c720ca70ff",
+      "at": "2026-12-02T10:20:09.937Z",
+      "startedAt": "2026-12-02T10:09:27.765Z"
+    },
+    "eta-tool": {
+      "head": "511c67b5a9ef7fc043a1241e632ec9c720ca70ff",
+      "at": "2026-12-02T10:20:09.937Z",
+      "startedAt": "2026-12-02T10:09:27.765Z"
+    },
+    "handover-governance": {
+      "head": "511c67b5a9ef7fc043a1241e632ec9c720ca70ff",
+      "at": "2026-12-02T10:20:09.937Z",
+      "startedAt": "2026-12-02T10:09:27.765Z"
+    },
+    "health-one-shot": {
+      "head": "511c67b5a9ef7fc043a1241e632ec9c720ca70ff",
+      "at": "2026-12-02T10:20:09.937Z",
+      "startedAt": "2026-12-02T10:09:27.765Z"
+    },
+    "machine-road": {
+      "head": "511c67b5a9ef7fc043a1241e632ec9c720ca70ff",
+      "at": "2026-12-02T10:20:09.937Z",
+      "startedAt": "2026-12-02T10:09:27.765Z"
+    },
+    "module-readiness": {
+      "head": "511c67b5a9ef7fc043a1241e632ec9c720ca70ff",
+      "at": "2026-12-02T10:20:09.937Z",
+      "startedAt": "2026-12-02T10:09:27.765Z"
+    },
+    "p4-09-baseline-seek": {
+      "head": "511c67b5a9ef7fc043a1241e632ec9c720ca70ff",
+      "at": "2026-12-02T10:20:09.937Z",
+      "startedAt": "2026-12-02T10:09:27.765Z"
+    },
+    "page-single-build": {
+      "head": "511c67b5a9ef7fc043a1241e632ec9c720ca70ff",
+      "at": "2026-12-02T10:20:09.937Z",
+      "startedAt": "2026-12-02T10:09:27.765Z"
+    },
+    "queue-state": {
+      "head": "511c67b5a9ef7fc043a1241e632ec9c720ca70ff",
+      "at": "2026-12-02T10:20:09.937Z",
+      "startedAt": "2026-12-02T10:09:27.765Z"
+    },
+    "round-idle-pick": {
+      "head": "511c67b5a9ef7fc043a1241e632ec9c720ca70ff",
+      "at": "2026-12-02T10:20:09.937Z",
+      "startedAt": "2026-12-02T10:09:27.765Z"
+    },
+    "supervisor-round": {
+      "head": "511c67b5a9ef7fc043a1241e632ec9c720ca70ff",
+      "at": "2026-12-02T10:20:09.937Z",
+      "startedAt": "2026-12-02T10:09:27.765Z"
+    },
+    "two-artifacts": {
+      "head": "511c67b5a9ef7fc043a1241e632ec9c720ca70ff",
+      "at": "2026-12-02T10:20:09.937Z",
+      "startedAt": "2026-12-02T10:09:27.765Z"
+    },
+    "ui-smoke": {
+      "head": "511c67b5a9ef7fc043a1241e632ec9c720ca70ff",
+      "at": "2026-12-02T10:20:09.937Z",
+      "startedAt": "2026-12-02T10:09:27.765Z"
+    },
+    "unit-tests": {
+      "head": "511c67b5a9ef7fc043a1241e632ec9c720ca70ff",
+      "at": "2026-12-02T10:20:09.937Z",
+      "startedAt": "2026-12-02T10:09:27.765Z"
+    },
+    "wip-file-cap": {
+      "head": "511c67b5a9ef7fc043a1241e632ec9c720ca70ff",
+      "at": "2026-12-02T10:20:09.937Z",
+      "startedAt": "2026-12-02T10:09:27.765Z"
+    },
+    "arch-machine-e2e": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "chain-red-record": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "clean-decision": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "dep-raise-chain": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "docs-fallback-audit": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "domain-shape-guard": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "emu-judge": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "a11-stale-gate-fix": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "android-d88-heart": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "apk-asset-drift": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "arch-parts-sync": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "assert-contract-sync": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "audio-core-wait-heart": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "audit-chain-dims": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "audit-machine": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "bug-479734-heart": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "bug-53d332-heart": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "bug-a07ec8-heart": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "bug-a4bafb-heart": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "bug-a802a4-heart": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "bug-ad508a-heart": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "bug-ad5484-heart": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "bug-b416-heart": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "bug-c98702-heart": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "bug-ca4e-heart": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "bug-de0992-heart": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "bug-e21-heart": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "bug-f8dd-heart": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "bug-fee-heart": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "bug-heart": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "bug7-api-discover-ranks-f63-heart": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "c380c-heart": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "c4a9e4-heart": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "c64-heart": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "cell-route": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "chazuo-divinemodeearlyi-heart": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "ci-subset": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "claim-pipe-escape": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "code-tracer": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "commit-audit": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "console-defense": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "content-aae658-heart": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "content-js-native-native-ota-js-ap-heart": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "content-js-sdylazylists-js-app-830261-heart": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "content-js-sdylazylists-js-app-heart": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "content-js-sdylazylists-js-heart": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "content-js-sdylazylists-js-sy-heart": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "content-js-sdyp-d1aed-heart": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "content-js-sdyp-d204b-heart": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "content-js-sdyp-eb86a-heart": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "content-js-sdyp-ff30-heart": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "content-js-sdypagela-b2c858-heart": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "content-js-vue-is-a197-heart": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "content-js-vue-islands-player-min-heart": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "content-js-vue-islands-player-pla-f868e0-heart": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "content-pl-aa936-heart": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "content-pl-c920f2-heart": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "content-pl-ef44b7-heart": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "content-player-af6e-heart": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "content-player-cd4ac-heart": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "content-player-sh-d8207a-heart": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "content-player-shel-ade-heart": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "content-player-shell-sdyplayersou-heart": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "content-player-shell-sdyplayersour-heart": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "content-player-shell-sdyplayersync-e082d-heart": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "coverage-log-guard": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "crash-log-accept": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "crash-log-accept-freeze": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "cross-repo-contract": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "cut-lyric-land": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "d1-988886-heart": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "debug-handoff": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "deploy-single-entry": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "derived-pen-guard": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "doc-consistency": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "docs-closure": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "docs-steward": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "draft-evo-handoff": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "draft-guide": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "draft-repair": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "draft-route": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "evolve-spawn-env": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "exit-code-vocabulary": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "expand-blank-heart": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "f60e-heart": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "fast-lane-industry-best": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "five-tweaks": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "follow-read-source-chain": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "free-id": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "handbook-timeout-gate": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "kickoff-cut": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "knife-completed-relocate": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "knife-cost": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "knife-evo-handoff": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "knife-mass-replace": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "knife-route": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "knife-tester-heart": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "landed-escape": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "lesson-to-capability": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "loop-guard": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "lyric-split-short": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "machine-interlock": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "machine-router": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "mainactivity-heart": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "mobil-heart": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "msg-list-peel": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "n2-route-batch10d": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "n2-route-batch9": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "n2-route-batch9b": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "n2-route-batch9c": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "n2-route-batch9d": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "no-other-project-leftovers": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "old-suite-freeze": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "ota-loaded-evidence": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "p0-b26-heart": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "p0-b6fa8-heart": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "p0-include-heart": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "p0-includes-tenonrail-nativ-e6240-heart": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "p0-zip-a76b31-heart": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "p0-zip-b6d7-heart": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "p3-final-evidence-sisbtx-heart": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "part-auto-dispatch": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "part-duplicate": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "part-registry": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "play-open-cues": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "player-lyric-stuck": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "player-shared": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "playlist-dual-heart": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "preflight-blockers": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "prevention-audit": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "product-lane": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "qa-change-gate": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "quality-split-decision": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "quality-split-only": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "read-recorder-blindspots": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "reads-backfill": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "red-lab": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "red-prevention-guards": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "red-prevention-standard": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "release-nlp-decide-gate": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "release-progress-gate": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "release-red-open": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "release-scope-rule": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "release-selfheal-verify": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "release-shell-bump-gate": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "release-single-source": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "repair-gap-report": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "s6-impact": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "screen-one-id": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "sdyfetch-e5b019-heart": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "sdyplayersource-songduyu-heart": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "seal-machine-plan": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "seam-census": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "seam-tree-declaration": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "shell-fingerprint-gate": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "shell-note-chain": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "ship-machine": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "ship-quality-gate": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "ship-rerun-local": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "snapshot-env-live-escape": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "split-machine-guard": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "suite-assert-count": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "suite-count-source": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "suite-domain-label": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "suite-identity": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "suite-roster-ghost": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "sweep-machine": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "tech-self-decide": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "test-layers": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "tool-registry": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "tool-selfcomplete": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "version-lists-recursion": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "vue-islands-host-bridg-heart": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "vue-islands-host-heart": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "path-rename-guard": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "plan-gate-semantics": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "registry-sync": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "ship-rail": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "snapshot-seed-gap": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "suite-name-forbid-survive": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "suite-registry-cover": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    },
+    "unregistered-suite-gate": {
+      "head": "59c4f04225b004e53113d7c12a380539d86934b8",
+      "at": "2026-12-02T10:47:14.907Z",
+      "startedAt": "2026-12-02T10:38:01.689Z"
+    }
+  },
+  "failRails": {
+    "ship": [
+      "knife-postflight",
+      "quality-receipt-guard",
+      "tenonrail-no-handwrite"
+    ],
+    "soft": [
+      "red-prevention-coverage"
+    ]
+  },
+  "railFilter": "",
+  "lineFilter": "machine",
+  "skippedByRail": 0,
+  "lines": {
+    "product": {
+      "ran": 37,
+      "fail": []
+    },
+    "machine": {
+      "ran": 161,
+      "fail": []
+    },
+    "hygiene": {
+      "ran": 1,
+      "fail": []
+    },
+    "unknown": {
+      "ran": 29,
+      "fail": [
+        "knife-postflight",
+        "quality-receipt-guard",
+        "tenonrail-no-handwrite",
+        "red-prevention-coverage"
+      ]
+    }
+  }
+}

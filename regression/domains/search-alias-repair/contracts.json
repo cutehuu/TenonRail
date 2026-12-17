@@ -1,0 +1,9 @@
+{
+  "domain": "search-alias-repair",
+  "plan": "docs/鲁班锁-搜索别名与点击维修实施方案.md",
+  "empty": {
+    "alias": "别名是空的，只按主标题找",
+    "click": "这一下没有进搜索",
+    "sheet": "页已经打开，不再做第二次展开"
+  }
+}

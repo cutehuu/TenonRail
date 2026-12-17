@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "note": "日常两稿落刀格位表（2026-11-18l）。未开刀。负锁 *-heart 套件不进 probes.json（绿＝现网还没改，不能当目标态出口）。编排：node scripts/tenonrail-line-orchestrator.cjs --once --line=scripts/knife-params/daily-pay-splash-line.json",
+  "cells": [
+    {
+      "id": "D-PAY",
+      "kind": "knife",
+      "draft": "docs/02-在途-鲁班锁-付费常驻与七平台包-2026-11-18.md",
+      "suite": "tenonrail-listing-free-heart",
+      "pointer": "left"
+    },
+    {
+      "id": "D-SPLASH",
+      "kind": "knife",
+      "draft": "docs/02-在途-鲁班锁-Android10开屏主题-2026-11-18.md",
+      "suite": "android10-heart",
+      "pointer": "left"
+    }
+  ]
+}

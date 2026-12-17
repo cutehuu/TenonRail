@@ -1,0 +1,10 @@
+{
+  "domain": "god-peel",
+  "plan": "docs/鲁班锁-存量上帝类一波拆完实施方案.md",
+  "empty": {
+    "jsfiles.miss": "新脚本未进 $jsFiles",
+    "god.over": "上帝类存量仍超 1500",
+    "fake.peel": "假拆改名空转",
+    "load.fail": "Failed to load"
+  }
+}

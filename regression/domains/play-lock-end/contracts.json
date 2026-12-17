@@ -1,0 +1,11 @@
+{
+  "domain": "play-lock-end",
+  "plan": "docs/鲁班锁-灭屏连播收尾实施方案.md",
+  "empty": {
+    "play.lock.dead": "锁屏没有下一首可播，当前曲结束",
+    "play.lock.stale": "下一首地址过期了，先重签再播",
+    "play.lock.sign-empty": "签名地址空则本曲结束再签发，不造假 URL",
+    "play.lock.pcm-off": "播放页未开时不上报 enginePcm"
+  },
+  "probes": ["play.lock.end"]
+}

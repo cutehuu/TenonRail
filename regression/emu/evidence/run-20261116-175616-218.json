@@ -1,0 +1,588 @@
+{
+  "startedAt": "2026-11-16T09:55:13.423Z",
+  "durationMs": 62792,
+  "total": 1,
+  "ok": 0,
+  "fail": 1,
+  "skip": 0,
+  "slow": 0,
+  "bySuite": {
+    "home": {
+      "ok": 0,
+      "fail": 1,
+      "skip": 0,
+      "slow": 0
+    }
+  },
+  "sound": {
+    "n": 0,
+    "min": 0,
+    "p50": 0,
+    "p90": 0,
+    "max": 0
+  },
+  "open": {
+    "n": 0,
+    "min": 0,
+    "p50": 0,
+    "p90": 0,
+    "max": 0
+  },
+  "lyric": {
+    "n": 1,
+    "min": 5324,
+    "p50": 5324,
+    "p90": 5324,
+    "max": 5324
+  },
+  "next": {
+    "n": 1,
+    "min": 1316,
+    "p50": 1316,
+    "p90": 1316,
+    "max": 1316
+  },
+  "rows": [
+    {
+      "suite": "home",
+      "case": "next",
+      "ok": false,
+      "skip": false,
+      "level": "fail",
+      "reason": "next-stuck",
+      "lyricMs": 5324,
+      "nextMs": 1316,
+      "detail": {
+        "n": 3,
+        "rows": [
+          {
+            "i": 0,
+            "ok": false,
+            "ms": 1316,
+            "id": "4464",
+            "predicted": "4464",
+            "title": "东征赋",
+            "engineTid": "4464",
+            "nativeReopened": false,
+            "nextResolveMs": 660,
+            "nextResult": true,
+            "sound": {
+              "ms": 1316,
+              "id": "4464"
+            },
+            "pushLog": [
+              {
+                "at": 1794822937581,
+                "id": "4464",
+                "yw": 0,
+                "cues": -1,
+                "force": true
+              },
+              {
+                "at": 1794822938927,
+                "id": "4464",
+                "yw": 690,
+                "cues": -1,
+                "force": true
+              },
+              {
+                "at": 1794822938944,
+                "id": "4464",
+                "yw": 690,
+                "cues": -1,
+                "force": false
+              },
+              {
+                "at": 1794822939255,
+                "id": "4464",
+                "yw": 690,
+                "cues": -1,
+                "force": true
+              },
+              {
+                "at": 1794822939636,
+                "id": "4464",
+                "yw": 690,
+                "cues": -1,
+                "force": true
+              },
+              {
+                "at": 1794822940069,
+                "id": "4464",
+                "yw": 690,
+                "cues": -1,
+                "force": true
+              }
+            ],
+            "fillLog": [
+              {
+                "at": 1794822924502,
+                "id": "4464",
+                "ev": "enter",
+                "yw": 0,
+                "srt": 0,
+                "loaded": 0,
+                "loading": 0,
+                "want": "1256"
+              },
+              {
+                "at": 1794822924504,
+                "id": "4464",
+                "ev": "enter",
+                "yw": 0,
+                "srt": 0,
+                "loaded": 0,
+                "loading": 0,
+                "want": "1256"
+              },
+              {
+                "at": 1794822937738,
+                "id": "4464",
+                "ev": "enter",
+                "yw": 0,
+                "srt": 0,
+                "loaded": 0,
+                "loading": 0,
+                "want": "4464"
+              },
+              {
+                "at": 1794822937849,
+                "id": "4464",
+                "ev": "enter",
+                "yw": 690,
+                "srt": 2310,
+                "loaded": 1,
+                "loading": 0,
+                "want": "4464"
+              },
+              {
+                "at": 1794822937849,
+                "id": "4464",
+                "ev": "loadedPush",
+                "yw": 690
+              },
+              {
+                "at": 1794822937852,
+                "id": "4464",
+                "ev": "cache-apply",
+                "yw": 690
+              },
+              {
+                "at": 1794822937852,
+                "id": "4464",
+                "ev": "loadedPush",
+                "yw": 690
+              },
+              {
+                "at": 1794822938179,
+                "id": "4464",
+                "ev": "enter",
+                "yw": 690,
+                "srt": 2310,
+                "loaded": 1,
+                "loading": 0,
+                "want": "4464"
+              },
+              {
+                "at": 1794822938179,
+                "id": "4464",
+                "ev": "loadedPush",
+                "yw": 690
+              },
+              {
+                "at": 1794822938922,
+                "id": "4464",
+                "ev": "enter",
+                "yw": 690,
+                "srt": 2310,
+                "loaded": 1,
+                "loading": 0,
+                "want": "4464"
+              },
+              {
+                "at": 1794822938922,
+                "id": "4464",
+                "ev": "loadedPush",
+                "yw": 690
+              }
+            ],
+            "loadMark": null,
+            "authBag": null,
+            "disc": {
+              "loopMode": "list",
+              "queueLength": 24,
+              "index": 2,
+              "indexIdMatchesTrack": true,
+              "nativeTrackId": "4464",
+              "userQueueTab": "genre",
+              "userQueueLen": 101,
+              "resolveVsPlayAt": {
+                "resolveNext": 2,
+                "playAt": 2
+              }
+            },
+            "lyricLen": 15,
+            "lyricMs": 5324,
+            "match": {
+              "checked": true,
+              "titleOk": true,
+              "textOk": true,
+              "workTitle": "班昭《东征赋》",
+              "expectHead": "惟永初之有七兮余随子乎东征时孟春之吉日兮撰良辰而",
+              "gotHead": "惟永初之有七兮余随子乎东征",
+              "introOk": false,
+              "reason": ""
+            },
+            "reason": "over-1s"
+          },
+          {
+            "i": 1,
+            "ok": false,
+            "ms": 2914,
+            "id": "72",
+            "predicted": "72",
+            "title": "帛书老子·德经",
+            "engineTid": "72",
+            "nativeReopened": false,
+            "nextResolveMs": 2274,
+            "nextResult": true,
+            "sound": {
+              "ms": 2914,
+              "id": "72"
+            },
+            "pushLog": [
+              {
+                "at": 1794822944665,
+                "id": "72",
+                "yw": 0,
+                "cues": -1,
+                "force": true
+              },
+              {
+                "at": 1794822947622,
+                "id": "72",
+                "yw": 5564,
+                "cues": -1,
+                "force": true
+              },
+              {
+                "at": 1794822947630,
+                "id": "72",
+                "yw": 5564,
+                "cues": -1,
+                "force": false
+              },
+              {
+                "at": 1794822947932,
+                "id": "72",
+                "yw": 5564,
+                "cues": -1,
+                "force": true
+              },
+              {
+                "at": 1794822948262,
+                "id": "72",
+                "yw": 5564,
+                "cues": -1,
+                "force": true
+              }
+            ],
+            "fillLog": [
+              {
+                "at": 1794822944701,
+                "id": "72",
+                "ev": "enter",
+                "yw": 0,
+                "srt": 0,
+                "loaded": 0,
+                "loading": 0,
+                "want": "72"
+              },
+              {
+                "at": 1794822944717,
+                "id": "72",
+                "ev": "enter",
+                "yw": 0,
+                "srt": 0,
+                "loaded": 0,
+                "loading": 0,
+                "want": "72"
+              },
+              {
+                "at": 1794822944722,
+                "id": "72",
+                "ev": "enter",
+                "yw": 0,
+                "srt": 0,
+                "loaded": 0,
+                "loading": 0,
+                "want": "72"
+              },
+              {
+                "at": 1794822946662,
+                "id": "72",
+                "ev": "enter",
+                "yw": 5564,
+                "srt": 0,
+                "loaded": 1,
+                "loading": 0,
+                "want": "72"
+              },
+              {
+                "at": 1794822946662,
+                "id": "72",
+                "ev": "loadedPush",
+                "yw": 5564
+              },
+              {
+                "at": 1794822946665,
+                "id": "72",
+                "ev": "cache-apply",
+                "yw": 5564
+              },
+              {
+                "at": 1794822946665,
+                "id": "72",
+                "ev": "loadedPush",
+                "yw": 5564
+              },
+              {
+                "at": 1794822946916,
+                "id": "72",
+                "ev": "enter",
+                "yw": 5564,
+                "srt": 0,
+                "loaded": 1,
+                "loading": 0,
+                "want": "72"
+              },
+              {
+                "at": 1794822946916,
+                "id": "72",
+                "ev": "loadedPush",
+                "yw": 5564
+              },
+              {
+                "at": 1794822947621,
+                "id": "72",
+                "ev": "enter",
+                "yw": 5564,
+                "srt": 0,
+                "loaded": 1,
+                "loading": 0,
+                "want": "72"
+              },
+              {
+                "at": 1794822947621,
+                "id": "72",
+                "ev": "loadedPush",
+                "yw": 5564
+              }
+            ],
+            "loadMark": null,
+            "authBag": null,
+            "disc": {
+              "loopMode": "list",
+              "queueLength": 24,
+              "index": 3,
+              "indexIdMatchesTrack": true,
+              "nativeTrackId": "72",
+              "userQueueTab": "genre",
+              "userQueueLen": 18,
+              "resolveVsPlayAt": {
+                "resolveNext": 3,
+                "playAt": 3
+              }
+            },
+            "lyricLen": 156,
+            "lyricMs": 6549,
+            "match": {
+              "checked": true,
+              "titleOk": true,
+              "textOk": true,
+              "workTitle": "帛书老子·德经",
+              "expectHead": "上德不德是以有德下德不失德是以无德上德无为而无以",
+              "gotHead": "上德不德是以有德下德不失德是以无德上德无为而无以",
+              "introOk": false,
+              "reason": ""
+            },
+            "reason": "over-1s"
+          },
+          {
+            "i": 2,
+            "ok": false,
+            "ms": 703,
+            "id": "2850",
+            "predicted": "2850",
+            "title": "和子由论书",
+            "engineTid": "2850",
+            "nativeReopened": false,
+            "nextResolveMs": 312,
+            "nextResult": true,
+            "sound": {
+              "ms": 703,
+              "id": "2850"
+            },
+            "pushLog": [
+              {
+                "at": 1794822956120,
+                "id": "2850",
+                "yw": 0,
+                "cues": -1,
+                "force": true
+              },
+              {
+                "at": 1794822956971,
+                "id": "2850",
+                "yw": 272,
+                "cues": -1,
+                "force": true
+              },
+              {
+                "at": 1794822956988,
+                "id": "2850",
+                "yw": 272,
+                "cues": -1,
+                "force": false
+              },
+              {
+                "at": 1794822957290,
+                "id": "2850",
+                "yw": 272,
+                "cues": -1,
+                "force": true
+              },
+              {
+                "at": 1794822957628,
+                "id": "2850",
+                "yw": 272,
+                "cues": -1,
+                "force": true
+              }
+            ],
+            "fillLog": [
+              {
+                "at": 1794822944717,
+                "id": "2850",
+                "ev": "enter",
+                "yw": 0,
+                "srt": 0,
+                "loaded": 0,
+                "loading": 0,
+                "want": "72"
+              },
+              {
+                "at": 1794822944722,
+                "id": "2850",
+                "ev": "enter",
+                "yw": 0,
+                "srt": 0,
+                "loaded": 0,
+                "loading": 0,
+                "want": "72"
+              },
+              {
+                "at": 1794822956186,
+                "id": "2850",
+                "ev": "enter",
+                "yw": 0,
+                "srt": 0,
+                "loaded": 0,
+                "loading": 0,
+                "want": "2850"
+              },
+              {
+                "at": 1794822956227,
+                "id": "2850",
+                "ev": "enter",
+                "yw": 272,
+                "srt": 749,
+                "loaded": 1,
+                "loading": 0,
+                "want": "2850"
+              },
+              {
+                "at": 1794822956227,
+                "id": "2850",
+                "ev": "loadedPush",
+                "yw": 272
+              },
+              {
+                "at": 1794822956232,
+                "id": "2850",
+                "ev": "cache-apply",
+                "yw": 272
+              },
+              {
+                "at": 1794822956232,
+                "id": "2850",
+                "ev": "loadedPush",
+                "yw": 272
+              },
+              {
+                "at": 1794822956397,
+                "id": "2850",
+                "ev": "enter",
+                "yw": 272,
+                "srt": 749,
+                "loaded": 1,
+                "loading": 0,
+                "want": "2850"
+              },
+              {
+                "at": 1794822956397,
+                "id": "2850",
+                "ev": "loadedPush",
+                "yw": 272
+              },
+              {
+                "at": 1794822956967,
+                "id": "2850",
+                "ev": "enter",
+                "yw": 272,
+                "srt": 749,
+                "loaded": 1,
+                "loading": 0,
+                "want": "2850"
+              },
+              {
+                "at": 1794822956967,
+                "id": "2850",
+                "ev": "loadedPush",
+                "yw": 272
+              }
+            ],
+            "loadMark": null,
+            "authBag": null,
+            "disc": {
+              "loopMode": "list",
+              "queueLength": 24,
+              "index": 4,
+              "indexIdMatchesTrack": true,
+              "nativeTrackId": "2850",
+              "userQueueTab": "genre",
+              "userQueueLen": 21,
+              "resolveVsPlayAt": {
+                "resolveNext": 4,
+                "playAt": 4
+              }
+            },
+            "lyricLen": 12,
+            "lyricMs": 5203,
+            "match": {
+              "checked": true,
+              "titleOk": true,
+              "textOk": true,
+              "workTitle": "苏轼《和子由论书》",
+              "expectHead": "吾虽不善书晓书莫如我苟能通其意常谓不学可貌妍容有",
+              "gotHead": "吾虽不善书晓书莫如我",
+              "introOk": false,
+              "reason": ""
+            },
+            "reason": "over-1s"
+          }
+        ]
+      }
+    }
+  ]
+}

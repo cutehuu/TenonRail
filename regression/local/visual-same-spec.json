@@ -1,0 +1,593 @@
+{
+  "note": "涉及视觉：两端对照。cssScope 下尺寸/颜色/位置/样式声明必须有 pair；缺一端红。行为 kind=behavior。枝特性不入 pairs。",
+  "inherent": [
+    "SplashScreen launchAutoHide 只有壳",
+    "MediaPlaybackService 后台播放只有 App",
+    "ExoPlayer Surface vs 网页 video",
+    "Capacitor Plugin 只有 App",
+    "商店 zip 原生 HttpURLConnection 只有 App",
+    "Exo 播放列表/锁屏 MediaSession 只有 App"
+  ],
+  "scanApp": "mobile/android/app/src/main/java/com/your-project/app",
+  "scanAppRe": "Chrome|Vinyl\\.java|PageVisual|CloudIcons",
+  "scanWeb": [
+    "content/css/player-modes.css",
+    "content/js/tenonrailRandomWebUi.js",
+    "content/js/tenonrailRandomWebCue.js",
+    "content/js/tenonrailRandomWebProbe.js",
+    "content/js/tenonrailRandomWebProbeUi.js",
+    "content/js/tenonrailRandomWebFog.js",
+    "content/js/tenonrailRandomPage.js",
+    "content/js/tenonrailRandomStart.js",
+    "content/js/tenonrailRandomQueue.js",
+    "content/js/tenonrailWorkLikeBtn.js"
+  ],
+  "surfaces": [
+    {
+      "id": "random-page",
+      "cssScope": "body.tenonrail-mode-random",
+      "webFiles": [
+        "content/css/player-modes.css",
+        "content/css/content-app.css",
+        "content/js/tenonrailRandomWebUi.js",
+        "content/js/tenonrailRandomWebCue.js",
+        "content/js/tenonrailRandomWebProbe.js",
+        "content/js/tenonrailRandomWebProbeUi.js",
+        "content/js/tenonrailRandomWebFog.js",
+        "content/js/tenonrailRandomPage.js",
+        "content/js/tenonrailRandomPickPin.js",
+        "content/js/tenonrailWorkLikeBtn.js",
+        "content/js/tenonrailRandomActCount.js"
+      ],
+      "appFiles": [
+        "mobile/android/app/src/main/res/layout/sdy_native_random_host.xml",
+        "mobile/android/app/src/main/java/com/your-project/app/SdyRandomChromePart.java",
+        "mobile/android/app/src/main/java/com/your-project/app/SdyRandomLikeChrome.java",
+        "mobile/android/app/src/main/java/com/your-project/app/SdyRandomActCount.java",
+        "mobile/android/app/src/main/java/com/your-project/app/SdyRandomVinyl.java",
+        "mobile/android/app/src/main/java/com/your-project/app/SdyRandomHalo.java",
+        "mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerClock.java",
+        "mobile/android/app/src/main/java/com/your-project/app/SdyVinyl.java",
+        "mobile/android/app/src/main/java/com/your-project/app/SdyOverlayMetrics.java",
+        "mobile/android/app/src/main/java/com/your-project/app/SdyPageVisual.java",
+        "mobile/android/app/src/main/java/com/your-project/app/SdyCloudIcons.java",
+        "mobile/android/app/src/main/java/com/your-project/app/SdyPlayerChrome.java",
+        "mobile/android/app/src/main/java/com/your-project/app/SdyCockpitChromePart.java",
+        "mobile/android/app/src/main/java/com/your-project/app/SdyLoopSleepChrome.java",
+        "mobile/android/app/src/main/java/com/your-project/app/SdyRandomPickChrome.java",
+        "mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerLife.java",
+        "mobile/android/app/src/main/java/com/your-project/app/SdyPageSafe.java",
+        "mobile/android/app/src/main/res/layout/sdy_native_player_page.xml"
+      ],
+      "pairs": [
+        { "name": "title-white", "kind": "color", "web": "color: #fff", "app": "#FFFFFFFF" },
+        { "name": "artist-white", "kind": "color", "web": ".full-player-artist", "app": "sdy_native_random_artist" },
+        { "name": "vinyl-72vw", "kind": "size", "web": "min(72vw, 280px)", "app": "0.72f" },
+        { "name": "vinyl-h", "kind": "size", "web": "height: var(--fp-vinyl)", "app": "0.72f" },
+        { "name": "play-w", "kind": "size", "web": "min(28vw, 96px)", "app": "0.28f" },
+        { "name": "play-ring", "kind": "style", "web": "3.5px solid #fff", "app": "3.5f" },
+        { "name": "play-round", "kind": "style", "web": "border-radius: 50%", "app": "clipOval" },
+        { "name": "vinyl-round", "kind": "style", "web": "border-radius: 50%", "app": "clipOval" },
+        { "name": "transport-static", "kind": "position", "web": "position: static", "app": "sdy_native_random_transport" },
+        { "name": "jiaohu-static", "kind": "position", "web": "position: static", "app": "sdy_native_random_fav" },
+        { "name": "sleep-pill", "kind": "position", "web": ".full-tool-btn--sleep", "app": "sdy_native_random_sleep" },
+        { "name": "pick-pill", "kind": "position", "web": ".full-tool-btn--pick", "app": "sdy_native_random_pick" },
+        { "name": "pick-under-prev", "kind": "position", "web": "pinUnderPrev", "app": "translationX=\"-96dp\"" },
+        { "name": "pick-abs", "kind": "position", "web": "position: absolute", "app": "sdy_native_random_pick" },
+        { "name": "pick-size", "kind": "size", "web": "min-width: 60px", "app": "60dp" },
+        { "name": "pick-h", "kind": "size", "web": "height: 30px", "app": "30dp" },
+        { "name": "pick-sab", "kind": "position", "web": "bottom: var(--tenonrail-sab)", "app": "padHostSab" },
+        { "name": "sleep-sab", "kind": "position", "web": "bottom: var(--tenonrail-sab)", "app": "padHostSab" },
+        { "name": "sleep-bg", "kind": "color", "web": "background: rgba(255, 255, 255, 0.22)", "app": "0x38FFFFFF" },
+        { "name": "sleep-border", "kind": "style", "web": "border-color: rgba(255, 255, 255, 0.45)", "app": "0x73FFFFFF" },
+        { "name": "stage-pad", "kind": "size", "web": "padding-top: 0px", "app": "layout_marginTop=\"0dp\"" },
+        { "name": "close-sat", "kind": "size", "web": "padding-top: calc(15px + var(--tenonrail-sat, env(safe-area-inset-top, 0px)))", "app": "padTopMargin" },
+        { "name": "prev-next-gap", "kind": "size", "web": "gap: 40px", "app": "40dp" },
+        { "name": "seek-gap", "kind": "size", "web": "gap: 8px", "app": "layout_marginStart=\"8dp\"" },
+        { "name": "progress-lift", "kind": "position", "web": "translateY(-14px)", "app": "PROG_LIFT_DP" },
+        { "name": "cue-body", "kind": "position", "web": "tenonrail-random-cue", "app": "sdy_native_random_cue" },
+        { "name": "title-500", "kind": "style", "web": "font-weight: 500", "app": "sans-serif-medium" },
+        { "name": "title-fs", "kind": "size", "web": "font-size: 22px", "app": "textSize=\"22sp\"" },
+        { "name": "artist-fs", "kind": "size", "web": "font-size: 14px", "app": "textSize=\"14sp\"" },
+        { "name": "fav-fs", "kind": "size", "web": "font-size: 26px", "app": "textSize=\"26sp\"" },
+        { "name": "cue-fs", "kind": "size", "web": "font-size: 16px", "app": "16sp", "appRe": "sdy_native_random_cue[\\s\\S]{0,500}textSize=\"16sp\"" },
+        { "name": "cue-lh", "kind": "size", "web": "line-height: 1.4", "app": "lineSpacingMultiplier=\"1.4\"" },
+        { "name": "artist-mt", "kind": "position", "web": "margin-top: 4px", "app": "layout_marginTop=\"4dp\"" },
+        { "name": "transport-sab", "kind": "size", "web": "calc(16px + var(--tenonrail-sab))", "app": "padHostSab" },
+        { "name": "shell-sab", "kind": "size", "web": "calc(40px + var(--tenonrail-sab))", "app": "padHostSab" },
+        { "name": "fav-center", "kind": "position", "web": "justify-content: center", "app": "layout_gravity=\"center_horizontal\"" },
+        { "name": "meta-center", "kind": "position", "web": "text-align: center", "app": "android:gravity=\"center\"" },
+        { "name": "vinyl-center", "kind": "position", "web": "margin: 0 auto", "app": "layout_gravity=\"center_horizontal\"" },
+        { "name": "prev-size", "kind": "size", "web": "clamp(36px, 6.5vh, 50px)", "app": "40dp" },
+        { "name": "meta-pad", "kind": "size", "web": "padding: 4px 28px 0", "app": "paddingTop=\"4dp\"" },
+        { "name": "jiaohu-pad", "kind": "size", "web": "padding: 4px 0 2px", "app": "sdy_native_random_acts" },
+        { "name": "like-gap", "kind": "size", "web": "gap: 36px", "app": "paddingEnd=\"36dp\"" },
+        { "name": "count-rel", "kind": "style", "web": "position: relative", "app": "sdy_native_random_like_n" },
+        { "name": "count-top", "kind": "position", "web": "top: 0", "app": "layout_gravity=\"end|top\"" },
+        { "name": "count-right", "kind": "position", "web": "right: 0", "app": "layout_gravity=\"end|top\"" },
+        { "name": "count-pad", "kind": "size", "web": "padding: 0", "app": "paddingStart=\"0dp\"" },
+        { "name": "count-bg", "kind": "color", "web": "background: transparent", "app": "@android:color/transparent" },
+        { "name": "count-ink", "kind": "color", "web": "color: #fff", "app": "#FFFFFFFF" },
+        { "name": "count-on-red", "kind": "color", "web": "color: #fe2c55", "app": "0xFFFE2C55" },
+        { "name": "count-immersive-white", "kind": "color", "web": "tenonrail-immersive-active", "app": "usesImmersiveChrome" },
+        { "name": "count-lh", "kind": "size", "web": "line-height: 12px", "app": "textSize=\"10sp\"" },
+        { "name": "count-weight", "kind": "style", "web": "font-weight: 600", "app": "textStyle=\"bold\"" },
+        { "name": "count-mask", "kind": "style", "web": "mask-image: radial-gradient(circle 12px at 112% 0%, transparent 11px, #000 12px)", "app": "cutTopRight" },
+        { "name": "count-mask-webkit", "kind": "style", "web": "-webkit-mask-image: radial-gradient(circle 12px at 112% 0%, transparent 11px, #000 12px)", "app": "cutTopRight" },
+        { "name": "panel-like-mask", "kind": "style", "web": ".panel-player #full-btn-like.has-count i", "app": "cutTopRight(like)" },
+        { "name": "panel-fav-mask", "kind": "style", "web": ".panel-player #full-btn-favorite.has-count i", "app": "cutTopRight(fav)" },
+        { "name": "act-count-paint", "kind": "behavior", "web": "SdyRandomActCount", "app": "paintLike" },
+        { "name": "act-count-fav", "kind": "behavior", "web": "likeN", "app": "paintFav" },
+        { "name": "like-btn", "kind": "position", "web": "full-btn-like", "app": "sdy_native_random_like" },
+        { "name": "player-like", "kind": "position", "web": "full-btn-like", "app": "sdy_native_player_like" },
+        { "name": "cue-pad", "kind": "size", "web": "padding: 0 28px 10px", "app": "paddingBottom=\"10dp\"" },
+        { "name": "prog-pad", "kind": "size", "web": "padding: 4px 28px 0", "app": "paddingTop=\"4dp\"" },
+        { "name": "trans-pad", "kind": "size", "web": "padding: 8px 16px 0", "app": "paddingTop=\"8dp\"" },
+        { "name": "mt0", "kind": "position", "web": "margin-top: 0", "app": "sdy_native_random_transport" }
+      ]
+    },
+    {
+      "id": "random-page-behavior",
+      "behavior": true,
+      "webFiles": [
+        "content/js/tenonrailRandomPage.js",
+        "content/js/tenonrailRandomStart.js",
+        "content/js/tenonrailRandomOpen.js",
+        "content/js/tenonrailRandomQueue.js",
+        "content/js/tenonrailAudioStandby.js",
+        "content/js/tenonrailRandomPickApply.js",
+        "content/js/tenonrailRandomPickSnap.js",
+        "content/js/tenonrailRandomCueSkip.js",
+        "content/js/content-app.js",
+        "content/css/player-modes.css",
+        "content/js/tenonrailRandomWebFog.js",
+        "content/js/tenonrailRandomWebUi.js",
+        "content/js/tenonrailRandomWebCue.js",
+        "content/js/tenonrailWorkLikeBtn.js",
+        "content/js/nativePlayerCloseAction.js",
+        "content/js/tenonrailAudioLeave.js",
+        "content/player-shell/fullPlayerView.js",
+        "content/index.php",
+        "content/partials/panel-player.php"
+      ],
+      "appFiles": [
+        "content/js/nativePlayerClose.js",
+        "content/js/nativePlayerCloseClosed.js",
+        "content/js/content-app.js",
+        "content/js/tenonrailRandomPage.js",
+        "content/js/tenonrailRandomStart.js",
+        "content/js/tenonrailRandomOpen.js",
+        "content/js/tenonrailRandomQueue.js",
+        "content/js/tenonrailAudioStandby.js",
+        "content/js/tenonrailRandomPickApply.js",
+        "content/js/tenonrailRandomPickSnap.js",
+        "content/js/tenonrailRandomCueSkip.js",
+        "content/js/tenonrailRandomPickNative.js",
+        "content/js/tenonrailNextLane.js",
+        "content/player-shell/tenonrailPlayerBind.js",
+        "content/player-shell/mode/chazuoPluginRunner.js",
+        "content/player-shell/fullPlayerView.js",
+        "mobile/android/app/src/main/java/com/your-project/app/SdyVinyl.java",
+        "mobile/android/app/src/main/java/com/your-project/app/SdyLyricLayout.java",
+        "mobile/android/app/src/main/java/com/your-project/app/SdyRandomChromePart.java",
+        "mobile/android/app/src/main/java/com/your-project/app/SdyActionChrome.java",
+        "mobile/android/app/src/main/java/com/your-project/app/SdyRandomLikeChrome.java",
+        "mobile/android/app/src/main/res/layout/sdy_native_player_page.xml",
+        "content/js/tenonrailWorkLikeBtn.js",
+        "content/js/nativePlayerCloseAction.js"
+      ],
+      "pairs": [
+        { "name": "leave-pause", "kind": "behavior", "web": "pauseLeave", "app": "SdyRandomPage.leave" },
+        { "name": "hold-mini", "kind": "behavior", "web": "__tenonrailHoldMiniBar", "app": "__tenonrailHoldMiniBar" },
+        { "name": "hide-arm", "kind": "behavior", "web": ".full-tonearm", "app": ".full-tonearm" },
+        { "name": "lyric-none", "kind": "behavior", "web": ".full-lyrics-stage", "app": "lyricNone()" },
+        { "name": "web-fog-plugin", "kind": "behavior", "web": "SdyRandomWebFog", "app": "volumetric-cloud-webgl" },
+        { "name": "cue-when-srt", "kind": "behavior", "web": "pack.timed", "app": "lyricsTimed" },
+        { "name": "win-100", "kind": "behavior", "web": "sdy_random_win_v1", "app": "sdy_random_win_v1" },
+        { "name": "like-work", "kind": "behavior", "web": "api/work-like.php", "app": "emitAction(\"like\")" },
+        { "name": "share-tingdan", "kind": "behavior", "web": "data-act=\"tingdan\"", "app": "addCurrentToPlaylist" },
+        { "name": "open-force-play", "kind": "behavior", "web": "playAt(0, { force: true })", "app": "openAt" },
+        { "name": "pick-apply-run", "kind": "behavior", "web": "SdyRandomPickApply.run", "app": "releaseSheet" },
+        { "name": "next-queued", "kind": "behavior", "web": "randomNextIndex", "app": "SdyNextLane.onNext" }
+      ]
+    },
+    {
+      "id": "native-player-chrome",
+      "indexOnly": true,
+      "webFiles": ["content/css/content-app.css", "content/css/player-modes.css"],
+      "appFiles": [
+        "mobile/android/app/src/main/java/com/your-project/app/SdyActionChrome.java",
+        "mobile/android/app/src/main/java/com/your-project/app/SdyRandomPickChrome.java",
+        "mobile/android/app/src/main/java/com/your-project/app/SdyActionBounce.java",
+        "mobile/android/app/src/main/java/com/your-project/app/SdyFxChrome.java",
+        "mobile/android/app/src/main/java/com/your-project/app/SdyCoverChrome.java",
+        "mobile/android/app/src/main/java/com/your-project/app/SdyLockChrome.java",
+        "mobile/android/app/src/main/java/com/your-project/app/SdyStudyChromePart.java",
+        "mobile/android/app/src/main/java/com/your-project/app/SdyFabChromePart.java",
+        "mobile/android/app/src/main/java/com/your-project/app/SdyChromePart.java",
+        "mobile/android/app/src/main/java/com/your-project/app/SdyChromeParts.java",
+        "mobile/android/app/src/main/java/com/your-project/app/SdyMyReadChromePart.java",
+        "mobile/android/app/src/main/java/com/your-project/app/SdyFollowReadChrome.java",
+        "mobile/android/app/src/main/java/com/your-project/app/SdyLyricChromeBind.java",
+        "mobile/android/app/src/main/java/com/your-project/app/SdyProgressRow.java",
+        "mobile/android/app/src/main/java/com/your-project/app/SdyCockpitChromePart.java"
+      ],
+      "pairs": [
+        { "name": "short-progress-time", "kind": "position", "web": "order: 1", "app": "sdy_native_player_time" },
+        { "name": "short-progress-seek", "kind": "position", "web": "order: 2", "app": "sdy_native_player_seek" },
+        { "name": "short-progress-dur", "kind": "position", "web": "order: 3", "app": "sdy_native_player_duration" }
+      ]
+    },
+    {
+      "id": "play-engine-behavior",
+      "behavior": true,
+      "webFiles": [
+        "content/player-shell/playerCore.js",
+        "content/player-shell/tenonrailPlayerNative.js",
+        "content/player-shell/nativePlaylist.js"
+      ],
+      "appFiles": [
+        "content/player-shell/playerCore.js",
+        "content/player-shell/tenonrailPlayerNative.js",
+        "mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerEngine.java",
+        "mobile/android/app/src/main/java/com/your-project/app/PlaybackKeepAlivePlugin.java",
+        "mobile/android/app/src/main/java/com/your-project/app/SdySessionPlayer.java"
+      ],
+      "pairs": [
+        { "name": "end-advance", "kind": "behavior", "web": "_onTrackEnded", "app": "_onTrackEnded" },
+        { "name": "engine-ended", "kind": "behavior", "web": "engineEnded", "app": "engineEnded" },
+        { "name": "skip-queue", "kind": "behavior", "web": "engineSkip", "app": "emitSkip" },
+        { "name": "cut-from-zero", "kind": "behavior", "web": "_nativeTime = 0", "app": "pendingSeekSec = null" }
+      ]
+    },
+    {
+      "id": "random-skip-mix",
+      "label": "随机早切换人与错落",
+      "behavior": true,
+      "webFiles": [
+        "content/player-shell/playerCore.js",
+        "content/player-shell/tenonrailPlayerNative.js",
+        "content/player-shell/tenonrailPlayerCoreNext.js",
+        "content/js/tenonrailRandomQueue.js",
+        "includes/sdy_random_mix.php"
+      ],
+      "appFiles": [
+        "content/player-shell/playerCore.js",
+        "content/player-shell/tenonrailPlayerCoreNext.js",
+        "includes/sdy_random_mix.php",
+        "mobile/android/app/src/main/java/com/your-project/app/SdyEngineQueue.java"
+      ],
+      "pairs": [
+        { "name": "user-next", "kind": "behavior", "web": "prototype.next", "app": "prototype.next" },
+        { "name": "ended", "kind": "behavior", "web": "_onTrackEnded", "app": "_onTrackEnded" },
+        { "name": "lock-skip", "kind": "behavior", "web": "engineSkip", "app": "skipFromSnap" },
+        { "name": "pool", "kind": "behavior", "web": "sdy_random_mix_items", "app": "sdy_random_mix_items" }
+      ]
+    },
+    {
+      "id": "play-lock-end",
+      "label": "灭屏连播收尾",
+      "behavior": true,
+      "webFiles": [
+        "content/player-shell/playerCore.js",
+        "content/player-shell/tenonrailPlayerCoreNext.js",
+        "content/player-shell/nativePlaylist.js",
+        "content/js/tenonrailRandomSkip.js"
+      ],
+      "appFiles": [
+        "content/player-shell/playerCore.js",
+        "content/player-shell/tenonrailPlayerCoreNext.js",
+        "content/js/tenonrailRandomSkip.js",
+        "mobile/android/app/src/main/java/com/your-project/app/MediaPlaybackService.java",
+        "mobile/android/app/src/main/java/com/your-project/app/SdyEngineQueue.java",
+        "mobile/android/app/src/main/java/com/your-project/app/SdyPlayQueue.java",
+        "mobile/android/app/src/main/java/com/your-project/app/SdyLockEnd.java"
+      ],
+      "pairs": [
+        { "name": "ended-advance", "kind": "behavior", "web": "_onTrackEnded", "app": "onEnded" },
+        { "name": "stale-sign", "kind": "behavior", "web": "_resolvePlayUrl", "app": "urlAt" },
+        { "name": "random-ended", "kind": "behavior", "web": "prefetchKind", "app": "prefetchKind" },
+        { "name": "random-early", "kind": "behavior", "web": "prototype.next", "app": "skipFromSnap" }
+      ]
+    },
+    {
+      "id": "play-open-cues",
+      "label": "开页字幕跟进度",
+      "behavior": true,
+      "webFiles": [
+        "content/player-shell/lyricsPanel.js",
+        "content/player-shell/lyrics-panel/lyrics-render.js",
+        "content/js/nativePlayerCues.js",
+        "content/js/nativePlayerOpen.js",
+        "content/js/tenonrailVideoPager.js"
+      ],
+      "appFiles": [
+        "content/player-shell/lyricsPanel.js",
+        "content/player-shell/lyrics-panel/lyrics-render.js",
+        "content/js/nativePlayerCues.js",
+        "content/js/nativePlayerOpen.js",
+        "content/js/tenonrailVideoPager.js",
+        "mobile/android/app/src/main/java/com/your-project/app/SdyLyricPaint.java",
+        "mobile/android/app/src/main/java/com/your-project/app/SdyLyricChromeBind.java",
+        "mobile/android/app/src/main/java/com/your-project/app/SdyLyricHighlight.java"
+      ],
+      "pairs": [
+        { "name": "first-cues", "kind": "behavior", "web": "nativeLiteCuesPack", "app": "nativeLiteCuesPack" },
+        { "name": "follow-clock", "kind": "behavior", "web": "updateTime", "app": "highlight" },
+        { "name": "web-paint", "kind": "behavior", "web": "paintTrackLyrics", "app": "paintTrackLyrics" },
+        { "name": "fetch-work", "kind": "behavior", "web": "api/content/work.php", "app": "api/content/work.php" }
+      ]
+    },
+    {
+      "id": "qa-gate-peel",
+      "label": "质检被拦处理",
+      "behavior": true,
+      "webFiles": [
+        "scripts/tenonrail-quality-scan.cjs",
+        "scripts/lib/tenonrail-quality-metrics.cjs",
+        ".cursor/rules/tenonrail-code-quality.mdc"
+      ],
+      "appFiles": [
+        "scripts/tenonrail-quality-scan.cjs",
+        "scripts/lib/tenonrail-quality-metrics.cjs",
+        ".cursor/rules/tenonrail-code-quality.mdc"
+      ],
+      "pairs": [
+        { "name": "pack-scan", "kind": "behavior", "web": "packedHits", "app": "packedHits" },
+        { "name": "peel-rule", "kind": "behavior", "web": "Q-PEEL", "app": "Q-PEEL" },
+        { "name": "pack-copy", "kind": "behavior", "web": "为过行数闸并行走位", "app": "为过行数闸并行走位" }
+      ]
+    },
+    {
+      "id": "skin-pack-unzip",
+      "label": "商店 zip 解压同一条",
+      "behavior": true,
+      "webFiles": [
+        "content/js/tenonrailThemeEngine.js",
+        "content/js/tenonrailThemePackFetch.js",
+        "content/js/tenonrailThemePackNative.js"
+      ],
+      "appFiles": [
+        "content/js/tenonrailThemeEngine.js",
+        "mobile/android/app/src/main/java/com/your-project/app/SdySkinZipPlugin.java"
+      ],
+      "pairs": [
+        { "name": "unzip-same", "kind": "behavior", "web": "unzipEntries", "app": "unzipEntries" }
+      ]
+    },
+    {
+      "id": "five-tweaks",
+      "label": "五处微调",
+      "behavior": true,
+      "webFiles": [
+        "content/css/content-app.css",
+        "content/player-shell/fullPlayerView.js",
+        "content/player-shell/miniPlayerBar.js",
+        "content/js/tenonrailKeepPlay.js",
+        "content/js/tenonrailScrollHold.js",
+        "content/js/tenonrailQueueActivate.js",
+        "content/js/tenonrailStudyPin.js",
+        "content/js/content-app.js",
+        "docs/鲁班锁-五处微调实施方案.md"
+      ],
+      "appFiles": [
+        "mobile/android/app/src/main/java/com/your-project/app/SdyStudyChromePart.java",
+        "mobile/android/app/src/main/java/com/your-project/app/SdyStudyQueuePin.java",
+        "mobile/android/app/src/main/java/com/your-project/app/SdyCloudIcons.java",
+        "content/player-shell/fullPlayerView.js",
+        "content/js/tenonrailKeepPlay.js",
+        "content/js/tenonrailScrollHold.js",
+        "content/js/tenonrailStudyPin.js",
+        "docs/鲁班锁-五处微调实施方案.md"
+      ],
+      "pairs": [
+        { "name": "study-under-queue", "kind": "position", "web": "播放列表钮正下方", "app": "transport_queue" },
+        { "name": "keep-icon", "kind": "style", "web": "loop_keep", "app": "sdy_btn_loop_keep" },
+        { "name": "guji-center", "kind": "position", "web": "padding: 0 0 15px 0", "app": "无原生古籍推荐条" },
+        { "name": "scroll-hold", "kind": "behavior", "web": "tenonrailScrollHold", "app": "tenonrailScrollHold" },
+        { "name": "genre-chain", "kind": "behavior", "web": "__tenonrailUserQueueTab", "app": "__tenonrailUserQueueTab" },
+        { "name": "always-next", "kind": "behavior", "web": "永远有下一首", "app": "永远有下一首" }
+      ]
+    },
+    {
+      "id": "mini-tab-scroll",
+      "behavior": true,
+      "webFiles": [
+        "content/js/tenonrailMiniTabScroll.js",
+        "content/js/discoverRank.js",
+        "content/player-shell/miniPlayerBar.js",
+        "content/player-shell/fullPlayerStudyExtras.js"
+      ],
+      "appFiles": [
+        "content/js/tenonrailMiniTabScroll.js"
+      ],
+      "pairs": [
+        { "name": "tab-into-view", "kind": "behavior", "web": "SdyMiniTabScroll", "app": "SdyMiniTabScroll" }
+      ]
+    },
+    {
+      "id": "fog-lock-lyrics",
+      "behavior": true,
+      "webFiles": [
+        "content/player-shell/mode/immersiveChrome.js",
+        "content/css/player-modes.css",
+        "content/js/nativePlayerAcceptUi.js"
+      ],
+      "appFiles": [
+        "mobile/android/app/src/main/java/com/your-project/app/SdyLockChrome.java",
+        "mobile/android/app/src/main/java/com/your-project/app/SdyFabChromePart.java",
+        "mobile/android/app/src/main/java/com/your-project/app/SdyLyricLayout.java"
+      ],
+      "pairs": [
+        { "name": "lock-keep-lyrics", "kind": "behavior", "web": "data-screen-locked", "app": "lockAutoHidden" }
+      ]
+    },
+    {
+      "id": "mini-paint-now",
+      "behavior": true,
+      "webFiles": [
+        "content/player-shell/nativePlaylistSeek.js",
+        "content/player-shell/miniPlayerBar.js",
+        "content/player-shell/playerCore.js",
+        "content/js/content-app.js",
+        "content/js/tenonrailActCommit.js",
+        "content/js/tenonrailAudioStandby.js",
+        "content/js/tenonrailRandomFinishOpen.js"
+      ],
+      "appFiles": [
+        "content/player-shell/nativePlaylistSeek.js",
+        "content/player-shell/miniPlayerBar.js",
+        "content/js/tenonrailActCommit.js",
+        "content/js/tenonrailAudioStandby.js",
+        "content/js/tenonrailRandomFinishOpen.js"
+      ],
+      "pairs": [
+        { "name": "cut-same-loadCut", "kind": "behavior", "web": "function loadCut", "app": "function loadCut" },
+        { "name": "title-on-trackchange", "kind": "behavior", "web": "core.on('trackchange'", "app": "core.on('trackchange'" },
+        { "name": "icon-on-playstate", "kind": "behavior", "web": "core.on('playstate'", "app": "core.on('playstate'" },
+        { "name": "no-pause-first", "kind": "behavior", "web": "core.load(track, opts)", "app": "core.load(track, opts)" },
+        { "name": "random-openAt", "kind": "behavior", "web": "openAt", "app": "takeOther" },
+        { "name": "after-play-mode", "kind": "behavior", "web": "afterPlay", "app": "afterPlay" }
+      ]
+    },
+    {
+      "id": "player-lyric-yin-hint",
+      "behavior": true,
+      "cssScope": ".full-no-srt-hint",
+      "webFiles": [
+        "content/css/content-app.css",
+        "content/player-shell/fullPlayerView.js",
+        "content/player-shell/full/full-player-sync.js",
+        "content/player-shell/lyricsPanel.js",
+        "content/index.php"
+      ],
+      "appFiles": [
+        "mobile/android/app/src/main/res/layout/sdy_native_player_page.xml",
+        "mobile/android/app/src/main/java/com/your-project/app/SdyFollowReadChrome.java",
+        "content/js/nativePlayerPush.js"
+      ],
+      "pairs": [
+        { "name": "hint-fs", "kind": "size", "web": "font-size: 12px", "app": "12sp" },
+        { "name": "hint-lh", "kind": "size", "web": "line-height: 1.3", "app": "wrap_content" },
+        { "name": "hint-m", "kind": "size", "web": "margin: 2px 0 0", "app": "paddingTop=\"2dp\"" },
+        { "name": "hint-ink", "kind": "color", "web": "rgba(17, 17, 17, 0.55)", "app": "#99111111" },
+        { "name": "hint-ink-img", "kind": "color", "web": "rgba(255, 255, 255, 0.72)", "app": "setNoSrtHint" },
+        { "name": "hint-center", "kind": "position", "web": "text-align: center", "app": "android:gravity=\"center\"" },
+        { "name": "hint-pe", "kind": "style", "web": "pointer-events: none", "app": "setNoSrtHint" },
+        { "name": "hint-sync", "kind": "behavior", "web": "syncNoSrtHint", "app": "setNoSrtHint" }
+      ]
+    },
+    {
+      "id": "player-lyric-scroll",
+      "behavior": true,
+      "webFiles": [
+        "content/js/content-app.js",
+        "content/js/tenonrailFillTrackLyrics.js",
+        "content/player-shell/lyricsPanel.js"
+      ],
+      "appFiles": [
+        "content/js/content-app.js",
+        "content/js/tenonrailFillTrackLyrics.js",
+        "content/js/nativePlayerPush.js",
+        "content/player-shell/lyricsPanel.js"
+      ],
+      "pairs": [
+        { "name": "fill-before-play", "kind": "behavior", "web": "fillTrackLyrics", "app": "fillTrackLyrics" },
+        { "name": "prefetch-local-first", "kind": "behavior", "web": "prefetchSplit", "app": "prefetchSplit" },
+        { "name": "skip-only-parsed-srt", "kind": "behavior", "web": "parseSrt", "app": "parseSrt" },
+        { "name": "hydrate-yiwen", "kind": "behavior", "web": "include_lyrics", "app": "include_lyrics" }
+      ]
+    },
+    {
+      "id": "player-lyric-stuck",
+      "behavior": true,
+      "webFiles": [
+        "content/js/nativePlayerCues.js",
+        "content/js/nativePlayCuePack.js",
+        "content/player-shell/lyricsPanel.js",
+        "content/player-shell/lyrics-panel/lyrics-split.js",
+        "content/js/tenonrailAudioAccess.js",
+        "content/js/tenonrailAbortFetch.js"
+      ],
+      "appFiles": [
+        "content/js/nativePlayerCues.js",
+        "content/js/nativePlayerPush.js",
+        "content/js/nativePlayCuePack.js",
+        "content/js/tenonrailAbortFetch.js"
+      ],
+      "pairs": [
+        { "name": "lite-pack", "kind": "behavior", "web": "function nativeLiteCuesPack", "app": "function nativeLiteCuesPack" },
+        { "name": "miss-fallback", "kind": "behavior", "web": "function applySplitMissFallback", "app": "pushNativePlayerUi" },
+        { "name": "paint-empty", "kind": "behavior", "web": "paint-empty", "app": "paint-empty" },
+        { "name": "auth-timeout", "kind": "behavior", "web": "12000", "app": "12000" }
+      ]
+    },
+    {
+      "id": "lyric-cut-regress",
+      "behavior": true,
+      "webFiles": [
+        "content/js/tenonrailNextLane.js",
+        "content/js/tenonrailPrefetchReady.js",
+        "content/js/tenonrailLyricPaintRepush.js",
+        "content/player-shell/tenonrailPlayerBind.js"
+      ],
+      "appFiles": [
+        "content/js/tenonrailNextLane.js",
+        "content/js/tenonrailPrefetchReady.js",
+        "content/js/tenonrailLyricPaintRepush.js",
+        "content/player-shell/tenonrailPlayerBind.js",
+        "mobile/android/app/src/main/java/com/your-project/app/SdyPlayerProbeLyricPaint.java"
+      ],
+      "pairs": [
+        { "name": "next-click", "kind": "behavior", "web": "SdyNextLane.onNext", "app": "SdyNextLane.onNext" },
+        { "name": "no-prefetch-lyrics", "kind": "behavior", "web": "字幕不走预取", "app": "字幕不走预取" },
+        { "name": "repush", "kind": "behavior", "web": "paint-empty", "app": "paint-empty" }
+      ]
+    },
+    {
+      "id": "cut-want-window",
+      "behavior": true,
+      "webFiles": [
+        "content/js/tenonrailAheadBuffer.js",
+        "content/js/tenonrailNextLane.js",
+        "content/player-shell/nativePlaylistSeek.js",
+        "content/js/tenonrailPlayWork.js"
+      ],
+      "appFiles": [
+        "content/js/tenonrailAheadBuffer.js",
+        "content/js/tenonrailNextLane.js",
+        "content/player-shell/nativePlaylistSeek.js",
+        "content/js/tenonrailPlayWork.js",
+        "mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerEngine.java",
+        "mobile/android/app/src/main/java/com/your-project/app/PlayerUiPlugin.java"
+      ],
+      "pairs": [
+        { "name": "cut-load", "kind": "behavior", "web": "function loadCut", "app": "function loadCut" },
+        { "name": "ahead-fill", "kind": "behavior", "web": "function fillNative", "app": "function fillNative" },
+        { "name": "lyric-color", "kind": "color", "web": "#000000", "app": "#000000" },
+        { "name": "lyric-size", "kind": "size", "web": "22", "app": "22" },
+        { "name": "lyric-pos", "kind": "position", "web": "center", "app": "center" },
+        { "name": "lyric-layer", "kind": "style", "web": "之上", "app": "之上" }
+      ]
+    },
+    {
+      "id": "cover-instant",
+      "behavior": true,
+      "webFiles": [
+        "content/player-shell/vinylStage.js",
+        "content/player-shell/miniPlayerCover.js",
+        "content/player-shell/tenonrailPlayerSyncCover.js"
+      ],
+      "appFiles": [
+        "mobile/android/app/src/main/java/com/your-project/app/SdyCoverChrome.java",
+        "mobile/android/app/src/main/java/com/your-project/app/SdyVinyl.java",
+        "mobile/android/app/src/main/java/com/your-project/app/MediaPlaybackService.java"
+      ],
+      "pairs": [
+        { "name": "web-set-cover", "kind": "behavior", "web": "function setCoverUrl", "app": "requestCover" },
+        { "name": "mini-cover-url", "kind": "behavior", "web": "--cover-url", "app": "bindCover" },
+        { "name": "native-download", "kind": "behavior", "web": "setCoverUrl", "app": "downloadCover" }
+      ]
+    }
+  ]
+}

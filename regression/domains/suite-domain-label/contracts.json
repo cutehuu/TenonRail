@@ -1,0 +1,7 @@
+{
+  "domain": "suite-domain-label",
+  "empty": {
+    "labels.empty": "标签表空则与贴标签前相同",
+    "freeze.bare": "冻结六套故意不贴仍跑"
+  }
+}

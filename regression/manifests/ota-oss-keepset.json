@@ -1,0 +1,119 @@
+{
+  "schema": 1,
+  "measuredAt": "2026-12-15T20:01:30.485Z",
+  "expiresAt": "2026-12-22T20:01:30.485Z",
+  "note": "OTA OSS 剪枝的引用集读数（写窗自跑，非抄派单件）。剪枝只许删不在这份 keep 集里的修订号；过期未刷新＝local/ota-oss 判红，防止拿旧读数当判据。2026-11-09 重测：仅重取 latest／stable 两份站点 manifest；OSS 私有桶未复测，probe_status 记 unprobed。 2026-11-10 16:1x 主人裁决「选二」：不重发 1794289450，把回滚腿改成实际两腿都有的 1794292636（它的 zip 在 native/ 与 native-stable/ 都是 206）。 2026-11-11 机器化：本件由 scripts/tenonrail-ota-keepset-refresh.cjs --write 从线上两份静态清单生成（发版链 upload_fast 后自动刷）； OSS 私有桶未复测，probe_status 一律 unprobed；站点腿 zip 的 Range 实测记在 rollback_probe。 2026-11-11 机器化：本件由 scripts/tenonrail-ota-keepset-refresh.cjs --write 从线上两份静态清单生成（发版链 upload_fast 后自动刷）； OSS 私有桶未复测，probe_status 一律 unprobed；站点腿 zip 的 Range 实测记在 rollback_probe。 2026-11-11 机器化：本件由 scripts/tenonrail-ota-keepset-refresh.cjs --write 从线上两份静态清单生成（发版链 upload_fast 后自动刷）； 2026-11-11 存量债清零：bundle_base_oss 改取清单真字段（source=manifest）， OSS 私有桶改为 list 实测（对象数对 file_count、同级 zip 键在 ⇒ probe_status=probed； 测不到写 unprobed 并记 reason，对不上写 mismatch 且拒绝落盘）； oss_probe.aliases 记跨频道前缀别名（stable 指到 ota/latest/ 即别名），站点腿 zip 的 Range 实测记在 rollback_probe。",
+  "channels": {
+    "latest": {
+      "revision": "1797364605",
+      "file_count": 1055,
+      "manifest_self_entry": 0,
+      "bundle_base": "https://example.com/your-project/app/mobile/native/",
+      "bundle_base_oss": "https://songdu2.oss-cn-shanghai.aliyuncs.com/ota/latest/1797364605/3304fe00ba27e5368d567af82eb5dca44ef9e0dc9281aef43602e1418a6013ef/",
+      "min_shell_code": 800,
+      "built_at": "2026-12-15T19:32:57.000Z",
+      "source": "https://example.com/your-project/app/mobile/native/manifest.json",
+      "probe_status": "probed",
+      "bundle_base_oss_source": "manifest",
+      "oss_prefix": "ota/latest/1797364605/3304fe00ba27e5368d567af82eb5dca44ef9e0dc9281aef43602e1418a6013ef/",
+      "oss_prefix_channel": "latest",
+      "bundle_base_oss_note": "manifest 未声明 OSS 前缀：这一版走站点自宿主（publish 时 OSS PUT 失败或未启用）"
+    },
+    "stable": {
+      "revision": "1797174511",
+      "file_count": 1055,
+      "manifest_self_entry": 0,
+      "bundle_base": "https://example.com/your-project/app/mobile/native-stable/",
+      "bundle_base_oss": "https://songdu2.oss-cn-shanghai.aliyuncs.com/ota/latest/1797174511/23da125efca2010002b4e42dc08c63bff0d879570fcd341b1883f8f2b211c325/",
+      "min_shell_code": 795,
+      "built_at": "2026-12-13T14:49:45.000Z",
+      "source": "https://example.com/your-project/app/mobile/native-stable/manifest.json",
+      "probe_status": "probed",
+      "retarget_applied": false,
+      "retarget_note": "stable 的 bundle_base_oss 与 bundle_base 都还指着 latest 那一份（与 latest 逐字同前缀）⇒ 剪 ota/latest/ 会连带打断正式版本。tenonrail_native_ota_retarget_oss_channel 在 includes/tenonrail_release_channel.php:185 被调，但落盘这份没被它改过——这是第二处缺陷，本刀只在工具面加引用保护，不改 PHP。",
+      "bundle_base_oss_source": "manifest",
+      "oss_prefix": "ota/latest/1797174511/23da125efca2010002b4e42dc08c63bff0d879570fcd341b1883f8f2b211c325/",
+      "oss_prefix_channel": "latest"
+    }
+  },
+  "loss": {
+    "channel": "latest",
+    "revision": "1793463977",
+    "dropped_objects": 697,
+    "dropped_at": "2026-11-02T04:21:00+08:00",
+    "cause": "uploadOtaChannel 在上传完立刻 pruneOldOtaObjects，而那时 deploy_pack 的清单校验红、站点侧一个字都没上传",
+    "derived": "697 ＝ file_count 696 ＋ 频道根 <rev>.zip 一个对象（本件由读数推算，非另拿一份账）",
+    "site_leg_after_loss": {
+      "site_zip_status": 200,
+      "site_zip_bytes": 16350111,
+      "site_manifest_latest_status": 200,
+      "site_manifest_stable_status": 200,
+      "oss_signed_zip_status": 404
+    },
+    "repaired": "partial",
+    "repair_note": "05:1x 写窗复测：线上 signed zip 已回到 200（16,350,111B＝与站点那份同字节）⇒ 主窗的回补已落到频道根包；697 个逐文件对象是否全部回来＝未证（私有桶未签名 GET 只回 403，分不清「不存在」与「无权」，那条判据归 OSS-MIRROR-READABLE，本刀不据它改判据）。站点腿全程未断供（site zip 200、两份站点清单 200），实害＝回滚资产缺口。",
+    "restored_readings": {
+      "oss_signed_zip_after_repair": 200,
+      "oss_signed_zip_bytes_after_repair": 16350111,
+      "measured_at": "2026-11-02T05:1x:00+08:00",
+      "per_file_objects": "unproven-403-cannot-distinguish"
+    }
+  },
+  "candidate_for_repay": {
+    "revision": "1793564429",
+    "uploaded_to_oss": true,
+    "deployed_to_site": false,
+    "note": "新包已在 OSS（ota/latest/1793564429/），站点侧未部署；发版修好后同一 revision 可复用，但它不在两份线上清单里 ⇒ 按新判据它可被剪；--keep=1793564429 可保住（2026-11-09 重测时未复测该 revision 是否仍在 OSS）"
+  },
+  "generated_by": "scripts/tenonrail-ota-keepset-refresh.cjs",
+  "rollback_probe": {
+    "measured_at": "2026-12-15T20:01:30.485Z",
+    "previous_revision": "1797323477",
+    "note": "站点腿 Range 实测（非 OSS 私有桶）；仅供判据筛候选，最终 shelfVerdict 仍实时复测",
+    "legs": {
+      "1793564429": {
+        "native": 404,
+        "native-stable": 404
+      },
+      "1797174511": {
+        "native": 206,
+        "native-stable": 206
+      },
+      "1797323477": {
+        "native": 206,
+        "native-stable": 404
+      },
+      "1797364605": {
+        "native": 206,
+        "native-stable": 404
+      }
+    }
+  },
+  "oss_probe": {
+    "at": "2026-12-15T20:01:30.782Z",
+    "method": "list",
+    "bucket": "songdu2.oss-cn-shanghai.aliyuncs.com",
+    "creds": true,
+    "aliases": {
+      "stable": "latest"
+    },
+    "legs": {
+      "latest": {
+        "status": "ok",
+        "prefix": "ota/latest/1797364605/3304fe00ba27e5368d567af82eb5dca44ef9e0dc9281aef43602e1418a6013ef/",
+        "dir_keys": 1055,
+        "expect": 1055,
+        "zip_key": true,
+        "probed_at": "2026-12-15T20:01:30.782Z"
+      },
+      "stable": {
+        "status": "ok",
+        "prefix": "ota/latest/1797174511/23da125efca2010002b4e42dc08c63bff0d879570fcd341b1883f8f2b211c325/",
+        "dir_keys": 1055,
+        "expect": 1055,
+        "zip_key": true,
+        "probed_at": "2026-12-15T20:01:30.782Z"
+      }
+    }
+  }
+}

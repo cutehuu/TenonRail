@@ -1,0 +1,76 @@
+{
+  "schema": 1,
+  "plan": "docs/02-在途-鲁班锁-设置特区总图纸-2026-11-17.md",
+  "note": "由 `--roadmap` 从总图纸 `## 分格表` 派生（2026-11-16v）。改格改总图纸，别手改本文件。",
+  "cells": [
+    {
+      "id": "S-01",
+      "kind": "hold",
+      "draft": "docs/02-在途-鲁班锁-设置特区总图纸-2026-11-17.md",
+      "deletePage": "settings-main",
+      "pointer": null
+    },
+    {
+      "id": "S-02",
+      "kind": "hold",
+      "draft": "docs/02-在途-鲁班锁-设置特区总图纸-2026-11-17.md",
+      "deletePage": "notify",
+      "pointer": null
+    },
+    {
+      "id": "S-03",
+      "kind": "hold",
+      "draft": "docs/02-在途-鲁班锁-设置特区总图纸-2026-11-17.md",
+      "deletePage": "privacy",
+      "pointer": null
+    },
+    {
+      "id": "S-04",
+      "kind": "hold",
+      "draft": "docs/02-在途-鲁班锁-设置特区总图纸-2026-11-17.md",
+      "deletePage": "playback",
+      "pointer": null
+    },
+    {
+      "id": "S-05",
+      "kind": "hold",
+      "draft": "docs/02-在途-鲁班锁-设置特区总图纸-2026-11-17.md",
+      "deletePage": "account",
+      "pointer": null
+    },
+    {
+      "id": "S-06",
+      "kind": "hold",
+      "draft": "docs/02-在途-鲁班锁-设置特区总图纸-2026-11-17.md",
+      "deletePage": "contact",
+      "pointer": null
+    },
+    {
+      "id": "S-07",
+      "kind": "hold",
+      "draft": "docs/02-在途-鲁班锁-设置特区总图纸-2026-11-17.md",
+      "pointer": null
+    },
+    {
+      "id": "S-08",
+      "kind": "knife",
+      "draft": "docs/wip/_drafts/设置特区总图纸-认领-2026-11-18.md",
+      "suite": "settings-zone",
+      "pointer": "left"
+    },
+    {
+      "id": "S-09",
+      "kind": "knife",
+      "draft": "docs/wip/_drafts/设置特区总图纸-离开全量-2026-11-18.md",
+      "suite": "settings-zone",
+      "pointer": "left"
+    },
+    {
+      "id": "S-10",
+      "kind": "knife",
+      "draft": "docs/wip/_drafts/设置特区总图纸-发版闸-2026-11-18.md",
+      "suite": "settings-zone",
+      "pointer": "left"
+    }
+  ]
+}

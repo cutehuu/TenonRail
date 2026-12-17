@@ -1,0 +1,14 @@
+{
+  "domain": "home-click-owner",
+  "schema": "tenonrail-contract-v1",
+  "empty": "按住推荐格子后列表换序重绘，抬手仍按按下的那一格播",
+  "must": {
+    "press": "press = { id: String(id)",
+    "owner": "pickClickOwner(press, hitId, Date.now())",
+    "click": "playListedWork(found)",
+    "probe": "reason: 'press-owner'",
+    "move": "Math.abs((e.clientX || 0) - press.x) > 12",
+    "cancel": "pointercancel"
+  },
+  "inbound": []
+}

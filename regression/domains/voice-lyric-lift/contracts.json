@@ -1,0 +1,8 @@
+{
+  "domain": "voice-lyric-lift",
+  "empty": {
+    "mini.fake-playing": "迷你假播放",
+    "lyric.align-long-empty": "对齐空窗长",
+    "token.regress": "令牌回退"
+  }
+}

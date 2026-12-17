@@ -1,0 +1,36 @@
+---
+description: 鲁班锁 · 文档和盘根工作树放哪
+alwaysApply: true
+---
+
+# 鲁班锁 · 文档落位，盘根不铺工作树
+
+## 文档
+
+`docs/` 根留主人每天看的手册和日常对照、`scripts/tenonrail-docs-place.cjs` 白名单里脚本按原路径打开的底座，以及还没落地的在途稿。制度写在 `docs/01-日常-鲁班锁-文档目录索引-2026-10-30.md`。
+
+还没落地：文首前 25 行有 `状态：未开刀` 或 `状态：已开刀`，或名字在该脚本的 `OPEN` 里（含没有这四个字的 CI 方案）。`已开刀` 是正在落刀，不是交齐；格位表还指着这份稿时不许搬。交齐／过期／无这两行状态的 `02-在途-` 进 `docs/历史方案/`。`docs/在途/` 不再收新稿。
+
+新文档按类直接写进对应目录。未开刀的在途稿写在 `docs/` 根上：
+
+| 类 | 目录 |
+|---|---|
+| 未开刀、还在推进 | `docs/` 根 |
+| 读数、复测、调查、评估 | `docs/参考/` |
+| 发版流水账、班次、决定记录 | `docs/记录/` |
+| 作废但仍要能翻到 | `docs/归档待办/` |
+| Cursor 稿、给机器读的刀稿 | `docs/机器/` |
+| 已开刀、已完结的实施方案 | `docs/历史方案/` |
+| 草稿 | `docs/wip/` |
+
+已开刀的稿不退回根上。白名单和 `OPEN` 以外的根上 `.md`：`node scripts/tenonrail-docs-place.cjs --check` 红。
+
+被代码按 `docs/某.md` 打开、且没有回落的文件，不许改名、不许挪走。`docs/鲁班锁-实施方案标准规范.md` 留在根上。
+
+## E: 盘根
+
+git 工作树不能放进主仓库 `<MACHINE_HOME>` 里面。新工作树只许放在 `<WORKTREE_HOME>\`。禁止 `git worktree add <MACHINE_HOME>-…` 或 `<MACHINE_HOME>-…`。
+
+盘根上又出现 `tenonrail-` / `tenonrail-` 目录：`node scripts/tenonrail-drive-root.cjs --check` 红。已登记的用 `git worktree move` 进 `<WORKTREE_HOME>\`，没登记的进 `<WORKTREE_HOME>\_loose\`。不删除工作树。
+
+落刀、过闸、回归的输出不要写到 `<LOCAL_E>/` 根上。短名 `f2.txt`、`ltk-*.txt`、`tmp-*.cjs` 这类进 `<MACHINE_HOME>\.workbuddy\tmp\`。已经铺在盘根上的，同一条 `--check` 会红，`--apply` 收进 `<WORKTREE_HOME>\_loose\drive-root-scratch\`。中文名的文档、图片、合同、音频留在原地。

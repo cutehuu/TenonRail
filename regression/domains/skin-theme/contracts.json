@@ -1,0 +1,55 @@
+{
+  "domain": "skin-theme",
+  "schema": "tenonrail-contract-v1",
+  "empty": {
+    "fill.probe.none": "本域还没有结算探针",
+    "fill.passport": "护照不算填满",
+    "scan.files.empty": "本域没有源文件",
+    "skin.zip.xhr": "插件未挂上仍走网页 XHR",
+    "skin.zip.oss": "签名失败 oss-miss 下载钮停在失败",
+    "skin.zip.http": "zip 空或 http 非2xx 不进解压",
+    "skin.zip.old": "旧壳没有 SdySkinZip 与网页同一条 fetchPackBuffer"
+  },
+  "inbound": [
+    {
+      "symbol": "TENONRAIL_CONTENT_CONFIG",
+      "writer": "content/js/config.js",
+      "reader": "content/js/tenonrailChazuoAssetBase.js"
+    },
+    {
+      "symbol": "TENONRAIL_CONTENT_CONFIG",
+      "writer": "content/js/config.js",
+      "reader": "content/js/tenonrailThemeEngine.js"
+    },
+    {
+      "symbol": "TENONRAIL_APP_CONFIG",
+      "writer": "content/js/native/native-ota.js",
+      "reader": "content/js/tenonrailThemeEngine.js"
+    },
+    {
+      "symbol": "SdyDurableCache",
+      "writer": "content/js/tenonrailDurableCache.js",
+      "reader": "content/js/tenonrailThemeEngine.js"
+    },
+    {
+      "symbol": "SdyDurableCache",
+      "writer": "content/js/tenonrailDurableCache.js",
+      "reader": "content/js/tenonrailFonts.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/js/tenonrailThemeEngine.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/js/tenonrailThemePackChunk.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/js/tenonrailFonts.js"
+    }
+  ]
+}

@@ -1,0 +1,166 @@
+{
+  "name": "avd-next-stuck-2026-11-02",
+  "purpose": "AVD-NEXT-STUCK 归因用读数留底。载体 .tmp-emu-report.json 是固定路径整份覆盖（regression/emu/lib/report.cjs:63），03:34 那份已在 05:40 与 05:43 被两次跑冲掉，故本件是这份归因唯一可复查的读数来源。",
+  "expiresAt": "2026-12-18",
+  "capturedAt": "2026-11-02T05:3x+08:00（主树现读 .tmp-emu-report.json，mtime 03:34、22,665B，在被覆盖之前抓取）",
+  "run": {
+    "device": "emulator-5554",
+    "apk": "686/2.0.7",
+    "ota": "1793463977",
+    "windowLocal": "2026-11-02 03:29:43–03:34:07",
+    "durationMs": 264000,
+    "cases": 7,
+    "ok": 3,
+    "fail": 2,
+    "skip": 2,
+    "slow": 1
+  },
+  "next": {
+    "suite": "home",
+    "case": "next",
+    "level": "fail",
+    "reason": "next-stuck",
+    "n": 3,
+    "nextMs": 19,
+    "lyricMs": 9433,
+    "rows": [
+      {
+        "i": 0,
+        "ok": true,
+        "ms": 2262,
+        "id": "2539",
+        "predicted": "4464",
+        "title": "老子(节选)",
+        "nextResolveMs": 2215,
+        "nextResult": true,
+        "sound": {
+          "ms": 2262,
+          "id": "2539"
+        },
+        "pushLogCount": 5,
+        "fillLogCount": 12,
+        "loadMark": {
+          "t0": 1793561592609,
+          "auth": 330,
+          "prep": 71,
+          "wait": 700,
+          "play": 26,
+          "native": 1
+        },
+        "lyricMs": 9433,
+        "matchTitleOk": true,
+        "reason": ""
+      },
+      {
+        "i": 1,
+        "ok": false,
+        "ms": 19,
+        "id": "610",
+        "predicted": "610",
+        "title": "老子(节选)",
+        "nextResolveMs": 19,
+        "nextResult": false,
+        "sound": null,
+        "pushLogCount": 0,
+        "fillLogCount": 2,
+        "fillLogWant": "2539",
+        "fillLogAt": [
+          1793561591762,
+          1793561591770
+        ],
+        "loadMark": null,
+        "authBag": null,
+        "lyricLen": 0,
+        "lyricMs": -1,
+        "matchTitleOk": false,
+        "matchWorkTitle": "老子《小国寡民》",
+        "matchGotHead": "",
+        "matchReason": "no-subtitle-or-expect",
+        "reason": "no-native-start"
+      },
+      {
+        "i": 2,
+        "ok": false,
+        "ms": 3,
+        "id": "610",
+        "predicted": "610",
+        "title": "老子(节选)",
+        "nextResolveMs": 3,
+        "nextResult": true,
+        "sound": null,
+        "pushLogCount": 0,
+        "fillLogCount": 2,
+        "fillLogWant": "2539",
+        "fillLogAt": [
+          1793561591762,
+          1793561591770
+        ],
+        "loadMark": null,
+        "authBag": null,
+        "lyricLen": 0,
+        "lyricMs": -1,
+        "matchTitleOk": false,
+        "matchWorkTitle": "老子《小国寡民》",
+        "matchGotHead": "",
+        "matchReason": "no-subtitle-or-expect",
+        "reason": "no-native-start"
+      }
+    ]
+  },
+  "gridEach": {
+    "suite": "home",
+    "case": "grid-each",
+    "level": "slow",
+    "reason": "no-sound",
+    "n": 5,
+    "badSound": 1,
+    "badMatch": 0,
+    "unverified": 1,
+    "badRow": {
+      "i": 1,
+      "id": "1256",
+      "title": "道德经",
+      "soundMs": 30001,
+      "at": 1793561468985,
+      "endAt": 1793561499057,
+      "playing": true,
+      "t": 41.242,
+      "markT0": 1793561408586,
+      "want": "",
+      "sameCurrent": false,
+      "openMs": null,
+      "lyricMs": null,
+      "matchChecked": null
+    }
+  },
+  "carrierLoss": {
+    "path": ".tmp-emu-report.json",
+    "writeSite": "regression/emu/lib/report.cjs:63 fs.writeFileSync(p, JSON.stringify(summary, null, 2))",
+    "clobberedAt": [
+      {
+        "at": "2026-11-02 05:40",
+        "reading": "total=1，rows=[playlist/open-pick]，22,665B→1,038B"
+      },
+      {
+        "at": "2026-11-02 05:43:35",
+        "reading": "startedAt=2026-11-01T21:43:19.148Z，total=7，skip=7，buttons.reason=env-php-down，1,822B"
+      }
+    ],
+    "consequence": "03:34 那轮的 buttons 行（含 #full-btn-loop 探针读数）没能取回；本稿的循环模式外溢候选因此停在「代码可达＋跑序相符」，没有现网读数坐实。"
+  },
+  "discriminators": {
+    "note": "补齐这八项即可在族 A（循环模式外溢）与族 B（队列/index 错位）之间定案；全部只在页面 JS 侧读，不需要改产品码。",
+    "items": [
+      "SdyPlayerCore.getCore().getLoopMode()",
+      "core.queue.length",
+      "core.index",
+      "String(core.queue[core.index].id) === String(core.track.id)",
+      "core._nativeTrackId",
+      "String(window.__tenonrailUserQueueTab || '')",
+      "(window.__tenonrailUserQueueItems || []).length",
+      "SdyQueueActivate.resolveNext(core) 的返回值与 playAt 实参"
+    ]
+  },
+  "renewedAt": "2026-11-17",
+  "renewedWhy": "时效续期一天：留底本体未重取（本机无模拟器），下次模拟器复跑须整份替换"
+}

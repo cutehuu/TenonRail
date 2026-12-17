@@ -1,0 +1,547 @@
+{
+  "schema": 1,
+  "title": "鲁班锁 · 修红器工具箱",
+  "methodology": [
+    "⓪ 防红（调度优先）：套件机/suite-count 写者命令同笔三道账+入库；改件尾调度（指路→自证→提交器）；near-gate 仅末道备份",
+    "① 收集：ship-chain-reds、c_i-clean-smoke（经 tenonrail-clean-reds 归并）、进化机分诊、处方库",
+    "② 分类型：每类一条 match + 多步法（轮次换步，同指纹不重复同一步）",
+    "③ 覆盖内：修红器按流程自动修（只动 regression/scripts/台账）",
+    "④ 未覆盖：写 Agent 召唤队列，监督会话介入；修好后 --promote 扩展工具箱",
+    "⑤ 发版标准入口：node scripts/tenonrail-evolution-machine.cjs --summon [--apply]",
+    "⑥ 修法后必拓展防红：修红器 --apply 同轮 expandAfterRepair；处方库每条带 防红；--promote 须 --preventKey"
+  ],
+  "prevention": {
+    "suite-uncaught-results": "suite-pass-scope + suite-machine --repair（写者内嵌 pass）",
+    "s6-unlabeled": "suite-count --add 三道账+标签+edit-tail 跟尾入库",
+    "stale-clean-report": "edit-tail --follow / machine-commit；发版 heal allowDuringShip",
+    "suite-negative-lock-fail": "tenonrail-negative-lock-live（fill 焊 heart / page-build 后自动跟读）",
+    "orphan-suite": "suite-count --add（禁止手工加套件再等闸）",
+    "gray-edit-no-commit": "写者 exit（tenonrail-writer-exit）+ preflight healGrayTail + --flush；IDE 钩仅登记",
+    "gray-pending-commit": "同 gray-edit-no-commit；发版灰区尾只收 scripts/regression，不把 docs/wip 脏树塞进自证",
+    "heal-follow-resume": "空转停后 followNextRoad：窄灰区收口 → --ack → 有入库或本 HEAD 首次放行才 resume，禁止再打全量等绿灯",
+    "roster-drift": "clean-roster-sync + suite-count --write",
+    "half-archive": "sweep partial + rollback-shadow --check",
+    "preflight-clean-red": "preflight 复核仍红 → tryMachineRedRepair → 再复核 → ship-ready --write",
+    "suite-fail-generic": "suite-pass-scope + suite-machine --check",
+    "preflight-suite-product": "writer-exit 收口 + 点名套件 --only 复核",
+    "snapshot-untracked-required": "建快照前零件必须已入库；未跟踪则先入库，不准退回主树体检",
+    "e2e-git-env-isolate": "挂钩实测临时仓剥掉父进程 GIT_DIR / GIT_INDEX_FILE，发版叠跑不再串仓",
+    "ship-env": "发版机 --repair-env；env-capability 纳入 summon",
+    "ship-account": "发版机 --repair 记账 + suite-count 三道账",
+    "stale-mirror": "page-build --write 重建三镜像（锁读 mobile/www / page-build 台账过期时自动）"
+  },
+  "sources": [
+    "regression/manifests/ship-chain-reds.json",
+    "regression/manifests/ci-clean-smoke.json",
+    "scripts/lib/tenonrail-clean-reds.cjs",
+    "scripts/lib/tenonrail-red-prescriptions.cjs",
+    "scripts/tenonrail-evolution-machine.cjs GREEN/GRAY",
+    "docs/wip/_进化机事件账.jsonl"
+  ],
+  "updatedAt": "2026-12-03T11:15:08.760Z",
+  "types": [
+    {
+      "id": "suite-uncaught-results",
+      "label": "套件运行时 uncaught（results 作用域）",
+      "priority": 100,
+      "match": "uncaught:\\s*results is not defined|results is not defined",
+      "zone": "machine",
+      "origin": "近3天发版：suite-machine 修形模板误把 pass 放在 run 外",
+      "methods": [
+        {
+          "id": "nest-pass-fn",
+          "label": "内嵌 pass 进 run",
+          "handler": "nest-pass-fn",
+          "verify": "rerun-suite"
+        },
+        {
+          "id": "suite-machine-shape",
+          "label": "套件机 --repair 三道账",
+          "handler": "suite-machine-shape",
+          "verify": "rerun-suite"
+        },
+        {
+          "id": "sync-negative-lock",
+          "label": "负锁字面跟读现网",
+          "handler": "sync-negative-lock",
+          "verify": "rerun-suite"
+        }
+      ],
+      "stats": {
+        "seen": 0,
+        "healed": 0,
+        "agent": 0
+      },
+      "preventKey": "suite-uncaught-results"
+    },
+    {
+      "id": "suite-negative-lock-fail",
+      "label": "预修改负锁字面过期",
+      "priority": 90,
+      "match": "仍有现网原文（负锁）|负锁",
+      "zone": "machine",
+      "origin": "heart 套件 / page-build 域",
+      "methods": [
+        {
+          "id": "sync-negative-lock",
+          "label": "负锁跟读",
+          "handler": "sync-negative-lock",
+          "verify": "rerun-suite"
+        },
+        {
+          "id": "nest-pass-fn",
+          "label": "内嵌 pass",
+          "handler": "nest-pass-fn",
+          "verify": "rerun-suite"
+        },
+        {
+          "id": "suite-machine-shape",
+          "label": "套件机 --repair",
+          "handler": "suite-machine-shape",
+          "verify": "rerun-suite"
+        }
+      ],
+      "stats": {
+        "seen": 0,
+        "healed": 1,
+        "agent": 0
+      },
+      "preventKey": "suite-negative-lock-fail"
+    },
+    {
+      "id": "s6-unlabeled",
+      "label": "S6 在册无标签",
+      "priority": 85,
+      "match": "S6-F3|在册无标签|unlabeled",
+      "zone": "machine",
+      "origin": "suite-labels 缺 always/reads/domains",
+      "methods": [
+        {
+          "id": "label-batch",
+          "label": "批量补标签",
+          "handler": "label-batch",
+          "verify": "s6-impact"
+        },
+        {
+          "id": "suite-machine-shape",
+          "label": "逐个 --repair",
+          "handler": "suite-machine-shape",
+          "verify": "s6-impact"
+        },
+        {
+          "id": "suite-count-write",
+          "label": "suite-count --write",
+          "handler": "suite-count-write",
+          "verify": "s6-impact"
+        }
+      ],
+      "stats": {
+        "seen": 1,
+        "healed": 0,
+        "agent": 0
+      },
+      "preventKey": "s6-unlabeled"
+    },
+    {
+      "id": "literal-lock-drift",
+      "label": "字面锁漂移（实现字面变了，断言还锁旧字面）",
+      "priority": 82,
+      "match": "断言红.*(ship-ready|ship-machine|ship-rerun-local|domain-fold|suite-domain-ship)|(ship-ready|ship-machine|ship-rerun-local|domain-fold|suite-domain-ship).*断言红|源码锁|字面锁",
+      "zone": "machine",
+      "agentOnly": true,
+      "methods": [],
+      "origin": "规范套件（ship-ready/ship-machine/ship-rerun-local/domain-fold/suite-domain-ship）锁的是实现字面（indexOf 源码字符串），实现一改就红；这类红要人判改实现还是改断言，倾向锁接口不锁字面",
+      "prescription": "先判改实现还是改断言：倾向把关键行为收敛到 helper、锁接口不锁调用点；修完自证+commit+--ack"
+    },
+    {
+      "id": "draft-slot-needs-input",
+      "label": "写稿语义槽等待态（缺人/拍板提供的信息，不是机器 bug）",
+      "priority": 81,
+      "match": "draft/fill.*语义槽|draft-machine-gap.*语义槽|语义槽.*(可解析的产品文件清单|行业最优解|落刀正文|精确实现)|draft-structure.*(填格|缺格)",
+      "zone": "agent",
+      "agentOnly": true,
+      "methods": [],
+      "origin": "2026-11-25：修红器把 draft/fill 语义槽缺信息误当能力缺口召唤 Agent，出立刻修单挡所有提交；这类红缺的是人/拍板提供的输入，不是机器能力，归进化机 --intake/--gap，不进修红器召唤",
+      "prescription": "补人/拍板提供的信息（产品文件路径/行业最优解对照/落刀正文），走写稿机 --ask；不用修红器 --ack --guard",
+      "stats": {
+        "seen": 0,
+        "healed": 0,
+        "agent": 1273
+      }
+    },
+    {
+      "id": "suite-fail-generic",
+      "label": "套件 FAIL（通用）",
+      "priority": 80,
+      "match": "suite FAIL|套件红|local\\/[a-z0-9-]+-heart",
+      "zone": "machine",
+      "origin": "regression/local",
+      "methods": [
+        {
+          "id": "suite-machine-shape",
+          "label": "套件机修形",
+          "handler": "suite-machine-shape",
+          "verify": "rerun-suite"
+        },
+        {
+          "id": "sync-negative-lock",
+          "label": "负锁跟读",
+          "handler": "sync-negative-lock",
+          "verify": "rerun-suite"
+        },
+        {
+          "id": "nest-pass-fn",
+          "label": "内嵌 pass",
+          "handler": "nest-pass-fn",
+          "verify": "rerun-suite"
+        }
+      ],
+      "stats": {
+        "seen": 0,
+        "healed": 27,
+        "agent": 54
+      },
+      "preventKey": "suite-fail-generic"
+    },
+    {
+      "id": "gray-pending-commit",
+      "label": "灰区改完未入库",
+      "priority": 72,
+      "match": "改完不提交|HEAD 漂移|待收口|gray-tail|edit-tail",
+      "zone": "machine",
+      "origin": "writer-exit + machine-commit",
+      "methods": [
+        {
+          "id": "writer-flush",
+          "label": "edit-tail 收口",
+          "handler": "writer-flush",
+          "verify": "noop"
+        },
+        {
+          "id": "seal-if-needed",
+          "label": "release-commit 候选",
+          "handler": "seal-if-needed",
+          "verify": "noop"
+        },
+        {
+          "id": "refresh-clean",
+          "label": "刷 clean 报告",
+          "handler": "refresh-clean",
+          "verify": "preflight"
+        }
+      ],
+      "stats": {
+        "seen": 0,
+        "healed": 0,
+        "agent": 0
+      },
+      "preventKey": "gray-pending-commit"
+    },
+    {
+      "id": "stale-clean-report",
+      "label": "clean 报告过期",
+      "priority": 70,
+      "match": "报告过期|旧账不采信|clean.*head",
+      "zone": "machine",
+      "origin": "tenonrail-clean-reds 归并 + preflight",
+      "methods": [
+        {
+          "id": "fix-before-refresh",
+          "label": "先修套件再验",
+          "handler": "fix-before-refresh",
+          "verify": "rerun-suite"
+        },
+        {
+          "id": "seal-if-needed",
+          "label": "有候选才 seal",
+          "handler": "seal-if-needed",
+          "verify": "noop"
+        },
+        {
+          "id": "refresh-clean",
+          "label": "重跑 clean 入库",
+          "handler": "refresh-clean",
+          "verify": "preflight"
+        }
+      ],
+      "stats": {
+        "seen": 0,
+        "healed": 1,
+        "agent": 0
+      },
+      "preventKey": "stale-clean-report"
+    },
+    {
+      "id": "roster-drift",
+      "label": "clean 账与套件盘不同步",
+      "priority": 60,
+      "match": "clean total[^|]*不符|账不同步|ranList|名单基线|incloud",
+      "zone": "machine",
+      "origin": "tenonrail-clean-reds suiteTotal / self-heal；处方库 roster-drift",
+      "methods": [
+        {
+          "id": "roster-sync",
+          "label": "clean-roster-sync",
+          "handler": "roster-sync",
+          "verify": "ship-status"
+        },
+        {
+          "id": "suite-count-write",
+          "label": "suite-count --write",
+          "handler": "suite-count-write",
+          "verify": "ship-status"
+        }
+      ],
+      "stats": {
+        "seen": 0,
+        "healed": 0,
+        "agent": 0
+      },
+      "prescriptionLinked": "roster-drift",
+      "preventKey": "roster-drift"
+    },
+    {
+      "id": "half-archive",
+      "label": "半截 OTA 归档",
+      "priority": 55,
+      "match": "半截|缺 manifest\\.json|rollback-shadow|\\.partial",
+      "zone": "machine",
+      "origin": "进化机 GREEN half-archive；处方库 half-archive",
+      "methods": [
+        {
+          "id": "sweep-partial",
+          "label": "清 partial",
+          "handler": "sweep-partial",
+          "verify": "rollback-check"
+        }
+      ],
+      "stats": {
+        "seen": 0,
+        "healed": 1,
+        "agent": 0
+      },
+      "prescriptionLinked": "half-archive",
+      "preventKey": "half-archive"
+    },
+    {
+      "id": "ship-env",
+      "label": "缺 jsdom / 环境",
+      "priority": 50,
+      "match": "缺 jsdom|repair-env|MODULE_NOT_FOUND.*jsdom",
+      "zone": "machine",
+      "origin": "发版机 --repair-env",
+      "methods": [
+        {
+          "id": "repair-env",
+          "label": "发版机 --repair-env",
+          "handler": "repair-env",
+          "verify": "repair-env"
+        }
+      ],
+      "stats": {
+        "seen": 0,
+        "healed": 0,
+        "agent": 0
+      },
+      "preventKey": "ship-env"
+    },
+    {
+      "id": "ship-account",
+      "label": "岛接入记账",
+      "priority": 45,
+      "match": "岛接入|记账|suite-count",
+      "zone": "machine",
+      "origin": "发版机 --repair 记账",
+      "methods": [
+        {
+          "id": "repair-account",
+          "label": "发版机 --repair",
+          "handler": "repair-account",
+          "verify": "repair-account"
+        },
+        {
+          "id": "register-suites",
+          "label": "登记未入库套件",
+          "handler": "register-suites",
+          "verify": "repair-account"
+        }
+      ],
+      "stats": {
+        "seen": 0,
+        "healed": 2,
+        "agent": 0
+      },
+      "preventKey": "ship-account"
+    },
+    {
+      "id": "clean-ledger-raise",
+      "label": "clean 归并：棘轮/跨域边/SCC 涨（抬顶）",
+      "priority": 40,
+      "match": "crossDomainEdges|sccNodes|五格|未登记.*边|只减不增",
+      "zone": "machine",
+      "origin": "tenonrail-clean-reds KEY_RULES how=raise",
+      "methods": [
+        {
+          "id": "refresh-clean",
+          "label": "写 clean 报告",
+          "handler": "refresh-clean",
+          "verify": "preflight"
+        }
+      ],
+      "prescription": "dep-raise-cross；机器先 refresh-clean，仍红立刻修单喊 Agent",
+      "preventKey": "preflight-suite-product",
+      "stats": {
+        "seen": 0,
+        "healed": 1,
+        "agent": 0
+      }
+    },
+    {
+      "id": "snapshot-untracked-required",
+      "label": "发版零件未入库（快照看不见）",
+      "priority": 96,
+      "match": "F53|F55|F56|发版只读快照库|防红拓展库|零件未入库|untracked-required",
+      "zone": "machine",
+      "origin": "快照 worktree 只含 HEAD，未跟踪零件 existsSync 假红",
+      "preventKey": "snapshot-untracked-required",
+      "methods": [
+        {
+          "id": "commit-untracked-required",
+          "label": "未跟踪零件入库",
+          "handler": "commit-untracked-required",
+          "verify": "rerun-suite"
+        },
+        {
+          "id": "writer-flush",
+          "label": "灰区收口",
+          "handler": "writer-flush",
+          "verify": "noop"
+        },
+        {
+          "id": "refresh-clean",
+          "label": "写 clean 报告",
+          "handler": "refresh-clean",
+          "verify": "preflight"
+        }
+      ],
+      "stats": {
+        "seen": 0,
+        "healed": 0,
+        "agent": 0
+      }
+    },
+    {
+      "id": "preflight-suite-product",
+      "label": "五检产品套件红（复核名单）",
+      "priority": 82,
+      "match": "ship-quality-gate|ship-machine|chain-red-record|suite-name-forbid|single-writer|ship-snapshot",
+      "zone": "machine",
+      "origin": "preflight tryMachineRedRepair",
+      "methods": [
+        {
+          "id": "suite-machine-shape",
+          "label": "套件机修形",
+          "handler": "suite-machine-shape",
+          "verify": "rerun-suite"
+        },
+        {
+          "id": "writer-flush",
+          "label": "灰区收口",
+          "handler": "writer-flush",
+          "verify": "noop"
+        },
+        {
+          "id": "refresh-clean",
+          "label": "写 clean 报告",
+          "handler": "refresh-clean",
+          "verify": "preflight"
+        }
+      ],
+      "stats": {
+        "seen": 0,
+        "healed": 3,
+        "agent": 0
+      },
+      "preventKey": "preflight-suite-product"
+    },
+    {
+      "id": "single-writer-e2e",
+      "label": "单写者 e2e（git 钩探针）",
+      "priority": 5,
+      "match": "e2e-second-writer|e2e-holder|e2e-draft",
+      "zone": "machine",
+      "prescription": "挂钩实测剥父进程 GIT_DIR；仍红立刻修单喊监督会话 Agent",
+      "preventKey": "e2e-git-env-isolate",
+      "methods": [
+        {
+          "id": "suite-machine-shape",
+          "label": "套件机修形",
+          "handler": "suite-machine-shape",
+          "verify": "rerun-suite"
+        },
+        {
+          "id": "writer-flush",
+          "label": "灰区收口",
+          "handler": "writer-flush",
+          "verify": "noop"
+        },
+        {
+          "id": "refresh-clean",
+          "label": "写 clean 报告",
+          "handler": "refresh-clean",
+          "verify": "preflight"
+        }
+      ],
+      "stats": {
+        "seen": 1,
+        "healed": 0,
+        "agent": 0
+      },
+      "origin": "clean-reds:other"
+    },
+    {
+      "id": "clean-product-behavior",
+      "label": "clean 归并：产品行为/空 catch",
+      "priority": 35,
+      "match": "空\\s*catch|catch\\s*ignore|产品.*行为",
+      "zone": "gray",
+      "origin": "tenonrail-clean-reds catchIgnore",
+      "methods": [],
+      "prescription": "empty-catch；无机器步则立刻修单喊 Agent（产品仍走写稿机）",
+      "stats": {
+        "seen": 0,
+        "healed": 0,
+        "agent": 0
+      }
+    },
+    {
+      "id": "stale-mirror",
+      "label": "B/C 镜像或 page-build 台账过期（锁读 mobile/www / page-build）",
+      "priority": 96,
+      "match": "ota-hotupdate-debt|mobile/www|page-build",
+      "zone": "machine",
+      "origin": "2026-11-22 发版：B 镜像未跟上 content/，ota-hotupdate-debt 在快照红；heal-loop 当套件形状修白停一轮",
+      "methods": [
+        {
+          "id": "refresh-mirror",
+          "label": "重跑 tenonrail-page-build --write 重建三镜像",
+          "handler": "refresh-mirror",
+          "verify": "rerun-suite"
+        }
+      ],
+      "stats": {
+        "seen": 0,
+        "healed": 0,
+        "agent": 0
+      },
+      "preventKey": "stale-mirror"
+    }
+  ],
+  "uncategorized": [
+    {
+      "at": "2026-11-21T13:04:57.157Z",
+      "sample": " undiagnosed ",
+      "source": "clean-reds:undiagnosed"
+    }
+  ]
+}

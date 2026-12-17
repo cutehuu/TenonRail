@@ -1,0 +1,16 @@
+---
+description: 崩溃/验收日志必须带 APK 和 OTA 号；禁止用空 ota 推断人没热更。
+alwaysApply: true
+---
+
+# 鲁班锁 · 日志必须带版本号
+
+查库、回主人、对热更：每一行都要写出 **`app_version`（APK）和 `ota_revision`（OTA）**。空也要写「空」，不准省略。
+
+**挡住**
+
+1. `TenonRailCrashLog.enrich` / `sdy_crash_log_insert` 必须写入这两列；`extra` 里同步 `apk`、`ota`。sessionStorage 没有 revision 时还要读 `__TENONRAIL_OTA_REVISION__`、`tenonrail_ota_revision_v1`、UA `TenonRailApp/`。
+2. 回主人禁止用「ota 空」推断「没热更」。人说已热更即以主人原句为准；空号只说明这一行没带上版本，去修 enrich/insert。
+3. `query-crash-logs` dump 同时给出 `apk_raw`/`ota_raw` 与 `apk_asof`/`ota_asof`。asof = 同一 `user_id`、`created_at` 往前最近一条非空列（或本行 extra.rev/apk）。asof **不是**本页已加载该 revision 的铁证。
+
+反例（2026-09-19）：id=37007 `follow-read.glyph` 的 `ota_revision` 空，Agent 当成没刷新。

@@ -1,0 +1,36 @@
+{
+  "domain": "message-peel",
+  "schema": "tenonrail-contract-v1",
+  "empty": {
+    "miss": "请更新 App",
+    "see": "字段空时你看见",
+    "round": "消息并一轮"
+  },
+  "inbound": [
+    {
+      "symbol": "wsClient",
+      "writer": "content/js/tenonrailMessageRealtime.js",
+      "reader": "content/js/tenonrailMessagePoll.js"
+    },
+    {
+      "symbol": "UserInfo",
+      "writer": "content/js/tenonrailSocialUser.js",
+      "reader": "content/js/tenonrailMessageBlock.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/js/tenonrailMessageBlock.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/js/tenonrailMessageComposer.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/js/tenonrailMessagePoll.js"
+    }
+  ]
+}

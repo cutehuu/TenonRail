@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "at": "2026-10-31T13:59:40.569Z",
+  "device": "emulator-5554",
+  "app": "685/2.0.6",
+  "states": {
+    "loading": {
+      "observed": true,
+      "text": "正在加载消息...",
+      "via": "cold start then switchToMessageListPage",
+      "at": "2026-10-31T13:59:40.569Z"
+    },
+    "empty": {
+      "observed": true,
+      "text": "暂无评论通知",
+      "via": "switchToCommentNotificationsPage + 8s",
+      "at": "2026-10-31T13:59:40.569Z"
+    },
+    "error": {
+      "blocked": true,
+      "reason": "eth0 down 后仍出缓存/空态，未出现「加载失败」；需清缓存＋黑洞 API 或注入不可达 base"
+    },
+    "offline": {
+      "blocked": true,
+      "reason": "offline-panel 不在 DOM（面板动态挂载，入口未打开）；eth0 down 后无面板"
+    }
+  }
+}

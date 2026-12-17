@@ -1,0 +1,272 @@
+'use strict';
+/**
+ * 播放特区总图纸正文（2026-11-19）
+ *
+ * `--plan --zone` 的目标路径含「播放特区」时走这一份，不吐设置骨架。
+ * 范围是总规划第 7 张：播放钮和播放页小块，加上正在响的核。
+ * 跟读、字幕、学习、分享仍不进围墙。不开刀。
+ */
+function vOf(now) {
+  const d = now || new Date();
+  const p = function (x) { return (x < 10 ? '0' : '') + x; };
+  return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + 'a';
+}
+
+var ISLANDS = [
+  'player-host.js', 'player-bridge.js', 'player-island.js',
+  'player-mini-host.js', 'player-mini-bridge.js', 'player-mini-view.js',
+  'player-title-host.js', 'player-title-bridge.js', 'player-title-view.js',
+  'player-cover-host.js', 'player-cover-bridge.js', 'player-cover-view.js',
+  'player-progress-host.js', 'player-progress-bridge.js', 'player-progress-view.js',
+  'player-duration-host.js', 'player-duration-bridge.js', 'player-duration-view.js',
+  'player-loop-host.js', 'player-loop-bridge.js', 'player-loop-view.js',
+  'player-transport-host.js', 'player-transport-bridge.js', 'player-transport-view.js',
+  'player-act-host.js', 'player-act-bridge.js', 'player-act-view.js',
+  'player-comment-host.js', 'player-comment-bridge.js', 'player-comment-view.js',
+  'player-playlist-host.js', 'player-playlist-bridge.js', 'player-playlist-view.js',
+];
+
+function buildPlaybackPlan(opts) {
+  opts = opts || {};
+  const target = String(opts.target || '').replace(/\\/g, '/');
+  if (!target) return { ok: false, why: '--plan --zone 必须给一个目标总图纸路径', na: [] };
+  if (target.indexOf('docs/') !== 0) return { ok: false, why: '--plan 只写 docs/ 下的总图纸：' + target, na: [] };
+  if (!/\.md$/i.test(target)) return { ok: false, why: '--plan 的目标必须是 .md：' + target, na: [] };
+  const title = String(opts.title || '') || '播放特区总图纸';
+  const ver = String(opts.ver || '') || vOf(opts.now);
+  const islandLines = ISLANDS.map(function (name) {
+    return '- `content/js/vue-islands/' + name + '`';
+  });
+  const md = [
+    '# ' + title,
+    '',
+    '对照标准：docs/鲁班锁-实施方案标准规范.md  ',
+    '文档版本：' + ver + '  ',
+    '状态：未开刀  ',
+    '体裁：总图纸  ',
+    '通道：特区  ',
+    '写作成稿：未齐  ',
+    '预修改：未启动  ',
+    '发版：不准（认领套件还没立。本件不开刀，不改发版闸，不 `--seed-missing`。）  ',
+    '',
+    '本件是**总图纸**：第 7 张，播放钮和播放页小块。正在响和队列的归属在这一块。小岛只投影正在响，发动作，不另存当前曲。',
+    '跟读、字幕、学习单、分享单仍不进围墙，改它们仍进全量。设置里的播放设置（`playback-host.js`）属于第 1 张，不进。`content/js/tenonrailStateWrite.js` 不进：`loadWantId` 是要点写口，`reveal` 还被设置和个人库用来揭面板。',
+    '不改全局 `--shell`。',
+    '',
+    '## 为什么是这几格',
+    '',
+    '- P-01：围墙认领。本块套件 `reads` 盖住围墙每一个文件，并挂名单断言。不改画面，不删旧钮。套件文件还没立，这一格不开。',
+    '- P-02：播放页旧播放钮 `#full-btn-play` 还在。删它要等主人点名这一页、这一次。',
+    '- P-03：迷你条旧标题 `#mini-title` 和旧听单 `#mini-playlist` 还在。',
+    '- P-04：播放页其余旧节点还在：标题、封面、进度、时长、循环、下一首、喜欢、评论。',
+    '',
+    '## 页',
+    '',
+    '主人在播放页和迷你条上能点的小块。岛默认开，挂不上就留旧节点。',
+    '',
+    '播放钮',
+    '',
+    '- 旧钮 `#full-btn-play`',
+    '- 岛宿主 `#player-vue-host`',
+    '- 开关 `localStorage` `tenonrail-vue-player`，未设置默认 `vue`（`player-host.js`）',
+    '',
+    '迷你条',
+    '',
+    '- 旧标题 `#mini-title`',
+    '- 岛 `#player-mini-vue`，键 `tenonrail-vue-mini`',
+    '- 旧听单 `#mini-playlist`，岛 `#player-playlist-vue`，键 `tenonrail-vue-playlist`',
+    '',
+    '播放页小块',
+    '',
+    '- 标题 `#full-player-title` / `#player-title-vue`（`tenonrail-vue-title`）',
+    '- 封面 `#full-cover-art-large` / `#player-cover-vue`（`tenonrail-vue-cover`）',
+    '- 当前时间 `#full-time-current` / `#player-progress-vue`（`tenonrail-vue-progress`）',
+    '- 总时长 `#full-time-duration` / `#player-duration-vue`（`tenonrail-vue-duration`）',
+    '- 循环 `#full-btn-loop` / `#player-loop-vue`（`tenonrail-vue-loop`）',
+    '- 下一首 `#full-btn-next` / `#player-transport-vue`（`tenonrail-vue-transport`）',
+    '- 喜欢 `#full-btn-like` / `#player-act-vue`（`tenonrail-vue-act`）',
+    '- 评论 `#full-btn-comment` / `#player-comment-vue`（`tenonrail-vue-comment`）',
+    '',
+    '不进这张的面：跟读、字幕、学习单、分享单、竖滑视频（`content/js/video-pager/` 与 `tenonrailVideoPager.js`，首包 `js-09-home`）。设置里的播放设置不进。首页推荐不进。',
+    '',
+    '## 围墙',
+    '',
+    '围墙内的文件才算这一块。下面这些现在都还在全量里。',
+    '',
+    '- `content/player-shell/playerCore.js`',
+    '- `content/player-shell/tenonrailPlayerNative.js`',
+    '- `content/player-shell/tenonrailPlayerSyncUi.js`',
+    '- `content/player-shell/tenonrailMiniSyncTrack.js`',
+    '- `content/player-shell/miniPlayerBar.js`',
+    '- `content/js/tenonrailContentPlayer.js`',
+    '- `content/js/tenonrailLoadCut.js`',
+    '- `content/js/tenonrailMediaSession.js`',
+  ].concat(islandLines).concat([
+    '',
+    '`content/js/tenonrailStateWrite.js` 不进。`content/js/vue-islands/playback-host.js` 是设置，不进。`content/player-shell/` 里跟读、字幕、学习、分享的文件不进。`content/js/video-pager/` 不进。`tools/vue-*` 不进。',
+    '',
+    '## 对外',
+    '',
+    '别的块可以调用的名字。没写在这张表上的，别的块读到，认领做成之后要红。',
+    '',
+    '| 名字 | 入参形状 | 返回形状 | 失败时返回什么 |',
+    '|---|---|---|---|',
+    '| `SdyPlayerCore` | `getCore()`；`usesNativeEngine()`；`isNativeEngineFlagOn()`；`readClock()`；`trackArtworkUrl(track)`。定义在 `playerCore.js` | 核对象、布尔，或 `{ currentTime, duration }`，或封面地址 | 对象没有：调用方 `if` 后不调，不抛 |',
+    '| `SdyMiniSyncTrack` | `show(core)`；`hide()`；`syncFromTrack`；`sync`。定义在 `tenonrailMiniSyncTrack.js` | 无 | 对象没有：迷你条不跟，不抛 |',
+    '',
+    '`SdyVuePlayerHost` 以及各小岛的 `Host` / `Bridge` / `mount` 只给本块 `tenonrailPlayerSyncUi.js`、`tenonrailMiniSyncTrack.js` 互调，不是对外。`PlayerCore._setNativeTrackId` 只给本块写正在响，不是对外。`SdyStateWrite.loadWantId` 定义在围墙外，**不是本块对外**。',
+    '',
+    '## 依赖',
+    '',
+    '| 调哪一块 | 哪个函数 | 返回空时画面 | 抛错时画面 |',
+    '|---|---|---|---|',
+    '| 岛运行时 | `SdyIslandHost.run` | 没有：`player-host.js` 与各小岛 `open` 返回 `Promise.resolve(false)`，旧节点还在 | 脚本 8 秒超时或 `onerror`：旧节点还在 |',
+    '| 要点写口 | `SdyStateWrite.loadWantId`（文件不在围墙） | `obj` 空：不写 | 不抛 |',
+    '| 首页 | 不读首页围墙里的文件。首页要正在响只读 `SdyPlayerCore.getCore` | 没有核：不装迷你条 | 不抛 |',
+    '',
+    '骨不引用皮。同一块的皮可以调这一块的骨。设置、个人库、发现、消息不在这张依赖里读播放围墙的内部文件。',
+    '',
+    '## 骨和老画面',
+    '',
+    '计算留在围墙文件里。没写进对外名单的计算，别的块不调用。',
+    '',
+    '| 函数名 | 当前被谁用 | 留到第几张 | 那一张的格 id |',
+    '|---|---|---|---|',
+    '| `showOld`（`#full-btn-play`） | 播放钮岛挂不上时，`player-host.js` | 第 7 张 | P-02 |',
+    '| 迷你条旧标题 `#mini-title` | `player-mini-host.js` 读旧标题再投影 | 第 7 张 | P-03 |',
+    '| `#full-player-title` | `player-title-host.js` 读旧标题再投影 | 第 7 张 | P-04 |',
+    '',
+    '## 套件',
+    '',
+    '认领套件还没有：`regression/local/player-zone.cjs`（货架名 `player-zone`）未立。P-01 先点这个名字，文件不在就不许当它已经绿。本张不建套件，不开刀。',
+    '',
+    '邻居仍打开过围墙文件，但不算本块认领：`ship-spec-lock`、`site-speed-supplement` 读过 `miniPlayerBar.js`。',
+    '',
+    '套件立起来之后要看：围墙每一个文件都在 `reads` 里；对外表上的名字，围墙外读到且不在表上则红；对外、依赖、骨和老画面、加载、行为表只有表头没有数据行则红。现在不挂空断言。',
+    '',
+    '## 分格表（机器可读，`--roadmap` 只读这一节）',
+    '',
+    '| 格 | 类型 | 稿 | 套件 | 删页 | 灯 |',
+    '|---|---|---|---|---|---|',
+    '| P-01 | knife | docs/wip/_drafts/播放特区总图纸-认领-2026-11-19.md | player-zone | | |',
+    '| P-02 | hold | ' + target + ' | | | |',
+    '| P-03 | hold | ' + target + ' | | | |',
+    '| P-04 | hold | ' + target + ' | | | |',
+    '',
+    '> 类型：`hold` 停点格，永不被自动选。删老画面不写成 `knife`。P-01 是认领刀，套件文件还没立，不 `--seed-missing`。',
+    '> 稿：停点格指回本文件。',
+    '> 套件：停点格留空。P-01 点名 `player-zone`，文件未立。',
+    '> 删页：不把设置那一页的灯账键 `playback` 拿来当播放钮。P-02、P-03、P-04 没有自己的键，格上留空，不 `--register`。',
+    '',
+    '## 删页',
+    '',
+    '哪一页要主人点名才删。删老画面的格类型写 `hold`，不写成 `knife`。不写自动删。P-02 旧播放钮，P-03 迷你条旧标题和旧听单，P-04 播放页其余旧节点。',
+    '',
+    '## 灯',
+    '',
+    '「灯」列只写 `base`、`code`、`link`、`impact` 之一，并且同一行写了删页。这三格没有自己的页键，格上留空，不 `--register`。不把设置的 `playback` 键写进这一列。',
+    '',
+    '## 失败回旧',
+    '',
+    '删之前：脚本失败、`mount` 抛错、宿主空，回到旧节点。播放钮见 `player-host.js` 的 `showOld`。各小岛 `open` 得不到 `SdyIslandHost` 就 `Promise.resolve(false)`，旧节点还在。删之后只剩退回删之前的版本。',
+    '',
+    '## 离开全量',
+    '',
+    '围墙认领齐、`player-zone` 立起来并且 `claim` 为 true 之后，只改围墙内 content/ 才不再进全量 clean。现在套件没有，改这些文件仍进全量。地板、质量扫描、病毒钟、反证、回滚演练仍跑。发版闸等认领齐了再改一次，不在这张先改。',
+    '',
+    '## 加载',
+    '',
+    '小岛按需注入，不进启动包。`player-host.js` 写明不进首包清单。留在启动包里的是核和入口。',
+    '',
+    '| 文件名 | 为什么必须留 | 不留会怎样 |',
+    '|---|---|---|',
+    '| `player-shell/playerCore.js` | 首包 `js-08-player-shell`。正在响的对外对象在这里 | 没有核：别的块读不到 `getCore` |',
+    '| `player-shell/tenonrailPlayerNative.js` | 同一包。`_setNativeTrackId` 是正在响的唯一运行期写口 | 不留：影子 id 没有写口 |',
+    '| `player-shell/tenonrailPlayerSyncUi.js` | 同一包。把播放页小岛按需注进去 | 不留：小岛不会挂上 |',
+    '| `player-shell/tenonrailMiniSyncTrack.js` | 同一包。迷你条显隐，并注入迷你条岛 | 不留：迷你条不跟曲 |',
+    '| `player-shell/miniPlayerBar.js` | 同一包。迷你条本体 | 不留：底部没有迷你条 |',
+    '| `js/tenonrailContentPlayer.js` | 首包 `js-12-app-tail`。页面播放入口 | 不留：页面没有播放入口 |',
+    '| `js/tenonrailLoadCut.js` | 首包 `js-08-player-shell`。切曲时写要点 | 不留：切曲不写 `_loadWantId` |',
+    '| `js/tenonrailMediaSession.js` | 首包 `js-07-sync-library`。锁屏读核的标题和封面 | 不留：锁屏没有正在响的标题封面 |',
+    '',
+    '## 新功能落点',
+    '',
+    '新功能、新页面、新的过场画在 Vue 岛上。岛不进启动包。旧文件只在已有的提交点上调用岛的显隐。修旧赋值仍改旧文件里那一次赋值，不为此新开岛，也不把新画面写进旧主文件。',
+    '',
+    '## 格边界',
+    '',
+    '| 格 | 只做什么 | 明确不做 |',
+    '|---|---|---|',
+    '| P-01 | 围墙认领与名单断言 | 不改产品画面，不删旧钮，不改发版闸，套件文件未立时不开 |',
+    '| P-02 | 停住 `#full-btn-play`，等主人点名再删 | 不删，不 `--register`，不借用设置的 `playback` 键 |',
+    '| P-03 | 停住 `#mini-title` 和 `#mini-playlist` | 不删，不把迷你条收进首页围墙 |',
+    '| P-04 | 停住播放页其余旧节点 | 不删，不把跟读和字幕收进这张围墙 |',
+    '',
+    '## 行为表',
+    '',
+    '只改这张图纸、不改画面，不改行为表。',
+    '',
+    '| 行 | 网页枝 | App 枝 | 本张动不动 |',
+    '|---|---|---|---|',
+    '| 播放钮、迷你条、播放页小块 | `player-host.js` 与 `tenonrailPlayerSyncUi.js` 注入的小岛；旧节点是 `#full-btn-play` 等 | 同一套 JS。正在响在原生 `SdyPlayerState`，网页没有这份对象，网页枝的正在响仍在 `PlayerCore` | 不改 |',
+    '',
+    '## 投影清单',
+    '',
+    '读正在响，不把点击意图和画面字段合成一份。',
+    '',
+    '| 是什么 | 谁持有 | 各块怎么用 | 失败时画面 |',
+    '|---|---|---|---|',
+    '| 正在响 | App：`SdyPlayerState.curId`。JS：`PlayerCore._nativeTrackId`，运行期只走 `_setNativeTrackId`（`tenonrailPlayerNative.js`）。字幕跟 `_engineTrackId` | 别的块只读 `SdyPlayerCore.getCore`。不许另存 `trackId`，不许保存播放器对象，不许拿字幕节点 | 没有核：迷你条不显示，不抛 |',
+    '| 最后一次点击 | `_loadWantId`，写口 `SdyStateWrite.loadWantId`。该文件不在围墙 | 只发动作。不许自己造请求号，不许在别的块围墙里存要点 id | `obj` 空：不写 |',
+    '| 画面标题／封面 | `core.track`。迷你条旧节点 `#mini-title`，播放页 `#full-player-title`、`#full-cover-art-large` | 点了立刻改。引擎滞后读数不许写回这里 | 岛挂不上：旧标题和旧封面还在 |',
+    '',
+    '## 不做',
+    '',
+    '- 不写第 1 到第 5 张，不改那五张的围墙。不把设置的 `playback-host.js` 收进来。',
+    '- 不把 `tenonrailStateWrite.js` 收进来。不把 `reveal` 写成播放的对外。',
+    '- 不把跟读、字幕、学习单、分享单、竖滑视频收进围墙。',
+    '- 不跑模拟器。不 `--seed-missing`。不建 `player-zone.cjs`。',
+    '- 不改产品画面，不真删，不 `--register`。不改发版闸。',
+    '- 不把当前曲和队列复制进别的块。不把正在响、最后一次点击、画面标题收成一个字段。',
+    '- 不把叠层关层函数（定义在围墙外的文件里）写成这一块的对外名单。',
+    '- 子稿的四十一节写在子稿里，不写进这张节表。不改全局 `--shell`。',
+    '',
+    '## 排期与队列',
+    '',
+    '套件文件未立，认领格不开。下面两条等套件立了再用。',
+    '',
+    '```',
+    'node scripts/tenonrail-draft-machine.cjs --blueprint ' + target,
+    'node scripts/tenonrail-draft-machine.cjs --roadmap ' + target + ' --write=scripts/knife-params/player-zone.json',
+    '```',
+    '',
+    '## 变更日志',
+    '',
+    '- ' + ver + '：`--plan --zone` 写播放钮、迷你条、播放页小岛和正在响的核。跟读字幕不进围墙。认领套件未立，不开刀。',
+    '',
+  ]).join('\n');
+  return { ok: true, md: md, cells: 4, title: title, ver: ver, target: target, zone: true, playback: true, na: [] };
+}
+
+function selfCheck() {
+  const lines = [];
+  let ok = true;
+  function pass(name, cond) {
+    lines.push((cond ? '[OK] ' : '[FAIL] ') + name);
+    if (!cond) ok = false;
+  }
+  const r = buildPlaybackPlan({
+    target: 'docs/02-在途-鲁班锁-播放特区总图纸-2026-11-19.md',
+    title: '播放特区总图纸',
+    ver: '2026-11-19b',
+  });
+  pass('成件且四格', r.ok && r.playback === true && r.cells === 4);
+  pass('是 P 格不是 S 格', r.md.indexOf('| P-01 | knife |') >= 0 && r.md.indexOf('| S-01 |') < 0);
+  pass('围墙有核和小岛', r.md.indexOf('content/player-shell/playerCore.js') >= 0
+    && r.md.indexOf('content/js/vue-islands/player-host.js') >= 0);
+  pass('有投影清单且不合成三行', r.md.indexOf('## 投影清单') >= 0 && r.md.indexOf('不把正在响') >= 0);
+  pass('设置的播放设置不进围墙', r.md.indexOf('playback-host.js') >= 0 && r.md.indexOf('- `content/js/vue-islands/playback-host.js`') < 0);
+  return { ok: ok, lines: lines };
+}
+
+module.exports = { buildPlaybackPlan: buildPlaybackPlan, selfCheck: selfCheck };

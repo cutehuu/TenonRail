@@ -1,0 +1,11 @@
+{
+  "domain": "cut-abort-align",
+  "plan": "docs/鲁班锁-切曲鉴权失败与探针误报维修实施方案.md",
+  "empty": {
+    "play.auth": "无法获取音频"
+  },
+  "emptyCopy": [
+    "无法获取音频"
+  ],
+  "suite": "regression/local/cut-abort-align.cjs"
+}

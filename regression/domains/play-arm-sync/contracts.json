@@ -1,0 +1,8 @@
+{
+  "domain": "play-arm-sync",
+  "empty": {
+    "reprepare": "按下已 prepare 仍整首重开",
+    "no-flag": "就绪旗未写回",
+    "prep-zero": "探针 prepMs 恒为 0"
+  }
+}

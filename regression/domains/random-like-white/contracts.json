@@ -1,0 +1,9 @@
+{
+  "domain": "random-like-white",
+  "plan": "docs/鲁班锁-随机页点赞保持白实施方案.md",
+  "empty": {
+    "off": "未赞仍是白",
+    "zero": "没有数字不显示角标",
+    "immersive": "沉浸里已赞仍是白"
+  }
+}

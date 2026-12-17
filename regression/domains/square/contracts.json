@@ -1,0 +1,101 @@
+{
+  "domain": "square",
+  "schema": "tenonrail-contract-v1",
+  "empty": {
+    "fill.probe.none": "本域还没有结算探针",
+    "fill.passport": "护照不算填满",
+    "scan.files.empty": "本域没有源文件"
+  },
+  "inbound": [
+    {
+      "symbol": "TENONRAIL_CONTENT_CONFIG",
+      "writer": "content/js/config.js",
+      "reader": "content/js/vue-islands/discover-host.js"
+    },
+    {
+      "symbol": "SdyDiscoverRankFillTag",
+      "writer": "content/js/discoverRankFillTag.js",
+      "reader": "content/js/discoverRank.js"
+    },
+    {
+      "symbol": "TENONRAIL_SERVER_BOOT",
+      "writer": "content/js/native/native-accounts.js",
+      "reader": "content/js/discoverRank.js"
+    },
+    {
+      "symbol": "TENONRAIL_SERVER_BOOT",
+      "writer": "content/js/native/native-bootstrap.js",
+      "reader": "content/js/discoverRank.js"
+    },
+    {
+      "symbol": "SdyOverlayStack",
+      "writer": "content/js/overlayStack.js",
+      "reader": "content/js/discoverRank.js"
+    },
+    {
+      "symbol": "SdyOverlayStack",
+      "writer": "content/js/overlayStack.js",
+      "reader": "content/js/discoverSquareMore.js"
+    },
+    {
+      "symbol": "SdyDiscoverRankGujiCover",
+      "writer": "content/js/tenonrailDiscoverRankGujiCover.js",
+      "reader": "content/js/discoverRank.js"
+    },
+    {
+      "symbol": "SdyFetchLane",
+      "writer": "content/js/tenonrailFetchLane.js",
+      "reader": "content/js/discoverRank.js"
+    },
+    {
+      "symbol": "SdyFetchLane",
+      "writer": "content/js/tenonrailFetchLane.js",
+      "reader": "content/js/discoverSquareLoad.js"
+    },
+    {
+      "symbol": "TENONRAIL_SERVER_BOOT",
+      "writer": "content/js/tenonrailListingFreePaint.js",
+      "reader": "content/js/discoverRank.js"
+    },
+    {
+      "symbol": "SdyMiniTabScroll",
+      "writer": "content/js/tenonrailMiniTabScroll.js",
+      "reader": "content/js/discoverRank.js"
+    },
+    {
+      "symbol": "SdyStateWrite",
+      "writer": "content/js/tenonrailStateWrite.js",
+      "reader": "content/js/discoverRank.js"
+    },
+    {
+      "symbol": "SdyStateWrite",
+      "writer": "content/js/tenonrailStateWrite.js",
+      "reader": "content/js/discoverSquareFill.js"
+    },
+    {
+      "symbol": "SdyStateWrite",
+      "writer": "content/js/tenonrailStateWrite.js",
+      "reader": "content/js/discoverSquareMore.js"
+    },
+    {
+      "symbol": "SdyVipGate",
+      "writer": "content/js/tenonrailVipGate.js",
+      "reader": "content/js/discoverRank.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/js/discoverRank.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/js/discoverSquareMore.js"
+    },
+    {
+      "symbol": "SdyIslandHost",
+      "writer": "content/js/vue-islands/island-host.js",
+      "reader": "content/js/vue-islands/discover-host.js"
+    }
+  ]
+}

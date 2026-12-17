@@ -1,0 +1,7 @@
+{
+  "domain": "player-open-paint",
+  "plan": "docs/鲁班锁-播放页打开底色维修实施方案.md",
+  "empty": {
+    "hold": "沿用上一屏底色"
+  }
+}

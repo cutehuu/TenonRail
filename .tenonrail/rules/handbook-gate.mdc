@@ -1,0 +1,27 @@
+---
+description: 动手前对照手册写在最前；说不出对应哪一条就停
+alwaysApply: true
+---
+
+# 鲁班锁 · 手册闸门
+
+手册「写在最前」①–⑦、⑬已经写全。再抄一遍不管用。这次侧门是：规则在，仍为了「先让你看见」另写一套，或 `else` 把新种类送给另一种类的函数。
+
+**动手前（改码 / 加函数 / 发版）**
+
+- 能指到①–⑦或⑪⑬⑭⑮⑯⑰⑱⑲⑳㉑㉒㉓㉔㉕㉖㉗㉘㉙哪一条在管这件事。指不到 → 先打开手册最前对应节（`limit: 200` 或 Grep 标题再读那一小段），不要先写。㉙：页面按钮布局必须逐套定制（短/长/横各写）。㉘：网页枝和 App 枝分别对，同一套才改一处。㉗：回答事实必须本轮打开代码或你贴的图，禁止臆想。㉖：结束态过空字段；改完 JS 先 `node --check`。㉕：用户安装包只走应用内，禁止引导浏览器下 APK。㉔：热更/发版后回复写 git 短 SHA。㉓：本轮改过的文件先 `git commit` 再发版；只 add 本轮路径，禁止 `git add -A` 和密钥。㉒：新页贴底必须认 `--tenonrail-sab`，整条加高（`.bottom-nav` / `.tenonrail-vip-buy-bar`），禁止只给钮加 margin。写实施方案：`tenonrail-plan-gate.cjs` 三步（方案 → 严格把关 → 质检域），`--check` 红不准开刀。㉑：加功能/改交互先 `--text` 只分析；表要有现象/原因/执行方案；问你先停，改完 `--check` 没过不准发。①先分路：排障查库，移植打开规格那一边。⑬：种类有几值就几枝。⑮：移植规格是对象+清单（层/链/表），不是文件名。⑯：你原句每个名词各是一个对象，近义词不许合成。⑰：清单每条是规格行号原文，禁止自造等价。⑱：移植先交原文表，你点头才能改码。⑲：移植 Q4 要有规格页计算值，没有不准发版。⑳：你点头的表不能被对照页计算值改写；对不上就停、问你。**改结构 / 加模块 / 加皮肤种类 / 修 bug 加职责：对照 `.cursor/rules/tenonrail-code-quality.mdc`（Q-ADD 动手前不往上帝类堆、Q-REG 注册表、Q-PART 零件、Q-RATCHET 行数棘轮）与 `docs/鲁班锁-改码规范.md`。拆文件不算质量。**
+- **移植 / 对齐：** 你说「对齐」= 移植。对齐谁，谁就是规格（对齐网页则改原生，对齐原生则改网页）；没写方向就看原句具体内容。先交原文表（⑱），你写「开工」/「开」或点头才改码。清单每条必须有规格行号原文（⑰）。写不出清单或写成「用 X 模拟 Y」不准改。你点头之后对照页算出不同的数 → 停，问你（⑳），不准用计算值换表。不要先查库、不要先量，不要默认永远网页→原生。
+- **排障：** 先穷扫现网、把会走到的函数推演到头（规范 §4.2-422、§4.2-577）。hunk 写成 `你原句 → id + extra.字段=值 → 这一处`（⑪⑭）。写不出你原句，或 extra 对不上那句话 → 不准按字段名新开工单。对上错的走法就改那一次赋值。现网穷扫完仍不能从分支得到，才加探针（⑫）；禁止未穷扫就挂探针。**动 UI 时 extra 必须能对上显隐/尺寸/位置，禁止只靠截图猜。** 查完日志当轮落地。`.cursor/rules/one-hunk-one-extra.mdc`、`.cursor/rules/crash-log-first.mdc`、`no-guess-without-probe.mdc`。
+- 将要写下的函数，是否和已有函数做同一件事（进入原生页、填歌词、绑钮、切模式、藏网页、**开屏 show/hide**）？是 → 停，去走已有那条，修它为什么没被调用。开屏正门见 `.cursor/rules/splash-hold-gate.mdc`。
+- `hasNp:0` / `no-api` / attach 空 = 正门没挂上，不是可以新开一扇门。
+
+**禁止当成功**
+
+- 页/壳能 open、能看见、playback 还能点，但完整那条没走进去
+- 用 ViaPlugin / 空 cues / 半截 sync「先挡一下」，再说下一轮补
+
+**改完**
+
+- 自查：真机会走到的是手册要的那条函数，还是本轮新写的旁路。是旁路就删掉再发。
+
+详见手册最前工作顺序 **⑧⑨⑬⑮⑯⑰⑱⑲⑳**、`.cursor/rules/no-patch-root-fix.mdc`、`.cursor/rules/no-guess-without-probe.mdc`、`.cursor/rules/chrome-kind-layout.mdc`、`.cursor/rules/copy-full-chain.mdc`、`.cursor/rules/one-noun-one-object.mdc`、`.cursor/rules/no-invented-equiv.mdc`、`.cursor/rules/no-copy-until-confirm.mdc`、`.cursor/rules/no-ship-without-spec-measure.mdc`、`.cursor/rules/no-override-approved-table.mdc`。

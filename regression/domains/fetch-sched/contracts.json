@@ -1,0 +1,9 @@
+{
+  "domain": "fetch-sched",
+  "empty": {
+    "recommend.fail": "推荐加载失败",
+    "moments.empty": "暂无动态",
+    "sched.abort": "调度取消不写加载失败",
+    "random.empty": "还没有可播的随机作品"
+  }
+}

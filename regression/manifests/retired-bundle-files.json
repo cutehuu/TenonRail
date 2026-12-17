@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "note": "从站点上清掉的「已退役但解包器只会覆盖、不会删除」的 bundle 文件。每加一条都要来由：退役日期＋被谁取代。执行入口：node scripts/prune-retired-bundle-files.cjs",
+  "retired": [
+    {
+      "path": "app/mobile/native/js/vue-islands/settings-island.js",
+      "retiredAt": "2026-11-10",
+      "why": "Hello Vue Settings 占位岛，被 settings-main-island 取代；已从 $jsFiles 摘除，站点上仍残留（解包不删除），故单独清。"
+    },
+    {
+      "path": "app/mobile/native/js/vue-islands/settings-host.js",
+      "retiredAt": "2026-11-10",
+      "why": "同上，占位岛宿主，已从 $jsFiles 与仓库删除。"
+    },
+    {
+      "path": "app/mobile/native/js/vue-islands/settings-bridge.js",
+      "retiredAt": "2026-11-10",
+      "why": "同上，占位岛桥，已从 $jsFiles 与仓库删除。"
+    }
+  ]
+}

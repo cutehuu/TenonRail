@@ -1,0 +1,15 @@
+{
+  "domain": "full-health-fix",
+  "plan": "docs/鲁班锁-全量健康补齐实施方案.md",
+  "empty": {
+    "play.auth": "这首暂时播不了",
+    "login.field": "请输入账号和密码",
+    "lyric.empty": "无字幕，请手动滚屏"
+  },
+  "emptyCopy": [
+    "这首暂时播不了",
+    "请输入账号和密码",
+    "无字幕，请手动滚屏"
+  ],
+  "suite": "regression/local/full-health-fix.cjs"
+}

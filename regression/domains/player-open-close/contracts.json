@@ -1,0 +1,7 @@
+{
+  "empty": {
+    "miss": "请更新 App",
+    "noTrack": "open 返回 false",
+    "closed": "close/finishClose 直接 return"
+  }
+}

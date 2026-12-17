@@ -1,0 +1,372 @@
+{
+  "startedAt": "2026-11-15T17:22:43.874Z",
+  "durationMs": 39543,
+  "total": 1,
+  "ok": 0,
+  "fail": 1,
+  "skip": 0,
+  "slow": 0,
+  "bySuite": {
+    "random": {
+      "ok": 0,
+      "fail": 1,
+      "skip": 0,
+      "slow": 0
+    }
+  },
+  "sound": {
+    "n": 0,
+    "min": 0,
+    "p50": 0,
+    "p90": 0,
+    "max": 0
+  },
+  "open": {
+    "n": 0,
+    "min": 0,
+    "p50": 0,
+    "p90": 0,
+    "max": 0
+  },
+  "lyric": {
+    "n": 0,
+    "min": 0,
+    "p50": 0,
+    "p90": 0,
+    "max": 0
+  },
+  "next": {
+    "n": 0,
+    "min": 0,
+    "p50": 0,
+    "p90": 0,
+    "max": 0
+  },
+  "rows": [
+    {
+      "suite": "random",
+      "case": "next",
+      "ok": false,
+      "skip": false,
+      "level": "fail",
+      "reason": "next-stuck",
+      "nextMs": 0,
+      "detail": {
+        "n": 1,
+        "rows": [
+          {
+            "i": 0,
+            "ok": false,
+            "reason": "next-stuck",
+            "from": "2558",
+            "diag": {
+              "last": {
+                "at": 1794763383477,
+                "tag": "next-resolved:true",
+                "owner": "random",
+                "coreTid": "8929",
+                "idx": 1,
+                "queue": [
+                  "2558",
+                  "8929",
+                  "9758",
+                  "8581",
+                  "5414",
+                  "4047",
+                  "1490",
+                  "3576",
+                  "1999",
+                  "1479"
+                ],
+                "startedId": "2558",
+                "nativeTid": "8929",
+                "cut": 1,
+                "randN": 10,
+                "randIdx": 1,
+                "randFirst": "2558",
+                "stack": "    at snap (<anonymous>:20:58) |     at <anonymous>:45:51"
+              },
+              "log": [
+                {
+                  "at": 1794763365727,
+                  "tag": "install",
+                  "owner": "play",
+                  "coreTid": "4464",
+                  "idx": 0,
+                  "queue": [
+                    "4464"
+                  ],
+                  "startedId": "",
+                  "nativeTid": "4464",
+                  "cut": 0,
+                  "randN": 0,
+                  "randIdx": 0,
+                  "randFirst": "",
+                  "stack": "    at snap (<anonymous>:20:58) |     at <anonymous>:52:13 |     at <anonymous>:54:11"
+                },
+                {
+                  "at": 1794763366148,
+                  "tag": "seed-before",
+                  "owner": "play",
+                  "coreTid": "4464",
+                  "idx": 0,
+                  "queue": [
+                    "4464"
+                  ],
+                  "startedId": "",
+                  "nativeTid": "4464",
+                  "cut": 0,
+                  "randN": 0,
+                  "randIdx": 0,
+                  "randFirst": "",
+                  "stack": "    at snap (<anonymous>:20:58) |     at SdyPlaySlots.<computed> [as seed] (<anonymous>:31:21) |     at https://localhost/_capacitor_file_/data/user/0/com.tenonrail.app/files/tenonrail-ota/current/js/tenonrailHomeWarmPull.js:22:114"
+                },
+                {
+                  "at": 1794763366149,
+                  "tag": "seed-after",
+                  "owner": "play",
+                  "coreTid": "4464",
+                  "idx": 0,
+                  "queue": [
+                    "4464"
+                  ],
+                  "startedId": "",
+                  "nativeTid": "4464",
+                  "cut": 0,
+                  "randN": 10,
+                  "randIdx": 0,
+                  "randFirst": "2558",
+                  "stack": "    at snap (<anonymous>:20:58) |     at SdyPlaySlots.<computed> [as seed] (<anonymous>:33:21) |     at https://localhost/_capacitor_file_/data/user/0/com.tenonrail.app/files/tenonrail-ota/current/js/tenonrailHomeWarmPull.js:22:114"
+                },
+                {
+                  "at": 1794763369321,
+                  "tag": "commit-before",
+                  "owner": "play",
+                  "coreTid": "4464",
+                  "idx": 0,
+                  "queue": [
+                    "4464"
+                  ],
+                  "startedId": "",
+                  "nativeTid": "4464",
+                  "cut": 0,
+                  "randN": 10,
+                  "randIdx": 0,
+                  "randFirst": "2558",
+                  "stack": "    at snap (<anonymous>:20:58) |     at SdyPlaySlots.<computed> [as commit] (<anonymous>:31:21) |     at https://localhost/_capacitor_file_/data/user/0/com.tenonrail.app/files/tenonrail-ota/current/js/tenonrailRandomOpen.js:84:81"
+                },
+                {
+                  "at": 1794763369323,
+                  "tag": "commit-after",
+                  "owner": "random",
+                  "coreTid": "4464",
+                  "idx": 0,
+                  "queue": [
+                    "4464"
+                  ],
+                  "startedId": "",
+                  "nativeTid": "4464",
+                  "cut": 0,
+                  "randN": 10,
+                  "randIdx": 0,
+                  "randFirst": "2558",
+                  "stack": "    at snap (<anonymous>:20:58) |     at SdyPlaySlots.<computed> [as commit] (<anonymous>:33:21) |     at https://localhost/_capacitor_file_/data/user/0/com.tenonrail.app/files/tenonrail-ota/current/js/tenonrailRandomOpen.js:84:81"
+                },
+                {
+                  "at": 1794763369323,
+                  "tag": "gate-before",
+                  "owner": "random",
+                  "coreTid": "4464",
+                  "idx": 0,
+                  "queue": [
+                    "4464"
+                  ],
+                  "startedId": "",
+                  "nativeTid": "4464",
+                  "cut": 0,
+                  "randN": 10,
+                  "randIdx": 0,
+                  "randFirst": "2558",
+                  "stack": "    at snap (<anonymous>:20:58) |     at SdyPlaySlots.<computed> [as gate] (<anonymous>:31:21) |     at PlayerCore.setQueue (https://localhost/_capacitor_file_/data/user/0/com.tenonrail.app/files/tenonrail-ota/current/player-shell/playerCore.js:155:44) |     at PlayerCore.submitQueue (https://localhost/_capacitor_file_/data/user/0/com.tenonrail.app/files/tenonrail-ota/current/player-shell/playerCore.js:197:21) |     at https://localhost/_capacitor_file_/data/user/0/com.tenonrail.app/files/tenonrail-ota/current/js/tenonrailRandomOpen.js:84:51"
+                },
+                {
+                  "at": 1794763369324,
+                  "tag": "gate-after",
+                  "owner": "random",
+                  "coreTid": "4464",
+                  "idx": 0,
+                  "queue": [
+                    "4464"
+                  ],
+                  "startedId": "",
+                  "nativeTid": "4464",
+                  "cut": 0,
+                  "randN": 10,
+                  "randIdx": 0,
+                  "randFirst": "2558",
+                  "stack": "    at snap (<anonymous>:20:58) |     at SdyPlaySlots.<computed> [as gate] (<anonymous>:33:21) |     at PlayerCore.setQueue (https://localhost/_capacitor_file_/data/user/0/com.tenonrail.app/files/tenonrail-ota/current/player-shell/playerCore.js:155:44) |     at PlayerCore.submitQueue (https://localhost/_capacitor_file_/data/user/0/com.tenonrail.app/files/tenonrail-ota/current/player-shell/playerCore.js:197:21) |     at https://localhost/_capacitor_file_/data/user/0/com.tenonrail.app/files/tenonrail-ota/current/js/tenonrailRandomOpen.js:84:51"
+                },
+                {
+                  "at": 1794763369326,
+                  "tag": "gate-before",
+                  "owner": "random",
+                  "coreTid": "4464",
+                  "idx": 0,
+                  "queue": [
+                    "2558",
+                    "8929",
+                    "9758",
+                    "8581",
+                    "5414",
+                    "4047",
+                    "1490",
+                    "3576",
+                    "1999",
+                    "1479"
+                  ],
+                  "startedId": "",
+                  "nativeTid": "4464",
+                  "cut": 0,
+                  "randN": 10,
+                  "randIdx": 0,
+                  "randFirst": "2558",
+                  "stack": "    at snap (<anonymous>:20:58) |     at SdyPlaySlots.<computed> [as gate] (<anonymous>:31:21) |     at PlayerCore.setQueue (https://localhost/_capacitor_file_/data/user/0/com.tenonrail.app/files/tenonrail-ota/current/player-shell/playerCore.js:155:44) |     at PlayerCore.submitQueue (https://localhost/_capacitor_file_/data/user/0/com.tenonrail.app/files/tenonrail-ota/current/player-shell/playerCore.js:197:21) |     at c.playAt (https://localhost/_capacitor_file_/data/user/0/com.tenonrail.app/files/tenonrail-ota/current/js/tenonrailPlaylistPickCut.js:16:26) |     at Object.finishOpen (https://localhost/_capacitor_file_/data/user/0/com.tenonrail.app/files/tenonrail-ota/current/js/tenonrailActCommit.js:116:28) |     at https://localhost/_capacitor_file_/data/user/0/com.tenonrail.app/files/tenonrail-ota/current/js/tenonrailRandomOpen.js:86:40"
+                },
+                {
+                  "at": 1794763369326,
+                  "tag": "gate-after",
+                  "owner": "random",
+                  "coreTid": "4464",
+                  "idx": 0,
+                  "queue": [
+                    "2558",
+                    "8929",
+                    "9758",
+                    "8581",
+                    "5414",
+                    "4047",
+                    "1490",
+                    "3576",
+                    "1999",
+                    "1479"
+                  ],
+                  "startedId": "",
+                  "nativeTid": "4464",
+                  "cut": 0,
+                  "randN": 10,
+                  "randIdx": 0,
+                  "randFirst": "2558",
+                  "stack": "    at snap (<anonymous>:20:58) |     at SdyPlaySlots.<computed> [as gate] (<anonymous>:33:21) |     at PlayerCore.setQueue (https://localhost/_capacitor_file_/data/user/0/com.tenonrail.app/files/tenonrail-ota/current/player-shell/playerCore.js:155:44) |     at PlayerCore.submitQueue (https://localhost/_capacitor_file_/data/user/0/com.tenonrail.app/files/tenonrail-ota/current/player-shell/playerCore.js:197:21) |     at c.playAt (https://localhost/_capacitor_file_/data/user/0/com.tenonrail.app/files/tenonrail-ota/current/js/tenonrailPlaylistPickCut.js:16:26) |     at Object.finishOpen (https://localhost/_capacitor_file_/data/user/0/com.tenonrail.app/files/tenonrail-ota/current/js/tenonrailActCommit.js:116:28) |     at https://localhost/_capacitor_file_/data/user/0/com.tenonrail.app/files/tenonrail-ota/current/js/tenonrailRandomOpen.js:86:40"
+                },
+                {
+                  "at": 1794763383219,
+                  "tag": "next-before",
+                  "owner": "random",
+                  "coreTid": "2558",
+                  "idx": 0,
+                  "queue": [
+                    "2558",
+                    "8929",
+                    "9758",
+                    "8581",
+                    "5414",
+                    "4047",
+                    "1490",
+                    "3576",
+                    "1999",
+                    "1479"
+                  ],
+                  "startedId": "2558",
+                  "nativeTid": "2558",
+                  "cut": 0,
+                  "randN": 10,
+                  "randIdx": 0,
+                  "randFirst": "2558",
+                  "stack": "    at snap (<anonymous>:20:58) |     at core.next (<anonymous>:42:25) |     at <anonymous>:1:113 |     at <anonymous>:1:133"
+                },
+                {
+                  "at": 1794763383223,
+                  "tag": "gate-before",
+                  "owner": "random",
+                  "coreTid": "2558",
+                  "idx": 0,
+                  "queue": [
+                    "2558",
+                    "8929",
+                    "9758",
+                    "8581",
+                    "5414",
+                    "4047",
+                    "1490",
+                    "3576",
+                    "1999",
+                    "1479"
+                  ],
+                  "startedId": "2558",
+                  "nativeTid": "2558",
+                  "cut": 0,
+                  "randN": 10,
+                  "randIdx": 0,
+                  "randFirst": "2558",
+                  "stack": "    at snap (<anonymous>:20:58) |     at SdyPlaySlots.<computed> [as gate] (<anonymous>:31:21) |     at PlayerCore.setQueue (https://localhost/_capacitor_file_/data/user/0/com.tenonrail.app/files/tenonrail-ota/current/player-shell/playerCore.js:155:44) |     at PlayerCore.submitQueue (https://localhost/_capacitor_file_/data/user/0/com.tenonrail.app/files/tenonrail-ota/current/player-shell/playerCore.js:197:21) |     at c.playAt (https://localhost/_capacitor_file_/data/user/0/com.tenonrail.app/files/tenonrail-ota/current/js/tenonrailPlaylistPickCut.js:16:26) |     at PlayerCore._advanceTo (https://localhost/_capacitor_file_/data/user/0/com.tenonrail.app/files/tenonrail-ota/current/player-shell/playerCore.js:653:27) |     at https://localhost/_capacitor_file_/data/user/0/com.tenonrail.app/files/tenonrail-ota/current/player-shell/tenonrailPlayerCoreNext.js:20:29"
+                },
+                {
+                  "at": 1794763383223,
+                  "tag": "gate-after",
+                  "owner": "random",
+                  "coreTid": "2558",
+                  "idx": 0,
+                  "queue": [
+                    "2558",
+                    "8929",
+                    "9758",
+                    "8581",
+                    "5414",
+                    "4047",
+                    "1490",
+                    "3576",
+                    "1999",
+                    "1479"
+                  ],
+                  "startedId": "2558",
+                  "nativeTid": "2558",
+                  "cut": 0,
+                  "randN": 10,
+                  "randIdx": 1,
+                  "randFirst": "2558",
+                  "stack": "    at snap (<anonymous>:20:58) |     at SdyPlaySlots.<computed> [as gate] (<anonymous>:33:21) |     at PlayerCore.setQueue (https://localhost/_capacitor_file_/data/user/0/com.tenonrail.app/files/tenonrail-ota/current/player-shell/playerCore.js:155:44) |     at PlayerCore.submitQueue (https://localhost/_capacitor_file_/data/user/0/com.tenonrail.app/files/tenonrail-ota/current/player-shell/playerCore.js:197:21) |     at c.playAt (https://localhost/_capacitor_file_/data/user/0/com.tenonrail.app/files/tenonrail-ota/current/js/tenonrailPlaylistPickCut.js:16:26) |     at PlayerCore._advanceTo (https://localhost/_capacitor_file_/data/user/0/com.tenonrail.app/files/tenonrail-ota/current/player-shell/playerCore.js:653:27) |     at https://localhost/_capacitor_file_/data/user/0/com.tenonrail.app/files/tenonrail-ota/current/player-shell/tenonrailPlayerCoreNext.js:20:29"
+                },
+                {
+                  "at": 1794763383477,
+                  "tag": "next-resolved:true",
+                  "owner": "random",
+                  "coreTid": "8929",
+                  "idx": 1,
+                  "queue": [
+                    "2558",
+                    "8929",
+                    "9758",
+                    "8581",
+                    "5414",
+                    "4047",
+                    "1490",
+                    "3576",
+                    "1999",
+                    "1479"
+                  ],
+                  "startedId": "2558",
+                  "nativeTid": "8929",
+                  "cut": 1,
+                  "randN": 10,
+                  "randIdx": 1,
+                  "randFirst": "2558",
+                  "stack": "    at snap (<anonymous>:20:58) |     at <anonymous>:45:51"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

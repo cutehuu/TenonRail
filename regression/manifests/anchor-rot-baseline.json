@@ -1,0 +1,248 @@
+{
+  "version": 1,
+  "at": "2026-11-23T10:43:15.743Z",
+  "note": "字面锚点腐烂基线（棘轮）：只许减不许增。新增腐烂 ⇒ local/anchor-rot 红。缩小后跑 --rebase 下调。",
+  "count": 40,
+  "entries": [
+    {
+      "key": "regression/local/act-feedback-home.cjs|content/js/tenonrailRandomActCount.js|setTimeout(pull, 400)",
+      "suite": "regression/local/act-feedback-home.cjs",
+      "target": "content/js/tenonrailRandomActCount.js",
+      "literal": "setTimeout(pull, 400)"
+    },
+    {
+      "key": "regression/local/act-feedback-home.cjs|content/js/content-app.js|SdyRandomActCount.bump",
+      "suite": "regression/local/act-feedback-home.cjs",
+      "target": "content/js/content-app.js",
+      "literal": "SdyRandomActCount.bump"
+    },
+    {
+      "key": "regression/local/act-feedback-home.cjs|api/library/comments.php|SELECT COUNT(*)",
+      "suite": "regression/local/act-feedback-home.cjs",
+      "target": "api/library/comments.php",
+      "literal": "SELECT COUNT(*)"
+    },
+    {
+      "key": "regression/local/act-feedback-home.cjs|api/library/comments.php|SELECT COUNT(*)",
+      "suite": "regression/local/act-feedback-home.cjs",
+      "target": "api/library/comments.php",
+      "literal": "SELECT COUNT(*)"
+    },
+    {
+      "key": "regression/local/channel-plug.cjs|includes/tenonrail_pay_core.php|ltzf.cn",
+      "suite": "regression/local/channel-plug.cjs",
+      "target": "includes/tenonrail_pay_core.php",
+      "literal": "ltzf.cn"
+    },
+    {
+      "key": "regression/local/channel-plug.cjs|includes/tenonrail_pay_core.php|function tenonrail_pay_start_lantu",
+      "suite": "regression/local/channel-plug.cjs",
+      "target": "includes/tenonrail_pay_core.php",
+      "literal": "function tenonrail_pay_start_lantu"
+    },
+    {
+      "key": "regression/local/cut-lyric-stack.cjs|content/js/tenonrailLyricPaintLand.js|if (eng && srcId && eng !== srcId)",
+      "suite": "regression/local/cut-lyric-stack.cjs",
+      "target": "content/js/tenonrailLyricPaintLand.js",
+      "literal": "if (eng && srcId && eng !== srcId)"
+    },
+    {
+      "key": "regression/local/hear-leave-chain.cjs|content/js/tenonrailAudioStandby.js|function leaveShow",
+      "suite": "regression/local/hear-leave-chain.cjs",
+      "target": "content/js/tenonrailAudioStandby.js",
+      "literal": "function leaveShow"
+    },
+    {
+      "key": "regression/local/hear-leave-chain.cjs|content/js/tenonrailHomeWarm.js|SdyAudioStandby.warm",
+      "suite": "regression/local/hear-leave-chain.cjs",
+      "target": "content/js/tenonrailHomeWarm.js",
+      "literal": "SdyAudioStandby.warm"
+    },
+    {
+      "key": "regression/local/hear-leave-chain.cjs|content/js/tenonrailActCommit.js|ctx.fillTrackLyrics(items[0], 0);",
+      "suite": "regression/local/hear-leave-chain.cjs",
+      "target": "content/js/tenonrailActCommit.js",
+      "literal": "ctx.fillTrackLyrics(items[0], 0);"
+    },
+    {
+      "key": "regression/local/hear-leave-chain.cjs|content/js/nativePlayerClose.js|global.SdyRandomPage.leave(fvClose)",
+      "suite": "regression/local/hear-leave-chain.cjs",
+      "target": "content/js/nativePlayerClose.js",
+      "literal": "global.SdyRandomPage.leave(fvClose)"
+    },
+    {
+      "key": "regression/local/hot-path-pool.cjs|api/log-user-event.php|SELECT COUNT(*) FROM chazuo_behavior",
+      "suite": "regression/local/hot-path-pool.cjs",
+      "target": "api/log-user-event.php",
+      "literal": "SELECT COUNT(*) FROM chazuo_behavior"
+    },
+    {
+      "key": "regression/local/hot-path-pool.cjs|api/log-user-event.php|sdy_chazuo_behavior_rollup_stale",
+      "suite": "regression/local/hot-path-pool.cjs",
+      "target": "api/log-user-event.php",
+      "literal": "sdy_chazuo_behavior_rollup_stale"
+    },
+    {
+      "key": "regression/local/hot-path-pool.cjs|api/get-unread-messages.php|user1_id = ? OR user2_id = ?",
+      "suite": "regression/local/hot-path-pool.cjs",
+      "target": "api/get-unread-messages.php",
+      "literal": "user1_id = ? OR user2_id = ?"
+    },
+    {
+      "key": "regression/local/play-bind-lane-clog.cjs|content/js/tenonrailPlayBindTrack.js|SdyPlayDirectFetch.run",
+      "suite": "regression/local/play-bind-lane-clog.cjs",
+      "target": "content/js/tenonrailPlayBindTrack.js",
+      "literal": "SdyPlayDirectFetch.run"
+    },
+    {
+      "key": "regression/local/play-bind-lane-clog.cjs|content/js/tenonrailPlayBindTrack.js|function holdFly(env) {",
+      "suite": "regression/local/play-bind-lane-clog.cjs",
+      "target": "content/js/tenonrailPlayBindTrack.js",
+      "literal": "function holdFly(env) {"
+    },
+    {
+      "key": "regression/local/player-doc-export-open.cjs|content/player-shell/full/full-player-study.js|function shareWorkToSquare() {",
+      "suite": "regression/local/player-doc-export-open.cjs",
+      "target": "content/player-shell/full/full-player-study.js",
+      "literal": "function shareWorkToSquare() {"
+    },
+    {
+      "key": "regression/local/player-open-close.cjs|content/player-shell/full/full-player-open-close.js|is-expanded",
+      "suite": "regression/local/player-open-close.cjs",
+      "target": "content/player-shell/full/full-player-open-close.js",
+      "literal": "is-expanded"
+    },
+    {
+      "key": "regression/local/player-open-close.cjs|content/player-shell/full/full-player-open-close.js|function bind()",
+      "suite": "regression/local/player-open-close.cjs",
+      "target": "content/player-shell/full/full-player-open-close.js",
+      "literal": "function bind()"
+    },
+    {
+      "key": "regression/local/player-search-drop.cjs|content/player-shell/full/full-player-search.js|function bindExtras() {",
+      "suite": "regression/local/player-search-drop.cjs",
+      "target": "content/player-shell/full/full-player-search.js",
+      "literal": "function bindExtras() {"
+    },
+    {
+      "key": "regression/local/profile.cjs|content/partials/panel-library.php|id=\"btn-settings-notify\"",
+      "suite": "regression/local/profile.cjs",
+      "target": "content/partials/panel-library.php",
+      "literal": "id=\"btn-settings-notify\""
+    },
+    {
+      "key": "regression/local/random-page.cjs|content/js/tenonrailRandomPage.js|还没有可播的随机作品",
+      "suite": "regression/local/random-page.cjs",
+      "target": "content/js/tenonrailRandomPage.js",
+      "literal": "还没有可播的随机作品"
+    },
+    {
+      "key": "regression/local/security-cache-lockout.cjs|includes/tenonrail_rate_limit.php|HTTP_USER_AGENT",
+      "suite": "regression/local/security-cache-lockout.cjs",
+      "target": "includes/tenonrail_rate_limit.php",
+      "literal": "HTTP_USER_AGENT"
+    },
+    {
+      "key": "regression/local/security-cache-lockout.cjs|includes/tenonrail_sms.php|@file_get_contents($path)",
+      "suite": "regression/local/security-cache-lockout.cjs",
+      "target": "includes/tenonrail_sms.php",
+      "literal": "@file_get_contents($path)"
+    },
+    {
+      "key": "regression/local/security-cache-lockout.cjs|includes/tenonrail_mail.php|@file_get_contents($path)",
+      "suite": "regression/local/security-cache-lockout.cjs",
+      "target": "includes/tenonrail_mail.php",
+      "literal": "@file_get_contents($path)"
+    },
+    {
+      "key": "regression/local/security-idor-msg.cjs|api/get-messages.php|$directConvSql = \"SELECT id FROM conversations WHERE id = :conversationId\";",
+      "suite": "regression/local/security-idor-msg.cjs",
+      "target": "api/get-messages.php",
+      "literal": "$directConvSql = \"SELECT id FROM conversations WHERE id = :conversationId\";"
+    },
+    {
+      "key": "regression/local/security-idor-msg.cjs|api/get-messages.php|$conversationIds[] = $conversationId;",
+      "suite": "regression/local/security-idor-msg.cjs",
+      "target": "api/get-messages.php",
+      "literal": "$conversationIds[] = $conversationId;"
+    },
+    {
+      "key": "regression/local/security-idor-msg.cjs|api/send-message.php|$verifyConversationSql = \"SELECT id FROM conversations WHERE id = :conversationId\";",
+      "suite": "regression/local/security-idor-msg.cjs",
+      "target": "api/send-message.php",
+      "literal": "$verifyConversationSql = \"SELECT id FROM conversations WHERE id = :conversationId\";"
+    },
+    {
+      "key": "regression/local/security-pay-redeem.cjs|pay/common/function.php|curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);",
+      "suite": "regression/local/security-pay-redeem.cjs",
+      "target": "pay/common/function.php",
+      "literal": "curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);"
+    },
+    {
+      "key": "regression/local/security-pay-redeem.cjs|pay/common/function.php|curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);",
+      "suite": "regression/local/security-pay-redeem.cjs",
+      "target": "pay/common/function.php",
+      "literal": "curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);"
+    },
+    {
+      "key": "regression/local/security-pay-redeem.cjs|pay/notify_url.php|if (tenonrail_pay_fulfill_notify($pdo, $outTradeNo, $transactionId)) {",
+      "suite": "regression/local/security-pay-redeem.cjs",
+      "target": "pay/notify_url.php",
+      "literal": "if (tenonrail_pay_fulfill_notify($pdo, $outTradeNo, $transactionId)) {"
+    },
+    {
+      "key": "regression/local/security-proxy-cors.cjs|api/audio_proxy.php|curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);",
+      "suite": "regression/local/security-proxy-cors.cjs",
+      "target": "api/audio_proxy.php",
+      "literal": "curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);"
+    },
+    {
+      "key": "regression/local/security-proxy-cors.cjs|api/audio_proxy.php|songdu\\\\\\\\.yun",
+      "suite": "regression/local/security-proxy-cors.cjs",
+      "target": "api/audio_proxy.php",
+      "literal": "songdu\\\\\\\\.yun"
+    },
+    {
+      "key": "regression/local/security-xss-esc.cjs|content/js/tenonrailMessagePaint.js|bubble.innerHTML = displayContent + unreadTag;",
+      "suite": "regression/local/security-xss-esc.cjs",
+      "target": "content/js/tenonrailMessagePaint.js",
+      "literal": "bubble.innerHTML = displayContent + unreadTag;"
+    },
+    {
+      "key": "regression/local/security-xss-esc.cjs|content/js/tenonrailMessagePaint.js|class=\"error-report-link\" data-track-id=",
+      "suite": "regression/local/security-xss-esc.cjs",
+      "target": "content/js/tenonrailMessagePaint.js",
+      "literal": "class=\"error-report-link\" data-track-id="
+    },
+    {
+      "key": "regression/local/security-xss-esc.cjs|content/js/tenonrailMessagePaint.js|<a href=\"${playerLink}\" class=\"error-report-link\"><strong>${title}</strong>",
+      "suite": "regression/local/security-xss-esc.cjs",
+      "target": "content/js/tenonrailMessagePaint.js",
+      "literal": "<a href=\"${playerLink}\" class=\"error-report-link\"><strong>${title}</strong>"
+    },
+    {
+      "key": "regression/local/security-xss-esc.cjs|content/js/tenonrailMomentsFeed.js|alt=\"${comment.username}\"",
+      "suite": "regression/local/security-xss-esc.cjs",
+      "target": "content/js/tenonrailMomentsFeed.js",
+      "literal": "alt=\"${comment.username}\""
+    },
+    {
+      "key": "regression/local/security-xss-esc.cjs|content/js/personal-home/personal-home-moments.js|function expandUserMoment(el, fullContent) {",
+      "suite": "regression/local/security-xss-esc.cjs",
+      "target": "content/js/personal-home/personal-home-moments.js",
+      "literal": "function expandUserMoment(el, fullContent) {"
+    },
+    {
+      "key": "regression/local/site-speed-supplement.cjs|api/_session.php|tenonrail_session_start();",
+      "suite": "regression/local/site-speed-supplement.cjs",
+      "target": "api/_session.php",
+      "literal": "tenonrail_session_start();"
+    },
+    {
+      "key": "regression/local/vip-pay-free-strip.cjs|content/js/tenonrailApkGate.js|tenonrail-apk-required-cancel",
+      "suite": "regression/local/vip-pay-free-strip.cjs",
+      "target": "content/js/tenonrailApkGate.js",
+      "literal": "tenonrail-apk-required-cancel"
+    }
+  ]
+}

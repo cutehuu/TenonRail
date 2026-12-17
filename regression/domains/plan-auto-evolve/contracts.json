@@ -1,0 +1,6 @@
+{
+  "domain": "plan-auto-evolve",
+  "empty": {
+    "evolve.none": "这一轮还没有上一轮分钟数"
+  }
+}

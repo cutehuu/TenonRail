@@ -1,0 +1,10 @@
+{
+  "domain": "play-open-cues",
+  "plan": "docs/鲁班锁-开页字幕跟进度实施方案.md",
+  "empty": {
+    "play.open.cues": "开页字幕行还是空的，先听这一首",
+    "play.open.fetch": "歌词包空则本曲先听，字后补",
+    "play.open.follow": "跟读录音不进原生邻居列表"
+  },
+  "probes": ["play.open.cues"]
+}

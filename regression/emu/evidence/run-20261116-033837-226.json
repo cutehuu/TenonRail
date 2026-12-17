@@ -1,0 +1,398 @@
+{
+  "startedAt": "2026-11-15T19:35:03.590Z",
+  "durationMs": 213633,
+  "total": 7,
+  "ok": 4,
+  "fail": 1,
+  "skip": 2,
+  "slow": 1,
+  "bySuite": {
+    "home": {
+      "ok": 4,
+      "fail": 1,
+      "skip": 2,
+      "slow": 1
+    }
+  },
+  "sound": {
+    "n": 3,
+    "min": 141,
+    "p50": 950,
+    "p90": 5401,
+    "max": 5401
+  },
+  "open": {
+    "n": 3,
+    "min": 659,
+    "p50": 2336,
+    "p90": 6640,
+    "max": 6640
+  },
+  "lyric": {
+    "n": 3,
+    "min": 659,
+    "p50": 1473,
+    "p90": 6640,
+    "max": 6640
+  },
+  "next": {
+    "n": 0,
+    "min": 0,
+    "p50": 0,
+    "p90": 0,
+    "max": 0
+  },
+  "rows": [
+    {
+      "suite": "home",
+      "case": "recommended-tap",
+      "ok": true,
+      "skip": false,
+      "level": "ok",
+      "reason": "",
+      "soundMs": 141,
+      "openMs": 659,
+      "lyricMs": 659,
+      "detail": {
+        "n": 1,
+        "badSound": 0,
+        "badMatch": 0,
+        "unverified": 0,
+        "samples": [
+          {
+            "i": 0,
+            "sel": "#home-work-grid .home-work-item[data-work-id]",
+            "id": "7525",
+            "title": "青玉案·一年春事都来几",
+            "soundMs": 141,
+            "at": 1794771322583,
+            "endAt": 1794771322870,
+            "mark": null,
+            "playing": true,
+            "t": 0,
+            "via": "tap",
+            "want": "",
+            "sameCurrent": false,
+            "openMs": 659,
+            "lyricMs": 659,
+            "match": {
+              "checked": true,
+              "titleOk": true,
+              "textOk": true,
+              "workTitle": "欧阳修/李清照《青玉案·一年春事都来几》",
+              "expectHead": "一年春事都来几早过了三之二绿暗红嫣浑可事绿杨庭院",
+              "gotHead": "青玉案一年春事都来几欧阳修或李清照宋代一年春事都",
+              "introOk": true,
+              "reason": ""
+            }
+          }
+        ]
+      }
+    },
+    {
+      "suite": "home",
+      "case": "surfaces",
+      "ok": true,
+      "skip": false,
+      "level": "slow",
+      "reason": "",
+      "soundMs": 5401,
+      "openMs": 6640,
+      "lyricMs": 6640,
+      "detail": {
+        "n": 2,
+        "badSound": 0,
+        "badMatch": 0,
+        "unverified": 0,
+        "samples": [
+          {
+            "i": 0,
+            "sel": ".home-foryou-row[data-work-id]",
+            "id": "9434",
+            "title": "春晓",
+            "soundMs": 2257,
+            "at": 1794771338862,
+            "endAt": 1794771341169,
+            "mark": {
+              "t0": 1794771337857,
+              "auth": 348,
+              "prep": 636,
+              "wait": 0,
+              "play": 256,
+              "native": 1,
+              "authBag": {
+                "offlineTimedOut": 1,
+                "offlineMs": 304
+              }
+            },
+            "playing": true,
+            "t": 0.15,
+            "via": "tap",
+            "want": "",
+            "sameCurrent": false,
+            "openMs": 3087,
+            "lyricMs": 3087,
+            "match": {
+              "checked": true,
+              "titleOk": true,
+              "textOk": true,
+              "workTitle": "元稹《春晓》",
+              "expectHead": "半欲天明半未明醉闻花气睡闻莺猧儿撼起钟声动二十年",
+              "gotHead": "春晓元稹唐代半欲天明半未明醉闻花气睡闻莺猧儿撼起",
+              "introOk": true,
+              "reason": ""
+            }
+          },
+          {
+            "i": 0,
+            "sel": "#discover-rank-pager .work-row-btn",
+            "id": "5292",
+            "title": "浣溪沙·残雪凝辉冷画屏",
+            "soundMs": 8545,
+            "at": 1794771350224,
+            "endAt": 1794771358833,
+            "mark": null,
+            "playing": true,
+            "t": 0.115,
+            "via": "tap",
+            "want": "",
+            "sameCurrent": false,
+            "openMs": 10192,
+            "lyricMs": 10192,
+            "match": {
+              "checked": true,
+              "titleOk": true,
+              "textOk": true,
+              "workTitle": "纳兰性德《浣溪沙·残雪凝辉冷画屏》",
+              "expectHead": "残雪凝辉冷画屏落梅横笛已三更更无人处月胧明我是人",
+              "gotHead": "浣溪沙残雪凝辉冷画屏纳兰性德清代残雪凝辉冷画屏落",
+              "introOk": true,
+              "reason": ""
+            }
+          }
+        ]
+      }
+    },
+    {
+      "suite": "home",
+      "case": "slides-each",
+      "ok": true,
+      "skip": true,
+      "level": "ok",
+      "reason": "no-slides",
+      "detail": null
+    },
+    {
+      "suite": "home",
+      "case": "grid-each",
+      "ok": true,
+      "skip": false,
+      "level": "ok",
+      "reason": "",
+      "soundMs": 950,
+      "openMs": 2336,
+      "lyricMs": 1473,
+      "detail": {
+        "n": 3,
+        "badSound": 0,
+        "badMatch": 0,
+        "unverified": 0,
+        "samples": [
+          {
+            "i": 0,
+            "sel": "#home-work-grid .home-work-item[data-work-id]",
+            "id": "7525",
+            "title": "青玉案·一年春事都来几",
+            "soundMs": 69,
+            "at": 1794771388180,
+            "endAt": 1794771388489,
+            "mark": null,
+            "playing": true,
+            "t": 0.202,
+            "via": "tap",
+            "want": "",
+            "sameCurrent": false,
+            "openMs": 610,
+            "lyricMs": 610,
+            "match": {
+              "checked": true,
+              "titleOk": true,
+              "textOk": true,
+              "workTitle": "欧阳修/李清照《青玉案·一年春事都来几》",
+              "expectHead": "一年春事都来几早过了三之二绿暗红嫣浑可事绿杨庭院",
+              "gotHead": "青玉案一年春事都来几欧阳修或李清照宋代一年春事都",
+              "introOk": true,
+              "reason": ""
+            }
+          },
+          {
+            "i": 1,
+            "sel": "#home-work-grid .home-work-item[data-work-id]",
+            "id": "1256",
+            "title": "道德经",
+            "soundMs": 950,
+            "at": 1794771395496,
+            "endAt": 1794771396956,
+            "mark": null,
+            "playing": true,
+            "t": 0.144,
+            "via": "tap",
+            "want": "",
+            "sameCurrent": false,
+            "openMs": 2336,
+            "lyricMs": 2336,
+            "match": {
+              "checked": true,
+              "titleOk": true,
+              "textOk": true,
+              "workTitle": "道德经",
+              "expectHead": "第01章道可道非常道名可名非常名无名天地之始有名",
+              "gotHead": "道德经第01章道可道非常道名可名非常名无名天地之",
+              "introOk": true,
+              "reason": ""
+            }
+          },
+          {
+            "i": 2,
+            "sel": "#home-work-grid .home-work-item[data-work-id]",
+            "id": "7562",
+            "title": "归田赋",
+            "soundMs": 5972,
+            "at": 1794771414147,
+            "endAt": 1794771420185,
+            "mark": null,
+            "playing": true,
+            "t": 0.59,
+            "via": "tap",
+            "want": "",
+            "sameCurrent": false,
+            "openMs": 6805,
+            "lyricMs": -1,
+            "match": {
+              "checked": true,
+              "titleOk": true,
+              "textOk": null,
+              "workTitle": "张衡《归田赋》",
+              "expectHead": "游都邑以永久无明略以佐时徒临川以羡鱼俟河清乎未期",
+              "gotHead": "",
+              "introOk": false,
+              "reason": "no-subtitle-or-expect"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "suite": "home",
+      "case": "buttons",
+      "ok": true,
+      "skip": false,
+      "level": "ok",
+      "reason": "",
+      "detail": {
+        "probes": [
+          {
+            "name": "playlist",
+            "ok": true,
+            "ms": 1200,
+            "before": false,
+            "after": true,
+            "selector": "#full-btn-open-playlist"
+          },
+          {
+            "name": "like",
+            "ok": true,
+            "ms": 9,
+            "before": "false",
+            "after": "true",
+            "selector": "#full-btn-like",
+            "restored": true,
+            "secondMs": 11
+          },
+          {
+            "name": "favorite",
+            "ok": true,
+            "ms": 15,
+            "before": "full-jiaohu-btn favorite-btn",
+            "after": "full-jiaohu-btn favorite-btn is-on has-count",
+            "selector": "#full-btn-favorite",
+            "restored": true,
+            "secondMs": 6
+          },
+          {
+            "name": "loop",
+            "ok": true,
+            "ms": 19,
+            "before": "持续播放",
+            "after": "列表循环",
+            "selector": "#full-btn-loop",
+            "restored": true,
+            "secondMs": 16
+          },
+          {
+            "name": "translation",
+            "ok": true,
+            "ms": 49,
+            "before": "false",
+            "after": "true",
+            "selector": "#full-btn-translation",
+            "restored": true,
+            "secondMs": 23
+          },
+          {
+            "name": "pinyin",
+            "ok": true,
+            "ms": 12,
+            "before": "false",
+            "after": "true",
+            "selector": "#full-btn-pinyin",
+            "restored": true,
+            "secondMs": 4
+          },
+          {
+            "name": "comment",
+            "ok": true,
+            "ms": 14,
+            "before": true,
+            "after": false,
+            "selector": "#full-btn-comment"
+          },
+          {
+            "name": "share",
+            "ok": true,
+            "ms": 7,
+            "before": true,
+            "after": false,
+            "selector": "#full-btn-share"
+          },
+          {
+            "name": "sleep",
+            "ok": true,
+            "ms": 5,
+            "before": null,
+            "after": false,
+            "selector": "#full-btn-sleep"
+          }
+        ]
+      }
+    },
+    {
+      "suite": "home",
+      "case": "next",
+      "ok": false,
+      "skip": false,
+      "level": "fail",
+      "reason": "no-track",
+      "detail": null
+    },
+    {
+      "suite": "home",
+      "case": "d0-preload-next",
+      "ok": true,
+      "skip": true,
+      "level": "ok",
+      "reason": "d0-inactive",
+      "detail": null
+    }
+  ]
+}

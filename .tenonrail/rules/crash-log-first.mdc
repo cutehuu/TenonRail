@@ -1,0 +1,68 @@
+---
+description: 报错/修复类需求必须先查崩溃日志，禁止全仓 Grep crash 代替查库。
+alwaysApply: true
+---
+
+# 鲁班锁 · 报错/修复先查崩溃日志
+
+需求是**报错、闪退、修复、再次出现、toast、Failed to**，且**不是**加功能、调整、建设、**对齐网页/移植**时：先查 `sdy_crash_logs`，再打开业务函数。
+
+口令是「排障：」或「上排障机」时，先走现网档（`tenonrail-daily-debug.cjs --text`），现网分不开才查库。主人原句是「看日志」时，仍先查库。
+
+你说「对齐」= 移植：先看原句对齐谁，打开规格那一边的代码。不是 extra，也不要默认永远网页→原生。
+
+**查** = 读已有记录。**跑** = 执行查询脚本。都是取证，不是全仓搜 `crash`。
+
+**Agent 怎么跑（仓库根）**
+
+```bash
+node scripts/tenonrail-daily-debug.cjs --since=本轮改码或发版时间 --until=你说话时间
+# 内含 query-crash-logs + 维修单分桶 + settle --falsify
+# 点名某一探针才加 --probe=；脚本同时读 sdy_crash_logs 与 sdy_accept_events
+```
+
+你说「看日志」必须带时间窗：从改完/发版到你说话，这一段全部，不要只取最近 20 条，不要条数上限。没传参则从 2 小时前到现在。看日志当轮查深层直接根因，不是交维修单，也不停在「哪一次赋值」。超时、`reason`、「补探针」、写出标记的那一行都不是根因。要写清为什么那次赋值会成立：谁让条件为真，先前的优化是失效、被覆盖、被删掉，还是没包住这一枝。回复的表里必须有「深层根因」这一列，禁止只在表外口头说。
+
+**时间与阅读顺序（人、库、本机都是北京时间）**
+
+- `sdy_crash_logs.created_at` 按**北京时间**读写。`--since` / `--until` 填北京时刻。禁止把北京时间当成 UTC 再减 8 小时。
+- 脚本 `ORDER BY id DESC`。读 dump 从**最新 id 往前**，不要从窗起点正序扫把晚上的跟读漏掉。
+
+SSH 用线上 PHP 查库（本机 3306 不通）。凭据在 `<LOCAL_ENV_HOME>\scripts\deploy.local.env` 的 `XIMU_SSH_*`。不要把密码写进回复。禁止再 FTP 临时 dump PHP。
+
+**人怎么查**
+
+站长/管理员打开：`https://example.com/your-project/api/crash-log.php`（表格；`?json=1` 为 JSON）。
+
+**查完必须落地（不许只复述 extra 就停）**
+
+你说「看日志 / 查库 / 开始查」也算。上一张工单已经改过时，「看日志」按 `.cursor/rules/accept-req-gate.mdc` **看日志（工单改过之后）** 同一轮做完：已改用日志改成已验或再改，新问题当轮改或挂上探针，发版，交工单。结论只许已改 / 已验 / 已加探针。**不止解读**：查完必须对着 extra 改那一层或加探针，当轮落地，不准只把 dump 复述给人就结束。当轮写出对应行（时间、source、message、**apk_raw / ota_raw / apk_asof / ota_asof**、extra）。`ota_src=empty` 只说明这一行没带上号；`asof` 是同一用户此前带号的行，禁止据此说人没热更。点名探针 0 行不准拿窗内最新邻居结案。然后：
+
+- 先穷扫现网：打开会走到的函数与相关调用方，每一条分支推演到返回值或那一次赋值。写出对的走法、错的走法。对上错的走法 → **当轮改那一层**（⑪）。规范 §4.2-422、§4.2-577。查漏洞须穷扫该符号每一个调用方（规范 §4.2-513）
+- extra 对上**为什么**（写得出是哪一层赋值造成主人看见的现象）且能打开正在跑的函数 → **当轮改那一层**（⑪）
+- extra 只复述现象（`empty=1` / `reason=empty` / `ok` / `all-hit` / `tabs=0`）：先把该链现网函数走完。走完仍分不出库空、剥空、http、绘制空 → 推演到头仍不能从分支得到，当轮加层字段。禁止没走完就写成不明，禁止只复述，禁止用人去对库代替这一步，**禁止跳过穷扫直接加探针**
+- 对不上、没有行、或 `ok`/`all-hit` 对不上你看见的现象：**现网穷扫完**仍不能从分支得到，才 **当轮加探针**（⑫，仅排障）
+- 你点名了多处：每一处都要有改或有探针，不许只读完就结束
+- 点名 `accept` 探针窗内崩溃表 0 行：必须看 dump 里验收事件（`log_table=accept`），不准只凭崩溃表结案
+- **查完改完还要两步（需要就当轮做）：** ①是不是方案/标准规范漏洞、为什么没预知、要不要补方案风险与降低；②为什么质检没拦住、要不要加闸。要加闸 → 直接改 `regression/` / `DEPLOY_FILES` / remote 冒烟 / 查库脚本，不准只记下一轮
+- 本条只管排障。移植不要先查库当规格，走⑪的网页出处。
+
+库空仍要先打开错误链现网函数；穷扫完仍分不开层才加探针。查库不能代替打开函数。
+
+**查完必须跑（过不了不准回主人）**
+
+```bash
+node scripts/tenonrail-debug-settle.cjs
+# 日常查根因须同时有证伪（§4.2-546）：
+# node scripts/tenonrail-debug-settle.cjs --falsify=.tmp-root-falsify.md
+# 听感定层后回主人还须 claim（§4.2-646）；settle 会再印内驱动当前步（§4.2-649）：
+# node scripts/tenonrail-debug-settle.cjs --falsify=.tmp-root-falsify.md --layers=.tmp-root-layers.json --claim=.tmp-root-claim.md
+# L4 已验前还须 after-dump（§4.2-647）：
+# node scripts/tenonrail-debug-settle.cjs … --after-dump=.tmp-crash-logs-after.json
+```
+
+`.tmp-root-falsify.md`（或 `--falsify=`）须「证伪：」+「互不蕴含」或「禁止只圆已选刀」+ 两个文件 `路径:行号`。`checkDailyFalsify` 红则不准回主人。听感层缺 claim、记账冒充听感、或硬锚未走到头（无反引号原文/错行）→ `checkRootClaim` / `walk-cite-miss` 红（§4.2-648）。结案前自审缺句/答否 → `root-ask-miss` 红（§4.2-650）。追问未到函数尽头 → `root-chase-miss`，按「本轮追问」再答一轮（§4.2-651）。写已验须 `checkRootRecheck` 绿。定层后先跟 `.tmp-root-drive.md`，禁止停在分桶（§4.2-649）。
+
+默认读 `.tmp-crash-logs.json`。exit 2：无铁证且该探针域未补满层字段，不准只复述。exit 0 且 `verdict=iron`：当轮只改 extra 点名的那一层。exit 0 且 `verdict=probes-ready`：不准改行为，只许回主人「已加足探针，请再走一遍」。**回主人必须写出 `闸：` 加该 verdict**，没有不算查完。
+
+加功能 / 改文案样式 / 建设新页 / **对齐网页、移植** / 只改手册规则 / 问版本是否成功：不要先查库当规格。详见手册最前「报错/修复先查崩溃日志」。

@@ -1,0 +1,10 @@
+{
+  "domain": "open-queue",
+  "empty": {
+    "gray": "不露出灰底",
+    "closed": "页已关不记空白",
+    "toast": "不新写一句打开失败",
+    "lyrics": "歌词停在最后一首",
+    "inflight": "离开页取消本 scope 在飞"
+  }
+}

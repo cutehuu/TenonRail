@@ -1,0 +1,39 @@
+---
+description: 译文整理——按正文标点整理译文时必须走 scripts/译文整理.cjs
+alwaysApply: true
+---
+
+# 鲁班锁 · 译文整理
+
+人提出「译文整理」「按正文整理译文」「译文标点对齐」「正文/译文句读」这类需求时，**必须**用本仓脚本，禁止另写一套拼贴/人工改字流程。
+
+## 入口
+
+```bash
+node scripts/译文整理.cjs --work=道德经
+node scripts/译文整理.cjs --work=道德经 --check
+node scripts/译文整理.cjs --work=道德经 --check --all
+```
+
+新篇目：在 `scripts/yiwen-zhengli/works/` 加配置（抄 `daodejing.cjs`），并登记 `scripts/译文整理.cjs` 的 `WORK_MAP`；或临时：
+
+```bash
+node scripts/译文整理.cjs --zheng=正文.txt --yi=译文.txt --out=整理.txt --starts-file=起句.txt
+```
+
+引擎：`scripts/yiwen-zhengli/core.cjs`。作品补丁：`works/*-patches.cjs`（只许改标点）。
+
+## 必须遵守的逻辑（已写进引擎，不准绕开）
+
+1. **汉字不动**：译文实义字一个都不改；只许改标点（拆句读）。
+2. **整章重挂标点**：按正文标点串从章首对齐；后面「错位」先查前面句读，禁止孤立改后面一句、禁止贴文言顶替白话。
+3. **拆句读自动过**：合并/切开短语、换 `，。；：` 等，不进「须你决定」。
+4. **须你决定**：只有「必须改字」或「字数少到无法只拆句读」才列给人批；禁止静默改用词。
+5. **审计**：标点个数、断句段数、标点序列；`--check` 默认停在首处并对照正/译原句。
+
+## 当轮怎么做
+
+1. 确认正文/译文路径与作品配置（或新建 works 配置）。
+2. 跑 `译文整理.cjs`（需要时加 `--check`）。
+3. 有「须你决定」→ 停，把列表给人批，再改补丁或配置。
+4. 通过后提交整理结果与配置；旧名 `organize-yi-by-zheng.cjs` / `organize-daodejing-yi.cjs` 仅兼容入口。

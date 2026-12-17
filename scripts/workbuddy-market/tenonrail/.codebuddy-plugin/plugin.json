@@ -1,0 +1,13 @@
+{
+  "name": "tenonrail",
+  "version": "0.1.3",
+  "description": "鲁班锁（TenonRail）宿主 hook 注入插件（市场位于 scripts/workbuddy-market）。把唯一单源 config/archon-hooks.json 的事件挂到 WorkBuddy 的 SessionStart/UserPromptSubmit/Stop 等事件上，命令 cd 到权威源 <MACHINE_ROOT> 执行；本插件只做注入，不含机器副本。",
+  "author": {
+    "name": "TenonRail",
+    "email": ""
+  },
+  "homepage": "",
+  "repository": "",
+  "license": "MIT",
+  "hooks": "./hooks/hooks.json"
+}

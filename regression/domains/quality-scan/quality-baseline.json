@@ -1,0 +1,4125 @@
+{
+  "version": 1,
+  "files": {
+    "api/_json.php": {
+      "lines": 60,
+      "maxFn": 15
+    },
+    "api/_session.php": {
+      "lines": 10,
+      "maxFn": 0
+    },
+    "api/app-state.php": {
+      "lines": 15,
+      "maxFn": 0
+    },
+    "api/app-users.php": {
+      "lines": 82,
+      "maxFn": 0
+    },
+    "api/app_bootstrap.php": {
+      "lines": 16,
+      "maxFn": 0
+    },
+    "api/asset-manifest.php": {
+      "lines": 20,
+      "maxFn": 0
+    },
+    "api/audio_proxy.php": {
+      "lines": 182,
+      "maxFn": 67
+    },
+    "api/block-user.php": {
+      "lines": 143,
+      "maxFn": 0
+    },
+    "api/change-email.php": {
+      "lines": 76,
+      "maxFn": 0
+    },
+    "api/change-phone.php": {
+      "lines": 69,
+      "maxFn": 0
+    },
+    "api/change_password.php": {
+      "lines": 84,
+      "maxFn": 0
+    },
+    "api/check-username.php": {
+      "lines": 47,
+      "maxFn": 0
+    },
+    "api/content/catalog-index.php": {
+      "lines": 75,
+      "maxFn": 0
+    },
+    "api/content/catalog.php": {
+      "lines": 57,
+      "maxFn": 0
+    },
+    "api/content/categories.php": {
+      "lines": 29,
+      "maxFn": 0
+    },
+    "api/content/category_counts.php": {
+      "lines": 24,
+      "maxFn": 0
+    },
+    "api/content/feed.php": {
+      "lines": 148,
+      "maxFn": 0
+    },
+    "api/content/health.php": {
+      "lines": 65,
+      "maxFn": 0
+    },
+    "api/content/search.php": {
+      "lines": 240,
+      "maxFn": 17
+    },
+    "api/content/work.php": {
+      "lines": 35,
+      "maxFn": 0
+    },
+    "api/content/works.php": {
+      "lines": 153,
+      "maxFn": 0
+    },
+    "api/cover-proxy.php": {
+      "lines": 105,
+      "maxFn": 0
+    },
+    "api/crash-log.php": {
+      "lines": 279,
+      "maxFn": 0
+    },
+    "api/db_connect.php": {
+      "lines": 6,
+      "maxFn": 0
+    },
+    "api/delete-account.php": {
+      "lines": 76,
+      "maxFn": 0
+    },
+    "api/discover/feed.php": {
+      "lines": 32,
+      "maxFn": 0
+    },
+    "api/discover/ranks.php": {
+      "lines": 23,
+      "maxFn": 0
+    },
+    "api/follow-read/audio.php": {
+      "lines": 164,
+      "maxFn": 0
+    },
+    "api/follow-read/delete.php": {
+      "lines": 82,
+      "maxFn": 0
+    },
+    "api/follow-read/has.php": {
+      "lines": 43,
+      "maxFn": 0
+    },
+    "api/follow-read/list.php": {
+      "lines": 143,
+      "maxFn": 0
+    },
+    "api/follow-read/probe.php": {
+      "lines": 106,
+      "maxFn": 0
+    },
+    "api/follow-read/upload.php": {
+      "lines": 201,
+      "maxFn": 0
+    },
+    "api/follow/counts.php": {
+      "lines": 36,
+      "maxFn": 0
+    },
+    "api/follow/list.php": {
+      "lines": 35,
+      "maxFn": 0
+    },
+    "api/follow/toggle.php": {
+      "lines": 52,
+      "maxFn": 0
+    },
+    "api/get-comment-notifications.php": {
+      "lines": 60,
+      "maxFn": 0
+    },
+    "api/get-conversations.php": {
+      "lines": 141,
+      "maxFn": 0
+    },
+    "api/get-doc-export.php": {
+      "lines": 69,
+      "maxFn": 0
+    },
+    "api/get-like-notifications.php": {
+      "lines": 56,
+      "maxFn": 0
+    },
+    "api/get-messages.php": {
+      "lines": 232,
+      "maxFn": 0
+    },
+    "api/get-moment-detail.php": {
+      "lines": 50,
+      "maxFn": 0
+    },
+    "api/get-moment-likes.php": {
+      "lines": 32,
+      "maxFn": 0
+    },
+    "api/get-notification-counts.php": {
+      "lines": 45,
+      "maxFn": 0
+    },
+    "api/get-profile.php": {
+      "lines": 44,
+      "maxFn": 0
+    },
+    "api/get-target-user-info.php": {
+      "lines": 88,
+      "maxFn": 0
+    },
+    "api/get-title-suggestions.php": {
+      "lines": 43,
+      "maxFn": 0
+    },
+    "api/get-unread-messages.php": {
+      "lines": 64,
+      "maxFn": 0
+    },
+    "api/get-user-info.php": {
+      "lines": 53,
+      "maxFn": 0
+    },
+    "api/get-video.php": {
+      "lines": 179,
+      "maxFn": 0
+    },
+    "api/get-videos.php": {
+      "lines": 99,
+      "maxFn": 0
+    },
+    "api/get_audio.php": {
+      "lines": 130,
+      "maxFn": 0
+    },
+    "api/hot-keywords.php": {
+      "lines": 33,
+      "maxFn": 0
+    },
+    "api/library/comments.php": {
+      "lines": 177,
+      "maxFn": 54
+    },
+    "api/library/favorites.php": {
+      "lines": 58,
+      "maxFn": 0
+    },
+    "api/library/history.php": {
+      "lines": 59,
+      "maxFn": 0
+    },
+    "api/library/home-author.php": {
+      "lines": 69,
+      "maxFn": 0
+    },
+    "api/library/home-foryou.php": {
+      "lines": 38,
+      "maxFn": 0
+    },
+    "api/library/home-guji.php": {
+      "lines": 76,
+      "maxFn": 0
+    },
+    "api/library/home-heji.php": {
+      "lines": 69,
+      "maxFn": 0
+    },
+    "api/library/home-ticai.php": {
+      "lines": 69,
+      "maxFn": 0
+    },
+    "api/library/home-tingdan.php": {
+      "lines": 69,
+      "maxFn": 0
+    },
+    "api/library/home-type.php": {
+      "lines": 69,
+      "maxFn": 0
+    },
+    "api/library/playlist.php": {
+      "lines": 32,
+      "maxFn": 0
+    },
+    "api/library/playlists.php": {
+      "lines": 90,
+      "maxFn": 0
+    },
+    "api/library/progress.php": {
+      "lines": 73,
+      "maxFn": 0
+    },
+    "api/list-invitees.php": {
+      "lines": 32,
+      "maxFn": 0
+    },
+    "api/list-my-redemption-codes.php": {
+      "lines": 31,
+      "maxFn": 0
+    },
+    "api/listen-pref.php": {
+      "lines": 75,
+      "maxFn": 20
+    },
+    "api/log-user-event.php": {
+      "lines": 146,
+      "maxFn": 0
+    },
+    "api/login.php": {
+      "lines": 104,
+      "maxFn": 0
+    },
+    "api/logout.php": {
+      "lines": 26,
+      "maxFn": 0
+    },
+    "api/lyric-split.php": {
+      "lines": 172,
+      "maxFn": 21
+    },
+    "api/mark-all-comment-notifications-read.php": {
+      "lines": 31,
+      "maxFn": 0
+    },
+    "api/mark-all-like-notifications-read.php": {
+      "lines": 31,
+      "maxFn": 0
+    },
+    "api/mark-messages-read.php": {
+      "lines": 61,
+      "maxFn": 0
+    },
+    "api/moment-replies.php": {
+      "lines": 25,
+      "maxFn": 0
+    },
+    "api/moments.php": {
+      "lines": 29,
+      "maxFn": 0
+    },
+    "api/moments/actions/comment.php": {
+      "lines": 94,
+      "maxFn": 0
+    },
+    "api/moments/actions/delete.php": {
+      "lines": 36,
+      "maxFn": 0
+    },
+    "api/moments/actions/delete_comment.php": {
+      "lines": 56,
+      "maxFn": 22
+    },
+    "api/moments/actions/get_comments.php": {
+      "lines": 38,
+      "maxFn": 0
+    },
+    "api/moments/actions/get_users.php": {
+      "lines": 27,
+      "maxFn": 0
+    },
+    "api/moments/actions/like.php": {
+      "lines": 45,
+      "maxFn": 0
+    },
+    "api/moments/actions/list.php": {
+      "lines": 20,
+      "maxFn": 0
+    },
+    "api/moments/actions/publish.php": {
+      "lines": 59,
+      "maxFn": 0
+    },
+    "api/moments/actions/user_list.php": {
+      "lines": 19,
+      "maxFn": 0
+    },
+    "api/moments/bootstrap.php": {
+      "lines": 10,
+      "maxFn": 0
+    },
+    "api/moments/helpers.php": {
+      "lines": 204,
+      "maxFn": 31
+    },
+    "api/native-ota-manifest.php": {
+      "lines": 39,
+      "maxFn": 0
+    },
+    "api/promoter-applies.php": {
+      "lines": 51,
+      "maxFn": 0
+    },
+    "api/promoter-apply-approve.php": {
+      "lines": 50,
+      "maxFn": 0
+    },
+    "api/promoter-apply.php": {
+      "lines": 50,
+      "maxFn": 0
+    },
+    "api/promoter-list.php": {
+      "lines": 31,
+      "maxFn": 0
+    },
+    "api/promoter-mine.php": {
+      "lines": 28,
+      "maxFn": 0
+    },
+    "api/promoter-payout.php": {
+      "lines": 38,
+      "maxFn": 0
+    },
+    "api/promoter-set.php": {
+      "lines": 47,
+      "maxFn": 0
+    },
+    "api/query-conversation.php": {
+      "lines": 70,
+      "maxFn": 0
+    },
+    "api/random/pick.php": {
+      "lines": 47,
+      "maxFn": 0
+    },
+    "api/random/pool.php": {
+      "lines": 67,
+      "maxFn": 0
+    },
+    "api/redemption-code.php": {
+      "lines": 173,
+      "maxFn": 16
+    },
+    "api/register.php": {
+      "lines": 219,
+      "maxFn": 14
+    },
+    "api/release-promote-progress.php": {
+      "lines": 20,
+      "maxFn": 0
+    },
+    "api/release-promote.php": {
+      "lines": 29,
+      "maxFn": 0
+    },
+    "api/report_listen.php": {
+      "lines": 83,
+      "maxFn": 0
+    },
+    "api/reset-password.php": {
+      "lines": 83,
+      "maxFn": 0
+    },
+    "api/send-email-code.php": {
+      "lines": 63,
+      "maxFn": 0
+    },
+    "api/send-message.php": {
+      "lines": 254,
+      "maxFn": 21
+    },
+    "api/send-sms.php": {
+      "lines": 103,
+      "maxFn": 0
+    },
+    "api/skin-pack.php": {
+      "lines": 30,
+      "maxFn": 3
+    },
+    "api/tenonrail_site_auth.php": {
+      "lines": 102,
+      "maxFn": 11
+    },
+    "api/square/applies.php": {
+      "lines": 38,
+      "maxFn": 0
+    },
+    "api/square/apply.php": {
+      "lines": 59,
+      "maxFn": 0
+    },
+    "api/square/audio.php": {
+      "lines": 124,
+      "maxFn": 0
+    },
+    "api/square/feed.php": {
+      "lines": 37,
+      "maxFn": 0
+    },
+    "api/square/mine.php": {
+      "lines": 28,
+      "maxFn": 0
+    },
+    "api/square/review.php": {
+      "lines": 76,
+      "maxFn": 0
+    },
+    "api/update-privacy.php": {
+      "lines": 39,
+      "maxFn": 0
+    },
+    "api/update-profile.php": {
+      "lines": 92,
+      "maxFn": 0
+    },
+    "api/update-user-group.php": {
+      "lines": 47,
+      "maxFn": 0
+    },
+    "api/upload_avatar.php": {
+      "lines": 118,
+      "maxFn": 37
+    },
+    "api/upload_moment_image.php": {
+      "lines": 155,
+      "maxFn": 0
+    },
+    "api/user-behavior-dates.php": {
+      "lines": 47,
+      "maxFn": 0
+    },
+    "api/user-behavior-log.php": {
+      "lines": 37,
+      "maxFn": 0
+    },
+    "api/user-ranking.php": {
+      "lines": 164,
+      "maxFn": 0
+    },
+    "api/user-stats.php": {
+      "lines": 127,
+      "maxFn": 0
+    },
+    "api/video-cover.php": {
+      "lines": 36,
+      "maxFn": 0
+    },
+    "api/video_proxy.php": {
+      "lines": 130,
+      "maxFn": 0
+    },
+    "api/vip-shelf.php": {
+      "lines": 62,
+      "maxFn": 0
+    },
+    "api/work-extras.php": {
+      "lines": 160,
+      "maxFn": 43
+    },
+    "api/work-like-get.php": {
+      "lines": 40,
+      "maxFn": 0
+    },
+    "api/work-like.php": {
+      "lines": 52,
+      "maxFn": 0
+    },
+    "api/work-statistics.php": {
+      "lines": 22,
+      "maxFn": 0
+    },
+    "content/discover-list-wrap.php": {
+      "lines": 26,
+      "maxFn": 0
+    },
+    "content/discover-rank-block.php": {
+      "lines": 36,
+      "maxFn": 0
+    },
+    "content/discover-rank-heji-page.php": {
+      "lines": 3,
+      "maxFn": 0
+    },
+    "content/discover-rank-heji-tab.php": {
+      "lines": 2,
+      "maxFn": 0
+    },
+    "content/discover-square-block.php": {
+      "lines": 8,
+      "maxFn": 0
+    },
+    "content/discover-square-page.php": {
+      "lines": 14,
+      "maxFn": 0
+    },
+    "content/home-rec-ssr-boot.php": {
+      "lines": 25,
+      "maxFn": 0
+    },
+    "content/index.php": {
+      "lines": 83,
+      "maxFn": 0
+    },
+    "content/js/audio-player.js": {
+      "lines": 24,
+      "maxFn": 0
+    },
+    "content/js/avatar-helper.js": {
+      "lines": 182,
+      "maxFn": 33
+    },
+    "content/js/catalogHomeRecBtn.js": {
+      "lines": 105,
+      "maxFn": 71
+    },
+    "content/js/cfg-boot.js": {
+      "lines": 50,
+      "maxFn": 0
+    },
+    "content/js/config.js": {
+      "lines": 69,
+      "maxFn": 0
+    },
+    "content/js/content-app.js": {
+      "lines": 695,
+      "maxFn": 108
+    },
+    "content/js/discoverListChrome.js": {
+      "lines": 107,
+      "maxFn": 56
+    },
+    "content/js/discoverRank.js": {
+      "lines": 742,
+      "maxFn": 59
+    },
+    "content/js/discoverRankFillTag.js": {
+      "lines": 70,
+      "maxFn": 29
+    },
+    "content/js/discoverSquareFill.js": {
+      "lines": 38,
+      "maxFn": 31
+    },
+    "content/js/discoverSquareLoad.js": {
+      "lines": 47,
+      "maxFn": 40
+    },
+    "content/js/discoverSquareMore.js": {
+      "lines": 178,
+      "maxFn": 46
+    },
+    "content/js/discoverSquareRow.js": {
+      "lines": 50,
+      "maxFn": 43
+    },
+    "content/js/divineModeEarlyInit.js": {
+      "lines": 1428,
+      "maxFn": 349
+    },
+    "content/js/divineModeEarlyInit/divineModeAnimations.js": {
+      "lines": 586,
+      "maxFn": 337
+    },
+    "content/js/divineModeEarlyInit/divineModeConstants.js": {
+      "lines": 102,
+      "maxFn": 0
+    },
+    "content/js/divineModeEarlyInit/divineModeDeps.js": {
+      "lines": 85,
+      "maxFn": 0
+    },
+    "content/js/divineModeEarlyInit/divineModeManager.js": {
+      "lines": 418,
+      "maxFn": 204
+    },
+    "content/js/divineModeEarlyInit/divineModeOrient.js": {
+      "lines": 356,
+      "maxFn": 64
+    },
+    "content/js/divineModeEarlyInit/divineModeStyles.js": {
+      "lines": 807,
+      "maxFn": 8
+    },
+    "content/js/divineModeEarlyInit/divineModeUtils.js": {
+      "lines": 176,
+      "maxFn": 51
+    },
+    "content/js/divineModeEarlyInit/lyricInitDebugTest.js": {
+      "lines": 537,
+      "maxFn": 154
+    },
+    "content/js/divineModeEarlyInit/mixins/animation-bridge.js": {
+      "lines": 26,
+      "maxFn": 8
+    },
+    "content/js/divineModeEarlyInit/mixins/apply-mode.js": {
+      "lines": 119,
+      "maxFn": 60
+    },
+    "content/js/divineModeEarlyInit/mixins/char-wrapping.js": {
+      "lines": 245,
+      "maxFn": 60
+    },
+    "content/js/divineModeEarlyInit/mixins/color-utils.js": {
+      "lines": 83,
+      "maxFn": 20
+    },
+    "content/js/divineModeEarlyInit/mixins/dom-cache.js": {
+      "lines": 121,
+      "maxFn": 47
+    },
+    "content/js/divineModeEarlyInit/mixins/early-fade-out.js": {
+      "lines": 113,
+      "maxFn": 62
+    },
+    "content/js/divineModeEarlyInit/mixins/lyric-selector.js": {
+      "lines": 65,
+      "maxFn": 51
+    },
+    "content/js/divineModeEarlyInit/mixins/observers.js": {
+      "lines": 290,
+      "maxFn": 116
+    },
+    "content/js/divineModeEarlyInit/mixins/orientation.js": {
+      "lines": 119,
+      "maxFn": 69
+    },
+    "content/js/divineModeEarlyInit/mixins/plugin-activation.js": {
+      "lines": 153,
+      "maxFn": 59
+    },
+    "content/js/divineModeEarlyInit/mixins/plugin-selector-delegate.js": {
+      "lines": 116,
+      "maxFn": 8
+    },
+    "content/js/divineModeEarlyInit/mixins/plugin-switch.js": {
+      "lines": 59,
+      "maxFn": 32
+    },
+    "content/js/divineModeEarlyInit/mixins/subtitle-styles.js": {
+      "lines": 104,
+      "maxFn": 34
+    },
+    "content/js/divineModeEarlyInit/mixins/timers.js": {
+      "lines": 84,
+      "maxFn": 16
+    },
+    "content/js/divineModeEarlyInit/mixins/track-listener.js": {
+      "lines": 199,
+      "maxFn": 72
+    },
+    "content/js/divineModeEarlyInit/pluginInterface.js": {
+      "lines": 129,
+      "maxFn": 0
+    },
+    "content/js/divineModeEarlyInit/pluginManager.js": {
+      "lines": 697,
+      "maxFn": 6
+    },
+    "content/js/divineModeEarlyInit/pluginSelectorUI.js": {
+      "lines": 1444,
+      "maxFn": 831
+    },
+    "content/js/divineModeEarlyInit/plugins/background/audioToggleButtonManager.js": {
+      "lines": 491,
+      "maxFn": 0
+    },
+    "content/js/divineModeEarlyInit/plugins/background/cloudBackgroundPlugin.js": {
+      "lines": 448,
+      "maxFn": 6
+    },
+    "content/js/divineModeEarlyInit/plugins/background/fireplaceBackgroundPlugin.js": {
+      "lines": 933,
+      "maxFn": 104
+    },
+    "content/js/divineModeEarlyInit/plugins/background/floatingLightPointsPlugin.js": {
+      "lines": 370,
+      "maxFn": 195
+    },
+    "content/js/divineModeEarlyInit/plugins/background/pondBackgroundPlugin.js": {
+      "lines": 362,
+      "maxFn": 95
+    },
+    "content/js/divineModeEarlyInit/plugins/background/specialEffectButtonManager.js": {
+      "lines": 506,
+      "maxFn": 0
+    },
+    "content/js/divineModeEarlyInit/plugins/background/starfield/mixins/audio.js": {
+      "lines": 129,
+      "maxFn": 55
+    },
+    "content/js/divineModeEarlyInit/plugins/background/starfield/mixins/background-image.js": {
+      "lines": 231,
+      "maxFn": 70
+    },
+    "content/js/divineModeEarlyInit/plugins/background/starfield/mixins/dynamic-stars.js": {
+      "lines": 56,
+      "maxFn": 27
+    },
+    "content/js/divineModeEarlyInit/plugins/background/starfield/mixins/glow.js": {
+      "lines": 109,
+      "maxFn": 36
+    },
+    "content/js/divineModeEarlyInit/plugins/background/starfield/mixins/lifecycle.js": {
+      "lines": 139,
+      "maxFn": 0
+    },
+    "content/js/divineModeEarlyInit/plugins/background/starfield/mixins/meteor-shower.js": {
+      "lines": 230,
+      "maxFn": 71
+    },
+    "content/js/divineModeEarlyInit/plugins/background/starfield/mixins/meteor.js": {
+      "lines": 249,
+      "maxFn": 105
+    },
+    "content/js/divineModeEarlyInit/plugins/background/starfield/mixins/starfield-layer.js": {
+      "lines": 348,
+      "maxFn": 60
+    },
+    "content/js/divineModeEarlyInit/plugins/background/starfield/starfield-deps.js": {
+      "lines": 107,
+      "maxFn": 23
+    },
+    "content/js/divineModeEarlyInit/plugins/background/starfieldBackgroundPlugin.js": {
+      "lines": 103,
+      "maxFn": 0
+    },
+    "content/js/divineModeEarlyInit/plugins/background/volumetric-cloud-config.js": {
+      "lines": 70,
+      "maxFn": 0
+    },
+    "content/js/divineModeEarlyInit/plugins/background/volumetricCloudBackgroundPlugin.js": {
+      "lines": 918,
+      "maxFn": 436
+    },
+    "content/js/divineModeEarlyInit/plugins/background/volumetricCloudDebugTool.js": {
+      "lines": 439,
+      "maxFn": 165
+    },
+    "content/js/divineModeEarlyInit/plugins/background/volumetricCloudWebGLPlugin.js": {
+      "lines": 740,
+      "maxFn": 100
+    },
+    "content/js/divineModeEarlyInit/plugins/background/waveformBackgroundPlugin.js": {
+      "lines": 377,
+      "maxFn": 190
+    },
+    "content/js/divineModeEarlyInit/plugins/style/charAnimationStylePlugin.js": {
+      "lines": 185,
+      "maxFn": 6
+    },
+    "content/js/divineModeEarlyInit/plugins/style/charColorStylePlugin.js": {
+      "lines": 204,
+      "maxFn": 6
+    },
+    "content/js/divineModeEarlyInit/screenRotationManager.js": {
+      "lines": 1363,
+      "maxFn": 643
+    },
+    "content/js/divineModeEarlyInit/tenonrailDivineApply.js": {
+      "lines": 360,
+      "maxFn": 213
+    },
+    "content/js/divineModeEarlyInit/tenonrailPluginCharColor.js": {
+      "lines": 341,
+      "maxFn": 168
+    },
+    "content/js/divineModeEarlyInit/tenonrailScreenUnlock.js": {
+      "lines": 78,
+      "maxFn": 70
+    },
+    "content/js/divineModeEarlyInit/tenonrailStarfieldGlow.js": {
+      "lines": 201,
+      "maxFn": 25
+    },
+    "content/js/home/home-catalog.js": {
+      "lines": 519,
+      "maxFn": 139
+    },
+    "content/js/home/home-dirs.js": {
+      "lines": 369,
+      "maxFn": 73
+    },
+    "content/js/home/home-grid.js": {
+      "lines": 120,
+      "maxFn": 23
+    },
+    "content/js/home/home-guji.js": {
+      "lines": 336,
+      "maxFn": 43
+    },
+    "content/js/home/home-recommend.js": {
+      "lines": 421,
+      "maxFn": 83
+    },
+    "content/js/home/home-slideshow.js": {
+      "lines": 121,
+      "maxFn": 59
+    },
+    "content/js/home/home-strips.js": {
+      "lines": 361,
+      "maxFn": 60
+    },
+    "content/js/home/home-tabs.js": {
+      "lines": 384,
+      "maxFn": 91
+    },
+    "content/js/home/home-video.js": {
+      "lines": 41,
+      "maxFn": 16
+    },
+    "content/js/homeHejiTypeRec.js": {
+      "lines": 210,
+      "maxFn": 40
+    },
+    "content/js/homeShell.js": {
+      "lines": 168,
+      "maxFn": 105
+    },
+    "content/js/homeTabCardRec.js": {
+      "lines": 121,
+      "maxFn": 37
+    },
+    "content/js/homeWorkGridItem.js": {
+      "lines": 90,
+      "maxFn": 35
+    },
+    "content/js/loginModalFocusTrap.js": {
+      "lines": 146,
+      "maxFn": 58
+    },
+    "content/js/message-detail/message-block.js": {
+      "lines": 138,
+      "maxFn": 33
+    },
+    "content/js/message-detail/message-composer.js": {
+      "lines": 197,
+      "maxFn": 125
+    },
+    "content/js/message-detail/message-init.js": {
+      "lines": 470,
+      "maxFn": 137
+    },
+    "content/js/message-detail/message-load.js": {
+      "lines": 564,
+      "maxFn": 135
+    },
+    "content/js/message-detail/message-poll.js": {
+      "lines": 170,
+      "maxFn": 61
+    },
+    "content/js/message-detail/message-read.js": {
+      "lines": 146,
+      "maxFn": 58
+    },
+    "content/js/message-detail/message-render.js": {
+      "lines": 111,
+      "maxFn": 28
+    },
+    "content/js/message-detail/message-send.js": {
+      "lines": 223,
+      "maxFn": 146
+    },
+    "content/js/message-detail/message-url.js": {
+      "lines": 24,
+      "maxFn": 14
+    },
+    "content/js/message-detail/message-utils.js": {
+      "lines": 170,
+      "maxFn": 31
+    },
+    "content/js/message-list-absorb.js": {
+      "lines": 207,
+      "maxFn": 48
+    },
+    "content/js/message-list-unread.js": {
+      "lines": 98,
+      "maxFn": 57
+    },
+    "content/js/messageCacheManager.js": {
+      "lines": 668,
+      "maxFn": 161
+    },
+    "content/js/messageCacheResolve.js": {
+      "lines": 64,
+      "maxFn": 19
+    },
+    "content/js/messageDetailModule.js": {
+      "lines": 48,
+      "maxFn": 0
+    },
+    "content/js/messageListModule.js": {
+      "lines": 1409,
+      "maxFn": 187
+    },
+    "content/js/momentDetailModule.js": {
+      "lines": 1432,
+      "maxFn": 126
+    },
+    "content/js/momentsComposerPin.js": {
+      "lines": 54,
+      "maxFn": 32
+    },
+    "content/js/momentsModule.js": {
+      "lines": 97,
+      "maxFn": 27
+    },
+    "content/js/momentsPublish.js": {
+      "lines": 177,
+      "maxFn": 100
+    },
+    "content/js/native/native-accounts.js": {
+      "lines": 175,
+      "maxFn": 59
+    },
+    "content/js/native/native-apk.js": {
+      "lines": 148,
+      "maxFn": 42
+    },
+    "content/js/native/native-auth.js": {
+      "lines": 162,
+      "maxFn": 50
+    },
+    "content/js/native/native-bootstrap.js": {
+      "lines": 190,
+      "maxFn": 51
+    },
+    "content/js/native/native-config.js": {
+      "lines": 98,
+      "maxFn": 24
+    },
+    "content/js/native/native-engine.js": {
+      "lines": 102,
+      "maxFn": 30
+    },
+    "content/js/native/native-follow-read.js": {
+      "lines": 87,
+      "maxFn": 50
+    },
+    "content/js/native/native-nav.js": {
+      "lines": 163,
+      "maxFn": 33
+    },
+    "content/js/native/native-notify.js": {
+      "lines": 52,
+      "maxFn": 27
+    },
+    "content/js/native/native-ota.js": {
+      "lines": 1079,
+      "maxFn": 105
+    },
+    "content/js/native/native-player-bridge.js": {
+      "lines": 437,
+      "maxFn": 67
+    },
+    "content/js/native/native-player-mode.js": {
+      "lines": 144,
+      "maxFn": 37
+    },
+    "content/js/native/native-script-loader.js": {
+      "lines": 117,
+      "maxFn": 23
+    },
+    "content/js/native/native-session.js": {
+      "lines": 122,
+      "maxFn": 42
+    },
+    "content/js/native/native-share.js": {
+      "lines": 250,
+      "maxFn": 53
+    },
+    "content/js/native/native-splash.js": {
+      "lines": 921,
+      "maxFn": 126
+    },
+    "content/js/nativeFogFlickerProbe.js": {
+      "lines": 12,
+      "maxFn": 6
+    },
+    "content/js/nativePlayCuePack.js": {
+      "lines": 84,
+      "maxFn": 18
+    },
+    "content/js/nativePlayDiagProbe.js": {
+      "lines": 131,
+      "maxFn": 30
+    },
+    "content/js/nativePlayIronProbe.js": {
+      "lines": 82,
+      "maxFn": 24
+    },
+    "content/js/nativePlayIronRandom.js": {
+      "lines": 45,
+      "maxFn": 35
+    },
+    "content/js/nativePlayResume.js": {
+      "lines": 35,
+      "maxFn": 10
+    },
+    "content/js/nativePlaySleepProbe.js": {
+      "lines": 51,
+      "maxFn": 17
+    },
+    "content/js/nativePlayerAccept.js": {
+      "lines": 22,
+      "maxFn": 13
+    },
+    "content/js/nativePlayerAcceptAction.js": {
+      "lines": 108,
+      "maxFn": 65
+    },
+    "content/js/nativePlayerAcceptChrome.js": {
+      "lines": 122,
+      "maxFn": 110
+    },
+    "content/js/nativePlayerAcceptClose.js": {
+      "lines": 38,
+      "maxFn": 30
+    },
+    "content/js/nativePlayerAcceptCloud.js": {
+      "lines": 607,
+      "maxFn": 246
+    },
+    "content/js/nativePlayerAcceptFog.js": {
+      "lines": 147,
+      "maxFn": 35
+    },
+    "content/js/nativePlayerAcceptFollow.js": {
+      "lines": 119,
+      "maxFn": 58
+    },
+    "content/js/nativePlayerAcceptFx.js": {
+      "lines": 43,
+      "maxFn": 35
+    },
+    "content/js/nativePlayerAcceptImmersive.js": {
+      "lines": 29,
+      "maxFn": 21
+    },
+    "content/js/nativePlayerAcceptLockLyrics.js": {
+      "lines": 61,
+      "maxFn": 42
+    },
+    "content/js/nativePlayerAcceptLyrics.js": {
+      "lines": 211,
+      "maxFn": 98
+    },
+    "content/js/nativePlayerAcceptMode.js": {
+      "lines": 171,
+      "maxFn": 121
+    },
+    "content/js/nativePlayerAcceptOrient.js": {
+      "lines": 286,
+      "maxFn": 253
+    },
+    "content/js/nativePlayerAcceptRandom.js": {
+      "lines": 15,
+      "maxFn": 8
+    },
+    "content/js/nativePlayerAcceptSeek.js": {
+      "lines": 138,
+      "maxFn": 130
+    },
+    "content/js/nativePlayerAcceptSheet.js": {
+      "lines": 261,
+      "maxFn": 216
+    },
+    "content/js/nativePlayerAcceptSplit.js": {
+      "lines": 162,
+      "maxFn": 154
+    },
+    "content/js/nativePlayerAcceptUi.js": {
+      "lines": 191,
+      "maxFn": 58
+    },
+    "content/js/nativePlayerAction.js": {
+      "lines": 49,
+      "maxFn": 41
+    },
+    "content/js/nativePlayerAttach.js": {
+      "lines": 190,
+      "maxFn": 63
+    },
+    "content/js/nativePlayerClose.js": {
+      "lines": 136,
+      "maxFn": 47
+    },
+    "content/js/nativePlayerCloseAction.js": {
+      "lines": 200,
+      "maxFn": 192
+    },
+    "content/js/nativePlayerCloseChrome.js": {
+      "lines": 63,
+      "maxFn": 43
+    },
+    "content/js/nativePlayerCloseClosed.js": {
+      "lines": 70,
+      "maxFn": 65
+    },
+    "content/js/nativePlayerCloud.js": {
+      "lines": 85,
+      "maxFn": 28
+    },
+    "content/js/nativePlayerColor.js": {
+      "lines": 206,
+      "maxFn": 46
+    },
+    "content/js/nativePlayerCues.js": {
+      "lines": 321,
+      "maxFn": 49
+    },
+    "content/js/nativePlayerEnter.js": {
+      "lines": 42,
+      "maxFn": 34
+    },
+    "content/js/nativePlayerEnterColor.js": {
+      "lines": 15,
+      "maxFn": 10
+    },
+    "content/js/nativePlayerEnterFog.js": {
+      "lines": 248,
+      "maxFn": 186
+    },
+    "content/js/nativePlayerEnterGifHold.js": {
+      "lines": 29,
+      "maxFn": 13
+    },
+    "content/js/nativePlayerFx.js": {
+      "lines": 179,
+      "maxFn": 87
+    },
+    "content/js/nativePlayerGeom.js": {
+      "lines": 87,
+      "maxFn": 26
+    },
+    "content/js/nativePlayerGif.js": {
+      "lines": 54,
+      "maxFn": 24
+    },
+    "content/js/nativePlayerGl.js": {
+      "lines": 127,
+      "maxFn": 26
+    },
+    "content/js/nativePlayerHost.js": {
+      "lines": 269,
+      "maxFn": 83
+    },
+    "content/js/nativePlayerMode.js": {
+      "lines": 315,
+      "maxFn": 66
+    },
+    "content/js/nativePlayerOpen.js": {
+      "lines": 186,
+      "maxFn": 71
+    },
+    "content/js/nativePlayerPush.js": {
+      "lines": 248,
+      "maxFn": 78
+    },
+    "content/js/nativePlayerSheet.js": {
+      "lines": 206,
+      "maxFn": 54
+    },
+    "content/js/nativePlayerSleep.js": {
+      "lines": 64,
+      "maxFn": 22
+    },
+    "content/js/nativePlayerTrack.js": {
+      "lines": 135,
+      "maxFn": 24
+    },
+    "content/js/nativePlayerWebSheet.js": {
+      "lines": 361,
+      "maxFn": 99
+    },
+    "content/js/notificationModule.js": {
+      "lines": 634,
+      "maxFn": 128
+    },
+    "content/js/overlayStack.js": {
+      "lines": 227,
+      "maxFn": 95
+    },
+    "content/js/personal-home/personal-home-behavior.js": {
+      "lines": 62,
+      "maxFn": 26
+    },
+    "content/js/personal-home/personal-home-core.js": {
+      "lines": 129,
+      "maxFn": 29
+    },
+    "content/js/personal-home/personal-home-dialog.js": {
+      "lines": 116,
+      "maxFn": 23
+    },
+    "content/js/personal-home/personal-home-init.js": {
+      "lines": 300,
+      "maxFn": 78
+    },
+    "content/js/personal-home/personal-home-menu.js": {
+      "lines": 346,
+      "maxFn": 77
+    },
+    "content/js/personal-home/personal-home-message.js": {
+      "lines": 216,
+      "maxFn": 63
+    },
+    "content/js/personal-home/personal-home-moments.js": {
+      "lines": 303,
+      "maxFn": 57
+    },
+    "content/js/personalHomeModule.js": {
+      "lines": 48,
+      "maxFn": 0
+    },
+    "content/js/playerDocExport.js": {
+      "lines": 1421,
+      "maxFn": 110
+    },
+    "content/js/playerDocExportVendors.js": {
+      "lines": 103,
+      "maxFn": 20
+    },
+    "content/js/profileCenterModule.js": {
+      "lines": 226,
+      "maxFn": 88
+    },
+    "content/js/profileOverlay.js": {
+      "lines": 79,
+      "maxFn": 19
+    },
+    "content/js/profilePlaybackLikes.js": {
+      "lines": 236,
+      "maxFn": 58
+    },
+    "content/js/profileUserStats.js": {
+      "lines": 607,
+      "maxFn": 128
+    },
+    "content/js/tenonrail-behavior-logger.js": {
+      "lines": 229,
+      "maxFn": 39
+    },
+    "content/js/tenonrailAbortFetch.js": {
+      "lines": 79,
+      "maxFn": 73
+    },
+    "content/js/tenonrailActBurst.js": {
+      "lines": 84,
+      "maxFn": 15
+    },
+    "content/js/tenonrailActCommit.js": {
+      "lines": 186,
+      "maxFn": 40
+    },
+    "content/js/tenonrailAdoptReady.js": {
+      "lines": 11,
+      "maxFn": 5
+    },
+    "content/js/tenonrailAheadBatch.js": {
+      "lines": 13,
+      "maxFn": 7
+    },
+    "content/js/tenonrailAheadBuffer.js": {
+      "lines": 171,
+      "maxFn": 45
+    },
+    "content/js/tenonrailAheadCutLayer.js": {
+      "lines": 27,
+      "maxFn": 19
+    },
+    "content/js/tenonrailAheadFillDeps.js": {
+      "lines": 27,
+      "maxFn": 21
+    },
+    "content/js/tenonrailAheadProbeExtra.js": {
+      "lines": 119,
+      "maxFn": 37
+    },
+    "content/js/tenonrailAheadStage.js": {
+      "lines": 63,
+      "maxFn": 30
+    },
+    "content/js/tenonrailAheadWant.js": {
+      "lines": 108,
+      "maxFn": 48
+    },
+    "content/js/tenonrailAheadYp.js": {
+      "lines": 39,
+      "maxFn": 14
+    },
+    "content/js/tenonrailApkGate.js": {
+      "lines": 907,
+      "maxFn": 80
+    },
+    "content/js/tenonrailApproveFail.js": {
+      "lines": 17,
+      "maxFn": 11
+    },
+    "content/js/tenonrailAsyncFail.js": {
+      "lines": 18,
+      "maxFn": 12
+    },
+    "content/js/tenonrailAudioBuffered.js": {
+      "lines": 44,
+      "maxFn": 18
+    },
+    "content/js/tenonrailAudioLeave.js": {
+      "lines": 80,
+      "maxFn": 23
+    },
+    "content/js/tenonrailAudioStandby.js": {
+      "lines": 173,
+      "maxFn": 33
+    },
+    "content/js/tenonrailCatalogIndex.js": {
+      "lines": 338,
+      "maxFn": 46
+    },
+    "content/js/tenonrailCatalogIntro.js": {
+      "lines": 34,
+      "maxFn": 15
+    },
+    "content/js/tenonrailCatalogWorksScroll.js": {
+      "lines": 224,
+      "maxFn": 57
+    },
+    "content/js/tenonrailChazuoAssetBase.js": {
+      "lines": 180,
+      "maxFn": 57
+    },
+    "content/js/tenonrailChazuoSocialAdapter.js": {
+      "lines": 32,
+      "maxFn": 10
+    },
+    "content/js/tenonrailContentAudioCache.js": {
+      "lines": 112,
+      "maxFn": 44
+    },
+    "content/js/tenonrailContentBoot.js": {
+      "lines": 187,
+      "maxFn": 127
+    },
+    "content/js/tenonrailContentCache.js": {
+      "lines": 100,
+      "maxFn": 16
+    },
+    "content/js/tenonrailContentCategories.js": {
+      "lines": 160,
+      "maxFn": 53
+    },
+    "content/js/tenonrailContentCore.js": {
+      "lines": 52,
+      "maxFn": 16
+    },
+    "content/js/tenonrailContentEnv.js": {
+      "lines": 144,
+      "maxFn": 15
+    },
+    "content/js/tenonrailContentFavorite.js": {
+      "lines": 37,
+      "maxFn": 13
+    },
+    "content/js/tenonrailContentNav.js": {
+      "lines": 474,
+      "maxFn": 103
+    },
+    "content/js/tenonrailContentOverlay.js": {
+      "lines": 31,
+      "maxFn": 10
+    },
+    "content/js/tenonrailContentPlay.js": {
+      "lines": 165,
+      "maxFn": 86
+    },
+    "content/js/tenonrailContentPlayer.js": {
+      "lines": 319,
+      "maxFn": 135
+    },
+    "content/js/tenonrailContentProfile.js": {
+      "lines": 267,
+      "maxFn": 42
+    },
+    "content/js/tenonrailContentProgress.js": {
+      "lines": 58,
+      "maxFn": 20
+    },
+    "content/js/tenonrailCoverLocal.js": {
+      "lines": 89,
+      "maxFn": 30
+    },
+    "content/js/tenonrailCutAlign.js": {
+      "lines": 283,
+      "maxFn": 48
+    },
+    "content/js/tenonrailCutMissHit.js": {
+      "lines": 108,
+      "maxFn": 38
+    },
+    "content/js/tenonrailCutTimeStale.js": {
+      "lines": 104,
+      "maxFn": 32
+    },
+    "content/js/tenonrailCutWantWatch.js": {
+      "lines": 98,
+      "maxFn": 37
+    },
+    "content/js/tenonrailCycleTable.js": {
+      "lines": 80,
+      "maxFn": 14
+    },
+    "content/js/tenonrailDiscoverCatalogOpen.js": {
+      "lines": 180,
+      "maxFn": 54
+    },
+    "content/js/tenonrailDiscoverRankGujiCover.js": {
+      "lines": 25,
+      "maxFn": 21
+    },
+    "content/js/tenonrailDiscoverWorkList.js": {
+      "lines": 136,
+      "maxFn": 51
+    },
+    "content/js/tenonrailDurableCache.js": {
+      "lines": 105,
+      "maxFn": 30
+    },
+    "content/js/tenonrailFavoritesFail.js": {
+      "lines": 26,
+      "maxFn": 9
+    },
+    "content/js/tenonrailFetchAbort.js": {
+      "lines": 31,
+      "maxFn": 10
+    },
+    "content/js/tenonrailFetchLane.js": {
+      "lines": 229,
+      "maxFn": 37
+    },
+    "content/js/tenonrailFetchLaneLeave.js": {
+      "lines": 84,
+      "maxFn": 47
+    },
+    "content/js/tenonrailFetchLanePending.js": {
+      "lines": 16,
+      "maxFn": 9
+    },
+    "content/js/tenonrailFetchLanePick.js": {
+      "lines": 61,
+      "maxFn": 24
+    },
+    "content/js/tenonrailFetchLaneReserve.js": {
+      "lines": 39,
+      "maxFn": 22
+    },
+    "content/js/tenonrailFetchLaneStale.js": {
+      "lines": 108,
+      "maxFn": 36
+    },
+    "content/js/tenonrailFetchLaneWorkKey.js": {
+      "lines": 36,
+      "maxFn": 13
+    },
+    "content/js/tenonrailFillTrackLyrics.js": {
+      "lines": 27,
+      "maxFn": 7
+    },
+    "content/js/tenonrailFogHex.js": {
+      "lines": 50,
+      "maxFn": 18
+    },
+    "content/js/tenonrailFollowPlayProbe.js": {
+      "lines": 27,
+      "maxFn": 20
+    },
+    "content/js/tenonrailHomeChromeReady.js": {
+      "lines": 172,
+      "maxFn": 27
+    },
+    "content/js/tenonrailHomeForYouPress.js": {
+      "lines": 40,
+      "maxFn": 10
+    },
+    "content/js/tenonrailHomeIdleAhead.js": {
+      "lines": 149,
+      "maxFn": 43
+    },
+    "content/js/tenonrailHomeLaneHold.js": {
+      "lines": 134,
+      "maxFn": 20
+    },
+    "content/js/tenonrailHomeLaneHoldMetrics.js": {
+      "lines": 33,
+      "maxFn": 16
+    },
+    "content/js/tenonrailHomePageLoad.js": {
+      "lines": 88,
+      "maxFn": 26
+    },
+    "content/js/tenonrailHomeRecFail.js": {
+      "lines": 23,
+      "maxFn": 8
+    },
+    "content/js/tenonrailHomeRecStripVis.js": {
+      "lines": 38,
+      "maxFn": 31
+    },
+    "content/js/tenonrailHomeRecommend.js": {
+      "lines": 95,
+      "maxFn": 49
+    },
+    "content/js/tenonrailHomeRecommendApply.js": {
+      "lines": 204,
+      "maxFn": 140
+    },
+    "content/js/tenonrailHomeRecommendKick.js": {
+      "lines": 43,
+      "maxFn": 14
+    },
+    "content/js/tenonrailHomeVideo.js": {
+      "lines": 238,
+      "maxFn": 99
+    },
+    "content/js/tenonrailHomeWarm.js": {
+      "lines": 100,
+      "maxFn": 15
+    },
+    "content/js/tenonrailHomeWarmPull.js": {
+      "lines": 51,
+      "maxFn": 45
+    },
+    "content/js/tenonrailHtmlPlayError.js": {
+      "lines": 25,
+      "maxFn": 11
+    },
+    "content/js/tenonrailInstallApk.js": {
+      "lines": 12,
+      "maxFn": 0
+    },
+    "content/js/tenonrailInstallSocket.js": {
+      "lines": 19,
+      "maxFn": 9
+    },
+    "content/js/tenonrailKeepPlay.js": {
+      "lines": 68,
+      "maxFn": 27
+    },
+    "content/js/tenonrailLazyLists.js": {
+      "lines": 52,
+      "maxFn": 14
+    },
+    "content/js/tenonrailListingFreePaint.js": {
+      "lines": 76,
+      "maxFn": 23
+    },
+    "content/js/tenonrailLoadCut.js": {
+      "lines": 130,
+      "maxFn": 123
+    },
+    "content/js/tenonrailLyricBindReport.js": {
+      "lines": 62,
+      "maxFn": 53
+    },
+    "content/js/tenonrailLyricNextPrefetch.js": {
+      "lines": 104,
+      "maxFn": 19
+    },
+    "content/js/tenonrailLyricPaintAfter.js": {
+      "lines": 153,
+      "maxFn": 30
+    },
+    "content/js/tenonrailLyricPaintLand.js": {
+      "lines": 160,
+      "maxFn": 72
+    },
+    "content/js/tenonrailLyricPaintRepush.js": {
+      "lines": 34,
+      "maxFn": 27
+    },
+    "content/js/tenonrailLyricPaintSettleCut.js": {
+      "lines": 22,
+      "maxFn": 16
+    },
+    "content/js/tenonrailLyricPaintWait.js": {
+      "lines": 71,
+      "maxFn": 39
+    },
+    "content/js/tenonrailLyricRetry.js": {
+      "lines": 416,
+      "maxFn": 62
+    },
+    "content/js/tenonrailMessageBlock.js": {
+      "lines": 111,
+      "maxFn": 105
+    },
+    "content/js/tenonrailMessageBubble.js": {
+      "lines": 118,
+      "maxFn": 93
+    },
+    "content/js/tenonrailMessageComposer.js": {
+      "lines": 244,
+      "maxFn": 63
+    },
+    "content/js/tenonrailMessagePaint.js": {
+      "lines": 87,
+      "maxFn": 81
+    },
+    "content/js/tenonrailMessagePoll.js": {
+      "lines": 79,
+      "maxFn": 44
+    },
+    "content/js/tenonrailMessageRealtime.js": {
+      "lines": 184,
+      "maxFn": 27
+    },
+    "content/js/tenonrailMiniPaintNow.js": {
+      "lines": 35,
+      "maxFn": 16
+    },
+    "content/js/tenonrailMiniTabScroll.js": {
+      "lines": 23,
+      "maxFn": 10
+    },
+    "content/js/tenonrailMissWait.js": {
+      "lines": 72,
+      "maxFn": 18
+    },
+    "content/js/tenonrailMomentCommentFail.js": {
+      "lines": 22,
+      "maxFn": 13
+    },
+    "content/js/tenonrailMomentLikes.js": {
+      "lines": 23,
+      "maxFn": 17
+    },
+    "content/js/tenonrailMomentReplies.js": {
+      "lines": 50,
+      "maxFn": 17
+    },
+    "content/js/tenonrailMomentsFeed.js": {
+      "lines": 694,
+      "maxFn": 67
+    },
+    "content/js/tenonrailMomentsFilter.js": {
+      "lines": 124,
+      "maxFn": 59
+    },
+    "content/js/tenonrailMomentsList.js": {
+      "lines": 130,
+      "maxFn": 75
+    },
+    "content/js/tenonrailMomentsPublishUi.js": {
+      "lines": 701,
+      "maxFn": 85
+    },
+    "content/js/tenonrailNativeCloseBind.js": {
+      "lines": 319,
+      "maxFn": 227
+    },
+    "content/js/tenonrailNativeColorLate.js": {
+      "lines": 44,
+      "maxFn": 38
+    },
+    "content/js/tenonrailNativeColorLateApply.js": {
+      "lines": 25,
+      "maxFn": 19
+    },
+    "content/js/tenonrailNativeEnterColor.js": {
+      "lines": 269,
+      "maxFn": 137
+    },
+    "content/js/tenonrailNativeSheetOpen.js": {
+      "lines": 24,
+      "maxFn": 17
+    },
+    "content/js/tenonrailNextLane.js": {
+      "lines": 105,
+      "maxFn": 17
+    },
+    "content/js/tenonrailNextLaneClear.js": {
+      "lines": 73,
+      "maxFn": 67
+    },
+    "content/js/tenonrailOpenSheetDefer.js": {
+      "lines": 25,
+      "maxFn": 17
+    },
+    "content/js/tenonrailPageBound.js": {
+      "lines": 27,
+      "maxFn": 17
+    },
+    "content/js/tenonrailPageDirectFetch.js": {
+      "lines": 166,
+      "maxFn": 39
+    },
+    "content/js/tenonrailPageLast.js": {
+      "lines": 127,
+      "maxFn": 17
+    },
+    "content/js/tenonrailPaintStandby.js": {
+      "lines": 44,
+      "maxFn": 17
+    },
+    "content/js/tenonrailPayLantu.js": {
+      "lines": 12,
+      "maxFn": 0
+    },
+    "content/js/tenonrailPaySocket.js": {
+      "lines": 19,
+      "maxFn": 9
+    },
+    "content/js/tenonrailPersonalBehavior.js": {
+      "lines": 255,
+      "maxFn": 48
+    },
+    "content/js/tenonrailPersonalFollow.js": {
+      "lines": 91,
+      "maxFn": 83
+    },
+    "content/js/tenonrailPersonalHero.js": {
+      "lines": 69,
+      "maxFn": 60
+    },
+    "content/js/tenonrailPersonalMoments.js": {
+      "lines": 100,
+      "maxFn": 92
+    },
+    "content/js/tenonrailPlayAuthFetch.js": {
+      "lines": 87,
+      "maxFn": 33
+    },
+    "content/js/tenonrailPlayBindTrack.js": {
+      "lines": 127,
+      "maxFn": 23
+    },
+    "content/js/tenonrailPlayBindWrap.js": {
+      "lines": 78,
+      "maxFn": 14
+    },
+    "content/js/tenonrailPlayDirectFetch.js": {
+      "lines": 57,
+      "maxFn": 21
+    },
+    "content/js/tenonrailPlayFirstLane.js": {
+      "lines": 57,
+      "maxFn": 15
+    },
+    "content/js/tenonrailPlaySlots.js": {
+      "lines": 160,
+      "maxFn": 23
+    },
+    "content/js/tenonrailPlaySlotsPark.js": {
+      "lines": 70,
+      "maxFn": 30
+    },
+    "content/js/tenonrailPlayWork.js": {
+      "lines": 138,
+      "maxFn": 40
+    },
+    "content/js/tenonrailPlayWorkSettle.js": {
+      "lines": 96,
+      "maxFn": 65
+    },
+    "content/js/tenonrailPlaylistPickCut.js": {
+      "lines": 68,
+      "maxFn": 31
+    },
+    "content/js/tenonrailPrefetchArm.js": {
+      "lines": 197,
+      "maxFn": 68
+    },
+    "content/js/tenonrailPrefetchArmSync.js": {
+      "lines": 36,
+      "maxFn": 29
+    },
+    "content/js/tenonrailPrefetchReady.js": {
+      "lines": 19,
+      "maxFn": 11
+    },
+    "content/js/tenonrailProfileAccount.js": {
+      "lines": 1140,
+      "maxFn": 106
+    },
+    "content/js/tenonrailProfileAdminUsers.js": {
+      "lines": 331,
+      "maxFn": 79
+    },
+    "content/js/tenonrailProfileApply.js": {
+      "lines": 304,
+      "maxFn": 53
+    },
+    "content/js/tenonrailProfileCore.js": {
+      "lines": 272,
+      "maxFn": 44
+    },
+    "content/js/tenonrailProfileExpirePaint.js": {
+      "lines": 20,
+      "maxFn": 8
+    },
+    "content/js/tenonrailProfileInvitees.js": {
+      "lines": 74,
+      "maxFn": 59
+    },
+    "content/js/tenonrailProfileNotify.js": {
+      "lines": 121,
+      "maxFn": 40
+    },
+    "content/js/tenonrailProfileOverlay.js": {
+      "lines": 258,
+      "maxFn": 34
+    },
+    "content/js/tenonrailProfilePassword.js": {
+      "lines": 244,
+      "maxFn": 118
+    },
+    "content/js/tenonrailProfilePhone.js": {
+      "lines": 263,
+      "maxFn": 44
+    },
+    "content/js/tenonrailProfilePrivacy.js": {
+      "lines": 428,
+      "maxFn": 119
+    },
+    "content/js/tenonrailProfilePromoters.js": {
+      "lines": 291,
+      "maxFn": 118
+    },
+    "content/js/tenonrailProfileRedeem.js": {
+      "lines": 293,
+      "maxFn": 105
+    },
+    "content/js/tenonrailProfileUpdate.js": {
+      "lines": 328,
+      "maxFn": 64
+    },
+    "content/js/tenonrailProfileView.js": {
+      "lines": 226,
+      "maxFn": 71
+    },
+    "content/js/tenonrailProgressKeep.js": {
+      "lines": 207,
+      "maxFn": 43
+    },
+    "content/js/tenonrailPullRefresh.js": {
+      "lines": 481,
+      "maxFn": 52
+    },
+    "content/js/tenonrailQueueActivate.js": {
+      "lines": 176,
+      "maxFn": 29
+    },
+    "content/js/tenonrailQueuedNext.js": {
+      "lines": 13,
+      "maxFn": 7
+    },
+    "content/js/tenonrailRandomActCount.js": {
+      "lines": 159,
+      "maxFn": 28
+    },
+    "content/js/tenonrailRandomCue.js": {
+      "lines": 16,
+      "maxFn": 10
+    },
+    "content/js/tenonrailRandomCueSkip.js": {
+      "lines": 14,
+      "maxFn": 8
+    },
+    "content/js/tenonrailRandomDoor.js": {
+      "lines": 13,
+      "maxFn": 5
+    },
+    "content/js/tenonrailRandomFinishOpen.js": {
+      "lines": 63,
+      "maxFn": 25
+    },
+    "content/js/tenonrailRandomOpen.js": {
+      "lines": 98,
+      "maxFn": 85
+    },
+    "content/js/tenonrailRandomPage.js": {
+      "lines": 59,
+      "maxFn": 19
+    },
+    "content/js/tenonrailRandomPageLeave.js": {
+      "lines": 39,
+      "maxFn": 32
+    },
+    "content/js/tenonrailRandomPick.js": {
+      "lines": 300,
+      "maxFn": 40
+    },
+    "content/js/tenonrailRandomPickApply.js": {
+      "lines": 13,
+      "maxFn": 7
+    },
+    "content/js/tenonrailRandomPickCloud.js": {
+      "lines": 60,
+      "maxFn": 32
+    },
+    "content/js/tenonrailRandomPickDoor.js": {
+      "lines": 14,
+      "maxFn": 6
+    },
+    "content/js/tenonrailRandomPickNative.js": {
+      "lines": 46,
+      "maxFn": 16
+    },
+    "content/js/tenonrailRandomPickPin.js": {
+      "lines": 30,
+      "maxFn": 15
+    },
+    "content/js/tenonrailRandomPickSnap.js": {
+      "lines": 48,
+      "maxFn": 13
+    },
+    "content/js/tenonrailRandomPoolFetch.js": {
+      "lines": 30,
+      "maxFn": 22
+    },
+    "content/js/tenonrailRandomQueue.js": {
+      "lines": 62,
+      "maxFn": 17
+    },
+    "content/js/tenonrailRandomRefill.js": {
+      "lines": 57,
+      "maxFn": 28
+    },
+    "content/js/tenonrailRandomRefillAhead.js": {
+      "lines": 30,
+      "maxFn": 24
+    },
+    "content/js/tenonrailRandomSkip.js": {
+      "lines": 168,
+      "maxFn": 69
+    },
+    "content/js/tenonrailRandomSkipLoad.js": {
+      "lines": 19,
+      "maxFn": 13
+    },
+    "content/js/tenonrailRandomStart.js": {
+      "lines": 12,
+      "maxFn": 6
+    },
+    "content/js/tenonrailRandomWebCue.js": {
+      "lines": 66,
+      "maxFn": 19
+    },
+    "content/js/tenonrailRandomWebDoor.js": {
+      "lines": 14,
+      "maxFn": 6
+    },
+    "content/js/tenonrailRandomWebFog.js": {
+      "lines": 22,
+      "maxFn": 7
+    },
+    "content/js/tenonrailRandomWebFogPaint.js": {
+      "lines": 44,
+      "maxFn": 31
+    },
+    "content/js/tenonrailRandomWebProbe.js": {
+      "lines": 47,
+      "maxFn": 16
+    },
+    "content/js/tenonrailRandomWebProbeEdge.js": {
+      "lines": 33,
+      "maxFn": 21
+    },
+    "content/js/tenonrailRandomWebProbeUi.js": {
+      "lines": 65,
+      "maxFn": 55
+    },
+    "content/js/tenonrailRandomWebUi.js": {
+      "lines": 67,
+      "maxFn": 20
+    },
+    "content/js/tenonrailRecordLoop.js": {
+      "lines": 99,
+      "maxFn": 32
+    },
+    "content/js/tenonrailReleasePromote.js": {
+      "lines": 135,
+      "maxFn": 25
+    },
+    "content/js/tenonrailReleasePromoteBar.js": {
+      "lines": 159,
+      "maxFn": 65
+    },
+    "content/js/tenonrailReleasePromoteDialog.js": {
+      "lines": 132,
+      "maxFn": 27
+    },
+    "content/js/tenonrailRepairDanAccept.js": {
+      "lines": 93,
+      "maxFn": 22
+    },
+    "content/js/tenonrailRepairDanRound.js": {
+      "lines": 123,
+      "maxFn": 57
+    },
+    "content/js/tenonrailRestoreMiniTitle.js": {
+      "lines": 12,
+      "maxFn": 6
+    },
+    "content/js/tenonrailScrollDoor.js": {
+      "lines": 14,
+      "maxFn": 6
+    },
+    "content/js/tenonrailScrollHold.js": {
+      "lines": 79,
+      "maxFn": 25
+    },
+    "content/js/tenonrailScrollHoldIo.js": {
+      "lines": 81,
+      "maxFn": 33
+    },
+    "content/js/tenonrailScrollHoldRestore.js": {
+      "lines": 60,
+      "maxFn": 43
+    },
+    "content/js/tenonrailSeekBufPaint.js": {
+      "lines": 21,
+      "maxFn": 14
+    },
+    "content/js/tenonrailShellOtaStay.js": {
+      "lines": 60,
+      "maxFn": 47
+    },
+    "content/js/tenonrailShellSplash.js": {
+      "lines": 114,
+      "maxFn": 76
+    },
+    "content/js/tenonrailSocialChrome.js": {
+      "lines": 252,
+      "maxFn": 120
+    },
+    "content/js/tenonrailSocialCore.js": {
+      "lines": 135,
+      "maxFn": 27
+    },
+    "content/js/tenonrailSocialDoor.js": {
+      "lines": 13,
+      "maxFn": 5
+    },
+    "content/js/tenonrailSocialMessage.js": {
+      "lines": 413,
+      "maxFn": 55
+    },
+    "content/js/tenonrailSocialMoment.js": {
+      "lines": 60,
+      "maxFn": 43
+    },
+    "content/js/tenonrailSocialNav.js": {
+      "lines": 208,
+      "maxFn": 76
+    },
+    "content/js/tenonrailSocialOverlay.js": {
+      "lines": 75,
+      "maxFn": 32
+    },
+    "content/js/tenonrailSocialPlay.js": {
+      "lines": 41,
+      "maxFn": 18
+    },
+    "content/js/tenonrailSocialUser.js": {
+      "lines": 107,
+      "maxFn": 36
+    },
+    "content/js/tenonrailSquareDoor.js": {
+      "lines": 13,
+      "maxFn": 5
+    },
+    "content/js/tenonrailStateWrite.js": {
+      "lines": 34,
+      "maxFn": 3
+    },
+    "content/js/tenonrailStatusBar.js": {
+      "lines": 609,
+      "maxFn": 62
+    },
+    "content/js/tenonrailStoreBuild.js": {
+      "lines": 44,
+      "maxFn": 14
+    },
+    "content/js/tenonrailStudyPin.js": {
+      "lines": 33,
+      "maxFn": 27
+    },
+    "content/js/tenonrailThemeDoor.js": {
+      "lines": 14,
+      "maxFn": 6
+    },
+    "content/js/tenonrailThemeEngine.js": {
+      "lines": 1149,
+      "maxFn": 91
+    },
+    "content/js/tenonrailThemePackChunk.js": {
+      "lines": 105,
+      "maxFn": 36
+    },
+    "content/js/tenonrailThemePackFetch.js": {
+      "lines": 138,
+      "maxFn": 60
+    },
+    "content/js/tenonrailThemePackNative.js": {
+      "lines": 74,
+      "maxFn": 19
+    },
+    "content/js/tenonrailThemePackUrl.js": {
+      "lines": 63,
+      "maxFn": 39
+    },
+    "content/js/tenonrailVideoPager.js": {
+      "lines": 58,
+      "maxFn": 0
+    },
+    "content/js/tenonrailVipGate.js": {
+      "lines": 121,
+      "maxFn": 28
+    },
+    "content/js/tenonrailVipPay.js": {
+      "lines": 233,
+      "maxFn": 38
+    },
+    "content/js/tenonrailWebTabBoot.js": {
+      "lines": 14,
+      "maxFn": 7
+    },
+    "content/js/tenonrailWorkCommentLift.js": {
+      "lines": 163,
+      "maxFn": 48
+    },
+    "content/js/tenonrailWorkCommentPage.js": {
+      "lines": 233,
+      "maxFn": 28
+    },
+    "content/js/tenonrailWorkCommentThread.js": {
+      "lines": 212,
+      "maxFn": 66
+    },
+    "content/js/tenonrailWorkFavBtn.js": {
+      "lines": 165,
+      "maxFn": 58
+    },
+    "content/js/tenonrailWorkLikeBtn.js": {
+      "lines": 234,
+      "maxFn": 50
+    },
+    "content/js/tenonrailWxGuestSilence.js": {
+      "lines": 22,
+      "maxFn": 15
+    },
+    "content/js/tenonrailYinDuiYiSplit.js": {
+      "lines": 265,
+      "maxFn": 104
+    },
+    "content/js/searchPage.js": {
+      "lines": 473,
+      "maxFn": 56
+    },
+    "content/js/tenonrailAppBuildInfo.js": {
+      "lines": 904,
+      "maxFn": 89
+    },
+    "content/js/tenonrailAppPresence.js": {
+      "lines": 74,
+      "maxFn": 47
+    },
+    "content/js/tenonrailAudioAccess.js": {
+      "lines": 572,
+      "maxFn": 60
+    },
+    "content/js/tenonrailAudioAccessFresh.js": {
+      "lines": 36,
+      "maxFn": 20
+    },
+    "content/js/tenonrailAudioCache.js": {
+      "lines": 351,
+      "maxFn": 43
+    },
+    "content/js/tenonrailCrashLog.js": {
+      "lines": 1019,
+      "maxFn": 53
+    },
+    "content/js/tenonrailFonts.js": {
+      "lines": 220,
+      "maxFn": 51
+    },
+    "content/js/tenonrailLibrary.js": {
+      "lines": 737,
+      "maxFn": 80
+    },
+    "content/js/tenonrailLoginModal.js": {
+      "lines": 1484,
+      "maxFn": 121
+    },
+    "content/js/tenonrailMediaSession.js": {
+      "lines": 202,
+      "maxFn": 68
+    },
+    "content/js/tenonrailNativeApp.js": {
+      "lines": 151,
+      "maxFn": 147
+    },
+    "content/js/tenonrailNativePlayer.js": {
+      "lines": 33,
+      "maxFn": 13
+    },
+    "content/js/tenonrailOfflineStore.js": {
+      "lines": 382,
+      "maxFn": 54
+    },
+    "content/js/tenonrailServiceWorkerRegister.js": {
+      "lines": 80,
+      "maxFn": 21
+    },
+    "content/js/tenonrailSync.js": {
+      "lines": 10,
+      "maxFn": 0
+    },
+    "content/js/tenonrailUserWorks.js": {
+      "lines": 1063,
+      "maxFn": 92
+    },
+    "content/js/themeManager.js": {
+      "lines": 180,
+      "maxFn": 147
+    },
+    "content/js/video-pager/video-pager-chrome.js": {
+      "lines": 391,
+      "maxFn": 96
+    },
+    "content/js/video-pager/video-pager-core.js": {
+      "lines": 102,
+      "maxFn": 10
+    },
+    "content/js/video-pager/video-pager-meta.js": {
+      "lines": 191,
+      "maxFn": 28
+    },
+    "content/js/video-pager/video-pager-nav.js": {
+      "lines": 125,
+      "maxFn": 48
+    },
+    "content/js/video-pager/video-pager-playback.js": {
+      "lines": 451,
+      "maxFn": 88
+    },
+    "content/js/video-pager/video-pager-seek.js": {
+      "lines": 171,
+      "maxFn": 24
+    },
+    "content/js/video-pager/video-pager-share.js": {
+      "lines": 122,
+      "maxFn": 35
+    },
+    "content/js/video-pager/video-pager-slide.js": {
+      "lines": 207,
+      "maxFn": 53
+    },
+    "content/js/vipIntroModule.js": {
+      "lines": 399,
+      "maxFn": 136
+    },
+    "content/js/vue-islands/about-host.js": {
+      "lines": 89,
+      "maxFn": 27
+    },
+    "content/js/vue-islands/account-bridge.js": {
+      "lines": 46,
+      "maxFn": 30
+    },
+    "content/js/vue-islands/account-host.js": {
+      "lines": 207,
+      "maxFn": 25
+    },
+    "content/js/vue-islands/bridge.js": {
+      "lines": 33,
+      "maxFn": 24
+    },
+    "content/js/vue-islands/contact-bridge.js": {
+      "lines": 41,
+      "maxFn": 31
+    },
+    "content/js/vue-islands/contact-host.js": {
+      "lines": 86,
+      "maxFn": 24
+    },
+    "content/js/vue-islands/discover-bridge.js": {
+      "lines": 93,
+      "maxFn": 45
+    },
+    "content/js/vue-islands/discover-host.js": {
+      "lines": 157,
+      "maxFn": 39
+    },
+    "content/js/vue-islands/favorites-bridge.js": {
+      "lines": 61,
+      "maxFn": 37
+    },
+    "content/js/vue-islands/favorites-host.js": {
+      "lines": 120,
+      "maxFn": 25
+    },
+    "content/js/vue-islands/history-bridge.js": {
+      "lines": 43,
+      "maxFn": 27
+    },
+    "content/js/vue-islands/history-host.js": {
+      "lines": 118,
+      "maxFn": 25
+    },
+    "content/js/vue-islands/home-bridge.js": {
+      "lines": 84,
+      "maxFn": 44
+    },
+    "content/js/vue-islands/home-host.js": {
+      "lines": 138,
+      "maxFn": 33
+    },
+    "content/js/vue-islands/island-host.js": {
+      "lines": 356,
+      "maxFn": 44
+    },
+    "content/js/vue-islands/library-bridge.js": {
+      "lines": 55,
+      "maxFn": 31
+    },
+    "content/js/vue-islands/library-host.js": {
+      "lines": 125,
+      "maxFn": 26
+    },
+    "content/js/vue-islands/login-pass-host.js": {
+      "lines": 53,
+      "maxFn": 12
+    },
+    "content/js/vue-islands/notify-bridge.js": {
+      "lines": 43,
+      "maxFn": 25
+    },
+    "content/js/vue-islands/notify-host.js": {
+      "lines": 119,
+      "maxFn": 23
+    },
+    "content/js/vue-islands/playback-bridge.js": {
+      "lines": 41,
+      "maxFn": 24
+    },
+    "content/js/vue-islands/playback-host.js": {
+      "lines": 116,
+      "maxFn": 25
+    },
+    "content/js/vue-islands/player-act-bridge.js": {
+      "lines": 30,
+      "maxFn": 0
+    },
+    "content/js/vue-islands/player-act-host.js": {
+      "lines": 44,
+      "maxFn": 20
+    },
+    "content/js/vue-islands/player-bridge.js": {
+      "lines": 43,
+      "maxFn": 25
+    },
+    "content/js/vue-islands/player-comment-bridge.js": {
+      "lines": 12,
+      "maxFn": 0
+    },
+    "content/js/vue-islands/player-comment-host.js": {
+      "lines": 46,
+      "maxFn": 20
+    },
+    "content/js/vue-islands/player-cover-bridge.js": {
+      "lines": 18,
+      "maxFn": 0
+    },
+    "content/js/vue-islands/player-cover-host.js": {
+      "lines": 47,
+      "maxFn": 21
+    },
+    "content/js/vue-islands/player-duration-bridge.js": {
+      "lines": 19,
+      "maxFn": 13
+    },
+    "content/js/vue-islands/player-duration-host.js": {
+      "lines": 46,
+      "maxFn": 22
+    },
+    "content/js/vue-islands/player-host.js": {
+      "lines": 113,
+      "maxFn": 23
+    },
+    "content/js/vue-islands/player-loop-bridge.js": {
+      "lines": 20,
+      "maxFn": 0
+    },
+    "content/js/vue-islands/player-loop-host.js": {
+      "lines": 44,
+      "maxFn": 20
+    },
+    "content/js/vue-islands/player-mini-bridge.js": {
+      "lines": 25,
+      "maxFn": 19
+    },
+    "content/js/vue-islands/player-mini-host.js": {
+      "lines": 47,
+      "maxFn": 22
+    },
+    "content/js/vue-islands/player-playlist-bridge.js": {
+      "lines": 12,
+      "maxFn": 0
+    },
+    "content/js/vue-islands/player-playlist-host.js": {
+      "lines": 52,
+      "maxFn": 24
+    },
+    "content/js/vue-islands/player-progress-bridge.js": {
+      "lines": 17,
+      "maxFn": 10
+    },
+    "content/js/vue-islands/player-progress-host.js": {
+      "lines": 46,
+      "maxFn": 20
+    },
+    "content/js/vue-islands/player-title-bridge.js": {
+      "lines": 19,
+      "maxFn": 13
+    },
+    "content/js/vue-islands/player-title-host.js": {
+      "lines": 46,
+      "maxFn": 22
+    },
+    "content/js/vue-islands/player-transport-bridge.js": {
+      "lines": 18,
+      "maxFn": 0
+    },
+    "content/js/vue-islands/player-transport-host.js": {
+      "lines": 44,
+      "maxFn": 20
+    },
+    "content/js/vue-islands/privacy-bridge.js": {
+      "lines": 41,
+      "maxFn": 24
+    },
+    "content/js/vue-islands/privacy-host.js": {
+      "lines": 120,
+      "maxFn": 23
+    },
+    "content/js/vue-islands/settings-main-bridge.js": {
+      "lines": 129,
+      "maxFn": 54
+    },
+    "content/js/vue-islands/settings-main-host.js": {
+      "lines": 256,
+      "maxFn": 37
+    },
+    "content/message-detail-container.php": {
+      "lines": 640,
+      "maxFn": 0
+    },
+    "content/message-list-container.php": {
+      "lines": 316,
+      "maxFn": 0
+    },
+    "content/moments-container.php": {
+      "lines": 1146,
+      "maxFn": 0
+    },
+    "content/partials/modals.php": {
+      "lines": 291,
+      "maxFn": 0
+    },
+    "content/partials/panel-library.php": {
+      "lines": 18,
+      "maxFn": 0
+    },
+    "content/partials/panel-profile.php": {
+      "lines": 164,
+      "maxFn": 0
+    },
+    "content/partials/profile-overlays/about-legal.php": {
+      "lines": 88,
+      "maxFn": 0
+    },
+    "content/partials/profile-overlays/settings.php": {
+      "lines": 109,
+      "maxFn": 0
+    },
+    "content/partials/profile-overlays/works.php": {
+      "lines": 77,
+      "maxFn": 0
+    },
+    "content/partials/profile-vip-overlay.php": {
+      "lines": 44,
+      "maxFn": 0
+    },
+    "content/partials/topbar.php": {
+      "lines": 38,
+      "maxFn": 0
+    },
+    "content/player-full-sleep-tools.php": {
+      "lines": 6,
+      "maxFn": 0
+    },
+    "content/player-shell/followRead.js": {
+      "lines": 443,
+      "maxFn": 47
+    },
+    "content/player-shell/followReadWebMic.js": {
+      "lines": 542,
+      "maxFn": 84
+    },
+    "content/player-shell/full/full-player-api.js": {
+      "lines": 114,
+      "maxFn": 107
+    },
+    "content/player-shell/full/full-player-bind.js": {
+      "lines": 153,
+      "maxFn": 48
+    },
+    "content/player-shell/full/full-player-comments.js": {
+      "lines": 81,
+      "maxFn": 17
+    },
+    "content/player-shell/full/full-player-follow.js": {
+      "lines": 611,
+      "maxFn": 31
+    },
+    "content/player-shell/full/full-player-init.js": {
+      "lines": 251,
+      "maxFn": 120
+    },
+    "content/player-shell/full/full-player-main-play.js": {
+      "lines": 111,
+      "maxFn": 19
+    },
+    "content/player-shell/full/full-player-open-close.js": {
+      "lines": 177,
+      "maxFn": 40
+    },
+    "content/player-shell/full/full-player-playlist.js": {
+      "lines": 54,
+      "maxFn": 11
+    },
+    "content/player-shell/full/full-player-search.js": {
+      "lines": 57,
+      "maxFn": 9
+    },
+    "content/player-shell/full/full-player-share.js": {
+      "lines": 106,
+      "maxFn": 14
+    },
+    "content/player-shell/full/full-player-study.js": {
+      "lines": 141,
+      "maxFn": 15
+    },
+    "content/player-shell/full/full-player-sync.js": {
+      "lines": 72,
+      "maxFn": 12
+    },
+    "content/player-shell/full/full-player-ui.js": {
+      "lines": 89,
+      "maxFn": 28
+    },
+    "content/player-shell/full/full-player-viewport.js": {
+      "lines": 51,
+      "maxFn": 7
+    },
+    "content/player-shell/fullPlayerStudyExtras.js": {
+      "lines": 352,
+      "maxFn": 46
+    },
+    "content/player-shell/fullPlayerView.js": {
+      "lines": 87,
+      "maxFn": 82
+    },
+    "content/player-shell/index.js": {
+      "lines": 133,
+      "maxFn": 119
+    },
+    "content/player-shell/lyricClockPulse.js": {
+      "lines": 24,
+      "maxFn": 17
+    },
+    "content/player-shell/lyricSplitArrived.js": {
+      "lines": 19,
+      "maxFn": 13
+    },
+    "content/player-shell/lyricSplitIdle.js": {
+      "lines": 30,
+      "maxFn": 24
+    },
+    "content/player-shell/lyricSplitMiss.js": {
+      "lines": 104,
+      "maxFn": 76
+    },
+    "content/player-shell/lyricSplitPrefetch.js": {
+      "lines": 139,
+      "maxFn": 133
+    },
+    "content/player-shell/lyrics-panel/lyrics-cues-pure.js": {
+      "lines": 19,
+      "maxFn": 11
+    },
+    "content/player-shell/lyrics-panel/lyrics-cues.js": {
+      "lines": 90,
+      "maxFn": 43
+    },
+    "content/player-shell/lyrics-panel/lyrics-mode.js": {
+      "lines": 60,
+      "maxFn": 28
+    },
+    "content/player-shell/lyrics-panel/lyrics-pinyin.js": {
+      "lines": 190,
+      "maxFn": 62
+    },
+    "content/player-shell/lyrics-panel/lyrics-pure.js": {
+      "lines": 83,
+      "maxFn": 19
+    },
+    "content/player-shell/lyrics-panel/lyrics-render.js": {
+      "lines": 710,
+      "maxFn": 56
+    },
+    "content/player-shell/lyrics-panel/lyrics-scroll.js": {
+      "lines": 108,
+      "maxFn": 38
+    },
+    "content/player-shell/lyrics-panel/lyrics-split.js": {
+      "lines": 184,
+      "maxFn": 31
+    },
+    "content/player-shell/lyrics-panel/lyrics-srt-pure.js": {
+      "lines": 125,
+      "maxFn": 35
+    },
+    "content/player-shell/lyrics-panel/lyrics-toolbar.js": {
+      "lines": 214,
+      "maxFn": 42
+    },
+    "content/player-shell/lyrics-panel/lyrics-yinduiyi.js": {
+      "lines": 43,
+      "maxFn": 19
+    },
+    "content/player-shell/lyrics-panel/tenonrailPoetryForm.js": {
+      "lines": 174,
+      "maxFn": 29
+    },
+    "content/player-shell/lyricsPanel.js": {
+      "lines": 112,
+      "maxFn": 45
+    },
+    "content/player-shell/lyricsPinyinApply.js": {
+      "lines": 88,
+      "maxFn": 68
+    },
+    "content/player-shell/miniHitDiag.js": {
+      "lines": 71,
+      "maxFn": 49
+    },
+    "content/player-shell/miniPlayerBar.js": {
+      "lines": 874,
+      "maxFn": 150
+    },
+    "content/player-shell/miniPlayerCover.js": {
+      "lines": 42,
+      "maxFn": 15
+    },
+    "content/player-shell/miniPlaylistLoad.js": {
+      "lines": 107,
+      "maxFn": 85
+    },
+    "content/player-shell/miniPlaylistWarmAccept.js": {
+      "lines": 19,
+      "maxFn": 12
+    },
+    "content/player-shell/miniPlaylistWindow.js": {
+      "lines": 269,
+      "maxFn": 54
+    },
+    "content/player-shell/mode/bgCloud.js": {
+      "lines": 84,
+      "maxFn": 42
+    },
+    "content/player-shell/mode/bgLights.js": {
+      "lines": 87,
+      "maxFn": 43
+    },
+    "content/player-shell/mode/bgPond.js": {
+      "lines": 84,
+      "maxFn": 46
+    },
+    "content/player-shell/mode/chazuoDivineBridge.js": {
+      "lines": 18,
+      "maxFn": 10
+    },
+    "content/player-shell/mode/chazuoDivineLoader.js": {
+      "lines": 185,
+      "maxFn": 29
+    },
+    "content/player-shell/mode/chazuoPluginRunner.js": {
+      "lines": 439,
+      "maxFn": 93
+    },
+    "content/player-shell/mode/coverColorExtractor.js": {
+      "lines": 480,
+      "maxFn": 87
+    },
+    "content/player-shell/mode/divineCharUnwrap.js": {
+      "lines": 55,
+      "maxFn": 21
+    },
+    "content/player-shell/mode/divineCharWrap.js": {
+      "lines": 54,
+      "maxFn": 22
+    },
+    "content/player-shell/mode/divineLyricStyles.js": {
+      "lines": 81,
+      "maxFn": 52
+    },
+    "content/player-shell/mode/fullLyricHost.js": {
+      "lines": 49,
+      "maxFn": 24
+    },
+    "content/player-shell/mode/immersiveChrome.js": {
+      "lines": 344,
+      "maxFn": 37
+    },
+    "content/player-shell/mode/immersiveModeBase.js": {
+      "lines": 244,
+      "maxFn": 87
+    },
+    "content/player-shell/mode/immersivePlayerModes.js": {
+      "lines": 35,
+      "maxFn": 28
+    },
+    "content/player-shell/mode/playerModePreviewHit.js": {
+      "lines": 74,
+      "maxFn": 34
+    },
+    "content/player-shell/mode/playerModeRegistry.js": {
+      "lines": 1235,
+      "maxFn": 86
+    },
+    "content/player-shell/mode/playerModeSheet.js": {
+      "lines": 1106,
+      "maxFn": 171
+    },
+    "content/player-shell/mode/shellLyricUi.js": {
+      "lines": 98,
+      "maxFn": 36
+    },
+    "content/player-shell/nativeLockEnd.js": {
+      "lines": 67,
+      "maxFn": 38
+    },
+    "content/player-shell/nativePlayStale.js": {
+      "lines": 38,
+      "maxFn": 30
+    },
+    "content/player-shell/nativePlaylist.js": {
+      "lines": 65,
+      "maxFn": 38
+    },
+    "content/player-shell/nativePlaylistPrepare.js": {
+      "lines": 64,
+      "maxFn": 35
+    },
+    "content/player-shell/nativePlaylistSeek.js": {
+      "lines": 203,
+      "maxFn": 71
+    },
+    "content/player-shell/nativePlaylistSeekHit.js": {
+      "lines": 191,
+      "maxFn": 63
+    },
+    "content/player-shell/nativePlaylistSeekQueue.js": {
+      "lines": 25,
+      "maxFn": 15
+    },
+    "content/player-shell/nativePlaylistTimeout.js": {
+      "lines": 61,
+      "maxFn": 32
+    },
+    "content/player-shell/playerCore.js": {
+      "lines": 777,
+      "maxFn": 90
+    },
+    "content/player-shell/queueManager.js": {
+      "lines": 32,
+      "maxFn": 25
+    },
+    "content/player-shell/tenonrailKeepSource.js": {
+      "lines": 26,
+      "maxFn": 8
+    },
+    "content/player-shell/tenonrailLyricsYiwen.js": {
+      "lines": 238,
+      "maxFn": 86
+    },
+    "content/player-shell/tenonrailMiniSyncTrack.js": {
+      "lines": 115,
+      "maxFn": 24
+    },
+    "content/player-shell/tenonrailMyReadFabSync.js": {
+      "lines": 77,
+      "maxFn": 70
+    },
+    "content/player-shell/tenonrailPlayStartAccept.js": {
+      "lines": 50,
+      "maxFn": 29
+    },
+    "content/player-shell/tenonrailPlayerAudioExport.js": {
+      "lines": 98,
+      "maxFn": 79
+    },
+    "content/player-shell/tenonrailPlayerBind.js": {
+      "lines": 262,
+      "maxFn": 126
+    },
+    "content/player-shell/tenonrailPlayerBindExtras.js": {
+      "lines": 301,
+      "maxFn": 95
+    },
+    "content/player-shell/tenonrailPlayerCoreNext.js": {
+      "lines": 32,
+      "maxFn": 18
+    },
+    "content/player-shell/tenonrailPlayerCoreSeek.js": {
+      "lines": 33,
+      "maxFn": 26
+    },
+    "content/player-shell/tenonrailPlayerDim.js": {
+      "lines": 27,
+      "maxFn": 14
+    },
+    "content/player-shell/tenonrailPlayerFakeLand.js": {
+      "lines": 28,
+      "maxFn": 15
+    },
+    "content/player-shell/tenonrailPlayerFollowArm.js": {
+      "lines": 279,
+      "maxFn": 85
+    },
+    "content/player-shell/tenonrailPlayerFollowChrome.js": {
+      "lines": 397,
+      "maxFn": 90
+    },
+    "content/player-shell/tenonrailPlayerFollowMode.js": {
+      "lines": 167,
+      "maxFn": 62
+    },
+    "content/player-shell/tenonrailPlayerFollowProbe.js": {
+      "lines": 125,
+      "maxFn": 29
+    },
+    "content/player-shell/tenonrailPlayerFollowRearm.js": {
+      "lines": 109,
+      "maxFn": 46
+    },
+    "content/player-shell/tenonrailPlayerFollowRecSheet.js": {
+      "lines": 190,
+      "maxFn": 66
+    },
+    "content/player-shell/tenonrailPlayerFollowSaveProbe.js": {
+      "lines": 44,
+      "maxFn": 37
+    },
+    "content/player-shell/tenonrailPlayerFollowSaveResult.js": {
+      "lines": 102,
+      "maxFn": 77
+    },
+    "content/player-shell/tenonrailPlayerFollowSaveSheet.js": {
+      "lines": 334,
+      "maxFn": 153
+    },
+    "content/player-shell/tenonrailPlayerFollowTimed.js": {
+      "lines": 24,
+      "maxFn": 11
+    },
+    "content/player-shell/tenonrailPlayerHeroExpand.js": {
+      "lines": 168,
+      "maxFn": 36
+    },
+    "content/player-shell/tenonrailPlayerHtml.js": {
+      "lines": 106,
+      "maxFn": 42
+    },
+    "content/player-shell/tenonrailPlayerImmersive.js": {
+      "lines": 25,
+      "maxFn": 12
+    },
+    "content/player-shell/tenonrailPlayerKeepPlay.js": {
+      "lines": 147,
+      "maxFn": 54
+    },
+    "content/player-shell/tenonrailPlayerLyricPref.js": {
+      "lines": 32,
+      "maxFn": 10
+    },
+    "content/player-shell/tenonrailPlayerMainPlay.js": {
+      "lines": 104,
+      "maxFn": 48
+    },
+    "content/player-shell/tenonrailPlayerMyRead.js": {
+      "lines": 117,
+      "maxFn": 57
+    },
+    "content/player-shell/tenonrailPlayerMyReadFab.js": {
+      "lines": 33,
+      "maxFn": 20
+    },
+    "content/player-shell/tenonrailPlayerNative.js": {
+      "lines": 983,
+      "maxFn": 119
+    },
+    "content/player-shell/tenonrailPlayerNoSrtHint.js": {
+      "lines": 66,
+      "maxFn": 24
+    },
+    "content/player-shell/tenonrailPlayerOpenClose.js": {
+      "lines": 435,
+      "maxFn": 123
+    },
+    "content/player-shell/tenonrailPlayerOpenStudy.js": {
+      "lines": 43,
+      "maxFn": 30
+    },
+    "content/player-shell/tenonrailPlayerOverlaySettle.js": {
+      "lines": 67,
+      "maxFn": 42
+    },
+    "content/player-shell/tenonrailPlayerPlayGain.js": {
+      "lines": 25,
+      "maxFn": 12
+    },
+    "content/player-shell/tenonrailPlayerPlaylistSheet.js": {
+      "lines": 78,
+      "maxFn": 41
+    },
+    "content/player-shell/tenonrailPlayerReadAloud.js": {
+      "lines": 220,
+      "maxFn": 53
+    },
+    "content/player-shell/tenonrailPlayerSearchDrop.js": {
+      "lines": 106,
+      "maxFn": 67
+    },
+    "content/player-shell/tenonrailPlayerSeekLyric.js": {
+      "lines": 27,
+      "maxFn": 14
+    },
+    "content/player-shell/tenonrailPlayerSeekRatio.js": {
+      "lines": 23,
+      "maxFn": 17
+    },
+    "content/player-shell/tenonrailPlayerShareAct.js": {
+      "lines": 45,
+      "maxFn": 16
+    },
+    "content/player-shell/tenonrailPlayerShareSheet.js": {
+      "lines": 117,
+      "maxFn": 54
+    },
+    "content/player-shell/tenonrailPlayerSource.js": {
+      "lines": 241,
+      "maxFn": 73
+    },
+    "content/player-shell/tenonrailPlayerStudyGate.js": {
+      "lines": 109,
+      "maxFn": 31
+    },
+    "content/player-shell/tenonrailPlayerStudySheet.js": {
+      "lines": 249,
+      "maxFn": 89
+    },
+    "content/player-shell/tenonrailPlayerSyncCover.js": {
+      "lines": 33,
+      "maxFn": 20
+    },
+    "content/player-shell/tenonrailPlayerSyncLyrics.js": {
+      "lines": 53,
+      "maxFn": 22
+    },
+    "content/player-shell/tenonrailPlayerSyncUi.js": {
+      "lines": 462,
+      "maxFn": 73
+    },
+    "content/player-shell/tenonrailPlayerTrackFetch.js": {
+      "lines": 59,
+      "maxFn": 11
+    },
+    "content/player-shell/tenonrailPlayerUtils.js": {
+      "lines": 217,
+      "maxFn": 28
+    },
+    "content/player-shell/tenonrailPlayerViewport.js": {
+      "lines": 24,
+      "maxFn": 11
+    },
+    "content/player-shell/tenonrailPlayerWorkComments.js": {
+      "lines": 87,
+      "maxFn": 30
+    },
+    "content/player-shell/tenonrailPlaylistEdgeScroll.js": {
+      "lines": 68,
+      "maxFn": 37
+    },
+    "content/player-shell/tenonrailPlaylistOpenPin.js": {
+      "lines": 33,
+      "maxFn": 7
+    },
+    "content/player-shell/tenonrailPlaylistOpenPinGate.js": {
+      "lines": 78,
+      "maxFn": 21
+    },
+    "content/player-shell/tenonrailPlaylistOpenPinProbe.js": {
+      "lines": 69,
+      "maxFn": 18
+    },
+    "content/player-shell/tenonrailPlaylistPadCenter.js": {
+      "lines": 74,
+      "maxFn": 14
+    },
+    "content/player-shell/tenonrailPlaylistPickCenter.js": {
+      "lines": 37,
+      "maxFn": 7
+    },
+    "content/player-shell/tenonrailPlaylistRowInView.js": {
+      "lines": 32,
+      "maxFn": 15
+    },
+    "content/player-shell/tenonrailPlaylistSheetKeep.js": {
+      "lines": 29,
+      "maxFn": 22
+    },
+    "content/player-shell/tenonrailVinylArmLight.js": {
+      "lines": 37,
+      "maxFn": 15
+    },
+    "content/player-shell/shareSquarePost.js": {
+      "lines": 137,
+      "maxFn": 51
+    },
+    "content/player-shell/sleepTimer.js": {
+      "lines": 762,
+      "maxFn": 46
+    },
+    "content/player-shell/vinylStage.js": {
+      "lines": 120,
+      "maxFn": 27
+    },
+    "content/profile-likes-overlay.php": {
+      "lines": 13,
+      "maxFn": 0
+    },
+    "content/profile-playback-overlays.php": {
+      "lines": 3,
+      "maxFn": 0
+    },
+    "content/profile-playback-panel.php": {
+      "lines": 19,
+      "maxFn": 0
+    },
+    "content/profile-playback-rest.php": {
+      "lines": 3,
+      "maxFn": 0
+    },
+    "content/profile-playback-row.php": {
+      "lines": 5,
+      "maxFn": 0
+    },
+    "content/profile-progress-keep-pick.php": {
+      "lines": 33,
+      "maxFn": 0
+    },
+    "content/profile-progress-keep-row.php": {
+      "lines": 8,
+      "maxFn": 0
+    },
+    "content/serve-bundle.php": {
+      "lines": 99,
+      "maxFn": 0
+    },
+    "content/sw.js": {
+      "lines": 289,
+      "maxFn": 33
+    },
+    "content/sync/localStore.js": {
+      "lines": 8,
+      "maxFn": 0
+    },
+    "content/sync/playProgressRepo.js": {
+      "lines": 199,
+      "maxFn": 34
+    },
+    "content/sync/playlistRepo.js": {
+      "lines": 17,
+      "maxFn": 10
+    },
+    "content/sync/syncEngine.js": {
+      "lines": 307,
+      "maxFn": 48
+    },
+    "content/sync/userWorksPure.js": {
+      "lines": 177,
+      "maxFn": 54
+    },
+    "content/version.php": {
+      "lines": 256,
+      "maxFn": 0
+    },
+    "includes/audio-access.php": {
+      "lines": 544,
+      "maxFn": 112
+    },
+    "includes/crash-log/crash-log-desk.php": {
+      "lines": 228,
+      "maxFn": 85
+    },
+    "includes/crash-log/crash-log-extra.php": {
+      "lines": 116,
+      "maxFn": 28
+    },
+    "includes/crash-log/crash-log-gate.php": {
+      "lines": 41,
+      "maxFn": 20
+    },
+    "includes/crash-log/crash-log-html.php": {
+      "lines": 151,
+      "maxFn": 52
+    },
+    "includes/crash-log/crash-log-ingest.php": {
+      "lines": 164,
+      "maxFn": 51
+    },
+    "includes/crash-log/crash-log-issues.php": {
+      "lines": 316,
+      "maxFn": 96
+    },
+    "includes/crash-log/crash-log-pages.php": {
+      "lines": 729,
+      "maxFn": 129
+    },
+    "includes/crash-log/crash-log-probes.php": {
+      "lines": 151,
+      "maxFn": 51
+    },
+    "includes/crash-log/crash-log-query.php": {
+      "lines": 49,
+      "maxFn": 26
+    },
+    "includes/crash-log/crash-log-sample.php": {
+      "lines": 97,
+      "maxFn": 53
+    },
+    "includes/crash-log/crash-log-schema.php": {
+      "lines": 145,
+      "maxFn": 54
+    },
+    "includes/crash-log/crash-log-users.php": {
+      "lines": 175,
+      "maxFn": 59
+    },
+    "includes/crash-log/crash-log-version.php": {
+      "lines": 60,
+      "maxFn": 22
+    },
+    "includes/media/audio_duration_sync.php": {
+      "lines": 113,
+      "maxFn": 56
+    },
+    "includes/media/author_home_query.php": {
+      "lines": 105,
+      "maxFn": 22
+    },
+    "includes/media/catalog_directory_group.php": {
+      "lines": 59,
+      "maxFn": 47
+    },
+    "includes/media/catalog_home_rec.php": {
+      "lines": 45,
+      "maxFn": 15
+    },
+    "includes/media/catalog_query.php": {
+      "lines": 579,
+      "maxFn": 64
+    },
+    "includes/media/category_query.php": {
+      "lines": 299,
+      "maxFn": 36
+    },
+    "includes/media/guji_home_query.php": {
+      "lines": 129,
+      "maxFn": 30
+    },
+    "includes/media/heji_home_query.php": {
+      "lines": 102,
+      "maxFn": 25
+    },
+    "includes/media/home_recommend_ssr.php": {
+      "lines": 146,
+      "maxFn": 40
+    },
+    "includes/media/play_progress.php": {
+      "lines": 97,
+      "maxFn": 37
+    },
+    "includes/media/tingdan_query.php": {
+      "lines": 419,
+      "maxFn": 30
+    },
+    "includes/media/type_home_query.php": {
+      "lines": 102,
+      "maxFn": 25
+    },
+    "includes/media/user_works_index_get.php": {
+      "lines": 27,
+      "maxFn": 20
+    },
+    "includes/media/user_works_library.php": {
+      "lines": 126,
+      "maxFn": 24
+    },
+    "includes/media/work_audio.php": {
+      "lines": 492,
+      "maxFn": 75
+    },
+    "includes/media/works_around.php": {
+      "lines": 180,
+      "maxFn": 166
+    },
+    "includes/media/works_query.php": {
+      "lines": 735,
+      "maxFn": 114
+    },
+    "includes/oss-signed-url.php": {
+      "lines": 303,
+      "maxFn": 70
+    },
+    "includes/tenonrail-work-likes.php": {
+      "lines": 112,
+      "maxFn": 41
+    },
+    "includes/sdy_api_auth.php": {
+      "lines": 23,
+      "maxFn": 8
+    },
+    "includes/sdy_api_errors.php": {
+      "lines": 128,
+      "maxFn": 33
+    },
+    "includes/sdy_app_state.php": {
+      "lines": 138,
+      "maxFn": 125
+    },
+    "includes/sdy_chazuo_api_boot.php": {
+      "lines": 74,
+      "maxFn": 23
+    },
+    "includes/sdy_chazuo_behavior.php": {
+      "lines": 439,
+      "maxFn": 93
+    },
+    "includes/sdy_crash_log_issue_desk.php": {
+      "lines": 227,
+      "maxFn": 219
+    },
+    "includes/sdy_device_marketing_map.php": {
+      "lines": 12,
+      "maxFn": 7
+    },
+    "includes/sdy_device_marketing_map_a.php": {
+      "lines": 1300,
+      "maxFn": 0
+    },
+    "includes/sdy_device_marketing_map_b.php": {
+      "lines": 1301,
+      "maxFn": 0
+    },
+    "includes/sdy_discover_rank_dim_backfill.php": {
+      "lines": 103,
+      "maxFn": 40
+    },
+    "includes/sdy_discover_rank_dims.php": {
+      "lines": 142,
+      "maxFn": 47
+    },
+    "includes/sdy_discover_rank_guji_cover.php": {
+      "lines": 43,
+      "maxFn": 35
+    },
+    "includes/sdy_discover_rank_heji.php": {
+      "lines": 191,
+      "maxFn": 52
+    },
+    "includes/sdy_discover_rank_hydrate_guji.php": {
+      "lines": 85,
+      "maxFn": 53
+    },
+    "includes/sdy_discover_rank_hydrate_type.php": {
+      "lines": 64,
+      "maxFn": 53
+    },
+    "includes/sdy_discover_ranks_http.php": {
+      "lines": 60,
+      "maxFn": 39
+    },
+    "includes/sdy_discover_snap.php": {
+      "lines": 782,
+      "maxFn": 74
+    },
+    "includes/sdy_follow_read.php": {
+      "lines": 558,
+      "maxFn": 76
+    },
+    "includes/sdy_home_foryou_fill.php": {
+      "lines": 52,
+      "maxFn": 42
+    },
+    "includes/sdy_home_rec_like_half.php": {
+      "lines": 56,
+      "maxFn": 31
+    },
+    "includes/sdy_home_rec_like_left.php": {
+      "lines": 27,
+      "maxFn": 19
+    },
+    "includes/sdy_like_accept.php": {
+      "lines": 30,
+      "maxFn": 23
+    },
+    "includes/sdy_like_pool_none.php": {
+      "lines": 11,
+      "maxFn": 6
+    },
+    "includes/sdy_list_signed_url.php": {
+      "lines": 135,
+      "maxFn": 58
+    },
+    "includes/sdy_listen_pref_dup.php": {
+      "lines": 99,
+      "maxFn": 30
+    },
+    "includes/sdy_listen_pref_fold.php": {
+      "lines": 192,
+      "maxFn": 37
+    },
+    "includes/sdy_listen_pref_ids.php": {
+      "lines": 82,
+      "maxFn": 22
+    },
+    "includes/sdy_listen_pref_list.php": {
+      "lines": 37,
+      "maxFn": 24
+    },
+    "includes/sdy_listen_pref_names.php": {
+      "lines": 125,
+      "maxFn": 33
+    },
+    "includes/sdy_listen_pref_tree.php": {
+      "lines": 70,
+      "maxFn": 30
+    },
+    "includes/sdy_listen_pref_type.php": {
+      "lines": 222,
+      "maxFn": 50
+    },
+    "includes/sdy_lyric_split.php": {
+      "lines": 79,
+      "maxFn": 29
+    },
+    "includes/sdy_message_ws_notify.php": {
+      "lines": 50,
+      "maxFn": 35
+    },
+    "includes/sdy_random_like_share.php": {
+      "lines": 53,
+      "maxFn": 21
+    },
+    "includes/sdy_random_like_share_items.php": {
+      "lines": 104,
+      "maxFn": 60
+    },
+    "includes/sdy_random_like_share_key_ids.php": {
+      "lines": 66,
+      "maxFn": 59
+    },
+    "includes/sdy_random_like_share_map.php": {
+      "lines": 49,
+      "maxFn": 38
+    },
+    "includes/sdy_random_like_share_opts.php": {
+      "lines": 51,
+      "maxFn": 34
+    },
+    "includes/sdy_random_like_share_quota.php": {
+      "lines": 44,
+      "maxFn": 33
+    },
+    "includes/sdy_random_mix.php": {
+      "lines": 53,
+      "maxFn": 18
+    },
+    "includes/sdy_random_pick.php": {
+      "lines": 106,
+      "maxFn": 48
+    },
+    "includes/sdy_random_pick_one.php": {
+      "lines": 66,
+      "maxFn": 56
+    },
+    "includes/sdy_random_pick_store.php": {
+      "lines": 51,
+      "maxFn": 16
+    },
+    "includes/sdy_random_pool.php": {
+      "lines": 180,
+      "maxFn": 72
+    },
+    "includes/sdy_random_skip.php": {
+      "lines": 283,
+      "maxFn": 55
+    },
+    "includes/sdy_square_share.php": {
+      "lines": 509,
+      "maxFn": 127
+    },
+    "includes/sdy_square_share_feed.php": {
+      "lines": 35,
+      "maxFn": 26
+    },
+    "includes/sdy_user_behavior_log.php": {
+      "lines": 373,
+      "maxFn": 272
+    },
+    "includes/sdy_user_follow.php": {
+      "lines": 204,
+      "maxFn": 61
+    },
+    "includes/sdy_user_listen_pref.php": {
+      "lines": 614,
+      "maxFn": 126
+    },
+    "includes/sdy_user_rank_pack.php": {
+      "lines": 153,
+      "maxFn": 40
+    },
+    "includes/sdy_work_count_bump.php": {
+      "lines": 126,
+      "maxFn": 25
+    },
+    "includes/sdy_work_fav_count.php": {
+      "lines": 15,
+      "maxFn": 8
+    },
+    "includes/sdy_work_like_set.php": {
+      "lines": 34,
+      "maxFn": 15
+    },
+    "includes/tenonrail_api_cors.php": {
+      "lines": 46,
+      "maxFn": 27
+    },
+    "includes/tenonrail_app_presence.php": {
+      "lines": 84,
+      "maxFn": 51
+    },
+    "includes/tenonrail_app_vendor_oss.php": {
+      "lines": 27,
+      "maxFn": 14
+    },
+    "includes/tenonrail_app_version.php": {
+      "lines": 59,
+      "maxFn": 41
+    },
+    "includes/tenonrail_asset_manifest_core.php": {
+      "lines": 113,
+      "maxFn": 30
+    },
+    "includes/tenonrail_chazuo_bridge.php": {
+      "lines": 7,
+      "maxFn": 0
+    },
+    "includes/tenonrail_crash_log.php": {
+      "lines": 26,
+      "maxFn": 0
+    },
+    "includes/tenonrail_crash_log_app_users.php": {
+      "lines": 154,
+      "maxFn": 144
+    },
+    "includes/tenonrail_crash_log_noise.php": {
+      "lines": 57,
+      "maxFn": 16
+    },
+    "includes/tenonrail_db_config.example.php": {
+      "lines": 15,
+      "maxFn": 0
+    },
+    "includes/tenonrail_db_config.php": {
+      "lines": 52,
+      "maxFn": 45
+    },
+    "includes/tenonrail_db_connect.php": {
+      "lines": 46,
+      "maxFn": 0
+    },
+    "includes/tenonrail_device_names.php": {
+      "lines": 90,
+      "maxFn": 26
+    },
+    "includes/tenonrail_listing_free.php": {
+      "lines": 87,
+      "maxFn": 20
+    },
+    "includes/tenonrail_login_finish.php": {
+      "lines": 50,
+      "maxFn": 39
+    },
+    "includes/tenonrail_login_presence.php": {
+      "lines": 95,
+      "maxFn": 30
+    },
+    "includes/tenonrail_mail.php": {
+      "lines": 173,
+      "maxFn": 43
+    },
+    "includes/tenonrail_native_app_request.php": {
+      "lines": 68,
+      "maxFn": 18
+    },
+    "includes/tenonrail_native_deploy_unpack_core.php": {
+      "lines": 490,
+      "maxFn": 98
+    },
+    "includes/tenonrail_native_ota_core.php": {
+      "lines": 283,
+      "maxFn": 65
+    },
+    "includes/tenonrail_owner_dm.php": {
+      "lines": 56,
+      "maxFn": 43
+    },
+    "includes/tenonrail_pay_config.example.php": {
+      "lines": 15,
+      "maxFn": 0
+    },
+    "includes/tenonrail_pay_config.php": {
+      "lines": 44,
+      "maxFn": 30
+    },
+    "includes/tenonrail_pay_core.php": {
+      "lines": 420,
+      "maxFn": 116
+    },
+    "includes/tenonrail_pay_lantu.php": {
+      "lines": 67,
+      "maxFn": 62
+    },
+    "includes/tenonrail_profile_helpers.php": {
+      "lines": 80,
+      "maxFn": 28
+    },
+    "includes/tenonrail_profile_stats.php": {
+      "lines": 187,
+      "maxFn": 53
+    },
+    "includes/tenonrail_promoter.php": {
+      "lines": 503,
+      "maxFn": 100
+    },
+    "includes/tenonrail_rate_limit.php": {
+      "lines": 133,
+      "maxFn": 74
+    },
+    "includes/tenonrail_redemption.php": {
+      "lines": 135,
+      "maxFn": 38
+    },
+    "includes/tenonrail_referral.php": {
+      "lines": 95,
+      "maxFn": 26
+    },
+    "includes/tenonrail_referral_bind.php": {
+      "lines": 57,
+      "maxFn": 31
+    },
+    "includes/tenonrail_release_channel.php": {
+      "lines": 402,
+      "maxFn": 43
+    },
+    "includes/tenonrail_release_promote_run.php": {
+      "lines": 252,
+      "maxFn": 68
+    },
+    "includes/tenonrail_release_version.php": {
+      "lines": 26,
+      "maxFn": 8
+    },
+    "includes/tenonrail_service_worker_bootstrap.php": {
+      "lines": 46,
+      "maxFn": 36
+    },
+    "includes/tenonrail_session.php": {
+      "lines": 115,
+      "maxFn": 31
+    },
+    "includes/tenonrail_share_meta.php": {
+      "lines": 76,
+      "maxFn": 37
+    },
+    "includes/tenonrail_site_base.php": {
+      "lines": 149,
+      "maxFn": 17
+    },
+    "includes/tenonrail_sms.php": {
+      "lines": 220,
+      "maxFn": 79
+    },
+    "includes/tenonrail_user_privacy.php": {
+      "lines": 69,
+      "maxFn": 20
+    },
+    "includes/tenonrail_vip_packages.php": {
+      "lines": 25,
+      "maxFn": 8
+    },
+    "includes/tenonrail_vip_privileges.php": {
+      "lines": 45,
+      "maxFn": 13
+    },
+    "mobile/android/app/src/main/java/com/your-project/app/CrashLogPlugin.java": {
+      "lines": 51,
+      "maxFn": 21
+    },
+    "mobile/android/app/src/main/java/com/your-project/app/GlBgPlugin.java": {
+      "lines": 75,
+      "maxFn": 18
+    },
+    "mobile/android/app/src/main/java/com/your-project/app/MainActivity.java": {
+      "lines": 125,
+      "maxFn": 29
+    },
+    "mobile/android/app/src/main/java/com/your-project/app/MediaPlaybackService.java": {
+      "lines": 740,
+      "maxFn": 98
+    },
+    "mobile/android/app/src/main/java/com/your-project/app/PlaybackKeepAlivePlugin.java": {
+      "lines": 253,
+      "maxFn": 22
+    },
+    "mobile/android/app/src/main/java/com/your-project/app/PlayerUiExport.java": {
+      "lines": 385,
+      "maxFn": 60
+    },
+    "mobile/android/app/src/main/java/com/your-project/app/PlayerUiPlugin.java": {
+      "lines": 586,
+      "maxFn": 38
+    },
+    "mobile/android/app/src/main/java/com/your-project/app/SdyActionChrome.java": {
+      "lines": 492,
+      "maxFn": 52
+    },
+    "mobile/android/app/src/main/java/com/your-project/app/SdyAmbientAudio.java": {
+      "lines": 165,
+      "maxFn": 27
+    },
+    "mobile/android/app/src/main/java/com/your-project/app/SdyAppJunk.java": {
+      "lines": 185,
+      "maxFn": 31
+    },
+    "mobile/android/app/src/main/java/com/your-project/app/SdyAudioStandby.java": {
+      "lines": 280,
+      "maxFn": 51
+    },
+    "mobile/android/app/src/main/java/com/your-project/app/SdyAudioStandbyMain.java": {
+      "lines": 73,
+      "maxFn": 13
+    },
+    "mobile/android/app/src/main/java/com/your-project/app/SdyAudioStandbyTake.java": {
+      "lines": 44,
+      "maxFn": 21
+    },
+    "mobile/android/app/src/main/java/com/your-project/app/SdyBg.java": {
+      "lines": 31,
+      "maxFn": 5
+    },
+    "mobile/android/app/src/main/java/com/your-project/app/SdyBootEntry.java": {
+      "lines": 383,
+      "maxFn": 21
+    },
+    "mobile/android/app/src/main/java/com/your-project/app/SdyChazuoAsset.java": {
+      "lines": 70,
+      "maxFn": 36
+    },
+    "mobile/android/app/src/main/java/com/your-project/app/SdyChromePart.java": {
+      "lines": 7,
+      "maxFn": 0
+    },
+    "mobile/android/app/src/main/java/com/your-project/app/SdyChromeParts.java": {
+      "lines": 82,
+      "maxFn": 30
+    },
+    "mobile/android/app/src/main/java/com/your-project/app/SdyCloudIcons.java": {
+      "lines": 528,
+      "maxFn": 101
+    },
+    "mobile/android/app/src/main/java/com/your-project/app/SdyCockpitChromePart.java": {
+      "lines": 311,
+      "maxFn": 140
+    },
+    "mobile/android/app/src/main/java/com/your-project/app/SdyColorBg.java": {
+      "lines": 93,
+      "maxFn": 17
+    },
+    "mobile/android/app/src/main/java/com/your-project/app/SdyCoverCache.java": {
+      "lines": 283,
+      "maxFn": 37
+    },
+    "mobile/android/app/src/main/java/com/your-project/app/SdyCoverChrome.java": {
+      "lines": 64,
+      "maxFn": 30
+    },
+    "mobile/android/app/src/main/java/com/your-project/app/SdyCrashLogStore.java": {
+      "lines": 395,
+      "maxFn": 38
+    },
+    "mobile/android/app/src/main/java/com/your-project/app/SdyDirectedBg.java": {
+      "lines": 134,
+      "maxFn": 42
+    },
+    "mobile/android/app/src/main/java/com/your-project/app/SdyDivineCharAnim.java": {
+      "lines": 583,
+      "maxFn": 59
+    },
+    "mobile/android/app/src/main/java/com/your-project/app/SdyEngineFocus.java": {
+      "lines": 27,
+      "maxFn": 11
+    },
+    "mobile/android/app/src/main/java/com/your-project/app/SdyEnginePrepareNow.java": {
+      "lines": 118,
+      "maxFn": 47
+    },
+    "mobile/android/app/src/main/java/com/your-project/app/SdyEngineQueue.java": {
+      "lines": 95,
+      "maxFn": 28
+    },
+    "mobile/android/app/src/main/java/com/your-project/app/SdyEngineSeek.java": {
+      "lines": 48,
+      "maxFn": 30
+    },
+    "mobile/android/app/src/main/java/com/your-project/app/SdyEngineTee.java": {
+      "lines": 132,
+      "maxFn": 64
+    },
+    "mobile/android/app/src/main/java/com/your-project/app/SdyFaIcons.java": {
+      "lines": 102,
+      "maxFn": 29
+    },
+    "mobile/android/app/src/main/java/com/your-project/app/SdyFabChromePart.java": {
+      "lines": 68,
+      "maxFn": 40
+    },
+    "mobile/android/app/src/main/java/com/your-project/app/SdyFireBg.java": {
+      "lines": 643,
+      "maxFn": 71
+    },
+    "mobile/android/app/src/main/java/com/your-project/app/SdyFogBg.java": {
+      "lines": 45,
+      "maxFn": 16
+    },
+    "mobile/android/app/src/main/java/com/your-project/app/SdyFollowReadChrome.java": {
+      "lines": 372,
+      "maxFn": 54
+    },
+    "mobile/android/app/src/main/java/com/your-project/app/SdyFollowReadPlugin.java": {
+      "lines": 983,
+      "maxFn": 111
+    },
+    "mobile/android/app/src/main/java/com/your-project/app/SdyFontCmap.java": {
+      "lines": 272,
+      "maxFn": 62
+    },
+    "mobile/android/app/src/main/java/com/your-project/app/SdyFxChrome.java": {
+      "lines": 92,
+      "maxFn": 46
+    },
+    "mobile/android/app/src/main/java/com/your-project/app/SdyGifBg.java": {
+      "lines": 174,
+      "maxFn": 33
+    },
+    "mobile/android/app/src/main/java/com/your-project/app/SdyGlBgHost.java": {
+      "lines": 386,
+      "maxFn": 50
+    },
+    "mobile/android/app/src/main/java/com/your-project/app/SdyGlCloudRenderer.java": {
+      "lines": 1239,
+      "maxFn": 115
+    },
+    "mobile/android/app/src/main/java/com/your-project/app/SdyGlFogHold.java": {
+      "lines": 38,
+      "maxFn": 26
+    },
+    "mobile/android/app/src/main/java/com/your-project/app/SdyGlFogPark.java": {
+      "lines": 24,
+      "maxFn": 13
+    },
+    "mobile/android/app/src/main/java/com/your-project/app/SdyGlFogSurface.java": {
+      "lines": 456,
+      "maxFn": 61
+    },
+    "mobile/android/app/src/main/java/com/your-project/app/SdyGlWarm.java": {
+      "lines": 37,
+      "maxFn": 22
+    },
+    "mobile/android/app/src/main/java/com/your-project/app/SdyImageBg.java": {
+      "lines": 154,
+      "maxFn": 27
+    },
+    "mobile/android/app/src/main/java/com/your-project/app/SdyInsertAfter.java": {
+      "lines": 23,
+      "maxFn": 12
+    },
+    "mobile/android/app/src/main/java/com/your-project/app/SdyLockChrome.java": {
+      "lines": 123,
+      "maxFn": 31
+    },
+    "mobile/android/app/src/main/java/com/your-project/app/SdyLockEnd.java": {
+      "lines": 164,
+      "maxFn": 39
+    },
+    "mobile/android/app/src/main/java/com/your-project/app/SdyLoopSleepChrome.java": {
+      "lines": 68,
+      "maxFn": 26
+    },
+    "mobile/android/app/src/main/java/com/your-project/app/SdyLyricChromeBind.java": {
+      "lines": 56,
+      "maxFn": 46
+    },
+    "mobile/android/app/src/main/java/com/your-project/app/SdyLyricClockAccept.java": {
+      "lines": 79,
+      "maxFn": 49
+    },
+    "mobile/android/app/src/main/java/com/your-project/app/SdyLyricCues.java": {
+      "lines": 151,
+      "maxFn": 52
+    },
+    "mobile/android/app/src/main/java/com/your-project/app/SdyLyricHighlight.java": {
+      "lines": 205,
+      "maxFn": 102
+    },
+    "mobile/android/app/src/main/java/com/your-project/app/SdyLyricPaint.java": {
+      "lines": 1387,
+      "maxFn": 127
+    },
+    "mobile/android/app/src/main/java/com/your-project/app/SdyLyricText.java": {
+      "lines": 45,
+      "maxFn": 18
+    },
+    "mobile/android/app/src/main/java/com/your-project/app/SdyMediaNotification.java": {
+      "lines": 326,
+      "maxFn": 28
+    },
+    "mobile/android/app/src/main/java/com/your-project/app/SdyMyReadChromePart.java": {
+      "lines": 107,
+      "maxFn": 51
+    },
+    "mobile/android/app/src/main/java/com/your-project/app/SdyNativeBg.java": {
+      "lines": 17,
+      "maxFn": 0
+    },
+    "mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerClock.java": {
+      "lines": 158,
+      "maxFn": 37
+    },
+    "mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerEngine.java": {
+      "lines": 1051,
+      "maxFn": 31
+    },
+    "mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerLife.java": {
+      "lines": 424,
+      "maxFn": 113
+    },
+    "mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerSession.java": {
+      "lines": 137,
+      "maxFn": 6
+    },
+    "mobile/android/app/src/main/java/com/your-project/app/SdyNativeTitleGate.java": {
+      "lines": 34,
+      "maxFn": 11
+    },
+    "mobile/android/app/src/main/java/com/your-project/app/SdyNativeTrackCueGate.java": {
+      "lines": 37,
+      "maxFn": 12
+    },
+    "mobile/android/app/src/main/java/com/your-project/app/SdyNoneBg.java": {
+      "lines": 31,
+      "maxFn": 3
+    },
+    "mobile/android/app/src/main/java/com/your-project/app/SdyOtaUnzip.java": {
+      "lines": 138,
+      "maxFn": 61
+    },
+    "mobile/android/app/src/main/java/com/your-project/app/SdyOverlayMetrics.java": {
+      "lines": 1665,
+      "maxFn": 45
+    },
+    "mobile/android/app/src/main/java/com/your-project/app/SdyPageLayout.java": {
+      "lines": 993,
+      "maxFn": 87
+    },
+    "mobile/android/app/src/main/java/com/your-project/app/SdyPageSafe.java": {
+      "lines": 112,
+      "maxFn": 50
+    },
+    "mobile/android/app/src/main/java/com/your-project/app/SdyPageVisual.java": {
+      "lines": 179,
+      "maxFn": 39
+    },
+    "mobile/android/app/src/main/java/com/your-project/app/SdyPlayQueue.java": {
+      "lines": 187,
+      "maxFn": 45
+    },
+    "mobile/android/app/src/main/java/com/your-project/app/SdyPlayerBg.java": {
+      "lines": 143,
+      "maxFn": 31
+    },
+    "mobile/android/app/src/main/java/com/your-project/app/SdyPlayerChrome.java": {
+      "lines": 294,
+      "maxFn": 35
+    },
+    "mobile/android/app/src/main/java/com/your-project/app/SdyPlayerFabs.java": {
+      "lines": 241,
+      "maxFn": 41
+    },
+    "mobile/android/app/src/main/java/com/your-project/app/SdyPlayerLyrics.java": {
+      "lines": 114,
+      "maxFn": 4
+    },
+    "mobile/android/app/src/main/java/com/your-project/app/SdyPlayerProbeFog.java": {
+      "lines": 74,
+      "maxFn": 64
+    },
+    "mobile/android/app/src/main/java/com/your-project/app/SdyPlayerProbeLayout.java": {
+      "lines": 231,
+      "maxFn": 221
+    },
+    "mobile/android/app/src/main/java/com/your-project/app/SdyPlayerProbeLyricPaint.java": {
+      "lines": 99,
+      "maxFn": 32
+    },
+    "mobile/android/app/src/main/java/com/your-project/app/SdyPlayerProbeLyrics.java": {
+      "lines": 13,
+      "maxFn": 3
+    },
+    "mobile/android/app/src/main/java/com/your-project/app/SdyPluginReady.java": {
+      "lines": 88,
+      "maxFn": 35
+    },
+    "mobile/android/app/src/main/java/com/your-project/app/SdyRandomActCount.java": {
+      "lines": 151,
+      "maxFn": 31
+    },
+    "mobile/android/app/src/main/java/com/your-project/app/SdyRandomChromePart.java": {
+      "lines": 330,
+      "maxFn": 60
+    },
+    "mobile/android/app/src/main/java/com/your-project/app/SdyRandomHalo.java": {
+      "lines": 52,
+      "maxFn": 12
+    },
+    "mobile/android/app/src/main/java/com/your-project/app/SdyRandomHostClicks.java": {
+      "lines": 17,
+      "maxFn": 7
+    },
+    "mobile/android/app/src/main/java/com/your-project/app/SdyRandomHostKeep.java": {
+      "lines": 57,
+      "maxFn": 22
+    },
+    "mobile/android/app/src/main/java/com/your-project/app/SdyRandomHostMount.java": {
+      "lines": 48,
+      "maxFn": 22
+    },
+    "mobile/android/app/src/main/java/com/your-project/app/SdyRandomLikeChrome.java": {
+      "lines": 47,
+      "maxFn": 11
+    },
+    "mobile/android/app/src/main/java/com/your-project/app/SdyRandomPickChrome.java": {
+      "lines": 48,
+      "maxFn": 31
+    },
+    "mobile/android/app/src/main/java/com/your-project/app/SdyRandomProbeGeom.java": {
+      "lines": 59,
+      "maxFn": 49
+    },
+    "mobile/android/app/src/main/java/com/your-project/app/SdyRandomRing.java": {
+      "lines": 27,
+      "maxFn": 14
+    },
+    "mobile/android/app/src/main/java/com/your-project/app/SdyRandomRingBind.java": {
+      "lines": 46,
+      "maxFn": 22
+    },
+    "mobile/android/app/src/main/java/com/your-project/app/SdyRandomVinyl.java": {
+      "lines": 46,
+      "maxFn": 32
+    },
+    "mobile/android/app/src/main/java/com/your-project/app/SdySessionPlayer.java": {
+      "lines": 103,
+      "maxFn": 10
+    },
+    "mobile/android/app/src/main/java/com/your-project/app/SdySkinStore.java": {
+      "lines": 122,
+      "maxFn": 44
+    },
+    "mobile/android/app/src/main/java/com/your-project/app/SdySkinZipPlugin.java": {
+      "lines": 131,
+      "maxFn": 66
+    },
+    "mobile/android/app/src/main/java/com/your-project/app/SdySplashGif.java": {
+      "lines": 818,
+      "maxFn": 108
+    },
+    "mobile/android/app/src/main/java/com/your-project/app/SdyStarsBg.java": {
+      "lines": 590,
+      "maxFn": 42
+    },
+    "mobile/android/app/src/main/java/com/your-project/app/SdyStudyChromePart.java": {
+      "lines": 38,
+      "maxFn": 21
+    },
+    "mobile/android/app/src/main/java/com/your-project/app/SdyStudyQueuePin.java": {
+      "lines": 79,
+      "maxFn": 59
+    },
+    "mobile/android/app/src/main/java/com/your-project/app/SdyUnsignedYp.java": {
+      "lines": 18,
+      "maxFn": 10
+    },
+    "mobile/android/app/src/main/java/com/your-project/app/SdyVinyl.java": {
+      "lines": 682,
+      "maxFn": 77
+    },
+    "mobile/android/app/src/main/java/com/your-project/app/SdyWaveBg.java": {
+      "lines": 725,
+      "maxFn": 73
+    },
+    "mobile/android/app/src/main/java/com/your-project/app/SdyXuandongFont.java": {
+      "lines": 243,
+      "maxFn": 66
+    },
+    "mobile/android/app/src/main/java/com/your-project/app/SdyZhuokaiFont.java": {
+      "lines": 242,
+      "maxFn": 37
+    },
+    "mobile/android/app/src/main/java/com/your-project/app/StatusBarPlugin.java": {
+      "lines": 1087,
+      "maxFn": 79
+    }
+  }
+}

@@ -1,0 +1,197 @@
+{
+  "startedAt": "2026-11-05T20:55:45.531Z",
+  "durationMs": 310226,
+  "total": 4,
+  "ok": 3,
+  "fail": 0,
+  "skip": 1,
+  "slow": 0,
+  "bySuite": {
+    "random": {
+      "ok": 3,
+      "fail": 0,
+      "skip": 1,
+      "slow": 0
+    }
+  },
+  "sound": {
+    "n": 2,
+    "min": 1766,
+    "p50": 4913,
+    "p90": 8059,
+    "max": 8059
+  },
+  "open": {
+    "n": 1,
+    "min": 453,
+    "p50": 453,
+    "p90": 453,
+    "max": 453
+  },
+  "lyric": {
+    "n": 0,
+    "min": 0,
+    "p50": 0,
+    "p90": 0,
+    "max": 0
+  },
+  "next": {
+    "n": 1,
+    "min": 503,
+    "p50": 503,
+    "p90": 503,
+    "max": 503
+  },
+  "rows": [
+    {
+      "suite": "random",
+      "case": "open",
+      "ok": true,
+      "skip": false,
+      "level": "ok",
+      "reason": "random-match",
+      "soundMs": 8059,
+      "openMs": 453,
+      "lyricMs": -1,
+      "detail": {
+        "id": "10144",
+        "title": "西江月·闻道双衔凤带",
+        "match": {
+          "checked": true,
+          "titleOk": true,
+          "textOk": null,
+          "workTitle": "苏轼《西江月·闻道双衔凤带》",
+          "expectHead": "闻道双衔凤带不妨单著鲛绡夜香知与阿谁烧怅望水沈烟",
+          "gotHead": "",
+          "introOk": false,
+          "reason": "no-subtitle-or-expect"
+        }
+      }
+    },
+    {
+      "suite": "random",
+      "case": "next",
+      "ok": true,
+      "skip": false,
+      "level": "ok",
+      "reason": "",
+      "nextMs": 503,
+      "detail": {
+        "n": 3,
+        "rows": [
+          {
+            "i": 0,
+            "ok": true,
+            "ms": 503,
+            "id": "2397",
+            "title": "雨霖铃·孜孜矻矻",
+            "state": {
+              "owner": "random",
+              "coreTid": "2397",
+              "nativeTid": "2397",
+              "startedId": "2397",
+              "randN": 9
+            },
+            "lyricLen": 0,
+            "lyricMs": -1,
+            "match": {
+              "checked": true,
+              "titleOk": true,
+              "textOk": null,
+              "workTitle": "王安石《雨霖铃·孜孜矻矻》",
+              "expectHead": "孜孜矻矻向无明里强作窠窟浮名浮利何济堪留恋处轮回",
+              "gotHead": "",
+              "introOk": false,
+              "reason": "no-subtitle-or-expect"
+            },
+            "reason": ""
+          },
+          {
+            "i": 1,
+            "ok": true,
+            "ms": 250,
+            "id": "2101",
+            "title": "减字木兰花·银筝旋品",
+            "state": {
+              "owner": "random",
+              "coreTid": "2101",
+              "nativeTid": "2101",
+              "startedId": "2101",
+              "randN": 9
+            },
+            "lyricLen": 0,
+            "lyricMs": -1,
+            "match": {
+              "checked": true,
+              "titleOk": true,
+              "textOk": null,
+              "workTitle": "苏轼《减字木兰花·银筝旋品》",
+              "expectHead": "银筝旋品不用缠头千尺锦妙思如泉一洗闲愁十五年为公",
+              "gotHead": "",
+              "introOk": false,
+              "reason": "no-subtitle-or-expect"
+            },
+            "reason": ""
+          },
+          {
+            "i": 2,
+            "ok": true,
+            "ms": 1738,
+            "id": "2178",
+            "title": "瑞鹧鸪·榴花五月眼边明",
+            "state": {
+              "owner": "random",
+              "coreTid": "2178",
+              "nativeTid": "2178",
+              "startedId": "2178",
+              "randN": 9
+            },
+            "lyricLen": 0,
+            "lyricMs": -1,
+            "match": {
+              "checked": true,
+              "titleOk": true,
+              "textOk": null,
+              "workTitle": "赵彦端《瑞鹧鸪·榴花五月眼边明》",
+              "expectHead": "榴花五月眼边明角簟流冰午梦清江上扁舟停画桨云间一",
+              "gotHead": "",
+              "introOk": false,
+              "reason": "no-subtitle-or-expect"
+            },
+            "reason": ""
+          }
+        ]
+      }
+    },
+    {
+      "suite": "random",
+      "case": "pick",
+      "ok": true,
+      "skip": true,
+      "level": "ok",
+      "reason": "no-chips",
+      "detail": null
+    },
+    {
+      "suite": "random",
+      "case": "toggle",
+      "ok": true,
+      "skip": false,
+      "level": "ok",
+      "reason": "",
+      "soundMs": 1766,
+      "detail": {
+        "n": 10,
+        "unique": 10,
+        "sound": {
+          "n": 10,
+          "min": 1249,
+          "p50": 1766,
+          "p90": 22917,
+          "max": 22917
+        },
+        "fail": []
+      }
+    }
+  ]
+}

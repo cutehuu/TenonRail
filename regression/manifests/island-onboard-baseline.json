@@ -1,0 +1,23 @@
+{
+  "note": "岛接入自检（scripts/tenonrail-island-onboard.cjs）的已知接受缺口。新增条目必须写 why 与 at；能补的优先补，别拿基线当垃圾桶。",
+  "accepted": [
+    {
+      "island": "about-island.js",
+      "item": "反证册",
+      "why": "第 1 座岛（2026-11-11）落地时还没有反证体系；行为已由 local/accept-req-gate 覆盖（宿主降级、脚本缺失不白屏）。2026-11-12 核定接受，不补写历史反证。",
+      "at": "2026-11-12"
+    },
+    {
+      "island": "contact-island.js",
+      "item": "反证册",
+      "why": "同上：第 2 座岛，与 about 同一套接入形态，行为由 local/accept-req-gate 覆盖。",
+      "at": "2026-11-12"
+    },
+    {
+      "island": "settings-main-island.js",
+      "item": "反证册",
+      "why": "第 3 座岛；它的真实事故（共享运行时缺 createVNode 导致整页白）已由 _island-blank-guard-counterproof.cjs 覆盖（空渲染兜底 + 应急开关），那是更贴现场的件。",
+      "at": "2026-11-12"
+    }
+  ]
+}

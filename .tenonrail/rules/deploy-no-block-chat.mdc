@@ -1,0 +1,32 @@
+---
+description: 发版不得挡对话 — deploy/ota 必须后台，当轮先回主人
+alwaysApply: true
+---
+
+# 鲁班锁 · 发版不得挡对话
+
+反例（2026-10-01）：跟读退出 chrome 开完刀后，Agent 对 `deploy:ota-only` 干等 / `AwaitShell`，对话卡死；人说「发版不该挡对话」。
+
+`deploy:fast`、`deploy:ota-only`、Gradle、整包 FTP、长 verify、**无 `--only=` 的** `node regression/run.cjs local` **一律不得占用本轮对话**。
+
+反例（2026-10-04）：秒切恢复后对 302 套整包 local `AwaitShell`，人问「发版不挡会话为什么还挡」。条文只点名了 `deploy:*`，§4.2-364 又写成整包绿才准回主人。
+
+## 挡住
+
+1. 启动发版命令时：**必须** `block_until_ms: 0`（或等价立刻后台），**同一条回复里先用人话回完**（改了什么、git 短 SHA、手测、行为表一句）。禁止先开打再干等结果再回主人。
+2. **禁止**对本轮刚启动的 `deploy:fast` / `ota-only` / 长上传 / **无 `--only=` 的整包 local** 做 `AwaitShell`、长 `sleep`、循环读终端等到结束。那是挡对话。
+3. 发版结果用系统通知「后台任务结束」再报：OTA revision、**git 短 SHA**；打了 APK 再报 APK / regression。通知里已经说过的号 → 不要再翻终端全文、不要再 `StrReplace` 手册（用 `patch-handbook-ota-rev.cjs`）。
+4. 本条优先于「想确认成功再回主人」「再多等一会儿更稳」「整包 local 没绿不能回」。成功与否留给下一句通知或人再问。整包 local 交给发版脚本跑。
+5. **回归红过（§4.2-505）：** 不会轻易超时的修改当轮改到对，不许停，不许回「可以说继续发版」。只有下一步真要干等整包 local / Gradle / 上传，才把那一次等待放进后台。秒级已绿则同轮后台 `deploy:*`。`--write-baseline`、`quality-scan`、`node --check`、`--only=`、`qa_local`、棘轮只是举例，**不是同轮发的入口**。**禁止窄路：** 禁止把例外清单、套件名、刚才红的是不是 `--only=` 当成同轮发的入口。**不要求失败时必须是 `--only=`**。不准等「继续发版」。
+6. **不会轻易超时就改对。** 改锁、改已经落地的审计、改规则、秒级 `--only=` 当轮做完。禁止用「可能超时」预停。闸红不是漏因，也不是停下的理由。漏因必须另写把「A」当成「B」。禁止把「停下原因：闸红」写成漏因。只有主人还没写开工，才写「停下原因：等人」。真要干等整包、Gradle 或上传时，等待放进后台，不把对话停在改对之前。对话被系统掐断才算超时；自己停却写成超时 = 假账。
+
+## 允许
+
+- 秒级命令（`node --check`、**带 `--only=` 的本轮套件**、`git commit`、`patch-handbook-ota-rev`）可以同步跑完再回。
+- 人**本轮明确写**「等发完再回 / 盯着发版」才可短轮询；默认不许。
+
+## 自查
+
+启动 `deploy:*` 或整包 `run.cjs local` 的那条工具调用：`block_until_ms` 是不是 `0`？有没有 `--only=`？同一回复有没有已经回主人？有干等 → 停，改成后台 + 先回主人。
+
+详见 `.cursor/rules/no-turn-timeout.mdc`、`.cursor/rules/deploy-after-changes.mdc`、手册 §7.1 第 13 条。

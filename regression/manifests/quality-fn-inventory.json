@@ -1,0 +1,584 @@
+{
+  "version": 1,
+  "updated": "2026-11-27",
+  "note": "真实超长函数册（嵌套感知口径 maxJsFnInfo，阈值 85 行）。规矩：只许减不许增——未在册的文件出现 >85 的真实最大函数 ⇒ 红；在册条目尺寸变大 ⇒ 红；碰到的先拆（quality-split-decision 的 must-split）。这不是豁免，是欠账清单。 【2026-11-26 回填真账】content/player-shell/tenonrailPlayerSource.js install 229→242，来自落刀 13de2b695（起播就绪守卫，主人点名产品修复）；代码已先行入库、册子补记实测真值，非新增豁免、非放水判据。此后仍按只许减不许增。 【2026-11-27 拆分+功能修复回填】tenonrailPlayerNative 976→957/tenonrailPlayerSource 242→232（拆函数降函数块过质量棘轮）；tenonrailProfileView 197→216（刷新卡片unknown有限重试，正当功能代码、非超长函数）。 【2026-11-28 展开动画真空兜底回填】content/player-shell/tenonrailPlayerOpenClose.js 171→179，来自落刀 fd6006e03（主人点名：native接管预备态但UI未开时兜底揭网页panel，真机blank证据）。代码已先行入库、册子补记实测真值，非新增豁免；此后仍按只许减不许增。",
+  "threshold": 85,
+  "entries": {
+    "content/js/content-app.js": {
+      "size": 108,
+      "fn": "bindContentNavClicks"
+    },
+    "content/js/discoverRank.js": {
+      "size": 722,
+      "fn": "attach"
+    },
+    "content/js/divineModeEarlyInit.js": {
+      "size": 325,
+      "fn": "addDivineModeEarlyStyles"
+    },
+    "content/js/divineModeEarlyInit/divineModeAnimations.js": {
+      "size": 146,
+      "fn": "generateSingleLight"
+    },
+    "content/js/divineModeEarlyInit/divineModeManager.js": {
+      "size": 245,
+      "fn": "setupContainerCleanup"
+    },
+    "content/js/divineModeEarlyInit/divineModeOrient.js": {
+      "size": 95,
+      "fn": "updateLyricContainerStylesForOrientation"
+    },
+    "content/js/divineModeEarlyInit/lyricInitDebugTest.js": {
+      "size": 130,
+      "fn": "init"
+    },
+    "content/js/divineModeEarlyInit/mixins/observers.js": {
+      "size": 116,
+      "fn": "setupUnifiedLyricObserver"
+    },
+    "content/js/divineModeEarlyInit/mixins/track-listener.js": {
+      "size": 103,
+      "fn": "setupTrackChangeListener"
+    },
+    "content/js/divineModeEarlyInit/pluginSelectorUI.js": {
+      "size": 318,
+      "fn": "createPluginGroup"
+    },
+    "content/js/divineModeEarlyInit/plugins/background/audioToggleButtonManager.js": {
+      "size": 98,
+      "fn": "updateButtonPosition"
+    },
+    "content/js/divineModeEarlyInit/plugins/background/cloudBackgroundPlugin.js": {
+      "size": 89,
+      "fn": "createCloudBackground"
+    },
+    "content/js/divineModeEarlyInit/plugins/background/floatingLightPointsPlugin.js": {
+      "size": 145,
+      "fn": "generateSingleLight"
+    },
+    "content/js/divineModeEarlyInit/plugins/background/specialEffectButtonManager.js": {
+      "size": 121,
+      "fn": "injectStyles"
+    },
+    "content/js/divineModeEarlyInit/plugins/background/starfield/mixins/meteor.js": {
+      "size": 105,
+      "fn": "createSingleMeteor"
+    },
+    "content/js/divineModeEarlyInit/plugins/background/starfield/mixins/starfield-layer.js": {
+      "size": 87,
+      "fn": "createStarfield"
+    },
+    "content/js/divineModeEarlyInit/plugins/background/volumetricCloudDebugTool.js": {
+      "size": 177,
+      "fn": "createDebugPanel"
+    },
+    "content/js/divineModeEarlyInit/tenonrailDivineApply.js": {
+      "size": 352,
+      "fn": "applyDivineModeFull"
+    },
+    "content/js/divineModeEarlyInit/tenonrailPluginCharColor.js": {
+      "size": 333,
+      "fn": "createCharColorSettingsGroup"
+    },
+    "content/js/home/home-catalog.js": {
+      "size": 139,
+      "fn": "renderCatalogView"
+    },
+    "content/js/home/home-tabs.js": {
+      "size": 117,
+      "fn": "bindSwipe"
+    },
+    "content/js/homeShell.js": {
+      "size": 105,
+      "fn": "init"
+    },
+    "content/js/message-detail/message-composer.js": {
+      "size": 125,
+      "fn": "applyMessageComposerViewport"
+    },
+    "content/js/message-detail/message-init.js": {
+      "size": 134,
+      "fn": "loadMessageDetailMessages"
+    },
+    "content/js/message-detail/message-load.js": {
+      "size": 135,
+      "fn": "paintLoadedMessages"
+    },
+    "content/js/message-detail/message-send.js": {
+      "size": 146,
+      "fn": "sendMessage"
+    },
+    "content/js/messageCacheManager.js": {
+      "size": 159,
+      "fn": "saveMessagesToCache"
+    },
+    "content/js/messageListModule.js": {
+      "size": 246,
+      "fn": "initMessageListPage"
+    },
+    "content/js/momentDetailModule.js": {
+      "size": 126,
+      "fn": "initBottomInputBar"
+    },
+    "content/js/momentsPublish.js": {
+      "size": 95,
+      "fn": "run"
+    },
+    "content/js/native/native-ota.js": {
+      "size": 104,
+      "fn": "checkOtaHotUpdate"
+    },
+    "content/js/native/native-splash.js": {
+      "size": 143,
+      "fn": "settleSplashAccept"
+    },
+    "content/js/nativePlayerAcceptAction.js": {
+      "size": 100,
+      "fn": "create"
+    },
+    "content/js/nativePlayerAcceptChrome.js": {
+      "size": 114,
+      "fn": "create"
+    },
+    "content/js/nativePlayerAcceptCloud.js": {
+      "size": 599,
+      "fn": "create"
+    },
+    "content/js/nativePlayerAcceptFog.js": {
+      "size": 139,
+      "fn": "create"
+    },
+    "content/js/nativePlayerAcceptFollow.js": {
+      "size": 111,
+      "fn": "create"
+    },
+    "content/js/nativePlayerAcceptLyrics.js": {
+      "size": 203,
+      "fn": "create"
+    },
+    "content/js/nativePlayerAcceptMode.js": {
+      "size": 163,
+      "fn": "create"
+    },
+    "content/js/nativePlayerAcceptOrient.js": {
+      "size": 278,
+      "fn": "create"
+    },
+    "content/js/nativePlayerAcceptSeek.js": {
+      "size": 130,
+      "fn": "create"
+    },
+    "content/js/nativePlayerAcceptSheet.js": {
+      "size": 253,
+      "fn": "create"
+    },
+    "content/js/nativePlayerAcceptSplit.js": {
+      "size": 154,
+      "fn": "create"
+    },
+    "content/js/nativePlayerAcceptUi.js": {
+      "size": 183,
+      "fn": "create"
+    },
+    "content/js/nativePlayerAttach.js": {
+      "size": 183,
+      "fn": "runAttach"
+    },
+    "content/js/nativePlayerClose.js": {
+      "size": 128,
+      "fn": "create"
+    },
+    "content/js/nativePlayerCloseAction.js": {
+      "size": 192,
+      "fn": "create"
+    },
+    "content/js/nativePlayerColor.js": {
+      "size": 198,
+      "fn": "create"
+    },
+    "content/js/nativePlayerCues.js": {
+      "size": 313,
+      "fn": "create"
+    },
+    "content/js/nativePlayerEnterFog.js": {
+      "size": 183,
+      "fn": "afterBg"
+    },
+    "content/js/nativePlayerFx.js": {
+      "size": 171,
+      "fn": "create"
+    },
+    "content/js/nativePlayerGl.js": {
+      "size": 119,
+      "fn": "create"
+    },
+    "content/js/nativePlayerHost.js": {
+      "size": 260,
+      "fn": "create"
+    },
+    "content/js/nativePlayerMode.js": {
+      "size": 307,
+      "fn": "create"
+    },
+    "content/js/nativePlayerOpen.js": {
+      "size": 172,
+      "fn": "create"
+    },
+    "content/js/nativePlayerPush.js": {
+      "size": 234,
+      "fn": "create"
+    },
+    "content/js/nativePlayerSheet.js": {
+      "size": 198,
+      "fn": "create"
+    },
+    "content/js/nativePlayerTrack.js": {
+      "size": 127,
+      "fn": "create"
+    },
+    "content/js/nativePlayerWebSheet.js": {
+      "size": 353,
+      "fn": "create"
+    },
+    "content/js/notificationModule.js": {
+      "size": 127,
+      "fn": "loadNotifications"
+    },
+    "content/js/playerDocExport.js": {
+      "size": 110,
+      "fn": "generatePdf"
+    },
+    "content/js/profileUserStats.js": {
+      "size": 599,
+      "fn": "attach"
+    },
+    "content/js/tenonrailApkGate.js": {
+      "size": 892,
+      "fn": "attach"
+    },
+    "content/js/tenonrailContentAudioCache.js": {
+      "size": 104,
+      "fn": "install"
+    },
+    "content/js/tenonrailContentBoot.js": {
+      "size": 179,
+      "fn": "install"
+    },
+    "content/js/tenonrailContentCategories.js": {
+      "size": 152,
+      "fn": "install"
+    },
+    "content/js/tenonrailContentEnv.js": {
+      "size": 136,
+      "fn": "install"
+    },
+    "content/js/tenonrailContentNav.js": {
+      "size": 466,
+      "fn": "install"
+    },
+    "content/js/tenonrailContentPlay.js": {
+      "size": 157,
+      "fn": "install"
+    },
+    "content/js/tenonrailContentPlayer.js": {
+      "size": 311,
+      "fn": "install"
+    },
+    "content/js/tenonrailContentProfile.js": {
+      "size": 251,
+      "fn": "install"
+    },
+    "content/js/tenonrailCutAlign.js": {
+      "size": 90,
+      "fn": "flushAfterAlign"
+    },
+    "content/js/tenonrailDiscoverCatalogOpen.js": {
+      "size": 170,
+      "fn": "attach"
+    },
+    "content/js/tenonrailDiscoverWorkList.js": {
+      "size": 126,
+      "fn": "attach"
+    },
+    "content/js/tenonrailHomeRecommendApply.js": {
+      "size": 128,
+      "fn": "applyOk"
+    },
+    "content/js/tenonrailHomeVideo.js": {
+      "size": 230,
+      "fn": "attach"
+    },
+    "content/js/tenonrailLoadCut.js": {
+      "size": 120,
+      "fn": "loadCut"
+    },
+    "content/js/tenonrailLyricPaintLand.js": {
+      "size": 151,
+      "fn": "runPaintEmpty"
+    },
+    "content/js/tenonrailLyricRetry.js": {
+      "size": 105,
+      "fn": "fillRun"
+    },
+    "content/js/tenonrailMessageBlock.js": {
+      "size": 103,
+      "fn": "initBlockFeature"
+    },
+    "content/js/tenonrailMessageBubble.js": {
+      "size": 93,
+      "fn": "renderList"
+    },
+    "content/js/tenonrailMessageComposer.js": {
+      "size": 236,
+      "fn": "initMessageInputListeners"
+    },
+    "content/js/tenonrailMomentsFeed.js": {
+      "size": 686,
+      "fn": "install"
+    },
+    "content/js/tenonrailMomentsList.js": {
+      "size": 120,
+      "fn": "loadMoments"
+    },
+    "content/js/tenonrailMomentsPublishUi.js": {
+      "size": 692,
+      "fn": "install"
+    },
+    "content/js/tenonrailNativeCloseBind.js": {
+      "size": 227,
+      "fn": "bindNativePlayerUiClosed"
+    },
+    "content/js/tenonrailNativeEnterColor.js": {
+      "size": 137,
+      "fn": "afterBg"
+    },
+    "content/js/tenonrailPersonalBehavior.js": {
+      "size": 247,
+      "fn": "initUserBehaviorLog"
+    },
+    "content/js/tenonrailPersonalMoments.js": {
+      "size": 92,
+      "fn": "loadUserMoments"
+    },
+    "content/js/tenonrailPlayWork.js": {
+      "size": 128,
+      "fn": "attach"
+    },
+    "content/js/tenonrailProfileAccount.js": {
+      "size": 645,
+      "fn": "install"
+    },
+    "content/js/tenonrailProfileAdminUsers.js": {
+      "size": 323,
+      "fn": "install"
+    },
+    "content/js/tenonrailProfileApply.js": {
+      "size": 296,
+      "fn": "initApplyPage"
+    },
+    "content/js/tenonrailProfileCore.js": {
+      "size": 264,
+      "fn": "install"
+    },
+    "content/js/tenonrailProfileNotify.js": {
+      "size": 106,
+      "fn": "install"
+    },
+    "content/js/tenonrailProfileOverlay.js": {
+      "size": 247,
+      "fn": "install"
+    },
+    "content/js/tenonrailProfilePassword.js": {
+      "size": 237,
+      "fn": "initPasswordChange"
+    },
+    "content/js/tenonrailProfilePrivacy.js": {
+      "size": 413,
+      "fn": "install"
+    },
+    "content/js/tenonrailProfilePromoters.js": {
+      "size": 283,
+      "fn": "install"
+    },
+    "content/js/tenonrailProfileRedeem.js": {
+      "size": 285,
+      "fn": "initRedemption"
+    },
+    "content/js/tenonrailProfileUpdate.js": {
+      "size": 309,
+      "fn": "install"
+    },
+    "content/js/tenonrailProfileView.js": {
+      "size": 216,
+      "fn": "attach"
+    },
+    "content/js/tenonrailShellSplash.js": {
+      "size": 95,
+      "fn": "scheduleHideSplashWhenHomeReady"
+    },
+    "content/js/tenonrailSocialChrome.js": {
+      "size": 135,
+      "fn": "initHeaderSearch"
+    },
+    "content/js/tenonrailThemeEngine.js": {
+      "size": 112,
+      "fn": "ensureFont"
+    },
+    "content/js/tenonrailVipPay.js": {
+      "size": 225,
+      "fn": "attach"
+    },
+    "content/js/tenonrailWorkCommentPage.js": {
+      "size": 206,
+      "fn": "attach"
+    },
+    "content/js/tenonrailWorkCommentThread.js": {
+      "size": 187,
+      "fn": "bind"
+    },
+    "content/js/tenonrailWorkFavBtn.js": {
+      "size": 155,
+      "fn": "attach"
+    },
+    "content/js/tenonrailYinDuiYiSplit.js": {
+      "size": 104,
+      "fn": "splitAlignedSentences"
+    },
+    "content/js/searchPage.js": {
+      "size": 465,
+      "fn": "attach"
+    },
+    "content/js/tenonrailAppBuildInfo.js": {
+      "size": 88,
+      "fn": "renderBadge"
+    },
+    "content/js/tenonrailAudioAccess.js": {
+      "size": 92,
+      "fn": "resolve"
+    },
+    "content/js/tenonrailLoginModal.js": {
+      "size": 234,
+      "fn": "init"
+    },
+    "content/js/tenonrailUserWorks.js": {
+      "size": 97,
+      "fn": "refreshMyReadPanel"
+    },
+    "content/js/video-pager/video-pager-chrome.js": {
+      "size": 100,
+      "fn": "ensureDom"
+    },
+    "content/js/video-pager/video-pager-playback.js": {
+      "size": 134,
+      "fn": "loadCurrent"
+    },
+    "content/js/video-pager/video-pager-slide.js": {
+      "size": 151,
+      "fn": "slideThen"
+    },
+    "content/js/vipIntroModule.js": {
+      "size": 135,
+      "fn": "paint"
+    },
+    "content/player-shell/followRead.js": {
+      "size": 433,
+      "fn": "create"
+    },
+    "content/player-shell/followReadWebMic.js": {
+      "size": 104,
+      "fn": "wavFromParts"
+    },
+    "content/player-shell/full/full-player-api.js": {
+      "size": 108,
+      "fn": "build"
+    },
+    "content/player-shell/full/full-player-init.js": {
+      "size": 122,
+      "fn": "initFollowRead"
+    },
+    "content/player-shell/index.js": {
+      "size": 113,
+      "fn": "init"
+    },
+    "content/player-shell/lyricSplitPrefetch.js": {
+      "size": 130,
+      "fn": "run"
+    },
+    "content/player-shell/miniPlayerBar.js": {
+      "size": 857,
+      "fn": "create"
+    },
+    "content/player-shell/mode/chazuoPluginRunner.js": {
+      "size": 92,
+      "fn": "switchBackground"
+    },
+    "content/player-shell/mode/coverColorExtractor.js": {
+      "size": 95,
+      "fn": "startCanvasExtract"
+    },
+    "content/player-shell/mode/playerModeRegistry.js": {
+      "size": 648,
+      "fn": "create"
+    },
+    "content/player-shell/mode/playerModeSheet.js": {
+      "size": 996,
+      "fn": "create"
+    },
+    "content/player-shell/playerCore.js": {
+      "size": 166,
+      "fn": "PlayerCore.prototype.load = function "
+    },
+    "content/player-shell/tenonrailPlayerBind.js": {
+      "size": 200,
+      "fn": "bind"
+    },
+    "content/player-shell/tenonrailPlayerBindExtras.js": {
+      "size": 95,
+      "fn": "bindStudySheet"
+    },
+    "content/player-shell/tenonrailPlayerFollowArm.js": {
+      "size": 89,
+      "fn": "armFollowRecMic"
+    },
+    "content/player-shell/tenonrailPlayerFollowChrome.js": {
+      "size": 89,
+      "fn": "sync"
+    },
+    "content/player-shell/tenonrailPlayerFollowSaveResult.js": {
+      "size": 92,
+      "fn": "afterSave"
+    },
+    "content/player-shell/tenonrailPlayerFollowSaveSheet.js": {
+      "size": 144,
+      "fn": "pick"
+    },
+    "content/player-shell/tenonrailPlayerHtml.js": {
+      "size": 97,
+      "fn": "install"
+    },
+    "content/player-shell/tenonrailPlayerNative.js": {
+      "size": 957,
+      "fn": "install"
+    },
+    "content/player-shell/tenonrailPlayerOpenClose.js": {
+      "size": 179,
+      "fn": "open"
+    },
+    "content/player-shell/tenonrailPlayerSource.js": {
+      "size": 232,
+      "fn": "install"
+    },
+    "content/player-shell/tenonrailPlayerStudySheet.js": {
+      "size": 88,
+      "fn": "settleSheet"
+    },
+    "content/player-shell/sleepTimer.js": {
+      "size": 682,
+      "fn": "create"
+    },
+    "content/player-shell/vinylStage.js": {
+      "size": 105,
+      "fn": "create"
+    }
+  }
+}

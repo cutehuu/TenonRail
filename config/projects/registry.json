@@ -1,0 +1,16 @@
+{
+  "schema": "tenonrail-project-registry.v1",
+  "updatedAt": "2026-12-17T00:00:00.000Z",
+  "note": "鲁班锁接管登记表（通用版示例）。示例项目 sample 只用于让机器自检可跑；使用者首次接管时由机器写入自己的真实登记行，并删掉示例。不要把个人项目路径、域名或凭据提交到公开仓库。",
+  "projects": [
+    {
+      "project": "sample",
+      "productName": "示例项目",
+      "aliases": ["sample", "示例项目"],
+      "takenOver": true,
+      "since": "2026-12-17T00:00:00.000Z",
+      "projectHome": "./sample-project",
+      "workflows": ["draft-preview", "cut-readiness"]
+    }
+  ]
+}

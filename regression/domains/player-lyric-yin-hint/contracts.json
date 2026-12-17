@@ -1,0 +1,14 @@
+{
+  "domain": "player-lyric-yin-hint",
+  "plan": "docs/鲁班锁-播放页字幕维修实施方案.md",
+  "emptyCopy": [
+    "无字幕，请手动滚屏",
+    "拆句还没好，先显示正文"
+  ],
+  "forbid": [
+    "container.innerHTML = '';",
+    "Promise.all([coverP, uiP])",
+    "status: 'hint' 配 srtN>0",
+    "只改 vis-drop 当无字幕"
+  ]
+}

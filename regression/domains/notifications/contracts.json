@@ -1,0 +1,56 @@
+{
+  "domain": "notifications",
+  "schema": "tenonrail-contract-v1",
+  "empty": {
+    "fill.probe.none": "本域还没有结算探针",
+    "fill.passport": "护照不算填满",
+    "scan.files.empty": "本域没有源文件"
+  },
+  "inbound": [
+    {
+      "symbol": "AvatarHelper",
+      "writer": "content/js/avatar-helper.js",
+      "reader": "content/js/notificationModule.js"
+    },
+    {
+      "symbol": "TENONRAIL_CONTENT_CONFIG",
+      "writer": "content/js/config.js",
+      "reader": "content/js/notificationModule.js"
+    },
+    {
+      "symbol": "MessageListModule",
+      "writer": "content/js/messageListModule.js",
+      "reader": "content/js/notificationModule.js"
+    },
+    {
+      "symbol": "SdySocialAvatar",
+      "writer": "content/js/tenonrailSocialCore.js",
+      "reader": "content/js/notificationModule.js"
+    },
+    {
+      "symbol": "SdySocialMediaUrl",
+      "writer": "content/js/tenonrailSocialCore.js",
+      "reader": "content/js/notificationModule.js"
+    },
+    {
+      "symbol": "UserHeader",
+      "writer": "content/js/tenonrailSocialUser.js",
+      "reader": "content/js/notificationModule.js"
+    },
+    {
+      "symbol": "UserInfo",
+      "writer": "content/js/tenonrailSocialUser.js",
+      "reader": "content/js/notificationModule.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/js/notificationModule.js"
+    },
+    {
+      "symbol": "TenonRailNativeApp",
+      "writer": "content/js/tenonrailNativeApp.js",
+      "reader": "content/js/notificationModule.js"
+    }
+  ]
+}

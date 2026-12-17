@@ -1,0 +1,190 @@
+{
+  "schema": 1,
+  "version": "v1",
+  "sourceOfTruth": "regression/local/n2-route-batch10e.cjs",
+  "policy": "frozen",
+  "policy_note": "冻结不演进：对外契约 v1 就是这 11 个端点的现有键形，不给迁移窗口、不定下线日。选这一档的理由与另一档（迁移窗口＋下线日期）的代价见稿；不许留「想统一但没统一」的中间态，所以 retire_when 与 migrate_window 在本档下必须为 null。",
+  "retire_when": null,
+  "migrate_window": null,
+  "scope": "裸 success / 裸 ok / 裸 status 的成功体键形（10c/10e 实证为金路径不补的那 11 件）",
+  "census_note": "regression/domains/api-success-keys.json 的 keys[*].target 字面「统一 success」是普查口径（键名归一的描述），不是待办；本册的 policy=frozen 才是裁定面。口径要与裁定同形需另开一笔（动 scripts/tenonrail-api-success-keys.cjs 的 target 串＋重生成普查件＋改 local/n2-route-batch4-2.cjs 的 S6 判据）。",
+  "frozen": [
+    {
+      "file": "api/get-doc-export.php",
+      "envelope": "success",
+      "bodies": [
+        [
+          "success",
+          "yiwen",
+          "zhushi",
+          "jianjie",
+          "jianxi",
+          "shangxi",
+          "yinduiyi"
+        ]
+      ],
+      "clients": "仓内同源发布（壳与网页都随 APK/OTA 同期），无外部第三方消费者",
+      "locked_by": "regression/local/n2-route-batch10e.cjs"
+    },
+    {
+      "file": "api/get-profile.php",
+      "envelope": "success",
+      "bodies": [
+        [
+          "success",
+          "data"
+        ]
+      ],
+      "clients": "仓内同源发布（壳与网页都随 APK/OTA 同期），无外部第三方消费者",
+      "locked_by": "regression/local/n2-route-batch10e.cjs"
+    },
+    {
+      "file": "api/get-title-suggestions.php",
+      "envelope": "status",
+      "bodies": [
+        [
+          "status",
+          "results"
+        ],
+        [
+          "status",
+          "results"
+        ]
+      ],
+      "clients": "仓内同源发布（壳与网页都随 APK/OTA 同期），无外部第三方消费者",
+      "locked_by": "regression/local/n2-route-batch10e.cjs"
+    },
+    {
+      "file": "api/hot-keywords.php",
+      "envelope": "status",
+      "bodies": [
+        [
+          "status",
+          "keywords"
+        ]
+      ],
+      "clients": "仓内同源发布（壳与网页都随 APK/OTA 同期），无外部第三方消费者",
+      "locked_by": "regression/local/n2-route-batch10e.cjs"
+    },
+    {
+      "file": "api/update-profile.php",
+      "envelope": "success",
+      "bodies": [
+        [
+          "success"
+        ]
+      ],
+      "clients": "仓内同源发布（壳与网页都随 APK/OTA 同期），无外部第三方消费者",
+      "locked_by": "regression/local/n2-route-batch10e.cjs"
+    },
+    {
+      "file": "api/upload_moment_image.php",
+      "envelope": "success",
+      "bodies": [
+        [
+          "success",
+          "imageUrl",
+          "fileName"
+        ]
+      ],
+      "clients": "仓内同源发布（壳与网页都随 APK/OTA 同期），无外部第三方消费者",
+      "locked_by": "regression/local/n2-route-batch10e.cjs"
+    },
+    {
+      "file": "api/work-statistics.php",
+      "envelope": "success",
+      "bodies": [
+        [
+          "success"
+        ]
+      ],
+      "clients": "仓内同源发布（壳与网页都随 APK/OTA 同期），无外部第三方消费者",
+      "locked_by": "regression/local/n2-route-batch10e.cjs"
+    },
+    {
+      "file": "api/user-behavior-dates.php",
+      "envelope": "ok",
+      "bodies": [
+        [
+          "ok",
+          "dates"
+        ]
+      ],
+      "clients": "仓内同源发布（壳与网页都随 APK/OTA 同期），无外部第三方消费者",
+      "locked_by": "regression/local/n2-route-batch10e.cjs"
+    },
+    {
+      "file": "api/user-behavior-log.php",
+      "envelope": "ok",
+      "bodies": [
+        [
+          "ok",
+          "date",
+          "html"
+        ]
+      ],
+      "clients": "仓内同源发布（壳与网页都随 APK/OTA 同期），无外部第三方消费者",
+      "locked_by": "regression/local/n2-route-batch10e.cjs"
+    },
+    {
+      "file": "api/user-ranking.php",
+      "envelope": "ok",
+      "bodies": [
+        [
+          "ok",
+          "type",
+          "range",
+          "items"
+        ],
+        [
+          "ok",
+          "type",
+          "range",
+          "items"
+        ]
+      ],
+      "clients": "仓内同源发布（壳与网页都随 APK/OTA 同期），无外部第三方消费者",
+      "locked_by": "regression/local/n2-route-batch10e.cjs"
+    },
+    {
+      "file": "api/user-stats.php",
+      "envelope": "ok",
+      "bodies": [
+        [
+          "ok",
+          "range",
+          "listening_seconds",
+          "online_seconds",
+          "rank",
+          "online_rank",
+          "total_users",
+          "stat_from"
+        ],
+        [
+          "ok",
+          "range",
+          "listening_seconds",
+          "online_seconds",
+          "rank",
+          "online_rank",
+          "total_users",
+          "stat_from"
+        ]
+      ],
+      "clients": "仓内同源发布（壳与网页都随 APK/OTA 同期），无外部第三方消费者",
+      "locked_by": "regression/local/n2-route-batch10e.cjs"
+    }
+  ],
+  "open_debt": [
+    {
+      "file": "api/redemption-code.php",
+      "envelope": "status",
+      "owner": "站长",
+      "due": "2026-11-30",
+      "kind": "debt",
+      "why": "派单件 10e 仍把它列在 PENDING 里并写死「未裁定收口」的反锁；本刀不替主人裁定冻结，按债登记并带到。",
+      "undo_when": "主人裁定 frozen 或 migrate（带窗口与下线日）并同笔登记即撤",
+      "locked_by": "regression/local/n2-route-batch10e.cjs"
+    }
+  ]
+}

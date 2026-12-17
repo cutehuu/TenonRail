@@ -1,0 +1,11 @@
+{
+  "domain": "version-lists-single-source",
+  "schema": "tenonrail-contract-v1",
+  "empty": [
+    "切频道后闸常红",
+    "加清单要改两把闸",
+    "新文件忘了登记只在运行时炸",
+    "读锁件的人被旧号文案骗"
+  ],
+  "inbound": []
+}

@@ -1,0 +1,15 @@
+{
+  "domain": "playlist-list-warm",
+  "empty": {
+    "fill.probe.none": "本域还没有结算探针",
+    "fill.passport": "护照不算填满",
+    "scan.files.empty": "本域没有源文件",
+    "q.empty": "暂无内容",
+    "fav.empty": "暂无收藏",
+    "fav.login": "登录后查看收藏",
+    "hist.empty": "暂无播放历史",
+    "hist.login": "登录后查看播放历史",
+    "read.empty": "还没有录音",
+    "read.login": "登录后查看录音"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "ownerDecision": "主人 2026-11-17 清单已修清册；只剩 A1 代码锚未修。",
+  "items": [
+    {
+      "id": "A1",
+      "pri": "P1",
+      "kind": "code",
+      "file": "mobile/android/app/src/main/java/com/your-project/app/SdyPlayQueue.java",
+      "line": 85,
+      "literal": "String url = row.optString(\"playback_url\", \"\");",
+      "symptom": "原生自动接续仍读快照旧签名 URL",
+      "status": "not-fixed"
+    }
+  ]
+}

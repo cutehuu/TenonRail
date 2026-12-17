@@ -1,0 +1,39 @@
+{
+  "note": "第三方前端依赖清单锁（离线）：新增/删除/内容变化都必须显式改基线；CVE 匹配未做",
+  "dirs": [
+    "content/js/vendor",
+    "content/js/three"
+  ],
+  "files": {
+    "content/js/three/three.core.min.js": {
+      "name": "three.core",
+      "version": null,
+      "sha256": "295a28f4a9786dd24a2a357a4ce90921eb041127e53a508335b9a0556c1e0875",
+      "bytes": 380264
+    },
+    "content/js/three/three.min.js": {
+      "name": "three",
+      "version": null,
+      "sha256": "7b5a22dde5b313332bb477337790837c11a55003dbb8dc3f1898a6bfce8cac8a",
+      "bytes": 669889
+    },
+    "content/js/three/three.module.min.js": {
+      "name": "three.module",
+      "version": null,
+      "sha256": "979c1ae4b0579c9901eacf797602c0b46df129d87102c6443d14be4a1f790b70",
+      "bytes": 355035
+    },
+    "content/js/vendor/html2canvas.min.js": {
+      "name": "html2canvas",
+      "version": "1.4.1",
+      "sha256": "e87e550794322e574a1fda0c1549a3c70dae5a93d9113417a429016838eab8cb",
+      "bytes": 198689
+    },
+    "content/js/vendor/jspdf.umd.min.js": {
+      "name": "jspdf.umd",
+      "version": "2.5.2",
+      "sha256": "85ba2cc3ff858a20fa49fe6e457bec863ea40b55a9f3725e58a940e62f6f61a4",
+      "bytes": 365730
+    }
+  }
+}

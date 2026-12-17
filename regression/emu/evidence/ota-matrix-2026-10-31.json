@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "at": "2026-11-02T05:46:03.867Z",
+  "checks": [
+    {
+      "check": "latest-status",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "check": "stable-status",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "check": "revision-match",
+      "ok": true,
+      "detail": "1793463977/1793463977"
+    },
+    {
+      "check": "zip-range",
+      "ok": true,
+      "detail": "206/PK"
+    },
+    {
+      "check": "oss-leg-range",
+      "ok": true,
+      "detail": "206/PK"
+    },
+    {
+      "check": "min-shell-pending",
+      "ok": true,
+      "detail": "685"
+    },
+    {
+      "check": "stable-moved",
+      "ok": false,
+      "detail": "1793463977/1793463977"
+    },
+    {
+      "check": "rollback-history",
+      "ok": true,
+      "detail": "2"
+    },
+    {
+      "check": "no-switch-code",
+      "ok": true,
+      "detail": "stable 只由站长手动切"
+    }
+  ]
+}

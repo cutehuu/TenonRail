@@ -1,0 +1,9 @@
+{
+  "domain": "qa-gate-peel",
+  "plan": "docs/鲁班锁-质检被拦处理实施方案.md",
+  "empty": {
+    "qa.gate.pack": "为过行数闸并行走位",
+    "qa.gate.move": "把函数改名空转不算拆除",
+    "qa.gate.peel": "上帝类本轮只剪一块"
+  }
+}

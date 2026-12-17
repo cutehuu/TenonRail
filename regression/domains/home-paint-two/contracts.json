@@ -1,0 +1,11 @@
+{
+  "empty": "热首点前两格不再因为没发起预取而现场等 get_audio",
+  "must": {
+    "paint": "prefetchWork(item, { armEngine: 0 })",
+    "prefetch": "prefetchWork(item, opts)",
+    "ready": "SdyPrefetchReady.start",
+    "track": "prefetchTrackUrl",
+    "press": "pressPrefetch",
+    "press-opts": "armEngine: 1, press: 1"
+  }
+}

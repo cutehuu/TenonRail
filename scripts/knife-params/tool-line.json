@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "plan": "docs/wip/_drafts/鲁班锁-流水线普适化总图纸-2026-11-16.md",
+  "note": "由 `--roadmap` 从总图纸 `## 分格表` 派生（2026-11-16v）。改格改总图纸，别手改本文件。",
+  "cells": [
+    {
+      "id": "L-01",
+      "kind": "knife",
+      "draft": "docs/wip/_drafts/L-01-骨架与判据同源-2026-11-16.md",
+      "suite": "line-orchestrator",
+      "pointer": "left"
+    },
+    {
+      "id": "L-02",
+      "kind": "knife",
+      "draft": "docs/wip/_drafts/L-02-总图纸生成器-2026-11-16.md",
+      "suite": "line-orchestrator",
+      "pointer": "left"
+    },
+    {
+      "id": "L-03",
+      "kind": "knife",
+      "draft": "docs/wip/_drafts/L-03-既有总图纸兼容解析-2026-11-16.md",
+      "suite": "line-orchestrator",
+      "pointer": "left"
+    }
+  ]
+}

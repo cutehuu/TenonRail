@@ -1,0 +1,18 @@
+---
+description: 写稿机终点强制：未 --deliver 绿不许声称完成
+alwaysApply: true
+---
+
+# 鲁班锁 · 写稿机终点强制
+
+正路完整（`--blueprint` → `--fill` → `--check` → `--deliver`）。野路是口头宣布「写好了」。
+
+**挡住**
+
+1. `--deliver` 没绿（`deliverable !== true` / 退出码非 0）→ 禁止写「写好了 / 写作成稿：齐 / 可开刀 / 可交落刀机」。
+2. `写作成稿：齐` 只许 `--deliver` 绿后由 CLI 盖。禁止 `fillHeart`、编辑器、对话里改这一行。
+3. 未开刀走写完门（`checkWriteDraft.ok`），不因 plan-cut `not-opened` 退 4 就跳过 `--deliver`。
+4. 拍板 `## 落刀正文` 必须是 parseLand 能拆的施工语言（唯一现网原文 + 唯一目标字面），机器才抄进稿。禁止从中文症状编刀心。
+5. `--fill --claims=` 先 `copyLand` 再 `fillCell`；填格 0/1 同笔走写完门。禁止抄在填格之后让「可拆步」仍被判成未齐。
+
+钩子：pre-commit `judgeDraftDelivered`；落刀 `--apply` 先验凭据。

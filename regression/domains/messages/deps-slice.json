@@ -1,0 +1,28 @@
+{
+  "domain": "messages",
+  "slice": "message-detail",
+  "versionList": "content/version-lists/js-04-messages.php",
+  "files": [
+    "content/js/message-detail/message-utils.js",
+    "content/js/tenonrailMessageBubble.js",
+    "content/js/tenonrailMessagePaint.js",
+    "content/js/message-detail/message-render.js",
+    "content/js/message-detail/message-url.js",
+    "content/js/message-detail/message-block.js",
+    "content/js/message-detail/message-composer.js",
+    "content/js/message-detail/message-load.js",
+    "content/js/message-detail/message-send.js",
+    "content/js/message-detail/message-read.js",
+    "content/js/message-detail/message-poll.js",
+    "content/js/message-detail/message-init.js",
+    "content/js/messageDetailModule.js"
+  ],
+  "platform": [
+    "AvatarHelper", "Capacitor", "MessageCacheManager", "MessageListModule",
+    "SdyMessageBlock", "SdyMessageCacheResolve", "SdyMessageComposer", "SdyMessagePoll",
+    "SdySocialAvatar", "SdySocialDoor", "SdySocialSpa", "SdyStateWrite", "SdyStatusBar", "TenonRailCrashLog",
+    "UserBehaviorLogger", "UserHeader", "UserInfo", "ViewerInfo",
+    "_sseNewMessageHandler", "_sseRecipientReadStatusHandler", "addEventListener",
+    "innerHeight", "location", "miniPlayerInstance", "removeEventListener", "visualViewport"
+  ]
+}

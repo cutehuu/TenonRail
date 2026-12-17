@@ -1,0 +1,9 @@
+{
+  "domain": "audio-standby",
+  "plan": "docs/鲁班锁-双引擎standby实施方案.md",
+  "empty": {
+    "noUrl": "地址空则不出声",
+    "noPlayer": "第二只播放器没接上",
+    "notReady": "随机曲还没备好"
+  }
+}

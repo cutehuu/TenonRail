@@ -1,0 +1,15 @@
+{
+  "domain": "player-cut-ahead-repair",
+  "plan": "docs/鲁班锁-切曲前方缓冲维修实施方案.md",
+  "emptyCopy": [
+    "没有可预取的下一首",
+    "下一首还没准备好",
+    "前方缓冲失败，点下一首可能要等"
+  ],
+  "forbid": [
+    "把 AHEAD_DEPTH 或 MAX_AHEAD 改成 10 当维修",
+    "seek-wait tid 匹配仍立刻整首 prepare",
+    "plugin resolve 即 prefetch added 且无 engHas",
+    "听书第二 Exo 当维修"
+  ]
+}

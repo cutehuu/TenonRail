@@ -1,0 +1,6 @@
+{
+  "domain": "conversation-list-once",
+  "empty": {
+    "list.guest": "请先登录"
+  }
+}

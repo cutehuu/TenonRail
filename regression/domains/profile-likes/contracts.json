@@ -1,0 +1,9 @@
+{
+  "domain": "profile-likes",
+  "productDomain": "profile",
+  "empty": {
+    "likes.empty": "还没有喜欢数据",
+    "likes.fetch-fail": "加载失败",
+    "likes.api-unauth": "请先登录"
+  }
+}

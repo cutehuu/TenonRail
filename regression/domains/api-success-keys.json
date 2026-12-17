@@ -1,0 +1,1441 @@
+{
+  "version": 1,
+  "scope": "裸success/裸ok/裸json 的静态成功体",
+  "endpoints": [
+    {
+      "file": "api/check-username.php",
+      "family": "裸json",
+      "bodies": [
+        {
+          "line": 10,
+          "keys": [
+            "available",
+            "message"
+          ]
+        },
+        {
+          "line": 19,
+          "keys": [
+            "available",
+            "message"
+          ]
+        },
+        {
+          "line": 36,
+          "keys": [
+            "available",
+            "message"
+          ]
+        },
+        {
+          "line": 42,
+          "keys": [
+            "available",
+            "message"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "api/cover-proxy.php",
+      "family": "裸ok",
+      "bodies": [
+        {
+          "line": 99,
+          "keys": [
+            "ok",
+            "hex"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "api/get-doc-export.php",
+      "family": "裸success",
+      "bodies": [
+        {
+          "line": 55,
+          "keys": [
+            "success",
+            "yiwen",
+            "zhushi",
+            "jianjie",
+            "jianxi",
+            "shangxi",
+            "yinduiyi"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "api/get-profile.php",
+      "family": "裸success",
+      "bodies": [
+        {
+          "line": 30,
+          "keys": [
+            "success",
+            "data"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "api/get-title-suggestions.php",
+      "family": "裸success",
+      "bodies": [
+        {
+          "line": 23,
+          "keys": [
+            "status",
+            "results"
+          ]
+        },
+        {
+          "line": 37,
+          "keys": [
+            "status",
+            "results"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "api/hot-keywords.php",
+      "family": "裸success",
+      "bodies": [
+        {
+          "line": 23,
+          "keys": [
+            "status",
+            "keywords"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "api/logout.php",
+      "family": "裸success",
+      "bodies": [
+        {
+          "line": 23,
+          "keys": [
+            "success",
+            "message"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "api/moments/actions/comment.php",
+      "family": "裸success",
+      "bodies": [
+        {
+          "line": 91,
+          "keys": [
+            "success",
+            "comment"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "api/moments/actions/delete.php",
+      "family": "裸success",
+      "bodies": [
+        {
+          "line": 31,
+          "keys": [
+            "success",
+            "message"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "api/moments/actions/delete_comment.php",
+      "family": "裸success",
+      "bodies": [
+        {
+          "line": 51,
+          "keys": [
+            "success",
+            "message"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "api/moments/actions/get_comments.php",
+      "family": "裸success",
+      "bodies": [
+        {
+          "line": 35,
+          "keys": [
+            "success",
+            "comments"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "api/moments/actions/get_users.php",
+      "family": "裸success",
+      "bodies": [
+        {
+          "line": 24,
+          "keys": [
+            "success",
+            "users"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "api/moments/actions/like.php",
+      "family": "裸success",
+      "bodies": [
+        {
+          "line": 41,
+          "keys": [
+            "success",
+            "is_liked",
+            "like_count"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "api/moments/actions/list.php",
+      "family": "裸success",
+      "bodies": [
+        {
+          "line": 15,
+          "keys": [
+            "success",
+            "moments",
+            "page",
+            "limit"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "api/moments/actions/publish.php",
+      "family": "裸success",
+      "bodies": [
+        {
+          "line": 56,
+          "keys": [
+            "success",
+            "moment"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "api/moments/actions/user_list.php",
+      "family": "裸success",
+      "bodies": [
+        {
+          "line": 16,
+          "keys": [
+            "success",
+            "moments"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "api/report_listen.php",
+      "family": "裸success",
+      "bodies": [
+        {
+          "line": 56,
+          "keys": [
+            "success",
+            "access",
+            "remaining_seconds",
+            "used_seconds",
+            "video_remaining_seconds"
+          ]
+        },
+        {
+          "line": 75,
+          "keys": [
+            "success",
+            "access",
+            "used_seconds",
+            "remaining_seconds",
+            "daily_limit_seconds",
+            "quota_exceeded",
+            "video_remaining_seconds"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "api/update-profile.php",
+      "family": "裸success",
+      "bodies": [
+        {
+          "line": 86,
+          "keys": [
+            "success"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "api/upload_moment_image.php",
+      "family": "裸success",
+      "bodies": [
+        {
+          "line": 140,
+          "keys": [
+            "success",
+            "imageUrl",
+            "fileName"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "api/user-behavior-dates.php",
+      "family": "裸ok",
+      "bodies": [
+        {
+          "line": 42,
+          "keys": [
+            "ok",
+            "dates"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "api/user-behavior-log.php",
+      "family": "裸ok",
+      "bodies": [
+        {
+          "line": 32,
+          "keys": [
+            "ok",
+            "date",
+            "html"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "api/user-ranking.php",
+      "family": "裸ok",
+      "bodies": [
+        {
+          "line": 92,
+          "keys": [
+            "ok",
+            "type",
+            "range",
+            "items"
+          ]
+        },
+        {
+          "line": 158,
+          "keys": [
+            "ok",
+            "type",
+            "range",
+            "items"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "api/user-stats.php",
+      "family": "裸ok",
+      "bodies": [
+        {
+          "line": 53,
+          "keys": [
+            "ok",
+            "range",
+            "listening_seconds",
+            "online_seconds",
+            "rank",
+            "online_rank",
+            "total_users",
+            "stat_from"
+          ]
+        },
+        {
+          "line": 112,
+          "keys": [
+            "ok",
+            "range",
+            "listening_seconds",
+            "online_seconds",
+            "rank",
+            "online_rank",
+            "total_users",
+            "stat_from"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "api/vip-shelf.php",
+      "family": "裸success",
+      "bodies": [
+        {
+          "line": 41,
+          "keys": [
+            "success",
+            "level",
+            "vip_time",
+            "remain_label",
+            "can_purchase",
+            "config_ready",
+            "pay_mode",
+            "gateway",
+            "types",
+            "privileges",
+            "compare",
+            "owner_id",
+            "viewer_id",
+            "promoter_apply",
+            "promoter_pending"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "api/work-statistics.php",
+      "family": "裸success",
+      "bodies": [
+        {
+          "line": 16,
+          "keys": [
+            "success"
+          ]
+        }
+      ]
+    }
+  ],
+  "dynamic": [
+    {
+      "file": "api/asset-manifest.php",
+      "family": "裸success",
+      "reason": "无静态成功体（变量/函数返回/路由）"
+    },
+    {
+      "file": "api/moments.php",
+      "family": "裸success",
+      "reason": "无静态成功体（变量/函数返回/路由）"
+    },
+    {
+      "file": "api/native-ota-manifest.php",
+      "family": "裸success",
+      "reason": "无静态成功体（变量/函数返回/路由）"
+    },
+    {
+      "file": "api/release-promote-progress.php",
+      "family": "裸success",
+      "reason": "无静态成功体（变量/函数返回/路由）"
+    },
+    {
+      "file": "api/release-promote.php",
+      "family": "裸success",
+      "reason": "无静态成功体（变量/函数返回/路由）"
+    },
+    {
+      "file": "api/skin-pack.php",
+      "family": "裸ok",
+      "reason": "无静态成功体（变量/函数返回/路由）"
+    }
+  ],
+  "keys": {
+    "available": {
+      "endpoints": [
+        "api/check-username.php"
+      ],
+      "readers": [
+        "content/js/tenonrailLoginModal.js"
+      ],
+      "target": "保持"
+    },
+    "message": {
+      "endpoints": [
+        "api/check-username.php",
+        "api/logout.php",
+        "api/moments/actions/delete.php",
+        "api/moments/actions/delete_comment.php"
+      ],
+      "readers": [
+        "content/js/catalogHomeRecBtn.js",
+        "content/js/discoverListChrome.js",
+        "content/js/discoverRank.js",
+        "content/js/divineModeEarlyInit.js",
+        "content/js/home/home-catalog.js",
+        "content/js/home/home-dirs.js",
+        "content/js/message-detail/message-composer.js",
+        "content/js/message-detail/message-init.js",
+        "content/js/message-detail/message-load.js",
+        "content/js/message-detail/message-read.js",
+        "content/js/message-detail/message-render.js",
+        "content/js/message-detail/message-send.js",
+        "content/js/message-list-absorb.js",
+        "content/js/message-list-unread.js",
+        "content/js/messageListModule.js",
+        "content/js/momentDetailModule.js",
+        "content/js/momentsPublish.js",
+        "content/js/native/native-auth.js",
+        "content/js/native/native-config.js",
+        "content/js/native/native-notify.js",
+        "content/js/native/native-ota.js",
+        "content/js/native/native-player-bridge.js",
+        "content/js/native/native-share.js",
+        "content/js/nativePlayDiagProbe.js",
+        "content/js/nativePlayerAcceptOrient.js",
+        "content/js/nativePlayerAcceptSplit.js",
+        "content/js/nativePlayerMode.js",
+        "content/js/notificationModule.js",
+        "content/js/personal-home/personal-home-init.js",
+        "content/js/personal-home/personal-home-menu.js",
+        "content/js/personal-home/personal-home-moments.js",
+        "content/js/playerDocExport.js",
+        "content/js/profileUserStats.js",
+        "content/js/tenonrailAbortFetch.js",
+        "content/js/tenonrailActBurst.js",
+        "content/js/tenonrailApkGate.js",
+        "content/js/tenonrailApproveFail.js",
+        "content/js/tenonrailAsyncFail.js",
+        "content/js/tenonrailCatalogIndex.js",
+        "content/js/tenonrailCatalogWorksScroll.js",
+        "content/js/tenonrailContentAudioCache.js",
+        "content/js/tenonrailContentCategories.js",
+        "content/js/tenonrailContentCore.js",
+        "content/js/tenonrailDiscoverWorkList.js",
+        "content/js/tenonrailFetchAbort.js",
+        "content/js/tenonrailFetchLane.js",
+        "content/js/tenonrailHomeRecFail.js",
+        "content/js/tenonrailHomeRecommend.js",
+        "content/js/tenonrailHomeRecommendApply.js",
+        "content/js/tenonrailHomeVideo.js",
+        "content/js/tenonrailHomeWarmPull.js",
+        "content/js/tenonrailHtmlPlayError.js",
+        "content/js/tenonrailListingFreePaint.js",
+        "content/js/tenonrailLyricNextPrefetch.js",
+        "content/js/tenonrailMessageComposer.js",
+        "content/js/tenonrailMessagePaint.js",
+        "content/js/tenonrailMomentsFeed.js",
+        "content/js/tenonrailMomentsFilter.js",
+        "content/js/tenonrailMomentsList.js",
+        "content/js/tenonrailNativeSheetOpen.js",
+        "content/js/tenonrailPageDirectFetch.js",
+        "content/js/tenonrailPersonalBehavior.js",
+        "content/js/tenonrailPersonalMoments.js",
+        "content/js/tenonrailPlayBindTrack.js",
+        "content/js/tenonrailPlayDirectFetch.js",
+        "content/js/tenonrailProfileAccount.js",
+        "content/js/tenonrailProfileAdminUsers.js",
+        "content/js/tenonrailProfileApply.js",
+        "content/js/tenonrailProfileInvitees.js",
+        "content/js/tenonrailProfilePassword.js",
+        "content/js/tenonrailProfilePhone.js",
+        "content/js/tenonrailProfilePrivacy.js",
+        "content/js/tenonrailProfilePromoters.js",
+        "content/js/tenonrailProfileRedeem.js",
+        "content/js/tenonrailRandomFinishOpen.js",
+        "content/js/tenonrailRandomOpen.js",
+        "content/js/tenonrailRandomPoolFetch.js",
+        "content/js/tenonrailReleasePromote.js",
+        "content/js/tenonrailReleasePromoteBar.js",
+        "content/js/tenonrailRepairDanAccept.js",
+        "content/js/tenonrailSocialMessage.js",
+        "content/js/tenonrailSocialNav.js",
+        "content/js/tenonrailSocialOverlay.js",
+        "content/js/tenonrailThemeEngine.js",
+        "content/js/tenonrailThemePackChunk.js",
+        "content/js/tenonrailThemePackFetch.js",
+        "content/js/tenonrailWorkCommentThread.js",
+        "content/js/tenonrailWorkFavBtn.js",
+        "content/js/tenonrailWorkLikeBtn.js",
+        "content/js/searchPage.js",
+        "content/js/tenonrailAudioAccess.js",
+        "content/js/tenonrailAudioCache.js",
+        "content/js/tenonrailCrashLog.js",
+        "content/js/tenonrailLibrary.js",
+        "content/js/tenonrailLoginModal.js",
+        "content/js/tenonrailOfflineStore.js",
+        "content/js/tenonrailUserWorks.js",
+        "content/js/video-pager/video-pager-meta.js",
+        "content/js/video-pager/video-pager-playback.js",
+        "content/js/vipIntroModule.js"
+      ],
+      "target": "保持"
+    },
+    "ok": {
+      "endpoints": [
+        "api/cover-proxy.php",
+        "api/user-behavior-dates.php",
+        "api/user-behavior-log.php",
+        "api/user-ranking.php",
+        "api/user-stats.php"
+      ],
+      "readers": [
+        "content/js/divineModeEarlyInit/plugins/background/volumetricCloudWebGLPlugin.js",
+        "content/js/message-detail/message-block.js",
+        "content/js/message-detail/message-init.js",
+        "content/js/message-detail/message-load.js",
+        "content/js/message-detail/message-poll.js",
+        "content/js/message-detail/message-read.js",
+        "content/js/messageListModule.js",
+        "content/js/native/native-config.js",
+        "content/js/native/native-player-mode.js",
+        "content/js/native/native-splash.js",
+        "content/js/personal-home/personal-home-init.js",
+        "content/js/playerDocExport.js",
+        "content/js/profileUserStats.js",
+        "content/js/tenonrailAbortFetch.js",
+        "content/js/tenonrailAdoptReady.js",
+        "content/js/tenonrailApkGate.js",
+        "content/js/tenonrailAudioStandby.js",
+        "content/js/tenonrailContentCore.js",
+        "content/js/tenonrailCutAlign.js",
+        "content/js/tenonrailCutMissHit.js",
+        "content/js/tenonrailDurableCache.js",
+        "content/js/tenonrailMessageComposer.js",
+        "content/js/tenonrailMomentsPublishUi.js",
+        "content/js/tenonrailPaintStandby.js",
+        "content/js/tenonrailPersonalBehavior.js",
+        "content/js/tenonrailProfileAccount.js",
+        "content/js/tenonrailRandomPick.js",
+        "content/js/tenonrailRandomPickCloud.js",
+        "content/js/tenonrailRandomPoolFetch.js",
+        "content/js/tenonrailRepairDanAccept.js",
+        "content/js/tenonrailThemeEngine.js",
+        "content/js/tenonrailThemePackUrl.js",
+        "content/js/tenonrailAppBuildInfo.js",
+        "content/js/tenonrailAudioCache.js",
+        "content/js/tenonrailCrashLog.js",
+        "content/js/tenonrailLoginModal.js",
+        "content/js/tenonrailUserWorks.js",
+        "content/js/vipIntroModule.js"
+      ],
+      "target": "统一 success（4-3 定案）"
+    },
+    "hex": {
+      "endpoints": [
+        "api/cover-proxy.php"
+      ],
+      "readers": [],
+      "target": "保持（无读方，待核）"
+    },
+    "success": {
+      "endpoints": [
+        "api/get-doc-export.php",
+        "api/get-profile.php",
+        "api/logout.php",
+        "api/moments/actions/comment.php",
+        "api/moments/actions/delete.php",
+        "api/moments/actions/delete_comment.php",
+        "api/moments/actions/get_comments.php",
+        "api/moments/actions/get_users.php",
+        "api/moments/actions/like.php",
+        "api/moments/actions/list.php",
+        "api/moments/actions/publish.php",
+        "api/moments/actions/user_list.php",
+        "api/report_listen.php",
+        "api/update-profile.php",
+        "api/upload_moment_image.php",
+        "api/vip-shelf.php",
+        "api/work-statistics.php"
+      ],
+      "readers": [
+        "content/js/catalogHomeRecBtn.js",
+        "content/js/divineModeEarlyInit.js",
+        "content/js/home/home-catalog.js",
+        "content/js/home/home-guji.js",
+        "content/js/home/home-strips.js",
+        "content/js/homeHejiTypeRec.js",
+        "content/js/homeTabCardRec.js",
+        "content/js/message-detail/message-block.js",
+        "content/js/message-detail/message-load.js",
+        "content/js/message-detail/message-poll.js",
+        "content/js/message-detail/message-read.js",
+        "content/js/message-detail/message-send.js",
+        "content/js/messageListModule.js",
+        "content/js/momentDetailModule.js",
+        "content/js/momentsPublish.js",
+        "content/js/native/native-auth.js",
+        "content/js/native/native-bootstrap.js",
+        "content/js/notificationModule.js",
+        "content/js/personal-home/personal-home-menu.js",
+        "content/js/personal-home/personal-home-moments.js",
+        "content/js/playerDocExport.js",
+        "content/js/profilePlaybackLikes.js",
+        "content/js/profileUserStats.js",
+        "content/js/tenonrailApkGate.js",
+        "content/js/tenonrailCatalogIndex.js",
+        "content/js/tenonrailCatalogWorksScroll.js",
+        "content/js/tenonrailContentBoot.js",
+        "content/js/tenonrailContentCategories.js",
+        "content/js/tenonrailContentCore.js",
+        "content/js/tenonrailContentProfile.js",
+        "content/js/tenonrailDiscoverWorkList.js",
+        "content/js/tenonrailHomeRecommendApply.js",
+        "content/js/tenonrailHomeVideo.js",
+        "content/js/tenonrailListingFreePaint.js",
+        "content/js/tenonrailLyricRetry.js",
+        "content/js/tenonrailMessageBlock.js",
+        "content/js/tenonrailMomentCommentFail.js",
+        "content/js/tenonrailMomentLikes.js",
+        "content/js/tenonrailMomentReplies.js",
+        "content/js/tenonrailMomentsFeed.js",
+        "content/js/tenonrailMomentsFilter.js",
+        "content/js/tenonrailMomentsList.js",
+        "content/js/tenonrailPersonalFollow.js",
+        "content/js/tenonrailPersonalMoments.js",
+        "content/js/tenonrailPlayBindTrack.js",
+        "content/js/tenonrailProfileAccount.js",
+        "content/js/tenonrailProfileAdminUsers.js",
+        "content/js/tenonrailProfileApply.js",
+        "content/js/tenonrailProfileInvitees.js",
+        "content/js/tenonrailProfilePassword.js",
+        "content/js/tenonrailProfilePhone.js",
+        "content/js/tenonrailProfilePrivacy.js",
+        "content/js/tenonrailProfilePromoters.js",
+        "content/js/tenonrailProfileRedeem.js",
+        "content/js/tenonrailRandomActCount.js",
+        "content/js/tenonrailReleasePromoteBar.js",
+        "content/js/tenonrailRepairDanAccept.js",
+        "content/js/tenonrailSocialPlay.js",
+        "content/js/tenonrailWorkCommentThread.js",
+        "content/js/tenonrailWorkFavBtn.js",
+        "content/js/tenonrailWorkLikeBtn.js",
+        "content/js/searchPage.js",
+        "content/js/tenonrailAudioAccess.js",
+        "content/js/tenonrailCrashLog.js",
+        "content/js/tenonrailLibrary.js",
+        "content/js/tenonrailLoginModal.js",
+        "content/js/tenonrailUserWorks.js",
+        "content/js/video-pager/video-pager-meta.js",
+        "content/js/video-pager/video-pager-playback.js",
+        "content/js/vipIntroModule.js"
+      ],
+      "target": "统一 success（4-3 定案）"
+    },
+    "yiwen": {
+      "endpoints": [
+        "api/get-doc-export.php"
+      ],
+      "readers": [
+        "content/js/nativePlayerTrack.js",
+        "content/js/playerDocExport.js",
+        "content/js/tenonrailCutAlign.js",
+        "content/js/tenonrailLoadCut.js",
+        "content/js/tenonrailLyricRetry.js",
+        "content/js/tenonrailNextLaneClear.js"
+      ],
+      "target": "保持"
+    },
+    "zhushi": {
+      "endpoints": [
+        "api/get-doc-export.php"
+      ],
+      "readers": [
+        "content/js/playerDocExport.js"
+      ],
+      "target": "保持"
+    },
+    "jianjie": {
+      "endpoints": [
+        "api/get-doc-export.php"
+      ],
+      "readers": [
+        "content/js/playerDocExport.js",
+        "content/js/tenonrailDiscoverCatalogOpen.js"
+      ],
+      "target": "保持"
+    },
+    "jianxi": {
+      "endpoints": [
+        "api/get-doc-export.php"
+      ],
+      "readers": [
+        "content/js/playerDocExport.js"
+      ],
+      "target": "保持"
+    },
+    "shangxi": {
+      "endpoints": [
+        "api/get-doc-export.php"
+      ],
+      "readers": [
+        "content/js/playerDocExport.js"
+      ],
+      "target": "保持"
+    },
+    "yinduiyi": {
+      "endpoints": [
+        "api/get-doc-export.php"
+      ],
+      "readers": [
+        "content/js/nativePlayerPush.js",
+        "content/js/nativePlayerTrack.js",
+        "content/js/playerDocExport.js",
+        "content/js/tenonrailLyricRetry.js",
+        "content/js/tenonrailNativeColorLate.js"
+      ],
+      "target": "保持"
+    },
+    "data": {
+      "endpoints": [
+        "api/get-profile.php"
+      ],
+      "readers": [
+        "content/js/divineModeEarlyInit/lyricInitDebugTest.js",
+        "content/js/message-detail/message-block.js",
+        "content/js/message-detail/message-load.js",
+        "content/js/native/native-bootstrap.js",
+        "content/js/personal-home/personal-home-init.js",
+        "content/js/tenonrailContentNav.js",
+        "content/js/tenonrailMessageRealtime.js",
+        "content/js/tenonrailPageLast.js",
+        "content/js/tenonrailProfileAccount.js",
+        "content/js/tenonrailProfilePassword.js",
+        "content/js/tenonrailProfilePhone.js",
+        "content/js/tenonrailProfilePrivacy.js",
+        "content/js/tenonrailSocialChrome.js",
+        "content/js/tenonrailStatusBar.js",
+        "content/js/tenonrailThemeEngine.js",
+        "content/js/tenonrailVipPay.js",
+        "content/js/video-pager/video-pager-chrome.js"
+      ],
+      "target": "保持"
+    },
+    "status": {
+      "endpoints": [
+        "api/get-title-suggestions.php",
+        "api/hot-keywords.php"
+      ],
+      "readers": [
+        "content/js/home/home-catalog.js",
+        "content/js/message-detail/message-load.js",
+        "content/js/messageListModule.js",
+        "content/js/momentsPublish.js",
+        "content/js/native/native-config.js",
+        "content/js/nativePlayerAcceptOrient.js",
+        "content/js/personal-home/personal-home-init.js",
+        "content/js/tenonrailAbortFetch.js",
+        "content/js/tenonrailApkGate.js",
+        "content/js/tenonrailContentCore.js",
+        "content/js/tenonrailHomeVideo.js",
+        "content/js/tenonrailMomentsPublishUi.js",
+        "content/js/tenonrailProfileAccount.js",
+        "content/js/tenonrailProfileApply.js",
+        "content/js/tenonrailProfileCore.js",
+        "content/js/tenonrailProfilePrivacy.js",
+        "content/js/tenonrailProfileRedeem.js",
+        "content/js/tenonrailRandomPoolFetch.js",
+        "content/js/tenonrailReleasePromote.js",
+        "content/js/tenonrailRepairDanAccept.js",
+        "content/js/tenonrailThemeEngine.js",
+        "content/js/tenonrailThemePackNative.js",
+        "content/js/tenonrailThemePackUrl.js",
+        "content/js/tenonrailAppBuildInfo.js",
+        "content/js/tenonrailAudioCache.js",
+        "content/js/tenonrailCrashLog.js",
+        "content/js/tenonrailLoginModal.js",
+        "content/js/tenonrailUserWorks.js"
+      ],
+      "target": "统一 success（4-3 定案）"
+    },
+    "results": {
+      "endpoints": [
+        "api/get-title-suggestions.php"
+      ],
+      "readers": [
+        "content/js/tenonrailMomentsPublishUi.js"
+      ],
+      "target": "保持"
+    },
+    "keywords": {
+      "endpoints": [
+        "api/hot-keywords.php"
+      ],
+      "readers": [
+        "content/js/tenonrailSocialChrome.js"
+      ],
+      "target": "保持"
+    },
+    "comment": {
+      "endpoints": [
+        "api/moments/actions/comment.php"
+      ],
+      "readers": [
+        "content/js/momentDetailModule.js",
+        "content/js/nativePlayerAcceptAction.js",
+        "content/js/tenonrailMomentReplies.js",
+        "content/js/tenonrailMomentsFeed.js",
+        "content/js/video-pager/video-pager-meta.js"
+      ],
+      "target": "保持"
+    },
+    "comments": {
+      "endpoints": [
+        "api/moments/actions/get_comments.php"
+      ],
+      "readers": [
+        "content/js/messageListModule.js",
+        "content/js/momentDetailModule.js",
+        "content/js/personal-home/personal-home-moments.js",
+        "content/js/tenonrailMomentCommentFail.js",
+        "content/js/tenonrailMomentsFeed.js",
+        "content/js/tenonrailWorkCommentPage.js",
+        "content/js/tenonrailWorkCommentThread.js"
+      ],
+      "target": "保持"
+    },
+    "users": {
+      "endpoints": [
+        "api/moments/actions/get_users.php"
+      ],
+      "readers": [
+        "content/js/tenonrailMomentsFilter.js"
+      ],
+      "target": "保持"
+    },
+    "is_liked": {
+      "endpoints": [
+        "api/moments/actions/like.php"
+      ],
+      "readers": [
+        "content/js/momentDetailModule.js",
+        "content/js/personal-home/personal-home-moments.js",
+        "content/js/tenonrailActBurst.js",
+        "content/js/tenonrailMomentsFeed.js",
+        "content/js/tenonrailPersonalMoments.js",
+        "content/js/tenonrailWorkLikeBtn.js",
+        "content/js/video-pager/video-pager-meta.js"
+      ],
+      "target": "保持"
+    },
+    "like_count": {
+      "endpoints": [
+        "api/moments/actions/like.php"
+      ],
+      "readers": [
+        "content/js/messageListModule.js",
+        "content/js/momentDetailModule.js",
+        "content/js/personal-home/personal-home-moments.js",
+        "content/js/tenonrailActBurst.js",
+        "content/js/tenonrailMomentsFeed.js",
+        "content/js/tenonrailPersonalMoments.js",
+        "content/js/tenonrailRandomActCount.js",
+        "content/js/tenonrailWorkFavBtn.js",
+        "content/js/tenonrailWorkLikeBtn.js",
+        "content/js/video-pager/video-pager-meta.js"
+      ],
+      "target": "保持"
+    },
+    "moments": {
+      "endpoints": [
+        "api/moments/actions/list.php",
+        "api/moments/actions/user_list.php"
+      ],
+      "readers": [
+        "content/js/personal-home/personal-home-moments.js",
+        "content/js/personalHomeModule.js",
+        "content/js/tenonrailMomentsList.js",
+        "content/js/tenonrailPersonalMoments.js"
+      ],
+      "target": "保持"
+    },
+    "page": {
+      "endpoints": [
+        "api/moments/actions/list.php"
+      ],
+      "readers": [
+        "content/js/content-app.js",
+        "content/js/discoverSquareMore.js",
+        "content/js/home/home-catalog.js",
+        "content/js/home/home-recommend.js",
+        "content/js/home/home-tabs.js",
+        "content/js/homeShell.js",
+        "content/js/nativePlayDiagProbe.js",
+        "content/js/nativePlayIronRandom.js",
+        "content/js/tenonrailAheadFillDeps.js",
+        "content/js/tenonrailAudioLeave.js",
+        "content/js/tenonrailCatalogWorksScroll.js",
+        "content/js/tenonrailDiscoverWorkList.js",
+        "content/js/tenonrailHomeRecommendApply.js",
+        "content/js/tenonrailProfilePromoters.js",
+        "content/js/tenonrailRandomFinishOpen.js",
+        "content/js/tenonrailRandomOpen.js",
+        "content/js/tenonrailRandomPage.js",
+        "content/js/tenonrailRandomPageLeave.js",
+        "content/js/tenonrailRandomSkip.js",
+        "content/js/tenonrailRandomWebCue.js",
+        "content/js/tenonrailRandomWebFog.js",
+        "content/js/tenonrailRandomWebFogPaint.js",
+        "content/js/tenonrailRandomWebProbe.js",
+        "content/js/tenonrailRandomWebProbeUi.js",
+        "content/js/tenonrailRandomWebUi.js",
+        "content/js/tenonrailSocialMessage.js",
+        "content/js/searchPage.js",
+        "content/js/tenonrailCrashLog.js"
+      ],
+      "target": "保持"
+    },
+    "limit": {
+      "endpoints": [
+        "api/moments/actions/list.php"
+      ],
+      "readers": [
+        "content/js/tenonrailHomeVideo.js"
+      ],
+      "target": "保持"
+    },
+    "moment": {
+      "endpoints": [
+        "api/moments/actions/publish.php"
+      ],
+      "readers": [
+        "content/js/discoverListChrome.js",
+        "content/js/momentDetailModule.js",
+        "content/js/tenonrailContentNav.js",
+        "content/js/tenonrailMomentsFeed.js",
+        "content/js/tenonrailSocialMoment.js"
+      ],
+      "target": "保持"
+    },
+    "access": {
+      "endpoints": [
+        "api/report_listen.php"
+      ],
+      "readers": [
+        "content/js/tenonrailPlayBindTrack.js"
+      ],
+      "target": "保持"
+    },
+    "remaining_seconds": {
+      "endpoints": [
+        "api/report_listen.php"
+      ],
+      "readers": [],
+      "target": "保持（无读方，待核）"
+    },
+    "used_seconds": {
+      "endpoints": [
+        "api/report_listen.php"
+      ],
+      "readers": [],
+      "target": "保持（无读方，待核）"
+    },
+    "video_remaining_seconds": {
+      "endpoints": [
+        "api/report_listen.php"
+      ],
+      "readers": [],
+      "target": "保持（无读方，待核）"
+    },
+    "daily_limit_seconds": {
+      "endpoints": [
+        "api/report_listen.php"
+      ],
+      "readers": [],
+      "target": "保持（无读方，待核）"
+    },
+    "quota_exceeded": {
+      "endpoints": [
+        "api/report_listen.php"
+      ],
+      "readers": [
+        "content/js/tenonrailAudioAccess.js"
+      ],
+      "target": "保持"
+    },
+    "imageUrl": {
+      "endpoints": [
+        "api/upload_moment_image.php"
+      ],
+      "readers": [
+        "content/js/momentDetailModule.js",
+        "content/js/momentsPublish.js"
+      ],
+      "target": "保持"
+    },
+    "fileName": {
+      "endpoints": [
+        "api/upload_moment_image.php"
+      ],
+      "readers": [],
+      "target": "保持（无读方，待核）"
+    },
+    "dates": {
+      "endpoints": [
+        "api/user-behavior-dates.php"
+      ],
+      "readers": [
+        "content/js/tenonrailPersonalBehavior.js"
+      ],
+      "target": "保持"
+    },
+    "date": {
+      "endpoints": [
+        "api/user-behavior-log.php"
+      ],
+      "readers": [
+        "content/js/tenonrailPersonalBehavior.js"
+      ],
+      "target": "保持"
+    },
+    "html": {
+      "endpoints": [
+        "api/user-behavior-log.php"
+      ],
+      "readers": [
+        "content/js/native/native-nav.js",
+        "content/js/native/native-ota.js",
+        "content/js/tenonrailPersonalBehavior.js",
+        "content/js/tenonrailAppBuildInfo.js",
+        "content/js/tenonrailCrashLog.js"
+      ],
+      "target": "保持"
+    },
+    "type": {
+      "endpoints": [
+        "api/user-ranking.php"
+      ],
+      "readers": [
+        "content/js/discoverRank.js",
+        "content/js/discoverSquareRow.js",
+        "content/js/divineModeEarlyInit.js",
+        "content/js/divineModeEarlyInit/lyricInitDebugTest.js",
+        "content/js/divineModeEarlyInit/mixins/observers.js",
+        "content/js/divineModeEarlyInit/mixins/track-listener.js",
+        "content/js/divineModeEarlyInit/pluginManager.js",
+        "content/js/divineModeEarlyInit/pluginSelectorUI.js",
+        "content/js/divineModeEarlyInit/plugins/background/fireplaceBackgroundPlugin.js",
+        "content/js/divineModeEarlyInit/plugins/background/starfield/starfield-deps.js",
+        "content/js/divineModeEarlyInit/plugins/background/volumetricCloudDebugTool.js",
+        "content/js/divineModeEarlyInit/screenRotationManager.js",
+        "content/js/divineModeEarlyInit/tenonrailPluginCharColor.js",
+        "content/js/home/home-catalog.js",
+        "content/js/home/home-dirs.js",
+        "content/js/home/home-grid.js",
+        "content/js/home/home-guji.js",
+        "content/js/home/home-slideshow.js",
+        "content/js/home/home-strips.js",
+        "content/js/homeHejiTypeRec.js",
+        "content/js/homeTabCardRec.js",
+        "content/js/homeWorkGridItem.js",
+        "content/js/momentDetailModule.js",
+        "content/js/native/native-nav.js",
+        "content/js/native/native-splash.js",
+        "content/js/personal-home/personal-home-message.js",
+        "content/js/tenonrailCatalogIndex.js",
+        "content/js/tenonrailCatalogWorksScroll.js",
+        "content/js/tenonrailContentAudioCache.js",
+        "content/js/tenonrailContentCategories.js",
+        "content/js/tenonrailContentPlay.js",
+        "content/js/tenonrailDiscoverWorkList.js",
+        "content/js/tenonrailHomeVideo.js",
+        "content/js/tenonrailMessageRealtime.js",
+        "content/js/tenonrailMomentsPublishUi.js",
+        "content/js/tenonrailPersonalBehavior.js",
+        "content/js/tenonrailProfileAccount.js",
+        "content/js/tenonrailProfileApply.js",
+        "content/js/tenonrailProgressKeep.js",
+        "content/js/tenonrailRandomPick.js",
+        "content/js/tenonrailVipPay.js",
+        "content/js/tenonrailWorkLikeBtn.js",
+        "content/js/searchPage.js",
+        "content/js/tenonrailLibrary.js",
+        "content/js/tenonrailUserWorks.js",
+        "content/js/vipIntroModule.js"
+      ],
+      "target": "保持"
+    },
+    "range": {
+      "endpoints": [
+        "api/user-ranking.php",
+        "api/user-stats.php"
+      ],
+      "readers": [
+        "content/js/profileUserStats.js"
+      ],
+      "target": "保持"
+    },
+    "items": {
+      "endpoints": [
+        "api/user-ranking.php"
+      ],
+      "readers": [
+        "content/js/discoverListChrome.js",
+        "content/js/discoverRank.js",
+        "content/js/discoverSquareLoad.js",
+        "content/js/discoverSquareMore.js",
+        "content/js/home/home-catalog.js",
+        "content/js/home/home-dirs.js",
+        "content/js/home/home-guji.js",
+        "content/js/home/home-recommend.js",
+        "content/js/home/home-strips.js",
+        "content/js/homeHejiTypeRec.js",
+        "content/js/homeShell.js",
+        "content/js/homeTabCardRec.js",
+        "content/js/personal-home/personal-home-message.js",
+        "content/js/profilePlaybackLikes.js",
+        "content/js/profileUserStats.js",
+        "content/js/tenonrailCatalogIndex.js",
+        "content/js/tenonrailCatalogWorksScroll.js",
+        "content/js/tenonrailContentBoot.js",
+        "content/js/tenonrailContentCache.js",
+        "content/js/tenonrailContentPlay.js",
+        "content/js/tenonrailContentProfile.js",
+        "content/js/tenonrailContentProgress.js",
+        "content/js/tenonrailDiscoverWorkList.js",
+        "content/js/tenonrailHomeLaneHold.js",
+        "content/js/tenonrailHomeRecommendApply.js",
+        "content/js/tenonrailHomeVideo.js",
+        "content/js/tenonrailHomeWarm.js",
+        "content/js/tenonrailHomeWarmPull.js",
+        "content/js/tenonrailKeepPlay.js",
+        "content/js/tenonrailPlaySlots.js",
+        "content/js/tenonrailPlaySlotsPark.js",
+        "content/js/tenonrailPlayWork.js",
+        "content/js/tenonrailProfileAdminUsers.js",
+        "content/js/tenonrailProfileApply.js",
+        "content/js/tenonrailProfileInvitees.js",
+        "content/js/tenonrailProfilePromoters.js",
+        "content/js/tenonrailProfileRedeem.js",
+        "content/js/tenonrailQueueActivate.js",
+        "content/js/tenonrailRandomCue.js",
+        "content/js/tenonrailRandomOpen.js",
+        "content/js/tenonrailRandomRefill.js",
+        "content/js/tenonrailRandomSkip.js",
+        "content/js/tenonrailThemeEngine.js",
+        "content/js/searchPage.js",
+        "content/js/tenonrailCrashLog.js",
+        "content/js/tenonrailLibrary.js",
+        "content/js/tenonrailOfflineStore.js",
+        "content/js/tenonrailUserWorks.js"
+      ],
+      "target": "保持"
+    },
+    "listening_seconds": {
+      "endpoints": [
+        "api/user-stats.php"
+      ],
+      "readers": [
+        "content/js/personal-home/personal-home-init.js",
+        "content/js/profileUserStats.js"
+      ],
+      "target": "保持"
+    },
+    "online_seconds": {
+      "endpoints": [
+        "api/user-stats.php"
+      ],
+      "readers": [
+        "content/js/personal-home/personal-home-init.js",
+        "content/js/profileUserStats.js"
+      ],
+      "target": "保持"
+    },
+    "rank": {
+      "endpoints": [
+        "api/user-stats.php"
+      ],
+      "readers": [
+        "content/js/discoverRank.js",
+        "content/js/discoverRankFillTag.js",
+        "content/js/profileUserStats.js",
+        "content/js/tenonrailDiscoverRankGujiCover.js",
+        "content/js/tenonrailRandomPick.js"
+      ],
+      "target": "保持"
+    },
+    "online_rank": {
+      "endpoints": [
+        "api/user-stats.php"
+      ],
+      "readers": [
+        "content/js/profileUserStats.js"
+      ],
+      "target": "保持"
+    },
+    "total_users": {
+      "endpoints": [
+        "api/user-stats.php"
+      ],
+      "readers": [
+        "content/js/profileUserStats.js"
+      ],
+      "target": "保持"
+    },
+    "stat_from": {
+      "endpoints": [
+        "api/user-stats.php"
+      ],
+      "readers": [
+        "content/js/profileUserStats.js"
+      ],
+      "target": "保持"
+    },
+    "level": {
+      "endpoints": [
+        "api/vip-shelf.php"
+      ],
+      "readers": [
+        "content/js/catalogHomeRecBtn.js",
+        "content/js/home/home-catalog.js",
+        "content/js/home/home-guji.js",
+        "content/js/message-detail/message-block.js",
+        "content/js/messageListModule.js",
+        "content/js/native/native-accounts.js",
+        "content/js/native/native-auth.js",
+        "content/js/native/native-bootstrap.js",
+        "content/js/notificationModule.js",
+        "content/js/personal-home/personal-home-menu.js",
+        "content/js/personal-home/personal-home-message.js",
+        "content/js/playerDocExport.js",
+        "content/js/profilePlaybackLikes.js",
+        "content/js/tenonrailContentBoot.js",
+        "content/js/tenonrailContentEnv.js",
+        "content/js/tenonrailPersonalHero.js",
+        "content/js/tenonrailProfileCore.js",
+        "content/js/tenonrailProfileRedeem.js",
+        "content/js/tenonrailProfileUpdate.js",
+        "content/js/tenonrailProfileView.js",
+        "content/js/tenonrailReleasePromote.js",
+        "content/js/tenonrailSocialUser.js",
+        "content/js/tenonrailVipGate.js",
+        "content/js/tenonrailCrashLog.js",
+        "content/js/vipIntroModule.js"
+      ],
+      "target": "保持"
+    },
+    "vip_time": {
+      "endpoints": [
+        "api/vip-shelf.php"
+      ],
+      "readers": [
+        "content/js/vipIntroModule.js"
+      ],
+      "target": "保持"
+    },
+    "remain_label": {
+      "endpoints": [
+        "api/vip-shelf.php"
+      ],
+      "readers": [],
+      "target": "保持（无读方，待核）"
+    },
+    "can_purchase": {
+      "endpoints": [
+        "api/vip-shelf.php"
+      ],
+      "readers": [
+        "content/js/vipIntroModule.js"
+      ],
+      "target": "保持"
+    },
+    "config_ready": {
+      "endpoints": [
+        "api/vip-shelf.php"
+      ],
+      "readers": [
+        "content/js/vipIntroModule.js"
+      ],
+      "target": "保持"
+    },
+    "pay_mode": {
+      "endpoints": [
+        "api/vip-shelf.php"
+      ],
+      "readers": [
+        "content/js/vipIntroModule.js"
+      ],
+      "target": "保持"
+    },
+    "gateway": {
+      "endpoints": [
+        "api/vip-shelf.php"
+      ],
+      "readers": [
+        "content/js/vipIntroModule.js"
+      ],
+      "target": "保持"
+    },
+    "types": {
+      "endpoints": [
+        "api/vip-shelf.php"
+      ],
+      "readers": [
+        "content/js/discoverRankFillTag.js",
+        "content/js/vipIntroModule.js"
+      ],
+      "target": "保持"
+    },
+    "privileges": {
+      "endpoints": [
+        "api/vip-shelf.php"
+      ],
+      "readers": [
+        "content/js/vipIntroModule.js"
+      ],
+      "target": "保持"
+    },
+    "compare": {
+      "endpoints": [
+        "api/vip-shelf.php"
+      ],
+      "readers": [
+        "content/js/vipIntroModule.js"
+      ],
+      "target": "保持"
+    },
+    "owner_id": {
+      "endpoints": [
+        "api/vip-shelf.php"
+      ],
+      "readers": [],
+      "target": "保持（无读方，待核）"
+    },
+    "viewer_id": {
+      "endpoints": [
+        "api/vip-shelf.php"
+      ],
+      "readers": [],
+      "target": "保持（无读方，待核）"
+    },
+    "promoter_apply": {
+      "endpoints": [
+        "api/vip-shelf.php"
+      ],
+      "readers": [
+        "content/js/vipIntroModule.js"
+      ],
+      "target": "保持"
+    },
+    "promoter_pending": {
+      "endpoints": [
+        "api/vip-shelf.php"
+      ],
+      "readers": [
+        "content/js/vipIntroModule.js"
+      ],
+      "target": "保持"
+    }
+  },
+  "counts": {
+    "endpoints": 25,
+    "bodies": 32,
+    "keys": 58,
+    "unreadKeys": 9,
+    "dynamic": 6
+  }
+}

@@ -1,0 +1,34 @@
+---
+description: 鲁班锁禁止补丁式修改，只改一条真相来源
+alwaysApply: true
+---
+
+# 鲁班锁 · 禁止补丁，只改根源
+
+网页已经正常的能力，原生必须走**同一条函数**，不许再写一套「先挡一下」。补丁摞补丁会把 chrome / 雾 / 拼音拆成两套真相，下次只能再补。
+
+**补丁（禁止）**
+
+- 用 `opacity:0`、清 inline、`!important`、抬 `elevation` / `bringToFront` 去盖住不该出现的底色或挡钮
+- 钮被挡就改 Gravity、加 56dp 边距、写死刘海 44，而不先让探针写出盖住它的那一层
+- JS 下发错 layout 后再在 Java 里 `if (fakeLandscape) next = "land"` 盖回去
+- 渲染器默认 `#bbc7a4`，抽出封面色后再改一次
+- 取色失败就不出雾（把失败当成结局）
+- `fillNativeCueExtras` 把标题拼音写进第一行，谎称正文已有拼音
+- 竖屏长 / 竖屏短 / 横屏共用一行 `GONE`，把拼音、互动条、横屏钮一起藏掉
+- Native 与网页没有行级差异时加壳专用分支
+- `if (甲) … else { 乙的函数() }`：未点名的种类认乙当爹。`else` 只许失败 / 回网页 / 表上的默认值
+- 完整进入已在（`NativePlayer.attach` / `enterNativeSurface`）时，再写 `ViaPlugin`、空 `cuesJson`、半截 `plug.open`「先让页出来」。`hasNp:0` / `no-api` 只说明正门没挂上，去修脚本加载或 IIFE，不许开第二扇门
+
+**根源（必须）**
+
+- 谁不该画就不要画：原生接管则网页 `#panel-player` 保持 `hidden`，展开态才上封面色
+- 一种状态一个派生：调用方只读表上的 kind 对应那一枝；`chromeLayout()` 在假横屏时就是 `land`
+- 三套布局、四条链（雾 / 拼音 / 互动条 / 横屏钮）各管自己的控件，互不 `GONE` 对方
+- 雾色只来自封面 extract；取色不该失败，失败必须对着 `cover-color.extract` 修取色链
+- 拼音只走 `SdyLyricsPanel.decorateCues` / `leadingLyricMetaCount`（与网页 `setTrack` 同一套）
+- 挡钮：先让 `native-orient.fab` 写出 `cover` / `playVisH`，再改盖住的那一层；找不到就加探针，不许猜
+- 改完删掉被替代的补丁，新旧两套不许并存
+- 正门函数在而不走：先让探针写出「为什么没挂上 / 为什么没调用」，再改那一处；打不开就报失败，不要用能看见的空壳冒充成功
+
+详见手册最前 **「写在最前 · 禁止补丁式修改」**。

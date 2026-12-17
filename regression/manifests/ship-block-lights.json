@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "note": "发版挡灯。on＝红＝不准打包装。",
+  "at": "2026-12-14T19:11:27.628Z",
+  "head": "081a10ef0158a5e8999776bbccc973a70ba17836",
+  "lights": {
+    "diagnose": {
+      "on": false,
+      "label": "查明未跑",
+      "reason": "",
+      "next": "",
+      "suites": []
+    },
+    "env": {
+      "on": false,
+      "label": "环境",
+      "reason": "",
+      "next": "",
+      "suites": []
+    },
+    "account": {
+      "on": false,
+      "label": "记账",
+      "reason": "",
+      "next": "",
+      "suites": []
+    },
+    "gate": {
+      "on": true,
+      "label": "闸面",
+      "reason": "clean 报告未覆盖当前产品树；clean total 704 与 incloud 796 不符（未跑 643 个）",
+      "next": "--repair",
+      "suites": []
+    },
+    "product": {
+      "on": false,
+      "label": "产品",
+      "reason": "",
+      "next": "",
+      "suites": []
+    },
+    "chain": {
+      "on": false,
+      "label": "链中红",
+      "reason": "",
+      "next": "",
+      "suites": []
+    }
+  }
+}

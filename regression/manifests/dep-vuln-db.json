@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "checked_at": "2026-10-31",
+  "expires": "2026-12-30",
+  "source": "local-advisory-snapshot（不联网；由人工从 OSV/npm audit 导出后追加）",
+  "note": "条目只写 package/versions/id/severity；不写凭据、不写网址；过期即红｜2026-11-30续期:库entries=0无已知依赖漏洞,下次CVE审计12-30",
+  "entries": []
+}

@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "schema": "db-drill-run",
+  "scope": "staging-only",
+  "runtime": {
+    "mysqldump": "<OTHER_HOME>\\.cache\\mariadb\\mariadb-11.4.12-winx64\\bin\\mysqldump.exe from 11.4.12-MariaDB, client 10.19 for Win64 (AMD64)",
+    "mysql": "<OTHER_HOME>\\.cache\\mariadb\\mariadb-11.4.12-winx64\\bin\\mysql.exe from 11.4.12-MariaDB, client 15.2 for Win64 (AMD64), source revision b4a80422bfeec93079a430c080fffbda8f6fa574"
+  },
+  "source": {
+    "db": "sdy_site_staging",
+    "tables": [
+      "yp",
+      "ypf"
+    ]
+  },
+  "target": {
+    "host": "127.0.0.1",
+    "port": "3306",
+    "user": "sdy_drill",
+    "db": "sdy_site_staging_restore"
+  },
+  "backup": "<MACHINE_HOME>\\.tmp\\dbr\\site-staging-dump.sql",
+  "backupSha256": "54ce18f5bcd20cc49d891a16193dec9adbfa2e934a0981a64ad889dbb7a1f5d3",
+  "dumpedAt": "2026-11-12T20:42:50.479Z",
+  "restoredAt": "2026-11-12T20:42:51.992Z",
+  "tablesChecked": 2,
+  "counts": {
+    "yp": {
+      "dump": 7,
+      "restored": 7
+    },
+    "ypf": {
+      "dump": 7,
+      "restored": 7
+    }
+  },
+  "driftOk": true
+}

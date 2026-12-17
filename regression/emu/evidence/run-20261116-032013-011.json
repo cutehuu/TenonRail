@@ -1,0 +1,622 @@
+{
+  "startedAt": "2026-11-15T19:18:56.848Z",
+  "durationMs": 76161,
+  "total": 1,
+  "ok": 0,
+  "fail": 1,
+  "skip": 0,
+  "slow": 0,
+  "bySuite": {
+    "home": {
+      "ok": 0,
+      "fail": 1,
+      "skip": 0,
+      "slow": 0
+    }
+  },
+  "sound": {
+    "n": 0,
+    "min": 0,
+    "p50": 0,
+    "p90": 0,
+    "max": 0
+  },
+  "open": {
+    "n": 0,
+    "min": 0,
+    "p50": 0,
+    "p90": 0,
+    "max": 0
+  },
+  "lyric": {
+    "n": 1,
+    "min": 8932,
+    "p50": 8932,
+    "p90": 8932,
+    "max": 8932
+  },
+  "next": {
+    "n": 1,
+    "min": 2052,
+    "p50": 2052,
+    "p90": 2052,
+    "max": 2052
+  },
+  "rows": [
+    {
+      "suite": "home",
+      "case": "next",
+      "ok": false,
+      "skip": false,
+      "level": "fail",
+      "reason": "next-stuck",
+      "lyricMs": 8932,
+      "nextMs": 2052,
+      "detail": {
+        "n": 3,
+        "rows": [
+          {
+            "i": 0,
+            "ok": false,
+            "ms": 3777,
+            "id": "1700",
+            "predicted": "4464",
+            "title": "素书",
+            "engineTid": "1700",
+            "nativeReopened": false,
+            "nextResolveMs": 3545,
+            "nextResult": true,
+            "sound": {
+              "ms": 3777,
+              "id": "1700"
+            },
+            "pushLog": [
+              {
+                "at": 1794770379746,
+                "id": "1700",
+                "yw": 0,
+                "cues": -1,
+                "force": true
+              },
+              {
+                "at": 1794770380036,
+                "id": "1700",
+                "yw": 2138,
+                "cues": -1,
+                "force": false
+              },
+              {
+                "at": 1794770380197,
+                "id": "1700",
+                "yw": 2138,
+                "cues": -1,
+                "force": true
+              },
+              {
+                "at": 1794770380238,
+                "id": "1700",
+                "yw": 2138,
+                "cues": -1,
+                "force": false
+              },
+              {
+                "at": 1794770380626,
+                "id": "1700",
+                "yw": 2138,
+                "cues": -1,
+                "force": true
+              },
+              {
+                "at": 1794770381018,
+                "id": "1700",
+                "yw": 2138,
+                "cues": -1,
+                "force": true
+              },
+              {
+                "at": 1794770381383,
+                "id": "1700",
+                "yw": 2138,
+                "cues": -1,
+                "force": true
+              },
+              {
+                "at": 1794770381717,
+                "id": "1700",
+                "yw": 2138,
+                "cues": -1,
+                "force": true
+              }
+            ],
+            "fillLog": [
+              {
+                "at": 1794770371088,
+                "id": "1700",
+                "ev": "enter",
+                "yw": 0,
+                "srt": 0,
+                "loaded": 0,
+                "loading": 1,
+                "want": "1700"
+              },
+              {
+                "at": 1794770371545,
+                "id": "1700",
+                "ev": "enter",
+                "yw": 0,
+                "srt": 0,
+                "loaded": 0,
+                "loading": 1,
+                "want": "1700"
+              },
+              {
+                "at": 1794770372427,
+                "id": "1700",
+                "ev": "enter",
+                "yw": 0,
+                "srt": 0,
+                "loaded": 0,
+                "loading": 1,
+                "want": "1700"
+              },
+              {
+                "at": 1794770379775,
+                "id": "1700",
+                "ev": "net-done",
+                "ms": 10294,
+                "success": true
+              },
+              {
+                "at": 1794770379896,
+                "id": "1700",
+                "ev": "enter",
+                "yw": 2138,
+                "srt": 8409,
+                "loaded": 0,
+                "loading": 1,
+                "want": "1700"
+              },
+              {
+                "at": 1794770379962,
+                "id": "1700",
+                "ev": "enter",
+                "yw": 2138,
+                "srt": 8409,
+                "loaded": 1,
+                "loading": 1,
+                "want": "1700"
+              },
+              {
+                "at": 1794770379962,
+                "id": "1700",
+                "ev": "loadedPush",
+                "yw": 2138
+              },
+              {
+                "at": 1794770380183,
+                "id": "1700",
+                "ev": "cache-apply",
+                "yw": 2138
+              },
+              {
+                "at": 1794770380183,
+                "id": "1700",
+                "ev": "loadedPush",
+                "yw": 2138
+              },
+              {
+                "at": 1794770380327,
+                "id": "1700",
+                "ev": "merge-done",
+                "ms": 552,
+                "yw": 2138
+              },
+              {
+                "at": 1794770380327,
+                "id": "1700",
+                "ev": "loadedPush",
+                "yw": 2138
+              },
+              {
+                "at": 1794770380350,
+                "id": "1700",
+                "ev": "push-done",
+                "yw": 2138
+              }
+            ],
+            "loadMark": {
+              "t0": 1794770370896,
+              "auth": 502,
+              "prep": 290,
+              "wait": 396,
+              "play": 211,
+              "native": 1,
+              "authBag": {
+                "offlineTimedOut": 1,
+                "offlineMs": 304
+              }
+            },
+            "authBag": {
+              "offlineTimedOut": 1,
+              "offlineMs": 304
+            },
+            "disc": {
+              "loopMode": "single",
+              "queueLength": 101,
+              "index": 1,
+              "indexIdMatchesTrack": true,
+              "nativeTrackId": "1700",
+              "userQueueTab": "genre",
+              "userQueueLen": 21,
+              "resolveVsPlayAt": {
+                "resolveNext": 1,
+                "playAt": 1
+              }
+            },
+            "lyricLen": 6,
+            "lyricMs": 11322,
+            "match": {
+              "checked": true,
+              "titleOk": true,
+              "textOk": true,
+              "workTitle": "素书",
+              "expectHead": "第一章原始夫道德仁义礼五者一体也道者人之所蹈使万",
+              "gotHead": "第一章原始",
+              "introOk": false,
+              "reason": ""
+            },
+            "reason": "over-1s"
+          },
+          {
+            "i": 1,
+            "ok": false,
+            "ms": 2052,
+            "id": "1701",
+            "predicted": "1701",
+            "title": "周易·乾卦",
+            "engineTid": "1701",
+            "nativeReopened": false,
+            "nextResolveMs": 690,
+            "nextResult": true,
+            "sound": {
+              "ms": 2052,
+              "id": "1701"
+            },
+            "pushLog": [
+              {
+                "at": 1794770383769,
+                "id": "1701",
+                "yw": 0,
+                "cues": -1,
+                "force": true
+              },
+              {
+                "at": 1794770385915,
+                "id": "1701",
+                "yw": 1924,
+                "cues": -1,
+                "force": true
+              },
+              {
+                "at": 1794770385958,
+                "id": "1701",
+                "yw": 1924,
+                "cues": -1,
+                "force": false
+              },
+              {
+                "at": 1794770386266,
+                "id": "1701",
+                "yw": 1924,
+                "cues": -1,
+                "force": true
+              },
+              {
+                "at": 1794770386684,
+                "id": "1701",
+                "yw": 1924,
+                "cues": -1,
+                "force": true
+              }
+            ],
+            "fillLog": [
+              {
+                "at": 1794770369495,
+                "id": "1701",
+                "ev": "enter",
+                "yw": 0,
+                "srt": 0,
+                "loaded": 0,
+                "loading": 0,
+                "want": "1700"
+              },
+              {
+                "at": 1794770369503,
+                "id": "1701",
+                "ev": "enter",
+                "yw": 0,
+                "srt": 0,
+                "loaded": 0,
+                "loading": 0,
+                "want": "1700"
+              },
+              {
+                "at": 1794770383872,
+                "id": "1701",
+                "ev": "enter",
+                "yw": 0,
+                "srt": 0,
+                "loaded": 0,
+                "loading": 0,
+                "want": "1701"
+              },
+              {
+                "at": 1794770383942,
+                "id": "1701",
+                "ev": "enter",
+                "yw": 1924,
+                "srt": 5707,
+                "loaded": 1,
+                "loading": 0,
+                "want": "1701"
+              },
+              {
+                "at": 1794770383942,
+                "id": "1701",
+                "ev": "loadedPush",
+                "yw": 1924
+              },
+              {
+                "at": 1794770383957,
+                "id": "1701",
+                "ev": "cache-apply",
+                "yw": 1924
+              },
+              {
+                "at": 1794770383958,
+                "id": "1701",
+                "ev": "loadedPush",
+                "yw": 1924
+              },
+              {
+                "at": 1794770384384,
+                "id": "1701",
+                "ev": "enter",
+                "yw": 1924,
+                "srt": 5707,
+                "loaded": 1,
+                "loading": 0,
+                "want": "1701"
+              },
+              {
+                "at": 1794770384384,
+                "id": "1701",
+                "ev": "loadedPush",
+                "yw": 1924
+              },
+              {
+                "at": 1794770385890,
+                "id": "1701",
+                "ev": "enter",
+                "yw": 1924,
+                "srt": 5707,
+                "loaded": 1,
+                "loading": 0,
+                "want": "1701"
+              },
+              {
+                "at": 1794770385890,
+                "id": "1701",
+                "ev": "loadedPush",
+                "yw": 1924
+              }
+            ],
+            "loadMark": null,
+            "authBag": null,
+            "disc": {
+              "loopMode": "single",
+              "queueLength": 21,
+              "index": 1,
+              "indexIdMatchesTrack": true,
+              "nativeTrackId": "1701",
+              "userQueueTab": "genre",
+              "userQueueLen": 21,
+              "resolveVsPlayAt": {
+                "resolveNext": 1,
+                "playAt": 1
+              }
+            },
+            "lyricLen": 10,
+            "lyricMs": 3020,
+            "match": {
+              "checked": true,
+              "titleOk": true,
+              "textOk": true,
+              "workTitle": "周易·乾卦",
+              "expectHead": "乾元亨利贞彖曰大哉乾元万物资始乃统天云行雨施品物",
+              "gotHead": "乾元亨利贞",
+              "introOk": false,
+              "reason": ""
+            },
+            "reason": "over-1s"
+          },
+          {
+            "i": 2,
+            "ok": false,
+            "ms": 1727,
+            "id": "1715",
+            "predicted": "1715",
+            "title": "周易·坤卦",
+            "engineTid": "1715",
+            "nativeReopened": false,
+            "nextResolveMs": 478,
+            "nextResult": true,
+            "sound": {
+              "ms": 1727,
+              "id": "1715"
+            },
+            "pushLog": [
+              {
+                "at": 1794770388440,
+                "id": "1715",
+                "yw": 0,
+                "cues": -1,
+                "force": true
+              },
+              {
+                "at": 1794770390139,
+                "id": "1715",
+                "yw": 0,
+                "cues": -1,
+                "force": false
+              },
+              {
+                "at": 1794770396651,
+                "id": "1715",
+                "yw": 1068,
+                "cues": -1,
+                "force": true
+              },
+              {
+                "at": 1794770396769,
+                "id": "1715",
+                "yw": 1068,
+                "cues": -1,
+                "force": false
+              },
+              {
+                "at": 1794770397106,
+                "id": "1715",
+                "yw": 1068,
+                "cues": -1,
+                "force": true
+              },
+              {
+                "at": 1794770397447,
+                "id": "1715",
+                "yw": 1068,
+                "cues": -1,
+                "force": true
+              },
+              {
+                "at": 1794770397767,
+                "id": "1715",
+                "yw": 1068,
+                "cues": -1,
+                "force": true
+              }
+            ],
+            "fillLog": [
+              {
+                "at": 1794770388529,
+                "id": "1715",
+                "ev": "enter",
+                "yw": 0,
+                "srt": 0,
+                "loaded": 0,
+                "loading": 0,
+                "want": "1715"
+              },
+              {
+                "at": 1794770388538,
+                "id": "1715",
+                "ev": "enter",
+                "yw": 0,
+                "srt": 0,
+                "loaded": 0,
+                "loading": 0,
+                "want": "1715"
+              },
+              {
+                "at": 1794770388546,
+                "id": "1715",
+                "ev": "enter",
+                "yw": 0,
+                "srt": 0,
+                "loaded": 0,
+                "loading": 0,
+                "want": "1715"
+              },
+              {
+                "at": 1794770388879,
+                "id": "1715",
+                "ev": "enter",
+                "yw": 0,
+                "srt": 0,
+                "loaded": 0,
+                "loading": 0,
+                "want": "1715"
+              },
+              {
+                "at": 1794770390138,
+                "id": "1715",
+                "ev": "enter",
+                "yw": 0,
+                "srt": 0,
+                "loaded": 0,
+                "loading": 0,
+                "want": "1715"
+              },
+              {
+                "at": 1794770396744,
+                "id": "1715",
+                "ev": "enter",
+                "yw": 1068,
+                "srt": 2923,
+                "loaded": 1,
+                "loading": 0,
+                "want": "1715"
+              },
+              {
+                "at": 1794770396745,
+                "id": "1715",
+                "ev": "loadedPush",
+                "yw": 1068
+              },
+              {
+                "at": 1794770396823,
+                "id": "1715",
+                "ev": "cache-apply",
+                "yw": 1068
+              },
+              {
+                "at": 1794770396823,
+                "id": "1715",
+                "ev": "loadedPush",
+                "yw": 1068
+              }
+            ],
+            "loadMark": null,
+            "authBag": null,
+            "disc": {
+              "loopMode": "single",
+              "queueLength": 21,
+              "index": 2,
+              "indexIdMatchesTrack": true,
+              "nativeTrackId": "1715",
+              "userQueueTab": "genre",
+              "userQueueLen": 21,
+              "resolveVsPlayAt": {
+                "resolveNext": 2,
+                "playAt": 2
+              }
+            },
+            "lyricLen": 11,
+            "lyricMs": 8932,
+            "match": {
+              "checked": true,
+              "titleOk": true,
+              "textOk": true,
+              "workTitle": "周易·坤卦",
+              "expectHead": "坤元亨利牝马之贞君子有攸往先迷后得主利西南得朋东",
+              "gotHead": "坤元亨利牝马之贞",
+              "introOk": false,
+              "reason": ""
+            },
+            "reason": "over-1s"
+          }
+        ]
+      }
+    }
+  ]
+}

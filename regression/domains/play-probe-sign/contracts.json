@@ -1,0 +1,8 @@
+{
+  "domain": "play-probe-sign",
+  "empty": {
+    "auth-zero": "探针 authMs 恒为 0",
+    "residual-byte": "残余公式冒充 firstByteMs",
+    "foryou-unsigned": "为你推荐列表未签"
+  }
+}

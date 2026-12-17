@@ -1,0 +1,23 @@
+---
+description: 发版闸红必须反省并改流程，禁止同一原因再拦
+alwaysApply: true
+---
+
+# 鲁班锁 · 发版被拦须吸纳
+
+反例（2026-10-15）：`tenonrail-virus-clock`「产品提交不得晚于病毒库」拦过多次。10-09b 只把时钟提前到整包回归前。Agent 把「无新坑」当成可以不带病毒库，产品单独 commit 后立刻 `ota-only`，更晚那笔还没写。完成标准错了：把「发版时闸会红」当成流程已防住。
+
+反例（同日）：逻辑链禁止岔路把目标赋值 ``app.playWork(data.work, 0)`` 写成须进 `!/`。
+
+## 必须
+
+发版闸红（`virus-clock` / `regression-local` / `quality-scan` / 门1）当轮：
+
+1. 回主人「拦得合理」或「拦得不合理」。
+2. **反省：** 漏因类 = 把「A」当成「B」（不得只用本轮路径当类）。**闸红不是漏因。** 禁止把「闸红」写成漏因类的 A 或 B。
+3. **当轮改对：** 不会轻易超时的修改（改锁、改已经落地的审计、改规则、秒级 `--only=`）当轮做完。禁止用「可能超时」预停，禁止回「可以说继续发版」。只有下一步真要干等整包、Gradle 或上传，才把等待放进后台。
+4. **吸纳：** 改规范或闸，使同一原因下次在启动 `deploy:*` **之前**就拦住或做完。禁止只重打。
+5. 病毒库红：禁止带红时钟启动 ota。先同提交带规范/`ship-spec-lock`，或 `node scripts/tenonrail-virus-clock.cjs --bump` 入库。最后一刀 `--cut-guard` 也核时钟。禁止「无新坑就不带病毒库」。
+6. 本轮改过的 `regression/local` 套件，启动 `deploy:*` 之前必须 `node regression/run.cjs local --only=` 跑到该套件打印 suite OK。`node --check` 不执行 `run()`，挡不住先读后声明。
+
+闸：规范 §4.2-64 / §4.2-618。规则文件 `deploy-gate-absorb.mdc`。

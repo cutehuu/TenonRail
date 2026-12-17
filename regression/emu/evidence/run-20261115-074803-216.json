@@ -1,0 +1,1629 @@
+{
+  "startedAt": "2026-11-14T23:36:08.648Z",
+  "durationMs": 714566,
+  "total": 33,
+  "ok": 18,
+  "fail": 11,
+  "skip": 4,
+  "slow": 1,
+  "bySuite": {
+    "ready": {
+      "ok": 3,
+      "fail": 0,
+      "skip": 0,
+      "slow": 0
+    },
+    "home": {
+      "ok": 4,
+      "fail": 1,
+      "skip": 2,
+      "slow": 1
+    },
+    "player": {
+      "ok": 2,
+      "fail": 0,
+      "skip": 1,
+      "slow": 0
+    },
+    "playlist": {
+      "ok": 2,
+      "fail": 1,
+      "skip": 0,
+      "slow": 0
+    },
+    "random": {
+      "ok": 1,
+      "fail": 2,
+      "skip": 1,
+      "slow": 0
+    },
+    "follow": {
+      "ok": 0,
+      "fail": 3,
+      "skip": 0,
+      "slow": 0
+    },
+    "social": {
+      "ok": 6,
+      "fail": 4,
+      "skip": 0,
+      "slow": 0
+    }
+  },
+  "sound": {
+    "n": 5,
+    "min": 1,
+    "p50": 2631,
+    "p90": 30020,
+    "max": 30020
+  },
+  "open": {
+    "n": 4,
+    "min": 102,
+    "p50": 223,
+    "p90": 6974,
+    "max": 6974
+  },
+  "lyric": {
+    "n": 5,
+    "min": 102,
+    "p50": 265,
+    "p90": 6974,
+    "max": 6974
+  },
+  "next": {
+    "n": 1,
+    "min": 1069,
+    "p50": 1069,
+    "p90": 1069,
+    "max": 1069
+  },
+  "rows": [
+    {
+      "suite": "ready",
+      "case": "apk-target",
+      "ok": true,
+      "skip": false,
+      "level": "ok",
+      "reason": "",
+      "detail": {
+        "code": 694,
+        "name": "2.0.15",
+        "target": {
+          "code": 694,
+          "name": "2.0.15"
+        }
+      }
+    },
+    {
+      "suite": "ready",
+      "case": "session",
+      "ok": true,
+      "skip": false,
+      "level": "ok",
+      "reason": "",
+      "detail": {
+        "user": "诵读客",
+        "logged": true,
+        "level": "站长",
+        "hasD": true,
+        "href": "https://localhost/_capacitor_file_/data/user/0/com.tenonrail.app/files/tenonrail-ota/current/index.html",
+        "ota": "1794679627"
+      }
+    },
+    {
+      "suite": "ready",
+      "case": "ui-ready",
+      "ok": true,
+      "skip": false,
+      "level": "ok",
+      "reason": "",
+      "detail": {
+        "ready": "complete",
+        "grid": 24,
+        "native": true
+      }
+    },
+    {
+      "suite": "home",
+      "case": "recommended-tap",
+      "ok": true,
+      "skip": false,
+      "level": "ok",
+      "reason": "",
+      "soundMs": 1,
+      "openMs": 180,
+      "lyricMs": 180,
+      "detail": {
+        "n": 1,
+        "badSound": 0,
+        "badMatch": 0,
+        "unverified": 0,
+        "samples": [
+          {
+            "i": 0,
+            "sel": "#home-work-grid .home-work-item[data-work-id]",
+            "id": "7525",
+            "title": "青玉案·一年春事都来几",
+            "soundMs": 1,
+            "at": 1794699383163,
+            "endAt": 1794699383174,
+            "mark": null,
+            "playing": true,
+            "t": 0,
+            "via": "tap",
+            "want": "",
+            "sameCurrent": false,
+            "openMs": 180,
+            "lyricMs": 180,
+            "match": {
+              "checked": true,
+              "titleOk": true,
+              "textOk": true,
+              "workTitle": "欧阳修/李清照《青玉案·一年春事都来几》",
+              "expectHead": "一年春事都来几早过了三之二绿暗红嫣浑可事绿杨庭院",
+              "gotHead": "青玉案一年春事都来几欧阳修或李清照宋代一年春事都",
+              "introOk": true,
+              "reason": ""
+            }
+          }
+        ]
+      }
+    },
+    {
+      "suite": "home",
+      "case": "surfaces",
+      "ok": true,
+      "skip": false,
+      "level": "slow",
+      "reason": "",
+      "soundMs": 6531,
+      "openMs": 6974,
+      "lyricMs": 6974,
+      "detail": {
+        "n": 2,
+        "badSound": 0,
+        "badMatch": 0,
+        "unverified": 0,
+        "samples": [
+          {
+            "i": 0,
+            "sel": ".home-foryou-row[data-work-id]",
+            "id": "1574",
+            "title": "二姥姥",
+            "soundMs": 2475,
+            "at": 1794699394568,
+            "endAt": 1794699397108,
+            "mark": {
+              "t0": 1794699393877,
+              "auth": 335,
+              "prep": 651,
+              "wait": 0,
+              "play": 136,
+              "native": 1,
+              "authBag": {
+                "offlineTimedOut": 1,
+                "offlineMs": 302
+              }
+            },
+            "playing": true,
+            "t": 0.299,
+            "via": "tap",
+            "want": "",
+            "sameCurrent": false,
+            "openMs": 2749,
+            "lyricMs": 2749,
+            "match": {
+              "checked": true,
+              "titleOk": true,
+              "textOk": true,
+              "workTitle": "史铁生《二姥姥》",
+              "expectHead": "由于幼儿园里的那两个老太太我总想起另一个女人不不",
+              "gotHead": "二姥姥史铁生由于幼儿园里的那两个老太太我总想起另",
+              "introOk": true,
+              "reason": ""
+            }
+          },
+          {
+            "i": 0,
+            "sel": "#discover-rank-pager .work-row-btn",
+            "id": "5292",
+            "title": "浣溪沙·残雪凝辉冷画屏",
+            "soundMs": 10586,
+            "at": 1794699403339,
+            "endAt": 1794699413935,
+            "mark": null,
+            "playing": true,
+            "t": 0.163,
+            "via": "tap",
+            "want": "",
+            "sameCurrent": false,
+            "openMs": 11198,
+            "lyricMs": 11198,
+            "match": {
+              "checked": true,
+              "titleOk": true,
+              "textOk": true,
+              "workTitle": "纳兰性德《浣溪沙·残雪凝辉冷画屏》",
+              "expectHead": "残雪凝辉冷画屏落梅横笛已三更更无人处月胧明我是人",
+              "gotHead": "浣溪沙残雪凝辉冷画屏纳兰性德清代残雪凝辉冷画屏落",
+              "introOk": true,
+              "reason": ""
+            }
+          }
+        ]
+      }
+    },
+    {
+      "suite": "home",
+      "case": "slides-each",
+      "ok": true,
+      "skip": true,
+      "level": "ok",
+      "reason": "no-slides",
+      "detail": null
+    },
+    {
+      "suite": "home",
+      "case": "grid-each",
+      "ok": false,
+      "skip": false,
+      "level": "slow",
+      "reason": "no-sound",
+      "soundMs": 30020,
+      "openMs": 0,
+      "lyricMs": 0,
+      "detail": {
+        "n": 3,
+        "badSound": 3,
+        "badMatch": 0,
+        "unverified": 3,
+        "samples": [
+          {
+            "i": 0,
+            "sel": "#home-work-grid .home-work-item[data-work-id]",
+            "id": "7525",
+            "title": "青玉案·一年春事都来几",
+            "soundMs": 30007,
+            "at": 1794699432996,
+            "endAt": 1794699463018,
+            "mark": null,
+            "playing": true,
+            "t": 33.999,
+            "via": "tap",
+            "want": "",
+            "sameCurrent": false,
+            "openMs": null,
+            "lyricMs": null,
+            "match": null
+          },
+          {
+            "i": 1,
+            "sel": "#home-work-grid .home-work-item[data-work-id]",
+            "id": "1256",
+            "title": "道德经",
+            "soundMs": 30032,
+            "at": 1794699464185,
+            "endAt": 1794699494223,
+            "mark": null,
+            "playing": true,
+            "t": 65.607,
+            "via": "tap",
+            "want": "",
+            "sameCurrent": false,
+            "openMs": null,
+            "lyricMs": null,
+            "match": null
+          },
+          {
+            "i": 2,
+            "sel": "#home-work-grid .home-work-item[data-work-id]",
+            "id": "4464",
+            "title": "东征赋",
+            "soundMs": 30020,
+            "at": 1794699495395,
+            "endAt": 1794699525424,
+            "mark": null,
+            "playing": true,
+            "t": 29.945,
+            "via": "tap",
+            "want": "",
+            "sameCurrent": false,
+            "openMs": null,
+            "lyricMs": null,
+            "match": null
+          }
+        ]
+      }
+    },
+    {
+      "suite": "home",
+      "case": "buttons",
+      "ok": true,
+      "skip": false,
+      "level": "ok",
+      "reason": "",
+      "detail": {
+        "probes": [
+          {
+            "name": "playlist",
+            "ok": true,
+            "ms": 1200,
+            "before": false,
+            "after": true,
+            "selector": "#full-btn-open-playlist"
+          },
+          {
+            "name": "like",
+            "ok": true,
+            "ms": 7,
+            "before": "false",
+            "after": "true",
+            "selector": "#full-btn-like",
+            "restored": true,
+            "secondMs": 6
+          },
+          {
+            "name": "favorite",
+            "ok": true,
+            "ms": 4,
+            "before": "full-jiaohu-btn favorite-btn",
+            "after": "full-jiaohu-btn favorite-btn is-on has-count",
+            "selector": "#full-btn-favorite",
+            "restored": true,
+            "secondMs": 7
+          },
+          {
+            "name": "loop",
+            "ok": true,
+            "ms": 9,
+            "before": "单曲循环",
+            "after": "播完停止",
+            "selector": "#full-btn-loop",
+            "restored": true,
+            "secondMs": 12
+          },
+          {
+            "name": "translation",
+            "ok": true,
+            "ms": 9,
+            "before": "false",
+            "after": "true",
+            "selector": "#full-btn-translation",
+            "restored": true,
+            "secondMs": 7
+          },
+          {
+            "name": "pinyin",
+            "ok": true,
+            "ms": 7,
+            "before": "false",
+            "after": "true",
+            "selector": "#full-btn-pinyin",
+            "restored": true,
+            "secondMs": 3
+          },
+          {
+            "name": "comment",
+            "ok": true,
+            "ms": 12,
+            "before": true,
+            "after": false,
+            "selector": "#full-btn-comment"
+          },
+          {
+            "name": "share",
+            "ok": true,
+            "ms": 2,
+            "before": true,
+            "after": false,
+            "selector": "#full-btn-share"
+          },
+          {
+            "name": "sleep",
+            "ok": true,
+            "ms": 2,
+            "before": null,
+            "after": false,
+            "selector": "#full-btn-sleep"
+          }
+        ]
+      }
+    },
+    {
+      "suite": "home",
+      "case": "next",
+      "ok": true,
+      "skip": false,
+      "level": "ok",
+      "reason": "",
+      "lyricMs": 5680,
+      "nextMs": 1069,
+      "detail": {
+        "n": 3,
+        "rows": [
+          {
+            "i": 0,
+            "ok": true,
+            "ms": 1131,
+            "id": "4464",
+            "predicted": "4464",
+            "title": "东征赋",
+            "engineTid": "4464",
+            "nativeReopened": false,
+            "nextResolveMs": 641,
+            "nextResult": true,
+            "sound": {
+              "ms": 1131,
+              "id": "4464"
+            },
+            "pushLog": [
+              {
+                "at": 1794699557558,
+                "id": "4464",
+                "yw": 690,
+                "cues": -1,
+                "force": true
+              },
+              {
+                "at": 1794699558989,
+                "id": "4464",
+                "yw": 690,
+                "cues": -1,
+                "force": true
+              },
+              {
+                "at": 1794699559022,
+                "id": "4464",
+                "yw": 690,
+                "cues": -1,
+                "force": false
+              }
+            ],
+            "fillLog": [
+              {
+                "at": 1794699493228,
+                "id": "4464",
+                "ev": "cache-apply",
+                "yw": 690
+              },
+              {
+                "at": 1794699493228,
+                "id": "4464",
+                "ev": "loadedPush",
+                "yw": 690
+              },
+              {
+                "at": 1794699493451,
+                "id": "4464",
+                "ev": "enter",
+                "yw": 690,
+                "srt": 2310,
+                "loaded": 1,
+                "loading": 0,
+                "want": "4464"
+              },
+              {
+                "at": 1794699493451,
+                "id": "4464",
+                "ev": "loadedPush",
+                "yw": 690
+              },
+              {
+                "at": 1794699493784,
+                "id": "4464",
+                "ev": "enter",
+                "yw": 690,
+                "srt": 2310,
+                "loaded": 1,
+                "loading": 0,
+                "want": "4464"
+              },
+              {
+                "at": 1794699493784,
+                "id": "4464",
+                "ev": "loadedPush",
+                "yw": 690
+              },
+              {
+                "at": 1794699557724,
+                "id": "4464",
+                "ev": "enter",
+                "yw": 690,
+                "srt": 2310,
+                "loaded": 1,
+                "loading": 0,
+                "want": "4464"
+              },
+              {
+                "at": 1794699557724,
+                "id": "4464",
+                "ev": "loadedPush",
+                "yw": 690
+              },
+              {
+                "at": 1794699558134,
+                "id": "4464",
+                "ev": "enter",
+                "yw": 690,
+                "srt": 2310,
+                "loaded": 1,
+                "loading": 0,
+                "want": "4464"
+              },
+              {
+                "at": 1794699558135,
+                "id": "4464",
+                "ev": "loadedPush",
+                "yw": 690
+              },
+              {
+                "at": 1794699558981,
+                "id": "4464",
+                "ev": "enter",
+                "yw": 690,
+                "srt": 2310,
+                "loaded": 1,
+                "loading": 0,
+                "want": "4464"
+              },
+              {
+                "at": 1794699558981,
+                "id": "4464",
+                "ev": "loadedPush",
+                "yw": 690
+              }
+            ],
+            "loadMark": null,
+            "authBag": null,
+            "disc": {
+              "loopMode": "keep",
+              "queueLength": 24,
+              "index": 2,
+              "indexIdMatchesTrack": true,
+              "nativeTrackId": "4464",
+              "userQueueTab": "genre",
+              "userQueueLen": 21,
+              "resolveVsPlayAt": {
+                "resolveNext": 2,
+                "playAt": 2
+              }
+            },
+            "lyricLen": 48,
+            "lyricMs": 63,
+            "match": {
+              "checked": true,
+              "titleOk": true,
+              "textOk": true,
+              "workTitle": "班昭《东征赋》",
+              "expectHead": "惟永初之有七兮余随子乎东征时孟春之吉日兮撰良辰而",
+              "gotHead": "惟永初之有七兮余随子乎东征时孟春之吉日兮撰良辰而",
+              "introOk": false,
+              "reason": ""
+            },
+            "reason": ""
+          },
+          {
+            "i": 1,
+            "ok": true,
+            "ms": 1069,
+            "id": "72",
+            "predicted": "72",
+            "title": "帛书老子·德经",
+            "engineTid": "72",
+            "nativeReopened": false,
+            "nextResolveMs": 304,
+            "nextResult": true,
+            "sound": {
+              "ms": 1069,
+              "id": "72"
+            },
+            "pushLog": [
+              {
+                "at": 1794699560868,
+                "id": "72",
+                "yw": 0,
+                "cues": -1,
+                "force": true
+              },
+              {
+                "at": 1794699561266,
+                "id": "72",
+                "yw": 5564,
+                "cues": -1,
+                "force": true
+              },
+              {
+                "at": 1794699561270,
+                "id": "72",
+                "yw": 5564,
+                "cues": -1,
+                "force": false
+              },
+              {
+                "at": 1794699561666,
+                "id": "72",
+                "yw": 5564,
+                "cues": -1,
+                "force": true
+              },
+              {
+                "at": 1794699562011,
+                "id": "72",
+                "yw": 5564,
+                "cues": -1,
+                "force": true
+              },
+              {
+                "at": 1794699562339,
+                "id": "72",
+                "yw": 5564,
+                "cues": -1,
+                "force": true
+              }
+            ],
+            "fillLog": [
+              {
+                "at": 1794699560906,
+                "id": "72",
+                "ev": "enter",
+                "yw": 0,
+                "srt": 0,
+                "loaded": 0,
+                "loading": 0,
+                "want": "72"
+              },
+              {
+                "at": 1794699560948,
+                "id": "72",
+                "ev": "enter",
+                "yw": 5564,
+                "srt": 0,
+                "loaded": 1,
+                "loading": 0,
+                "want": "72"
+              },
+              {
+                "at": 1794699560948,
+                "id": "72",
+                "ev": "loadedPush",
+                "yw": 5564
+              },
+              {
+                "at": 1794699560952,
+                "id": "72",
+                "ev": "cache-apply",
+                "yw": 5564
+              },
+              {
+                "at": 1794699560952,
+                "id": "72",
+                "ev": "loadedPush",
+                "yw": 5564
+              },
+              {
+                "at": 1794699561152,
+                "id": "72",
+                "ev": "enter",
+                "yw": 5564,
+                "srt": 0,
+                "loaded": 1,
+                "loading": 0,
+                "want": "72"
+              },
+              {
+                "at": 1794699561152,
+                "id": "72",
+                "ev": "loadedPush",
+                "yw": 5564
+              },
+              {
+                "at": 1794699561264,
+                "id": "72",
+                "ev": "enter",
+                "yw": 5564,
+                "srt": 0,
+                "loaded": 1,
+                "loading": 0,
+                "want": "72"
+              },
+              {
+                "at": 1794699561264,
+                "id": "72",
+                "ev": "loadedPush",
+                "yw": 5564
+              }
+            ],
+            "loadMark": null,
+            "authBag": null,
+            "disc": {
+              "loopMode": "keep",
+              "queueLength": 24,
+              "index": 3,
+              "indexIdMatchesTrack": true,
+              "nativeTrackId": "72",
+              "userQueueTab": "genre",
+              "userQueueLen": 18,
+              "resolveVsPlayAt": {
+                "resolveNext": 3,
+                "playAt": 3
+              }
+            },
+            "lyricLen": 156,
+            "lyricMs": 6450,
+            "match": {
+              "checked": true,
+              "titleOk": true,
+              "textOk": true,
+              "workTitle": "帛书老子·德经",
+              "expectHead": "上德不德是以有德下德不失德是以无德上德无为而无以",
+              "gotHead": "上德不德是以有德下德不失德是以无德上德无为而无以",
+              "introOk": false,
+              "reason": ""
+            },
+            "reason": ""
+          },
+          {
+            "i": 2,
+            "ok": true,
+            "ms": 820,
+            "id": "2850",
+            "predicted": "2850",
+            "title": "和子由论书",
+            "engineTid": "2850",
+            "nativeReopened": false,
+            "nextResolveMs": 526,
+            "nextResult": true,
+            "sound": {
+              "ms": 820,
+              "id": "2850"
+            },
+            "pushLog": [
+              {
+                "at": 1794699569251,
+                "id": "2850",
+                "yw": 0,
+                "cues": -1,
+                "force": true
+              },
+              {
+                "at": 1794699570022,
+                "id": "2850",
+                "yw": 272,
+                "cues": -1,
+                "force": true
+              },
+              {
+                "at": 1794699570026,
+                "id": "2850",
+                "yw": 272,
+                "cues": -1,
+                "force": false
+              },
+              {
+                "at": 1794699570327,
+                "id": "2850",
+                "yw": 272,
+                "cues": -1,
+                "force": true
+              },
+              {
+                "at": 1794699570650,
+                "id": "2850",
+                "yw": 272,
+                "cues": -1,
+                "force": true
+              }
+            ],
+            "fillLog": [
+              {
+                "at": 1794699569297,
+                "id": "2850",
+                "ev": "enter",
+                "yw": 0,
+                "srt": 0,
+                "loaded": 0,
+                "loading": 0,
+                "want": "2850"
+              },
+              {
+                "at": 1794699569327,
+                "id": "2850",
+                "ev": "enter",
+                "yw": 272,
+                "srt": 749,
+                "loaded": 1,
+                "loading": 0,
+                "want": "2850"
+              },
+              {
+                "at": 1794699569327,
+                "id": "2850",
+                "ev": "loadedPush",
+                "yw": 272
+              },
+              {
+                "at": 1794699569331,
+                "id": "2850",
+                "ev": "cache-apply",
+                "yw": 272
+              },
+              {
+                "at": 1794699569331,
+                "id": "2850",
+                "ev": "loadedPush",
+                "yw": 272
+              },
+              {
+                "at": 1794699569570,
+                "id": "2850",
+                "ev": "enter",
+                "yw": 272,
+                "srt": 749,
+                "loaded": 1,
+                "loading": 0,
+                "want": "2850"
+              },
+              {
+                "at": 1794699569570,
+                "id": "2850",
+                "ev": "loadedPush",
+                "yw": 272
+              },
+              {
+                "at": 1794699570021,
+                "id": "2850",
+                "ev": "enter",
+                "yw": 272,
+                "srt": 749,
+                "loaded": 1,
+                "loading": 0,
+                "want": "2850"
+              },
+              {
+                "at": 1794699570021,
+                "id": "2850",
+                "ev": "loadedPush",
+                "yw": 272
+              }
+            ],
+            "loadMark": null,
+            "authBag": null,
+            "disc": {
+              "loopMode": "keep",
+              "queueLength": 24,
+              "index": 4,
+              "indexIdMatchesTrack": true,
+              "nativeTrackId": "2850",
+              "userQueueTab": "genre",
+              "userQueueLen": 21,
+              "resolveVsPlayAt": {
+                "resolveNext": 4,
+                "playAt": 4
+              }
+            },
+            "lyricLen": 12,
+            "lyricMs": 5680,
+            "match": {
+              "checked": true,
+              "titleOk": true,
+              "textOk": true,
+              "workTitle": "苏轼《和子由论书》",
+              "expectHead": "吾虽不善书晓书莫如我苟能通其意常谓不学可貌妍容有",
+              "gotHead": "吾虽不善书晓书莫如我",
+              "introOk": false,
+              "reason": ""
+            },
+            "reason": ""
+          }
+        ]
+      }
+    },
+    {
+      "suite": "home",
+      "case": "d0-preload-next",
+      "ok": true,
+      "skip": true,
+      "level": "ok",
+      "reason": "d0-inactive",
+      "detail": null
+    },
+    {
+      "suite": "player",
+      "case": "open",
+      "ok": true,
+      "skip": false,
+      "level": "ok",
+      "reason": "",
+      "openMs": 265,
+      "lyricMs": 265,
+      "detail": {
+        "native": "",
+        "openMs": 265,
+        "lyricLen": 104
+      }
+    },
+    {
+      "suite": "player",
+      "case": "transport",
+      "ok": true,
+      "skip": true,
+      "level": "ok",
+      "reason": "native-player-not-observable",
+      "detail": null
+    },
+    {
+      "suite": "player",
+      "case": "subtitle-toggle",
+      "ok": true,
+      "skip": false,
+      "level": "ok",
+      "reason": "",
+      "detail": {
+        "ok": true,
+        "textLen": 104,
+        "before": [
+          "false",
+          "false"
+        ],
+        "after": [
+          "true",
+          "true"
+        ]
+      }
+    },
+    {
+      "suite": "playlist",
+      "case": "open-pick",
+      "ok": false,
+      "skip": false,
+      "level": "fail",
+      "reason": "pick-no-play",
+      "detail": {
+        "from": "1256",
+        "to": "53",
+        "tabs": [
+          "history",
+          "favorite",
+          "myread",
+          "genre",
+          "author",
+          "collection",
+          "book"
+        ],
+        "activeTab": "genre",
+        "queueTab": "work"
+      }
+    },
+    {
+      "suite": "playlist",
+      "case": "tabs",
+      "ok": true,
+      "skip": false,
+      "level": "ok",
+      "reason": "",
+      "detail": {
+        "rows": 21,
+        "activeTab": "genre",
+        "tabs": [
+          "history",
+          "favorite",
+          "myread",
+          "genre",
+          "author",
+          "book"
+        ],
+        "ids": [
+          "7441",
+          "7442",
+          "7446",
+          "7461",
+          "7464",
+          "7490",
+          "7493",
+          "7505",
+          "7506",
+          "7507",
+          "7525",
+          "7526",
+          "7535",
+          "7537",
+          "7549",
+          "7551",
+          "7554",
+          "7564",
+          "7567",
+          "7631",
+          "7632"
+        ]
+      }
+    },
+    {
+      "suite": "playlist",
+      "case": "genre",
+      "ok": true,
+      "skip": false,
+      "level": "ok",
+      "reason": "",
+      "detail": {
+        "queueTab": "genre",
+        "activeTab": "genre",
+        "tabs": [
+          "history",
+          "favorite",
+          "myread",
+          "genre"
+        ]
+      }
+    },
+    {
+      "suite": "random",
+      "case": "open",
+      "ok": true,
+      "skip": false,
+      "level": "ok",
+      "reason": "random-match",
+      "soundMs": 2631,
+      "openMs": 102,
+      "lyricMs": 102,
+      "detail": {
+        "id": "6041",
+        "title": "木兰花慢·莺啼啼不尽",
+        "match": {
+          "checked": true,
+          "titleOk": true,
+          "textOk": true,
+          "workTitle": "戴复古《木兰花慢·莺啼啼不尽》",
+          "expectHead": "莺啼啼不尽任燕语语难通这一点闲愁十年不断恼乱春风",
+          "gotHead": "木兰花慢莺啼啼不尽戴复古宋代莺啼啼不尽任燕语语难",
+          "introOk": true,
+          "reason": ""
+        }
+      }
+    },
+    {
+      "suite": "random",
+      "case": "next",
+      "ok": false,
+      "skip": false,
+      "level": "fail",
+      "reason": "next-stuck",
+      "nextMs": 0,
+      "detail": {
+        "n": 1,
+        "rows": [
+          {
+            "i": 0,
+            "ok": false,
+            "reason": "next-stuck",
+            "from": "14166",
+            "diag": {
+              "last": {
+                "at": 1794699699073,
+                "tag": "next-resolved:true",
+                "owner": "random",
+                "coreTid": "8363",
+                "idx": 1,
+                "queue": [
+                  "14166",
+                  "8363",
+                  "10302",
+                  "13094",
+                  "3915",
+                  "7252",
+                  "7442",
+                  "1464",
+                  "9888"
+                ],
+                "startedId": "14166",
+                "nativeTid": "8363",
+                "cut": 1,
+                "randN": 9,
+                "randIdx": 1,
+                "randFirst": "14166",
+                "stack": "    at snap (<anonymous>:20:58) |     at <anonymous>:45:51"
+              },
+              "log": [
+                {
+                  "at": 1794699691067,
+                  "tag": "install",
+                  "owner": "play",
+                  "coreTid": "1700",
+                  "idx": 1,
+                  "queue": [
+                    "1256",
+                    "1700",
+                    "1701",
+                    "1715",
+                    "1986",
+                    "4670",
+                    "4968",
+                    "1277",
+                    "7336",
+                    "7341"
+                  ],
+                  "startedId": "1700",
+                  "nativeTid": "1700",
+                  "cut": 0,
+                  "randN": 9,
+                  "randIdx": 0,
+                  "randFirst": "14166",
+                  "stack": "    at snap (<anonymous>:20:58) |     at <anonymous>:52:13 |     at <anonymous>:54:11"
+                },
+                {
+                  "at": 1794699694085,
+                  "tag": "commit-before",
+                  "owner": "play",
+                  "coreTid": "1700",
+                  "idx": 1,
+                  "queue": [
+                    "1256",
+                    "1700",
+                    "1701",
+                    "1715",
+                    "1986",
+                    "4670",
+                    "4968",
+                    "1277",
+                    "7336",
+                    "7341"
+                  ],
+                  "startedId": "1700",
+                  "nativeTid": "1700",
+                  "cut": 0,
+                  "randN": 9,
+                  "randIdx": 0,
+                  "randFirst": "14166",
+                  "stack": "    at snap (<anonymous>:20:58) |     at SdyPlaySlots.<computed> [as commit] (<anonymous>:31:21) |     at https://localhost/_capacitor_file_/data/user/0/com.tenonrail.app/files/tenonrail-ota/current/js/tenonrailRandomOpen.js:84:81"
+                },
+                {
+                  "at": 1794699694089,
+                  "tag": "commit-after",
+                  "owner": "random",
+                  "coreTid": "1700",
+                  "idx": 1,
+                  "queue": [
+                    "1256",
+                    "1700",
+                    "1701",
+                    "1715",
+                    "1986",
+                    "4670",
+                    "4968",
+                    "1277",
+                    "7336",
+                    "7341"
+                  ],
+                  "startedId": "1700",
+                  "nativeTid": "1700",
+                  "cut": 0,
+                  "randN": 9,
+                  "randIdx": 0,
+                  "randFirst": "14166",
+                  "stack": "    at snap (<anonymous>:20:58) |     at SdyPlaySlots.<computed> [as commit] (<anonymous>:33:21) |     at https://localhost/_capacitor_file_/data/user/0/com.tenonrail.app/files/tenonrail-ota/current/js/tenonrailRandomOpen.js:84:81"
+                },
+                {
+                  "at": 1794699694089,
+                  "tag": "gate-before",
+                  "owner": "random",
+                  "coreTid": "1700",
+                  "idx": 1,
+                  "queue": [
+                    "1256",
+                    "1700",
+                    "1701",
+                    "1715",
+                    "1986",
+                    "4670",
+                    "4968",
+                    "1277",
+                    "7336",
+                    "7341"
+                  ],
+                  "startedId": "1700",
+                  "nativeTid": "1700",
+                  "cut": 0,
+                  "randN": 9,
+                  "randIdx": 0,
+                  "randFirst": "14166",
+                  "stack": "    at snap (<anonymous>:20:58) |     at SdyPlaySlots.<computed> [as gate] (<anonymous>:31:21) |     at PlayerCore.setQueue (https://localhost/_capacitor_file_/data/user/0/com.tenonrail.app/files/tenonrail-ota/current/player-shell/playerCore.js:155:44) |     at PlayerCore.submitQueue (https://localhost/_capacitor_file_/data/user/0/com.tenonrail.app/files/tenonrail-ota/current/player-shell/playerCore.js:197:21) |     at https://localhost/_capacitor_file_/data/user/0/com.tenonrail.app/files/tenonrail-ota/current/js/tenonrailRandomOpen.js:84:51"
+                },
+                {
+                  "at": 1794699694092,
+                  "tag": "gate-after",
+                  "owner": "random",
+                  "coreTid": "1700",
+                  "idx": 1,
+                  "queue": [
+                    "1256",
+                    "1700",
+                    "1701",
+                    "1715",
+                    "1986",
+                    "4670",
+                    "4968",
+                    "1277",
+                    "7336",
+                    "7341"
+                  ],
+                  "startedId": "1700",
+                  "nativeTid": "1700",
+                  "cut": 0,
+                  "randN": 9,
+                  "randIdx": 0,
+                  "randFirst": "14166",
+                  "stack": "    at snap (<anonymous>:20:58) |     at SdyPlaySlots.<computed> [as gate] (<anonymous>:33:21) |     at PlayerCore.setQueue (https://localhost/_capacitor_file_/data/user/0/com.tenonrail.app/files/tenonrail-ota/current/player-shell/playerCore.js:155:44) |     at PlayerCore.submitQueue (https://localhost/_capacitor_file_/data/user/0/com.tenonrail.app/files/tenonrail-ota/current/player-shell/playerCore.js:197:21) |     at https://localhost/_capacitor_file_/data/user/0/com.tenonrail.app/files/tenonrail-ota/current/js/tenonrailRandomOpen.js:84:51"
+                },
+                {
+                  "at": 1794699694096,
+                  "tag": "gate-before",
+                  "owner": "random",
+                  "coreTid": "1700",
+                  "idx": 0,
+                  "queue": [
+                    "14166",
+                    "8363",
+                    "10302",
+                    "13094",
+                    "3915",
+                    "7252",
+                    "7442",
+                    "1464",
+                    "9888"
+                  ],
+                  "startedId": "1700",
+                  "nativeTid": "1700",
+                  "cut": 0,
+                  "randN": 9,
+                  "randIdx": 0,
+                  "randFirst": "14166",
+                  "stack": "    at snap (<anonymous>:20:58) |     at SdyPlaySlots.<computed> [as gate] (<anonymous>:31:21) |     at PlayerCore.setQueue (https://localhost/_capacitor_file_/data/user/0/com.tenonrail.app/files/tenonrail-ota/current/player-shell/playerCore.js:155:44) |     at PlayerCore.submitQueue (https://localhost/_capacitor_file_/data/user/0/com.tenonrail.app/files/tenonrail-ota/current/player-shell/playerCore.js:197:21) |     at c.playAt (https://localhost/_capacitor_file_/data/user/0/com.tenonrail.app/files/tenonrail-ota/current/js/tenonrailPlaylistPickCut.js:16:26) |     at Object.finishOpen (https://localhost/_capacitor_file_/data/user/0/com.tenonrail.app/files/tenonrail-ota/current/js/tenonrailActCommit.js:116:28) |     at https://localhost/_capacitor_file_/data/user/0/com.tenonrail.app/files/tenonrail-ota/current/js/tenonrailRandomOpen.js:86:40"
+                },
+                {
+                  "at": 1794699694097,
+                  "tag": "gate-after",
+                  "owner": "random",
+                  "coreTid": "1700",
+                  "idx": 0,
+                  "queue": [
+                    "14166",
+                    "8363",
+                    "10302",
+                    "13094",
+                    "3915",
+                    "7252",
+                    "7442",
+                    "1464",
+                    "9888"
+                  ],
+                  "startedId": "1700",
+                  "nativeTid": "1700",
+                  "cut": 0,
+                  "randN": 9,
+                  "randIdx": 0,
+                  "randFirst": "14166",
+                  "stack": "    at snap (<anonymous>:20:58) |     at SdyPlaySlots.<computed> [as gate] (<anonymous>:33:21) |     at PlayerCore.setQueue (https://localhost/_capacitor_file_/data/user/0/com.tenonrail.app/files/tenonrail-ota/current/player-shell/playerCore.js:155:44) |     at PlayerCore.submitQueue (https://localhost/_capacitor_file_/data/user/0/com.tenonrail.app/files/tenonrail-ota/current/player-shell/playerCore.js:197:21) |     at c.playAt (https://localhost/_capacitor_file_/data/user/0/com.tenonrail.app/files/tenonrail-ota/current/js/tenonrailPlaylistPickCut.js:16:26) |     at Object.finishOpen (https://localhost/_capacitor_file_/data/user/0/com.tenonrail.app/files/tenonrail-ota/current/js/tenonrailActCommit.js:116:28) |     at https://localhost/_capacitor_file_/data/user/0/com.tenonrail.app/files/tenonrail-ota/current/js/tenonrailRandomOpen.js:86:40"
+                },
+                {
+                  "at": 1794699698837,
+                  "tag": "next-before",
+                  "owner": "random",
+                  "coreTid": "14166",
+                  "idx": 0,
+                  "queue": [
+                    "14166",
+                    "8363",
+                    "10302",
+                    "13094",
+                    "3915",
+                    "7252",
+                    "7442",
+                    "1464",
+                    "9888"
+                  ],
+                  "startedId": "14166",
+                  "nativeTid": "14166",
+                  "cut": 0,
+                  "randN": 9,
+                  "randIdx": 0,
+                  "randFirst": "14166",
+                  "stack": "    at snap (<anonymous>:20:58) |     at core.next (<anonymous>:42:25) |     at <anonymous>:1:113 |     at <anonymous>:1:133"
+                },
+                {
+                  "at": 1794699698843,
+                  "tag": "gate-before",
+                  "owner": "random",
+                  "coreTid": "14166",
+                  "idx": 0,
+                  "queue": [
+                    "14166",
+                    "8363",
+                    "10302",
+                    "13094",
+                    "3915",
+                    "7252",
+                    "7442",
+                    "1464",
+                    "9888"
+                  ],
+                  "startedId": "14166",
+                  "nativeTid": "14166",
+                  "cut": 0,
+                  "randN": 9,
+                  "randIdx": 0,
+                  "randFirst": "14166",
+                  "stack": "    at snap (<anonymous>:20:58) |     at SdyPlaySlots.<computed> [as gate] (<anonymous>:31:21) |     at PlayerCore.setQueue (https://localhost/_capacitor_file_/data/user/0/com.tenonrail.app/files/tenonrail-ota/current/player-shell/playerCore.js:155:44) |     at PlayerCore.submitQueue (https://localhost/_capacitor_file_/data/user/0/com.tenonrail.app/files/tenonrail-ota/current/player-shell/playerCore.js:197:21) |     at c.playAt (https://localhost/_capacitor_file_/data/user/0/com.tenonrail.app/files/tenonrail-ota/current/js/tenonrailPlaylistPickCut.js:16:26) |     at PlayerCore._advanceTo (https://localhost/_capacitor_file_/data/user/0/com.tenonrail.app/files/tenonrail-ota/current/player-shell/playerCore.js:653:27) |     at https://localhost/_capacitor_file_/data/user/0/com.tenonrail.app/files/tenonrail-ota/current/player-shell/tenonrailPlayerCoreNext.js:20:29"
+                },
+                {
+                  "at": 1794699698844,
+                  "tag": "gate-after",
+                  "owner": "random",
+                  "coreTid": "14166",
+                  "idx": 0,
+                  "queue": [
+                    "14166",
+                    "8363",
+                    "10302",
+                    "13094",
+                    "3915",
+                    "7252",
+                    "7442",
+                    "1464",
+                    "9888"
+                  ],
+                  "startedId": "14166",
+                  "nativeTid": "14166",
+                  "cut": 0,
+                  "randN": 9,
+                  "randIdx": 1,
+                  "randFirst": "14166",
+                  "stack": "    at snap (<anonymous>:20:58) |     at SdyPlaySlots.<computed> [as gate] (<anonymous>:33:21) |     at PlayerCore.setQueue (https://localhost/_capacitor_file_/data/user/0/com.tenonrail.app/files/tenonrail-ota/current/player-shell/playerCore.js:155:44) |     at PlayerCore.submitQueue (https://localhost/_capacitor_file_/data/user/0/com.tenonrail.app/files/tenonrail-ota/current/player-shell/playerCore.js:197:21) |     at c.playAt (https://localhost/_capacitor_file_/data/user/0/com.tenonrail.app/files/tenonrail-ota/current/js/tenonrailPlaylistPickCut.js:16:26) |     at PlayerCore._advanceTo (https://localhost/_capacitor_file_/data/user/0/com.tenonrail.app/files/tenonrail-ota/current/player-shell/playerCore.js:653:27) |     at https://localhost/_capacitor_file_/data/user/0/com.tenonrail.app/files/tenonrail-ota/current/player-shell/tenonrailPlayerCoreNext.js:20:29"
+                },
+                {
+                  "at": 1794699699073,
+                  "tag": "next-resolved:true",
+                  "owner": "random",
+                  "coreTid": "8363",
+                  "idx": 1,
+                  "queue": [
+                    "14166",
+                    "8363",
+                    "10302",
+                    "13094",
+                    "3915",
+                    "7252",
+                    "7442",
+                    "1464",
+                    "9888"
+                  ],
+                  "startedId": "14166",
+                  "nativeTid": "8363",
+                  "cut": 1,
+                  "randN": 9,
+                  "randIdx": 1,
+                  "randFirst": "14166",
+                  "stack": "    at snap (<anonymous>:20:58) |     at <anonymous>:45:51"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "suite": "random",
+      "case": "pick",
+      "ok": true,
+      "skip": true,
+      "level": "ok",
+      "reason": "no-chips",
+      "detail": null
+    },
+    {
+      "suite": "random",
+      "case": "toggle",
+      "ok": false,
+      "skip": false,
+      "level": "fail",
+      "reason": "toggle-no-sound",
+      "soundMs": 1061,
+      "detail": {
+        "n": 10,
+        "unique": 7,
+        "sound": {
+          "n": 10,
+          "min": 481,
+          "p50": 1061,
+          "p90": 30067,
+          "max": 30067
+        },
+        "fail": [
+          {
+            "i": 6,
+            "ok": false,
+            "ms": 30025,
+            "id": "1700"
+          },
+          {
+            "i": 7,
+            "ok": false,
+            "ms": 30067,
+            "id": "1700"
+          },
+          {
+            "i": 8,
+            "ok": false,
+            "ms": 30041,
+            "id": "1700"
+          },
+          {
+            "i": 9,
+            "ok": false,
+            "ms": 30061,
+            "id": "1700"
+          }
+        ]
+      }
+    },
+    {
+      "suite": "follow",
+      "case": "my-read",
+      "ok": false,
+      "skip": false,
+      "level": "ok",
+      "reason": "myread-no-sound",
+      "detail": {
+        "n": 3,
+        "hint": "我的录音 3 条（本机列表，账号只补新的）",
+        "st": {
+          "id": "1700",
+          "title": "素书",
+          "playing": false,
+          "t": 0,
+          "src": "work"
+        },
+        "match": null
+      }
+    },
+    {
+      "suite": "follow",
+      "case": "gate",
+      "ok": false,
+      "skip": false,
+      "level": "fail",
+      "reason": "no-track",
+      "detail": null
+    },
+    {
+      "suite": "follow",
+      "case": "native-gray",
+      "ok": false,
+      "skip": false,
+      "level": "fail",
+      "reason": "no-track",
+      "detail": null
+    },
+    {
+      "suite": "social",
+      "case": "search",
+      "ok": false,
+      "skip": false,
+      "level": "fail",
+      "reason": "no-hits",
+      "detail": {
+        "ok": false,
+        "reason": "no-hits"
+      }
+    },
+    {
+      "suite": "social",
+      "case": "moments",
+      "ok": true,
+      "skip": false,
+      "level": "ok",
+      "reason": "",
+      "detail": {
+        "n": 0,
+        "ms": 1620,
+        "spinnerOn": false
+      }
+    },
+    {
+      "suite": "social",
+      "case": "discover",
+      "ok": true,
+      "skip": false,
+      "level": "ok",
+      "reason": "",
+      "detail": {
+        "n": 693
+      }
+    },
+    {
+      "suite": "social",
+      "case": "profile",
+      "ok": true,
+      "skip": false,
+      "level": "ok",
+      "reason": "",
+      "detail": {
+        "name": "诵读客",
+        "user": true,
+        "edit": true
+      }
+    },
+    {
+      "suite": "social",
+      "case": "history",
+      "ok": true,
+      "skip": false,
+      "level": "ok",
+      "reason": "",
+      "detail": {
+        "ok": true,
+        "n": 50
+      }
+    },
+    {
+      "suite": "social",
+      "case": "favorites",
+      "ok": true,
+      "skip": false,
+      "level": "ok",
+      "reason": "",
+      "detail": {
+        "ok": true,
+        "n": 99
+      }
+    },
+    {
+      "suite": "social",
+      "case": "vip",
+      "ok": false,
+      "skip": false,
+      "level": "fail",
+      "reason": "vip-empty",
+      "detail": {
+        "packs": 0,
+        "note": "",
+        "staff": ""
+      }
+    },
+    {
+      "suite": "social",
+      "case": "settings",
+      "ok": false,
+      "skip": false,
+      "level": "fail",
+      "reason": "settings-miss",
+      "detail": {
+        "ok": false,
+        "hasCheck": true
+      }
+    },
+    {
+      "suite": "social",
+      "case": "theme",
+      "ok": true,
+      "skip": false,
+      "level": "ok",
+      "reason": "",
+      "detail": null
+    },
+    {
+      "suite": "social",
+      "case": "tab-scroll",
+      "ok": false,
+      "skip": false,
+      "level": "fail",
+      "reason": "scroll-not-restored",
+      "detail": {
+        "ok": false,
+        "p0": 101,
+        "p1": 101,
+        "m0": 101,
+        "m1": null
+      }
+    }
+  ]
+}

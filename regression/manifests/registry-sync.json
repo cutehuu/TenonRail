@@ -1,0 +1,23 @@
+{
+  "note": "注册表同步机的表清单（2026-11-24 主人令：新套件/新清单/新域必须跟表）。加一张新表只改这里，不改代码；每条必须有 id/check，write 可选（能派生的都该有）。",
+  "registries": [
+    {
+      "id": "sweep-hosts",
+      "what": "清扫机 attach 宿主表（派生件）",
+      "check": "node scripts/tenonrail-sweep-hosts.cjs --check",
+      "write": "node scripts/tenonrail-sweep-hosts.cjs --write"
+    },
+    {
+      "id": "ship-rail",
+      "what": "发版三轨（派生件）",
+      "check": "node scripts/tenonrail-ship-rail.cjs --check",
+      "write": "node scripts/tenonrail-ship-rail.cjs --write"
+    },
+    {
+      "id": "suite-count",
+      "what": "套件计数四处（total 自洽）",
+      "check": "node scripts/tenonrail-suite-count.cjs",
+      "write": "node scripts/tenonrail-suite-count.cjs --write"
+    }
+  ]
+}

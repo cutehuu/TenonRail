@@ -1,0 +1,7 @@
+{
+  "empty": {
+    "loadFail": "拆句加载失败",
+    "login": "请先登录",
+    "noSplit": "暂无拆句"
+  }
+}

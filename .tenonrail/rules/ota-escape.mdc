@@ -1,0 +1,19 @@
+---
+description: 开屏卡住、个人中心进不去或按钮点不了时，热更走救急通道，不等主人去点个人中心刷新
+alwaysApply: true
+---
+
+# 鲁班锁 · 热更被挡住时不要自动换页
+
+设置页已经能点。进首页、开屏揭开、进「我的」不再调用 `kickOtaEscape`，也不要因为设置钮的落点去换页。
+
+远端号大于本页号时只 `checkOtaHotUpdate({ from: 'auto-behind' })`，落盘，不 `location.replace`，不把恢复页写成个人中心。
+
+人手点设置里的刷新，才 `reloadAppliedOta`。
+
+**禁止**
+
+- 进首页或开屏超时再写 `kickOtaEscape('splash-home')` / `splash-timeout`
+- 进「我的」再写 `kickOtaEscape('profile-dead')`
+- `checkOtaHotUpdate` 里用 `hotUpdateEntryDead()` 给 `poll` / `resume` 加上换页
+- 给热更地址加 query 或 hash

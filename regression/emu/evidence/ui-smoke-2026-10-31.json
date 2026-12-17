@@ -1,0 +1,218 @@
+{
+  "version": 1,
+  "at": "2026-10-31T16:40:40.528Z",
+  "profile": {
+    "username": "诵读客",
+    "firstText": "诵读客",
+    "firstAt": 3294,
+    "finalText": "诵读客",
+    "contentMs": 3294,
+    "initMs": 3052,
+    "overlayVisible": true,
+    "guestBeforeContent": false
+  },
+  "opened": {
+    "card": true,
+    "previewOpen": true
+  },
+  "previews": [
+    {
+      "id": "bajiao",
+      "src": "https://example.com/your-project/skins/previews/bajiao.jpg",
+      "naturalWidth": 540,
+      "visible": true,
+      "opacity": 1,
+      "width": 312,
+      "height": 512
+    },
+    {
+      "id": "color",
+      "src": "https://localhost/_capacitor_file_/data/user/0/com.tenonrail.app/files/tenonrail-ota/current/chazuo-assets/images/skin-thumbs/color.png",
+      "naturalWidth": 460,
+      "visible": true,
+      "opacity": 1,
+      "width": 312,
+      "height": 512
+    },
+    {
+      "id": "image",
+      "src": "https://localhost/_capacitor_file_/data/user/0/com.tenonrail.app/files/tenonrail-ota/current/chazuo-assets/images/skin-thumbs/image.png",
+      "naturalWidth": 460,
+      "visible": true,
+      "opacity": 1,
+      "width": 312,
+      "height": 512
+    },
+    {
+      "id": "minimal",
+      "src": "https://localhost/_capacitor_file_/data/user/0/com.tenonrail.app/files/tenonrail-ota/current/chazuo-assets/images/skin-thumbs/minimal.png",
+      "naturalWidth": 460,
+      "visible": true,
+      "opacity": 1,
+      "width": 312,
+      "height": 512
+    },
+    {
+      "id": "starfield",
+      "src": "https://localhost/_capacitor_file_/data/user/0/com.tenonrail.app/files/tenonrail-ota/current/chazuo-assets/images/skin-thumbs/starfield.png",
+      "naturalWidth": 460,
+      "visible": true,
+      "opacity": 1,
+      "width": 312,
+      "height": 512
+    },
+    {
+      "id": "fireplace",
+      "src": "https://localhost/_capacitor_file_/data/user/0/com.tenonrail.app/files/tenonrail-ota/current/chazuo-assets/images/skin-previews/fireplace.jpg",
+      "naturalWidth": 540,
+      "visible": true,
+      "opacity": 1,
+      "width": 312,
+      "height": 512
+    },
+    {
+      "id": "pond",
+      "src": "https://localhost/_capacitor_file_/data/user/0/com.tenonrail.app/files/tenonrail-ota/current/chazuo-assets/images/skin-previews/pond.jpg",
+      "naturalWidth": 540,
+      "visible": true,
+      "opacity": 1,
+      "width": 312,
+      "height": 512
+    },
+    {
+      "id": "cloud",
+      "src": "https://localhost/_capacitor_file_/data/user/0/com.tenonrail.app/files/tenonrail-ota/current/chazuo-assets/images/skin-thumbs/cloud.png",
+      "naturalWidth": 460,
+      "visible": true,
+      "opacity": 1,
+      "width": 312,
+      "height": 512
+    },
+    {
+      "id": "wave",
+      "src": "https://localhost/_capacitor_file_/data/user/0/com.tenonrail.app/files/tenonrail-ota/current/chazuo-assets/images/skin-thumbs/shuimo.png",
+      "naturalWidth": 460,
+      "visible": true,
+      "opacity": 1,
+      "width": 312,
+      "height": 512
+    },
+    {
+      "id": "yuetan",
+      "src": "https://example.com/your-project/skins/previews/yuetan.jpg",
+      "naturalWidth": 540,
+      "visible": true,
+      "opacity": 1,
+      "width": 312,
+      "height": 512
+    },
+    {
+      "id": "jiangnan",
+      "src": "https://example.com/your-project/skins/previews/jiangnan.jpg",
+      "naturalWidth": 540,
+      "visible": true,
+      "opacity": 1,
+      "width": 312,
+      "height": 512
+    },
+    {
+      "id": "hehua",
+      "src": "https://example.com/your-project/skins/previews/hehua.jpg",
+      "naturalWidth": 540,
+      "visible": true,
+      "opacity": 1,
+      "width": 312,
+      "height": 512
+    },
+    {
+      "id": "zhuying",
+      "src": "https://example.com/your-project/skins/previews/zhuying.jpg",
+      "naturalWidth": 540,
+      "visible": true,
+      "opacity": 1,
+      "width": 312,
+      "height": 512
+    },
+    {
+      "id": "yangliu",
+      "src": "https://example.com/your-project/skins/previews/yangliu.jpg",
+      "naturalWidth": 540,
+      "visible": true,
+      "opacity": 1,
+      "width": 312,
+      "height": 512
+    },
+    {
+      "id": "shuzhai",
+      "src": "https://example.com/your-project/skins/previews/shuzhai.jpg",
+      "naturalWidth": 540,
+      "visible": true,
+      "opacity": 1,
+      "width": 312,
+      "height": 512
+    },
+    {
+      "id": "fenglin",
+      "src": "https://example.com/your-project/skins/previews/fenglin.jpg",
+      "naturalWidth": 540,
+      "visible": true,
+      "opacity": 1,
+      "width": 312,
+      "height": 512
+    },
+    {
+      "id": "shuiche",
+      "src": "https://example.com/your-project/skins/previews/shuiche.jpg",
+      "naturalWidth": 540,
+      "visible": true,
+      "opacity": 1,
+      "width": 312,
+      "height": 512
+    },
+    {
+      "id": "jiudian",
+      "src": "https://example.com/your-project/skins/previews/jiudian.jpg",
+      "naturalWidth": 540,
+      "visible": true,
+      "opacity": 1,
+      "width": 312,
+      "height": 512
+    },
+    {
+      "id": "yezhu",
+      "src": "https://example.com/your-project/skins/previews/yezhu.jpg",
+      "naturalWidth": 540,
+      "visible": true,
+      "opacity": 1,
+      "width": 312,
+      "height": 512
+    },
+    {
+      "id": "yedu",
+      "src": "https://example.com/your-project/skins/previews/yedu.jpg",
+      "naturalWidth": 540,
+      "visible": true,
+      "opacity": 1,
+      "width": 312,
+      "height": 512
+    },
+    {
+      "id": "bajiao",
+      "src": "https://example.com/your-project/skins/previews/bajiao.jpg",
+      "naturalWidth": 540,
+      "visible": true,
+      "opacity": 1,
+      "width": 312,
+      "height": 512
+    },
+    {
+      "id": "color",
+      "src": "https://localhost/_capacitor_file_/data/user/0/com.tenonrail.app/files/tenonrail-ota/current/chazuo-assets/images/skin-thumbs/color.png",
+      "naturalWidth": 460,
+      "visible": true,
+      "opacity": 1,
+      "width": 312,
+      "height": 512
+    }
+  ]
+}

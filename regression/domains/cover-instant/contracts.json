@@ -1,0 +1,8 @@
+{
+  "domain": "cover-instant",
+  "empty": {
+    "cover.none": "暂无封面",
+    "cover.loading": "封面还在加载",
+    "cover.miss": "封面加载失败"
+  }
+}
