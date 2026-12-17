@@ -273,9 +273,23 @@ if (require.main === module) {
     console.log(JSON.stringify(taskHooks(arg('root'),arg('task-id'),arg('read-task')),null,2));
     return;
   }
+  if (process.argv[2] === '--register') {
+    // 开机注册入口：在 Codex 会话里对当前项目跑一次，即把对话账 hook 写进 .codex/hooks.json（幂等）。
+    // 非 Codex 宿主返回 other-host，不写任何文件。
+    const root = process.argv.slice(3).find(a => a.startsWith('--root='))?.slice(7) || process.cwd();
+    try {
+      const result = register(root, { registry: process.argv.slice(3).find(a => a.startsWith('--registry='))?.slice(11) });
+      console.log(JSON.stringify(result));
+      if (result.state === 'error') process.exitCode = 1;
+    } catch (e) {
+      console.error(JSON.stringify({ ok: false, state: 'error', why: e.message }));
+      process.exitCode = 1;
+    }
+    return;
+  }
   if (process.argv[3] === TAG) run(process.argv[2]);
   else if (process.argv[2] === '--self-check') selfCheck();
-  else process.stdout.write('鲁班锁 Codex 宿主适配器。由已接管项目的开机和技能入口注册。\n  --contract-hooks --root=<项目根> --task-id=<任务> [--read-task=<只读任务>]\n  --contract-audit --root=<项目根> --task-id=<任务> --session=<会话> --turn=<回合> --expect=<调用数>（仅核对记录，执行结果另验）\n  --self-check\n');
+  else process.stdout.write('鲁班锁 Codex 宿主适配器。由已接管项目的开机和技能入口注册。\n  --register [--root=<项目根>] [--registry=<项目登记表>]  开机注册对话账 hook（幂等）\n  --contract-hooks --root=<项目根> --task-id=<任务> [--read-task=<只读任务>]\n  --contract-audit --root=<项目根> --task-id=<任务> --session=<会话> --turn=<回合> --expect=<调用数>（仅核对记录，执行结果另验）\n  --self-check\n');
 }
 
 module.exports = { register, run, taskHooks, auditContract };
