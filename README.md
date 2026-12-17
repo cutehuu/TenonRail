@@ -8,12 +8,14 @@
 
 一个让 agent 按原单推进、由机器守住边界、用实物证据给出结论的 Agent 执行框架。
 
+*An agent execution framework with guardrails — scope-bound permissions, tamper-proof audit trails, and conclusion-by-evidence. Agents think; machines enforce the rails.*
+
 ![Node.js 18+](https://img.shields.io/badge/Node.js-18%2B-339933?style=flat-square&logo=node.js&logoColor=white)
 ![版本 0.5.0](https://img.shields.io/badge/version-0.5.0-4285f4?style=flat-square)
 ![自检 51 项](https://img.shields.io/badge/self--check-51%20OK-34a853?style=flat-square)
-![权利保留](https://img.shields.io/badge/license-all%20rights%20reserved-red?style=flat-square)
+![MIT License](https://img.shields.io/badge/license-MIT-blue?style=flat-square)
 
-[为什么需要它](#为什么需要它) · [全流程](#一条需求怎么走完全程) · [它能做什么](#它做到的事) · [设计取舍](#设计取舍为什么更靠前) · [怎么用](#怎么用直接说人话) · [安装](#安装维护者)
+[为什么需要它](#为什么需要它) · [全流程](#一条需求怎么走完全程) · [它能做什么](#它做到的事) · [Demo](#demo-in-60-seconds) · [设计取舍](#设计取舍为什么更靠前) · [怎么用](#怎么用) · [安装](#安装) · [English](#english)
 
 **作者**：胡可爱 · GitHub [@CuteHuu](https://github.com/CuteHuu) · Telegram [@cutehuu](https://t.me/cutehuu)
 
@@ -164,6 +166,21 @@ flowchart LR
 
 关键是最后一行：**结论只能来自读回的实物**。模型说"修好了"不算，读到改后行为才算；读不到就报未决，不硬凑一个成功。
 
+## Demo in 60 seconds
+
+三条命令，只读、不改任何东西，看完就知道这台机器怎么管住 agent：
+
+```bash
+git clone https://github.com/cutehuu/TenonRail.git && cd TenonRail
+node scripts/tenonrail-console.cjs --self-check     # 51 项自检全绿
+node scripts/tenonrail-console.cjs --list-intents   # 看 24 类意图、各自的机器入口
+node scripts/tenonrail-agent-boot.cjs --brief       # 一屏开机索引（含全链路规矩）
+```
+
+`--list-intents` 列出 24 类意图及各自的说法——每个意图都钉着一台具体机器，不是让模型自由发挥；`--self-check` 逐条验证"权限绑定／写前取证／实物读回"等机制是否真的在代码里。两者都是只读，不写盘、不外发。
+
+真正接管项目后，你说人话，agent 按这套规矩走机器、留全程证据——**结论来自读回的实物，不是它自己说"完成了"**。
+
 ## 怎么用
 
 接好规则之后，你在 agent 对话里像平时一样说需求就行，不用记命令、不用指定哪台机器：
@@ -220,8 +237,36 @@ node scripts/tenonrail-console.cjs --self-check   # 应输出 51 项 OK
 
 ## 版权
 
-Copyright (c) 2026 胡可爱（@CuteHuu）。版权所有。
+Copyright (c) 2026 胡可爱（@CuteHuu）。
 
-本仓库**未附开源许可证**：你可以查看源码、在 GitHub 上 fork，但未经许可不得复制、分发、修改后发布或用于商业产品。需要授权请联系作者 [(@CuteHuu)](https://github.com/CuteHuu)。
+本仓库采用 [MIT 许可证](./LICENSE)：在保留版权与许可声明的前提下，可自由使用、复制、修改、合并、发布、分发、再许可及商业使用。**项目名称"鲁班锁／TenonRail"与 logo 为作者商标，MIT 不授予商标使用权**——衍生作品不得用原名或 logo 暗示官方背书。
 
 详见 [SECURITY.md](./SECURITY.md) 了解如何报告安全问题。
+
+---
+
+## English
+
+**TenonRail** — an agent execution framework with guardrails. Let AI agents think freely, while machines enforce the boundaries and every conclusion is verified against real artifacts instead of the agent's own claim.
+
+**The problem**: agents drift, stop halfway, edit the wrong files, or declare success without checking. TenonRail does not try to make the model smarter — it constrains the execution around it.
+
+**How it works**:
+- **Scope-bound permissions** — each task is bound to an explicit allow-list of files and actions; anything outside is refused.
+- **Change before/after evidence** — state is snapshotted before an edit and read back after; failures can be rolled back precisely.
+- **Idempotent side effects** — repeated deliveries return the existing result; no duplicate actions.
+- **Artifact-based conclusions** — "done" means the changed behavior was read back from the real system, not that the model said so.
+- **Machine-owned ledger** — every intent, dispatch and result is journalled with the verbatim user input.
+
+**Quick start** (Node.js 18+, no dependencies):
+```bash
+git clone https://github.com/cutehuu/TenonRail.git && cd TenonRail
+node scripts/tenonrail-console.cjs --self-check     # expect 51 OK
+node scripts/tenonrail-console.cjs --list-intents   # 24 intent families
+node scripts/tenonrail-agent-boot.cjs --brief       # one-screen boot index
+```
+Open this directory with a coding agent that reads `AGENTS.md` (Codex, WorkBuddy, Cursor) and the project skill under `.workbuddy/skills/tenonrail/` — then just describe what you want in plain language.
+
+**Measured in managed runs**: 0 unauthorized writes · 0 duplicate side effects · 0 real external sends · 0 manual technical handoffs.
+
+**License**: [MIT](./LICENSE) — free use, modification, distribution and commercial use, provided the copyright and permission notice are retained. The project name "TenonRail / 鲁班锁" and its logo are trademarks; the MIT license does not grant trademark rights.
