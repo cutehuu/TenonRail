@@ -43,3 +43,4 @@
 - 完整规则在 `.tenonrail/rules/`（70+ 条，按需要查，不一次性全读）。
 - 自检：`node scripts/tenonrail-console.cjs --self-check`（应 51 项 OK）。
 - 能力册：`node scripts/tenonrail-part-catalog.cjs --list`（查某个用 `--match=<词>`），册里没有的如实说没有。
+- **推 GitHub 专用工具**：`node scripts/tenonrail-github-push.cjs`（先 `--dry` 诊断）。**不要用裸 `git push`**——它在本机时通时不通、且没有 upstream 时会假报 "Everything up-to-date"。这个工具直连失败自动走代理，push 后用 `git ls-remote` 读远端真实 SHA 与本地比对，相等才算成功；`--proxy=<url>` 可显式指定代理。

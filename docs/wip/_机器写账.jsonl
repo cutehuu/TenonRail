@@ -1,0 +1,2 @@
+{"at":"2026-12-17T17:23:33.921Z","action":"verify","machine":"tenonrail-edit-guard","cmd":"node --check scripts/tenonrail-github-push.cjs","paths":["scripts/tenonrail-github-push.cjs"],"exitCode":0,"out":"","linkedGuards":{"scripts/tenonrail-github-push.cjs":[]}}
+{"at":"2026-12-17T17:23:33.941Z","action":"apply","path":"scripts/tenonrail-github-push.cjs","hash":"3f5f922b625f4468","machine":"tenonrail-edit-guard","why":"tenonrail-edit-guard"}
