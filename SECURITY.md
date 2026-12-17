@@ -14,8 +14,7 @@
 请通过以下任一**私密渠道**报告，不要发公开 issue：
 
 - GitHub **Security advisory（私密漏洞报告）**；
-- 邮件：**vipersona1r@gmail.com**；
-- Telegram：[@cutehuu](https://t.me/cutehuu)（`+1 707 916 6138`）。
+- Telegram [@cutehuu](https://t.me/cutehuu)。
 
 报告请包含：
 
