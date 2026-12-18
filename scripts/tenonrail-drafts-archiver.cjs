@@ -456,7 +456,7 @@ function main() {
       && cRels.indexOf('docs/wip/_drafts/某稿.knife-state.json') >= 0
       && cRels.indexOf('docs/wip/_drafts/某稿-review.md') >= 0);
     t('companionRels 不碰非 _drafts 稿（手册/方案不受影响）',
-      companionRels('docs/鲁班锁技术手册-2026-12-09.md').length === 0
+      companionRels('docs/鲁班锁技术手册.md').length === 0
       && companionRels('docs/wip/_claims-x.md').length === 0);
     const mvSrc = String(moveOne);
     t('moveOne 真搬 companion（不是只列清单）',
