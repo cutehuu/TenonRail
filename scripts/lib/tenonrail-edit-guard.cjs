@@ -109,6 +109,7 @@ const KNOWN_VERIFY = {
 const ROUTES = [
   { re: /^\.gitignore$/, owner:'machine', route:'仅机器仓本地配置与已登记运行凭据，逐条限制范围' },
   { re: /^AGENTS\.md$/, owner: 'machine', route: '仓库常驻口径：走直写、结构自证和点名入库' },
+  { re: /^README\.md$/, owner: 'machine', route: '仓库门面文档：走直写、结构自证和点名入库（2026-12-18补：门面文档此前无路由＝无法提交）' },
   { re: /^(content|includes|mobile|api|tools)\//, owner: 'product',
     route: '产品件：只许写稿机 → 落刀机（tenonrail-knife-line --apply）；施工口直接拒' },
   { re: /^docs\/wip\/_drafts\/[^/]+\.md$/, owner: 'draft',
