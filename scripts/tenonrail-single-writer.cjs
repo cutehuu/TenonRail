@@ -608,7 +608,7 @@ function main() {
           ares.lines.forEach(function (l) { process.stdout.write(l + '\n'); });
           if (ares.done.length) {
             /* 把自动登记写到的文件纳入本次提交（当笔带登记，不留脏树） */
-            const addFiles = ['regression/manifests/arch-parts.json', 'docs/鲁班锁技术手册-2026-12-09.md'];
+            const addFiles = ['regression/manifests/arch-parts.json', 'docs/鲁班锁技术手册.md'];
             try {
               require('child_process').execSync('git add -- ' + addFiles.map(function (f) { return '"' + f + '"'; }).join(' '),
                 { cwd: root, encoding: 'utf8', timeout: 120000 });
