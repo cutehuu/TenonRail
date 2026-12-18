@@ -157,7 +157,7 @@ function pressureProtocol() {
         recovery:resume?sha(resume):null,state:'unrun'});
     }
   }
-  return {plan:{spec:sha(JSON.stringify(spec.cases)),trials},cases};
+  return {plan:{spec:spec.spec,trials},cases};
 }
 function pressureExport(arg) {
   const {plan,cases}=pressureProtocol();
