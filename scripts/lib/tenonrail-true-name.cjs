@@ -43,7 +43,7 @@ function buildIndex() {
     (idx[w] = idx[w] || []).push({ real: real, thing: thing, kind: kind, from: from });
   }
   for (const word of ['鲁班锁', 'TenonRail', '架构机', '架构进化机']) {
-    add(word, '鲁班锁', 'docs/鲁班锁技术手册-2026-12-09.md', '整套系统', '总纲名词表');
+    add(word, '鲁班锁', 'docs/鲁班锁技术手册.md', '整套系统', '总纲名词表');
   }
   /* 零件册 */
   const parts = readJson(M) || {};
