@@ -3,3 +3,6 @@
 {"at":"2026-12-18T03:59:37.994Z","path":"scripts/tenonrail-package.cjs","action":"committed","sha":"96853a9"}
 {"at":"2026-12-18T04:16:42.543Z","path":"scripts/lib/tenonrail-true-name.cjs","action":"committed","sha":"62514a7"}
 {"at":"2026-12-18T04:22:27.011Z","path":"scripts/tenonrail-tool-registry.cjs","action":"committed","sha":"7f77fb3"}
+{"at":"2026-12-18T04:34:48.749Z","path":"regression/local/inventory-hosts.cjs","action":"committed","sha":"bd311f7"}
+{"at":"2026-12-18T04:34:48.752Z","path":"regression/manifests/ship-rail.json","action":"committed","sha":"bd311f7"}
+{"at":"2026-12-18T04:36:34.816Z","path":"regression/local/tool-registry.cjs","action":"committed","sha":"03762ab"}
