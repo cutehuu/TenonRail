@@ -226,12 +226,21 @@ function checkedStages(role) {
 function registryFacts(role) {
   const out = [];
   try {
-    const reg = JSON.parse(fs.readFileSync(path.join(ROOT, 'regression/manifests/console-intents.json'), 'utf8'));
+    const reg = require('../../regression/manifests/console-intents.json');
     const it = (reg.intents || []).filter(function (x) { return x.id === role; })[0];
     if (!it || !it.machine) return out;
     out.push('【入口事实·已解析】意图 ' + role + ' → 真身 ' + it.machine);
+    /* 主人 2026-12-18 令：命令自带实现方式——不只给"从起点到终点"，还要把跑道/路标/护栏焊进指令。
+       意图册的 guard/forbid/slots 就是该意图现成的实现方式，中控 dispatch 打第一念时一并附上，
+       agent 收到的就是完整命令，没有"没说怎么走所以随便走"的空间。 */
+    if (it.guard) out.push('  【跑道·必须照做】' + String(it.guard).slice(0, 200));
+    if (it.forbid) out.push('  【护栏·碰到即停】' + String(it.forbid).slice(0, 160));
+    if (it.slots && Object.keys(it.slots).length) {
+      const slots = Object.keys(it.slots).map(k => k + '=' + it.slots[k]).join('；');
+      out.push('  【路标·参数槽位】' + slots.slice(0, 240));
+    }
     let parts = [];
-    try { parts = JSON.parse(fs.readFileSync(path.join(ROOT, 'regression/manifests/arch-parts.json'), 'utf8')).parts || []; } catch (e) { parts = []; }
+    try { parts = require('../../regression/manifests/arch-parts.json').parts || []; } catch (e) { parts = []; }
     const mine = parts.filter(function (p) {
       const blob = String(p.machine || '') + ' ' + String(p.entry || '') + ' ' + String((p.deps || []).join(' '));
       return blob.indexOf(it.machine) >= 0;
@@ -243,7 +252,7 @@ function registryFacts(role) {
       out.push('  ⚠ 未在 arch-parts 登记：先登记再派发，不要靠猜文件名。');
     }
     let hosts = [];
-    try { hosts = JSON.parse(fs.readFileSync(path.join(ROOT, 'regression/manifests/sweep-hosts.json'), 'utf8')).hosts || []; } catch (e) { hosts = []; }
+    try { hosts = require('../../regression/manifests/sweep-hosts.json').hosts || []; } catch (e) { hosts = []; }
     out.push(JSON.stringify(hosts).indexOf(it.machine) >= 0 ? '  扫描表：已登记 ✓' : '  ⚠ 未在 sweep-hosts 登记：审查机 --all 审不到它。');
     if (it.id === 'retract') {
       out.push('  易混：稿归档臂 tenonrail-drafts-archiver 是清台期产物，只归档不删；撤稿正路是删稿正路。');
@@ -299,6 +308,11 @@ function selfCheck() {
   ck('发版第一念=零改码', /零改码/.test(linesFor('release').join('')));
   ck('修红第一念=产生条件消失', /产生条件消失/.test(linesFor('redfix').join('')));
   ck('造零件第一念=查册复用', /查册复用/.test(linesFor('part').join('')));
+  ck('命令自带实现方式(跑道/护栏/路标焊进指令,丢了能发现)', (function () {
+    const s = linesFor('machine').join('\n');
+    return s.indexOf('【跑道·必须照做】') >= 0 && s.indexOf('【护栏·碰到即停】') >= 0
+      && s.indexOf('【路标·参数槽位】') >= 0 && /path=/.test(s);
+  })());
   const g = prepend(['原有清单第一条'], 'cut');
   ck('prepend排最前且原有清单在后', g[0] === COMMON && g[1] === NAMING && g[g.length-1] === '原有清单第一条');
   ck('排障第一念=自动一条线不问人', /自动一条线/.test(linesFor('debug').join('')) && /全程不问人/.test(linesFor('debug').join('')));
