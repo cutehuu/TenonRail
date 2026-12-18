@@ -279,7 +279,7 @@ function register(input, opts) {
     arch.updated = new Date().toISOString().slice(0, 10);
     const partsBefore = fs.existsSync(archPath) ? fs.readFileSync(archPath, 'utf8') : null;
     /* 总纲 1b.2：标题项数 +1，表尾加一行，简表加一行 */
-    const archDocRel = 'docs/鲁班锁技术手册-2026-12-09.md';
+    const archDocRel = 'docs/鲁班锁技术手册.md';
     const archDoc = path.join(manualRoot(), 'docs', path.basename(archDocRel));
     const docBefore = fs.readFileSync(archDoc, 'utf8');
     let doc = docBefore;
@@ -375,7 +375,7 @@ function rename(id, newName, newProvides, opts) {
   const partsBefore = fs.existsSync(archPath) ? fs.readFileSync(archPath, 'utf8') : null;
   const rowFrom = '| ' + oldName + ' `' + nid + '` |';
   const rowTo = '| ' + name + ' `' + nid + '` |';
-  const archDocRel = 'docs/鲁班锁技术手册-2026-12-09.md';
+  const archDocRel = 'docs/鲁班锁技术手册.md';
   const archDoc = path.join(manualRoot(), 'docs', path.basename(archDocRel));
   let docBefore = null;
   let docNext = null;
