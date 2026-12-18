@@ -11,6 +11,7 @@
  *   ② 册里每个（未标 removed 的）都在盘上（删了不更新册＝红）；
  *   ③ `kind=manual` 且 `status=active` 的必须写「什么时候跑」（说不出来就该标 review 或删）；
  *   ④ `status=review` 的数量不许增加（处置清单只减不增，抬顶要写理由）。
+ *   ⑥ 标 removed 的条目文件路径必须真不在盘上（防旧件退役状态被搬到新件名）。
  */
 const fs = require('fs');
 const path = require('path');
@@ -59,6 +60,12 @@ function run() {
   pass('⑤ 已删工具都留了账（后继＋理由）', removedNoLedger.length === 0,
     removedNoLedger.slice(0, 6).join(',') || ('已删 ' + removed.length + ' 个'));
   pass('④ 待删清单只减不增（≤' + REVIEW_CAP + '）', review.length <= REVIEW_CAP, '现 ' + review.length);
+  /* 2026-12-18 补：removed 的语义是『盘上已不在』。若条目文件路径还在盘上却标 removed，
+     通常是脱敏/搬册时把旧件的退役记录安到了新件名上（read-trace 那次），
+     判据⑤讨账会因此恒红。这里按事实判：在盘却 removed = 状态搬错。 */
+  const removedButOnDisk = removed.filter(function (k) { return fs.existsSync(path.join(ROOT, k)); });
+  pass('⑥ 标 removed 的工具确实已不在盘上（防旧状态搬到新名）', removedButOnDisk.length === 0,
+    removedButOnDisk.slice(0, 6).join(','));
   return { name: 'local/tool-registry', ok: results.every(function (r) { return r.ok; }), lines: lines };
 }
 
