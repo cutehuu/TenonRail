@@ -30,7 +30,7 @@ const SANCTIONED_AUTO_ADD = /^regression\/local\/virus-stamp\.txt$/;
 /* 2026-12-10 主人令（改名要跟判据）：总纲已改名 `鲁班锁技术手册-<日期>.md`（机器独立于项目，
    tenonrail 前缀退役中）。旧白名单只认「鲁班锁-架构机技术手册」⇒ --self-check 判假红、所有提交被死锁。
    两份命名都认，新名在前。 */
-const AUTO_REGISTERED_BY_HOOK = /^(?:regression\/manifests\/arch-parts\.json|docs\/鲁班锁技术手册-\d{4}-\d{2}-\d{2}\.md|docs\/鲁班锁-架构机技术手册-\d{4}-\d{2}-\d{2}\.md|regression\/manifests\/tenonrail-tools\.json)$/;
+const AUTO_REGISTERED_BY_HOOK = /^(?:regression\/manifests\/arch-parts\.json|docs\/鲁班锁技术手册(?:-\d{4}-\d{2}-\d{2})?\.md|docs\/鲁班锁-架构机技术手册-\d{4}-\d{2}-\d{2}\.md|regression\/manifests\/tenonrail-tools\.json)$/;
 /* 2026-12-08：钩子在提交时写的运行时账本（机器账本目录、机器写账、红修复能力册、
    发版挡位灯、稿状态事件账）。它们原来不在上面两条白名单里 ⇒ 每次提交都被判「点名之外的文件」
    ⇒ 触发 MISMATCH_ROLLBACK ⇒ 工作树永远脏 ⇒ 中控拒绝派发（撤稿实测就是这样被挡住的）。 */
@@ -520,7 +520,7 @@ if (require.main === module && (process.argv.indexOf('--self-check-extra') >= 0
     ['regression/local/foreign-heart.cjs', false],
     ['regression/local/foreign-suite.cjs', false],
     ['regression/manifests/arch-parts.json', true],
-    ['docs/鲁班锁技术手册-2026-12-09.md', true],
+    ['docs/鲁班锁技术手册.md', true],
     ['regression/manifests/tenonrail-tools.json', true],
     ['content/js/tenonrailStatusBar.js', false],
     ['docs/_机器账本/账/machine-write.jsonl', true],
