@@ -29,7 +29,7 @@ const ROOT = path.resolve(__dirname, '..', '..');
    写稿机/落刀机等受控工具写它时需 guard 自动解锁 ⇒ docs 纳入 PROTECTED。
    注意：docs 下其他文档不受物理锁，guard 只对实际 EPERM 的文件解锁，不影响它们。 */
 const PROTECTED = ['content', 'api', 'includes', 'mobile', 'scripts', 'regression', 'tools', '.build', 'app', 'docs'];
-const INSTALLED = Symbol.for('tenonrail.roGuard.installed');
+const INSTALLED = Symbol.for('sdy.roGuard.installed');
 
 /* append-only 流水账（中控回执/写账/工单/报告）：机器每步都要追加，锁 444 会让回执 EPERM；
    由账本模块自己管一致性，不进物理锁的写后锁444。12-03 实证。 */
@@ -43,6 +43,15 @@ function isProtected(abs) {
 }
 
 function install(mod, who) {
+  /* 2026-12-18 主人令根治：任意 .tmp/*.cjs require 本件 install() 即得 444 解锁通行证，
+     写完自动锁回不留痕——闸在提交侧永远追不到。根治：install 校验调用者须 scripts/ 在册，
+     临时脚本/系统临时目录直接拒，写 444 仍 EPERM。产生端堵口，不靠事后追。 */
+  const caller = String(who || '').replace(/\\/g, '/');
+  if (!caller) throw new Error('[ro-guard] 拒：install 必须点名调用者 who');
+  const relCaller = path.relative(ROOT, path.resolve(caller)).replace(/\\/g, '/');
+  if (path.isAbsolute(relCaller) || relCaller.indexOf('..') === 0 || relCaller.indexOf('scripts/') !== 0) {
+    throw new Error('[ro-guard] 拒：调用者不在册（须 scripts/ 下受控产出端）：' + relCaller);
+  }
   if (mod && mod[INSTALLED]) return false;
   if (mod) mod[INSTALLED] = true;
   const orig = fs.writeFileSync;
@@ -120,7 +129,7 @@ module.exports = { install: install, unlockSync: unlockSync, isProtected: isProt
 /* 2026-11-30 preload 模式：经 NODE_OPTIONS=--require 本文件预加载时自动装哨兵。
    这是"受控进程"标记——只有中控台派发时才设这个 NODE_OPTIONS；agent 的 Edit/裸 node 没有，
    所以它们写受保护文件吃 EPERM。受控进程内任何 fs.writeFileSync 自动解锁写后恢复。 */
-if (process.env.TENONRAIL_RO_GUARD_PRELOAD === '1') install(null, __filename);
+if (process.env.SDY_RO_GUARD_PRELOAD === '1') install(null, __filename);
 
 /* probe */
 

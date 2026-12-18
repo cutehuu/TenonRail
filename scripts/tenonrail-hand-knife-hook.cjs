@@ -49,7 +49,7 @@ function judgePath(p) {
 }
 
 function isDraftWriteTool(name) {
-  return /^(Write|StrReplace)$/i.test(String(name || ''));
+  return /^(Write|StrReplace|Edit|NotebookEdit)$/i.test(String(name || ''));
 }
 
 function toolContents(input) {
@@ -80,7 +80,7 @@ function judgeTool(input) {
   // 宿主在 Write/StrReplace 真正碰文件前调用，创建、覆盖和删除后重建用同一路由。
   const abs = path.resolve(ROOT, toolPath(input));
   const target = path.relative(ROOT, abs).split(path.sep).join('/');
-  if (/^(scripts|regression)\//.test(target)) return '机器件请走中控「改机器件」和直写者。';
+  if (/^(scripts|regression|config)\//.test(target)) return '机器件请走中控「改机器件」和直写者。';
   const contents = toolContents(input);
   const frozen = judgeFrozenDraft(p, contents);
   if (frozen) return frozen;
@@ -136,6 +136,10 @@ function selfCheck() {
   t('稿和脚本放行', judgePath('docs/a.md') === '' && judgePath('scripts/a.cjs') === '');
   t('已有稿 Write 拒绝', judgeTool({ tool_name: 'Write', tool_input: { path: 'docs/wip/_drafts/A.md' } }) === DRAFT_DENY);
   t('已有稿 StrReplace 拒绝', judgeTool({ tool_name: 'StrReplace', tool_input: { path: 'docs/wip/_drafts/A.md' } }) === DRAFT_DENY);
+  t('Edit 改config机器件拒绝', judgeTool({ tool_name: 'Edit', tool_input: { path: 'config/archon-hooks.json' } }) === '机器件请走中控「改机器件」和直写者。');
+  t('Edit 改scripts机器件拒绝', judgeTool({ tool_name: 'Edit', tool_input: { path: 'scripts/tenonrail-x.cjs' } }) === '机器件请走中控「改机器件」和直写者。');
+  t('Edit 改普通docs放行(防误伤)', judgeTool({ tool_name: 'Edit', tool_input: { path: 'docs/a.md' } }) === '');
+  t('Edit 改已有稿也拒绝', judgeTool({ tool_name: 'Edit', tool_input: { path: 'docs/wip/_drafts/A.md' } }) === DRAFT_DENY);
   t('在途子稿 StrReplace 拒绝', judgeTool({
     tool_name: 'StrReplace',
     tool_input: { path: 'docs/02-在途-鲁班锁-付费部件常驻与站长开关-2026-11-18.md' }
@@ -271,7 +275,7 @@ function contractTool(root,task,host,input){
   const record={at:new Date().toISOString(),task,host,tool,rel,call:digest(input?.tool_use_id||''),
     turn:input?.turn_id?digest(input.turn_id):null,inputDigest:digest(JSON.stringify(body)),
     session:input?.session_id?digest(input.session_id):null,decision};
-  const audit=path.join(root,'.tenonrail','task-decisions');
+  const audit=path.join(root,'.sdy','task-decisions');
   fs.mkdirSync(audit,{recursive:true});
   if(path.relative(audit,fs.realpathSync(audit)))throw Error('授权审计目录重定向');
   const file=path.join(audit,digest(task)+'.jsonl');
