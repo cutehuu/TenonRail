@@ -27,7 +27,7 @@ function offSafeDelete() {
 function parseOrigFromI(buf) {
   if (!buf || !buf.length) return '';
   const u = Buffer.from(buf).toString('utf16le');
-  const m = u.match(/[A-Za-z]:\\[^\u0000]+/);
+  const m = u.match(/[A-Za-z]:\\[^\u0000]+|<[^>]+>\\[^\u0000]+/);
   return m ? m[0].replace(/\u0000.*$/, '') : '';
 }
 
