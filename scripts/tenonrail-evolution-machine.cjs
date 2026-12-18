@@ -1886,7 +1886,7 @@ function contractStep(edgesBefore,edgesAfter,edge,add) {
 function catalogPreparation(order,rows,first,registered,git,root) {
   const part='scripts/lib/tenonrail-domain-book-output.cjs', file='scripts/tenonrail-evolution-machine.cjs';
   const task='verify-contract-registry-'+order.anchor, registration='register-domain-book-'+order.anchor;
-  const manual='docs/鲁班锁技术手册-2026-12-09.md',catalog='regression/manifests/arch-parts.json';
+  const manual='docs/鲁班锁技术手册.md',catalog='regression/manifests/arch-parts.json';
   const pair=(id,intent,tool)=>{
     const seq=rows.filter(r=>r.taskId===id && r.project===order.project && r.intentId===intent);
     const [start,end]=seq;
