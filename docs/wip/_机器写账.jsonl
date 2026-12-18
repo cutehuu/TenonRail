@@ -5,3 +5,4 @@
 {"at":"2026-12-18T04:16:39.043Z","action":"apply","path":"scripts/lib/tenonrail-true-name.cjs","hash":"425fbe75ee2c1f45","machine":"tenonrail-machine-edit","why":"tenonrail-machine-edit","targetId":""}
 {"at":"2026-12-18T04:16:39.502Z","action":"verify","machine":"tenonrail-edit-guard","cmd":"node scripts/lib/tenonrail-true-name.cjs --self-check","paths":["scripts/lib/tenonrail-true-name.cjs"],"exitCode":0,"out":"[OK] 反查产出端排在零件id前 | [OK] 按零件id反查也能回到直写者 | [全册真名] 全绿（索引 1228 词）","linkedGuards":{"scripts/lib/tenonrail-true-name.cjs":[]}}
 {"at":"2026-12-18T04:16:39.505Z","action":"apply","path":"scripts/lib/tenonrail-true-name.cjs","hash":"425fbe75ee2c1f45","machine":"tenonrail-edit-guard","why":"tenonrail-edit-guard"}
+{"at":"2026-12-18T04:19:47.470Z","action":"apply","path":"regression/manifests/tenonrail-tools.json","hash":"d97b68ffd2151ed1","machine":"tenonrail-derived-pen"}
