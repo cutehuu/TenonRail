@@ -8,7 +8,7 @@ const digest=v=>sha(JSON.stringify(v));
 const ROOT=path.resolve(__dirname,'../..');
 const files=['browser','flow','pages','skill','lab','observer'].map(x=>'regression/lib/pressure-'+x+'.cjs')
   .concat(['scripts/lib/tenonrail-draft-stage-guide.cjs','scripts/tenonrail-red-lab.cjs','scripts/lib/tenonrail-exit-codes.cjs',
-    'docs/03-参考-鲁班锁进阶03-技能压力对照实验-2026-12-15.md']);
+    'regression/manifests/pressure-cases.json']);
 const check=(v,why)=>{if(!v)throw Error('压测存证 '+why);};
 const label=/^tr-(pilot|lab)-[a-zA-Z0-9]{6}$/;
 const uuid=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
