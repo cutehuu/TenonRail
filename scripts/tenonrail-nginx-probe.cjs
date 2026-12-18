@@ -100,7 +100,7 @@ conn
     port: Number(env.XIMU_SSH_PORT || env.TENONRAIL_SSH_PORT || 22),
     username: env.XIMU_SSH_USER || env.TENONRAIL_SSH_USER,
     privateKey: (function () {
-      const keyPath = env.XIMU_SSH_KEY || env.TENONRAIL_SSH_KEY || 'C:/Users/Administrator/.ssh/sdy_root_ed25519_20261024';
+      const keyPath = env.XIMU_SSH_KEY || env.TENONRAIL_SSH_KEY || ''; // 公开版不内置本机私钥路径，须显式配置
       return fs.existsSync(keyPath) ? fs.readFileSync(keyPath) : undefined;
     })(),
     readyTimeout: 30000,
