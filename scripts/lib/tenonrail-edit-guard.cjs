@@ -1194,7 +1194,7 @@ function selfCheck() {
     && writesMachineOutput("fs.writeFileSync('regression/suite-labels.json',v)")
     && writesMachineOutput("fs.writeFileSync('regression/run.cjs',v)")
     && !writesMachineOutput("fs.writeFileSync('content/examples/regression/local/example.cjs',v)")
-    && !writesMachineOutput("fs.writeFileSync('.tenonrail/state/runtime/fixture.txt',v)"));
+    && !writesMachineOutput("fs.writeFileSync('.tenonrail/artifacts/runtime/fixture.txt',v)"));
   add('岛接入的两个 JSON 登记归台账且有对应的校验命令',
     ['scripts/data/version-lists-baseline.json','docs/wip/_int/_counterproof-ledger.json'].every(
       file => whoOwns(file).owner === 'ledger' && suggestVerify(file).kind === 'known'));
