@@ -289,7 +289,7 @@ function writeInWip(rel, text) {
   const root = path.resolve(__dirname, '..');
   const abs = path.join(root, rel.split('/').join(path.sep));
   const dir = path.dirname(abs);
-  try { fs.chmodSync(dir, 0o777); } catch (eD) { /* 改不动就试直写 */ }
+  try { fs.chmodSync(dir, 0o700) /* 属主可读写执行，不对组/其他人开放 */; } catch (eD) { /* 改不动就试直写 */ }
   try { fs.chmodSync(abs, 0o666); } catch (eF) { /* 可能是新建 */ }
   fs.writeFileSync(abs, text, 'utf8');
   try { fs.chmodSync(abs, 0o444); } catch (eC) { /* 恢复失败不报 */ }
