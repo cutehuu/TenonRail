@@ -468,7 +468,7 @@ function selfCheck() {
     '## 原话对照', '',
     '| # | 主人原话 | 我的翻译 | 落点 | 验收断言 |',
     '|---|---|---|---|---|',
-    '| 1 | 站长侧「付费开关」，绿色胶囊，圆点在左 | admin.php 那行文字改成「付费开关」，挂 .tenonrail-switch：开=绿 #07c160、圆点 translateX(20px) | docs/硬编码清单-2026-12-08.md、scripts/tenonrail-intent-map.cjs | 套件锁 aria-checked 与 translateX |',
+    '| 1 | 站长侧「付费开关」，绿色胶囊，圆点在左 | admin.php 那行文字改成「付费开关」，挂 .tenonrail-switch：开=绿 #07c160、圆点 translateX(20px) | docs/鲁班锁技术手册-2026-12-09.md、scripts/tenonrail-intent-map.cjs | 套件锁 aria-checked 与 translateX |',
     ''].join('\n');
   t('原话逐字＋名字留存＋外观词全覆盖 ⇒ 绿', inspect(okMd).gaps.length === 0);
 
@@ -490,7 +490,7 @@ function selfCheck() {
 
   t('落点写了个不存在的文件 ⇒ 红（路径要真）', (function () {
     /* 2026-12-08 册外修绿：绿例落点改用机器仓实存件（md 才在判据的扩展名表内），负例同步换成同一件的错误路径。 */
-    const bad = okMd.replace('docs/硬编码清单-2026-12-08.md', 'docs/not-exist.md');
+    const bad = okMd.replace('docs/鲁班锁技术手册-2026-12-09.md', 'docs/not-exist.md');
     return inspect(bad).gaps.some(function (g) { return /落点不存在于磁盘/.test(g.item); });
   })());
 
