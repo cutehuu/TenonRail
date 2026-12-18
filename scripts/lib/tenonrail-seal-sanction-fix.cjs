@@ -23,7 +23,7 @@ const LEGIT = [
   /* 2026-12-13：与 tenonrail-commit.cjs:33 的 AUTO_REGISTERED_BY_HOOK 同源——
      12-10 手册改名「鲁班锁技术手册」，两份命名都认，新名在前。旧正则只认旧名，
      对现名手册漏修且 self-check 长期 FAIL。本件不扩大范围，只是跟上同源白名单。 */
-  { re: /docs\/(?:鲁班锁|鲁班锁-架构机)技术手册-\d{4}-\d{2}-\d{2}\.md/, file: null },
+  { re: /docs\/(?:鲁班锁|鲁班锁-架构机)技术手册(?:-\d{4}-\d{2}-\d{2})?\.md/, file: null },
   { re: /regression\/manifests\/tenonrail-tools\.json/, file: 'regression/manifests/tenonrail-tools.json' }
 ];
 
@@ -54,7 +54,7 @@ function selfCheck() {
   function ck(n, ok) { t.push([n, !!ok]); }
   ck('arch-parts 判合法', classify('HEAD 里出现点名之外的文件：regression/manifests/arch-parts.json').ok);
   ck('工具册判合法', classify('点名之外：regression/manifests/tenonrail-tools.json').ok);
-  ck('技术手册判合法', classify('点名之外：docs/鲁班锁技术手册-2026-12-09.md').ok);
+  ck('技术手册判合法', classify('点名之外：docs/鲁班锁技术手册.md').ok);
   ck('产品件混入则拒（非恒绿）', !classify('点名之外：regression/manifests/arch-parts.json, content/js/x.js').ok);
   ck('只有产品件则拒', !classify('点名之外：content/js/x.js').ok);
   ck('白名单常量在盘', /AUTO_REGISTERED_BY_HOOK/.test(fs.readFileSync(COMMIT, 'utf8')));
