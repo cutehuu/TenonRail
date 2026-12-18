@@ -3,6 +3,7 @@
 /**
  * 全册真名解析器（2026-12-03 主人令：几百个机器/零件/工具都要用真实名称，不许钉特例）
  * 主人纠正：只钉三个名字是"用特例掩盖机器能力没有真实覆盖"。
+ * 查真名默认正路：按实物反查 byThing(thing) / --reverse=<实物>，产出端真名优先。
  * 本件把散在册里的真名聚合成单一真相源，提供 lookup(word)——
  * 回答"我说的这个词，是不是某个机器/零件/工具/意图的真名？真名是什么？"
  * 覆盖：零件册 126（name/id/provides/entry）、工具册 237（文件名）、意图表 8（title/id）、
@@ -92,6 +93,43 @@ function intentName(intent) {
   if (!hit) throw Error('意图名称与登记不符：' + intent.id);
   return hit.real;
 }
+/* 反查：给实物（文件路径/零件id/已知真名），列出它在册的全部真名，产出端优先。
+   查真名的默认正路是"按实物反查"，不是"拿自己想当然的词去验合法性"。 */
+const KIND_RANK = ['产出端', '产出端（12-01 主人令，与直写者同指）', '闸面', '零件', '零件 id', '零件能力', '工具', '工具路径', '意图', '意图 id', '入参', '整套系统'];
+function sameThing(a, b) {
+  const norm = s => String(s || '').replace(/\\/g, '/').replace(/^(?:scripts\/)?(?:lib\/)?/, '').replace(/\.cjs$/, '').trim();
+  const x = norm(a), y = norm(b);
+  if (!x || !y) return false;
+  if (x === y) return true;
+  // thing 可能带描述（如 stdin 的 thing），用包含关系兜
+  return x.length >= 4 && y.length >= 4 && (x.indexOf(y) >= 0 || y.indexOf(x) >= 0);
+}
+function byThing(q) {
+  const idx = buildIndex();
+  const key = String(q || '').trim();
+  if (!key) return { ok: false, thing: key, names: [] };
+  // q 若本身是册内词，取它的 thing 作为实物键
+  const seeds = [];
+  (idx[key] || []).forEach(function (h) { seeds.push(h.thing); });
+  if (!seeds.length) seeds.push(key);
+  const seen = Object.create(null);
+  const names = [];
+  Object.keys(idx).forEach(function (word) {
+    (idx[word] || []).forEach(function (h) {
+      if (!seeds.some(function (s) { return sameThing(s, h.thing); })) return;
+      const k = word + '|' + h.kind;
+      if (seen[k]) return;
+      seen[k] = true;
+      names.push({ word: word, real: h.real, kind: h.kind, from: h.from });
+    });
+  });
+  names.sort(function (a, b) {
+    const ra = KIND_RANK.indexOf(a.kind), rb = KIND_RANK.indexOf(b.kind);
+    if (ra !== rb) return (ra < 0 ? 99 : ra) - (rb < 0 ? 99 : rb);
+    return a.word.localeCompare(b.word);
+  });
+  return { ok: names.length > 0, thing: key, names: names };
+}
 function size() { return Object.keys(buildIndex()).length; }
 
 function selfCheck() {
@@ -111,6 +149,10 @@ function selfCheck() {
   ck('同一意图换成自造名称时拒绝表述', refused);
   ck('查无如实说查无', lookup('这个名词绝对不存在xyzzy').ok === false);
   ck('批量查返回未入册词', checkWords(['直写者', '自造词xyzzy']).some(function (r) { return !r.ok; }));
+  const rev = byThing('scripts/lib/tenonrail-machine-edit.cjs');
+  ck('反查直写者实物能列出真名', rev.ok && rev.names.some(x => x.word === '直写者'));
+  ck('反查产出端排在零件id前', rev.names.findIndex(x => x.kind === '产出端') < rev.names.findIndex(x => x.kind === '零件 id'));
+  ck('按零件id反查也能回到直写者', byThing('machine-edit').names.some(x => x.word === '直写者'));
   return { ok: t.every(function (x) { return x[1]; }), checks: t, size: size() };
 }
 function main() {
@@ -120,8 +162,10 @@ function main() {
     console.log('[全册真名] ' + (r.ok ? '全绿' : '有红') + '（索引 ' + r.size + ' 词）');
     process.exit(r.ok ? 0 : 1);
   }
+  const revArg = process.argv.find(function (a) { return a.indexOf('--reverse=') === 0; });
+  if (revArg) { console.log(JSON.stringify(byThing(revArg.slice('--reverse='.length)), null, 2)); process.exit(0); }
   const words = process.argv.slice(2).filter(function (a) { return a.indexOf('--') !== 0; });
   console.log(JSON.stringify(words.length ? checkWords(words) : { indexed: size() }, null, 2));
 }
-module.exports = { intentName, lookup: lookup, checkWords: checkWords, buildIndex: buildIndex, size: size, selfCheck: selfCheck, CANONICAL: CANONICAL };
+module.exports = { intentName, lookup: lookup, checkWords: checkWords, byThing: byThing, buildIndex: buildIndex, size: size, selfCheck: selfCheck, CANONICAL: CANONICAL };
 if (require.main === module) main();
