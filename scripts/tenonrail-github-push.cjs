@@ -132,6 +132,7 @@ function main() {
   // 真推送：用探测到的连接（同一代理）
   console.log('\n=== 推送 ===');
   const proxyArgs = probe.proxy ? ['-c', 'http.proxy=' + probe.proxy, '-c', 'https.proxy=' + probe.proxy] : [];
+  if (!/^[\w.-]{1,100}$/.test(branch)) { console.error('非法分支名：' + branch); process.exitCode = 2; return; }
   const push = git([...proxyArgs, 'push', remote, 'HEAD:refs/heads/' + branch], { timeout: 180000 });
   console.log((push.out || push.err || '(无输出)').split('\n').filter(Boolean).slice(-6).join('\n'));
 
