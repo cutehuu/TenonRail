@@ -21,6 +21,7 @@ const ROLE_GUIDES = {
   machine: [
     '【改机器件·第一念】我要用直写者改这个件——不是"改这个件、手段随意"。',
     '  ★开工第一动作（2026-12-18 主人令）：回读本次派发账 input 原文，逐词列出验收条件——尤其"自动/全部/不用我管/连起来"这类形态词，逐个落成自证项；不许把主人的"自动"缩水成"点名手动 + 某一步自动"就当完成。原话存进账里不等于进了念头，必须取出来对账。',
+    '  ★模具优先（2026-12-18 主人纠正闸思维）：涉及机器件改动先跑 node scripts/tenonrail-blueprint-machine.cjs --mold 摊开图纸槽位（依据/原话/诉求/路径/正文/验收/依赖），照槽位一次填对——不靠填完再判红返工。模具是任务指令端上桌、不拦你，但开工前必须看过；判红只兜绕过模具的万一。',
     '  念一起就是两步：①用 Write/Edit 工具把内容直写进临时文件（零转义层，一次到位）；②cat 该文件 | node tenonrail-console.cjs "改机器件" --path=... --exec 落盘（stdin 是直写者的入参方式，不是另一条路）。',
     '  遇 EPERM/只读件（444 账本、ACL 锁）的正路第一念：绝不用 git checkout / checkout-index 恢复——它们先删后写，写失败就把文件删掉（2026-12-04 连丢中控与两册）。正路：git show HEAD:件 > /tmp/x 再 cp /tmp/x 回件（删后创建放行）；444 账本先 chmod u+w、写完立刻恢复 444。',
     '  ✗ "用 heredoc / 命令替换 / Python 拼字符串生成代码"这个念头压根不产生——三层转义必错，撞了再换是闸思维，不是正路。',
@@ -55,6 +56,7 @@ const ROLE_GUIDES = {
     '【造零件·第一念】我先查册复用已有正路——不是"没有就手写一个新零件"。',
     '  part-registry --recall 先查；确有缺口走模具 mold() 产出即合规；新件登记三道账同源。',
     '  ★开工第一动作（2026-12-18 主人令）：回读本次派发账 input 原文，逐词列出验收条件——尤其"自动/全部/不用我管/连起来"这类形态词，逐个落成自证项；不许把"自动"悄悄做成"手动+一步自动"就算完。原话存进账里不等于进了念头，必须取出来对账。',
+    '  ★模具优先（2026-12-18 主人纠正闸思维）：造零件先跑 node scripts/tenonrail-blueprint-machine.cjs --mold 摊开图纸槽位照着填——不靠填完判红返工。模具端上桌、不拦你，开工前必须看过；判红只兜万一。',
     '  ✗ 造完工具才回头补"识别这条意图"＝拿结果补过程，禁；分析原话是 agent 的工作，机器只把原话端到我面前，不许丢给意图表命中。',
   ],
   debug: [
@@ -280,6 +282,11 @@ function selfCheck() {
   ck('造零件/改机器件第一念含原话对账(2026-12-18主人令)', ['part', 'machine'].every(function (r) {
     return linesFor(r).join('\n').indexOf('回读本次派发账 input 原文') >= 0
       && linesFor(r).join('\n').indexOf('逐词列出验收条件') >= 0;
+  }));
+  ck('造零件/改机器件第一念含模具优先(丢了能发现)', ['part', 'machine'].every(function (r) {
+    const s = linesFor(r).join('\n');
+    return s.indexOf('模具优先') >= 0 && s.indexOf('tenonrail-blueprint-machine.cjs --mold') >= 0
+      && s.indexOf('判红只兜') >= 0;
   }));
   ck('所有节点都带真实名称律（COMMON第二条）', need.every(function (r) { return linesFor(r)[1] === NAMING && /不许自造词/.test(linesFor(r)[1]); }));
   ck('真实名称律给出可执行查名命令（非口号）', /tenonrail-true-name\.cjs/.test(NAMING));
