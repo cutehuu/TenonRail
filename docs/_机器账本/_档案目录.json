@@ -1,7 +1,7 @@
 {
   "ok": true,
   "生成方式": "manifest",
-  "总条数": 11,
+  "总条数": 18,
   "分册数": 25,
   "真相源": "docs\\_机器账本\\册/<册>.jsonl",
   "历史归档": "docs\\_机器账本\\_总账.jsonl",
@@ -10,12 +10,12 @@
     {
       "id": "work-report",
       "name": "收工账",
-      "条数": 2,
+      "条数": 4,
       "未结": 0,
       "首条": "2026-12-18",
       "末条": "2026-12-18",
       "类型分布": {
-        "问题": 2
+        "问题": 4
       },
       "规范": "{at,sub,who,kind,what,outcome,unresolved,raw}",
       "检索": "node scripts/lib/tenonrail-machine-books.cjs read work-report [小时]",
@@ -57,12 +57,12 @@
     {
       "id": "machine-write",
       "name": "机器写账",
-      "条数": 8,
-      "未结": 6,
+      "条数": 12,
+      "未结": 9,
       "首条": "2026-12-17",
       "末条": "2026-12-18",
       "类型分布": {
-        "自证": 8
+        "自证": 12
       },
       "规范": "{at,sub,who,kind,what,outcome,unresolved,raw}",
       "检索": "node scripts/lib/tenonrail-machine-books.cjs read machine-write [小时]",
@@ -104,12 +104,12 @@
     {
       "id": "pending-close",
       "name": "改件待收口",
-      "条数": 1,
+      "条数": 2,
       "未结": 0,
       "首条": "2026-12-18",
       "末条": "2026-12-18",
       "类型分布": {
-        "遗留": 1
+        "遗留": 2
       },
       "规范": "{at,sub,who,kind,what,outcome,unresolved,raw}",
       "检索": "node scripts/lib/tenonrail-machine-books.cjs read pending-close [小时]",

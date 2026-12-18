@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "at": "2026-12-18T04:19:47.453Z",
+  "at": "2026-12-18T04:22:02.802Z",
   "note": "工具登记册：每个 scripts/tenonrail-*.cjs 必须在此有一行。kind=manual 的必须写 when（什么时候跑），说不出来就该删。",
   "tools": {
     "scripts/tenonrail-agent-boot.cjs": {
@@ -1086,8 +1086,8 @@
     "scripts/tenonrail-read-trace.cjs": {
       "refs": 0,
       "kind": "core",
-      "status": "removed",
-      "when": "（待填：什么时候跑；说不出来就删）"
+      "status": "active",
+      "when": "随现有调用点触发（refs 0，见调用方）"
     },
     "scripts/tenonrail-reads-backfill.cjs": {
       "refs": 6,
