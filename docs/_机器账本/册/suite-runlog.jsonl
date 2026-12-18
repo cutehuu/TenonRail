@@ -75,3 +75,10 @@
 {"at":"2026-12-18T04:41:35.153Z","file":"local/part-registry","ms":316,"result":"ok","scene":"regression","head":""}
 {"at":"2026-12-18T04:41:35.440Z","file":"local/tool-registry","ms":4,"result":"ok","scene":"regression","head":""}
 {"at":"2026-12-18T04:41:36.057Z","file":"local/tenonrail-no-handwrite","ms":327,"result":"ok","scene":"regression","head":""}
+{"at":"2026-12-18T05:18:34.374Z","file":"local/inventory-hosts","ms":8,"result":"ok","scene":"regression","head":""}
+{"at":"2026-12-18T05:18:35.167Z","file":"local/part-registry","ms":339,"result":"ok","scene":"regression","head":""}
+{"at":"2026-12-18T05:18:36.639Z","file":"local/red-prevention-guards","ms":1184,"result":"ok","scene":"regression","head":""}
+{"at":"2026-12-18T05:18:53.961Z","file":"local/single-writer","ms":16898,"result":"ok","scene":"regression","head":""}
+{"at":"2026-12-18T05:18:54.630Z","file":"local/tool-registry","ms":5,"result":"ok","scene":"regression","head":""}
+{"at":"2026-12-18T05:18:55.251Z","file":"local/tenonrail-no-handwrite","ms":354,"result":"red","scene":"regression","head":""}
+{"at":"2026-12-18T05:19:03.565Z","file":"local/tenonrail-no-handwrite","ms":350,"result":"ok","scene":"regression","head":""}
