@@ -22,3 +22,4 @@
 {"at":"2026-12-18T04:24:34.474Z","file":"local/tool-registry","ms":4,"result":"ok","scene":"regression","head":""}
 {"at":"2026-12-18T04:24:34.991Z","file":"local/inventory-hosts","ms":121,"result":"red","scene":"regression","head":""}
 {"at":"2026-12-18T04:24:35.881Z","file":"local/tenonrail-no-handwrite","ms":349,"result":"ok","scene":"regression","head":""}
+{"at":"2026-12-18T04:24:42.795Z","file":"local/inventory-hosts","ms":98,"result":"red","scene":"regression","head":""}
