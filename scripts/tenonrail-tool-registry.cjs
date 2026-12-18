@@ -119,6 +119,10 @@ function sync() {
        原来这类仍挂 review，清单只增不减 ⇒ 套件 ④（≤7）恒红、改这套件永远过不了自证。
        现在：refs>0 的 review 按事实复位 active，并补一条「什么时候跑」；refs=0 的仍留 review 等处置。 */
     if (status === 'review' && r > 0) status = 'active';
+    /* 2026-12-18 补：removed 的语义是『盘上已不在』。文件仍在盘上却标 removed 是误标
+       （同步面漏扫/历史遗留），按既有『removed 以盘上为准』原则复位 active，
+       否则被误标工具永远无法复位，判据⑤『已删工具留账』把它当已删而恒红。 */
+    if (status === 'removed' && fs.existsSync(path.join(ROOT, rel))) status = 'active';
     const prevWhen = (prev && prev.when) || '';
     /* 占位句不算「说得出什么时候跑」：复位 active 时必须换成真口径。
        注意判据把整句括号（…）视为占位，所以口径不能整体套括号。 */
