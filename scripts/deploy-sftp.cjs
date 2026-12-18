@@ -134,7 +134,9 @@ async function copySiteApkToBrand(env) {
   env = env || loadDeployLocalEnv();
   const src = remoteForSiteApk(env);
   const dst = remoteForBrandApk(env);
-  const out = await sshExec(env, 'cp -f ' + src + ' ' + dst + ' && ls -l ' + src + ' ' + dst);
+  // 远程路径来自部署配置，拼进 shell 前必须引用——复用本文件的 shellQuote（与其它命令一致），防命令拼接。
+  const qSrc = shellQuote(src), qDst = shellQuote(dst);
+  const out = await sshExec(env, 'cp -f ' + qSrc + ' ' + qDst + ' && ls -l ' + qSrc + ' ' + qDst);
   console.log('[tenonrail] apk copied to brand host\n' + String(out || '').trim());
   return out;
 }
