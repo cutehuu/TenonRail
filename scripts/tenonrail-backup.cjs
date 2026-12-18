@@ -16,7 +16,7 @@ const WORK_ROOT = 'C:/Users/Administrator/.tenonrail-backup-work';
 const KEY_FILE = 'C:/Users/Administrator/.tenonrail-backup-key';
 const DB_SIDECAR = 'C:/Users/Administrator/.tenonrail-backup-db.json';
 const OSS_INDEX = 'C:/Users/Administrator/.tenonrail-backup-oss-index.json';
-const REMOTE_DIR = '/root/songduke-backup/tenonrail';
+const REMOTE_DIR = process.env.TENONRAIL_BACKUP_REMOTE_DIR || 'backup/tenonrail'; // 公开版不内置服务器绝对路径
 const { resolveMysql } = require('./tenonrail-db-drill.cjs');
 
 function stamp() {
