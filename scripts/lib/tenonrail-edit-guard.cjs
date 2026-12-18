@@ -1444,7 +1444,7 @@ function selfCheck() {
   add('发布记录属账本类，不进判据（否则每次发版写日志都要自证）',
     whoOwns('docs/plan-exec/发布记录/deploy-x.log').owner === 'ledger');
   add('文档分流：手册用 --surface，方案/设计稿用 --doc-check（设计稿里写未来命令是正常的，不该判 ghost）',
-    suggestVerify('docs/鲁班锁技术手册-2026-12-09.md').kind === 'manual'
+    suggestVerify('docs/鲁班锁技术手册.md').kind === 'manual'
     && suggestVerify('docs/02-在途-鲁班锁-付费常驻与七平台包-2026-11-18.md').kind === 'doc'
     && suggestVerify('docs/参考/03-参考-鲁班锁-进化机全机接入与收工自进化方案-2026-11-20.md').kind === 'doc');
   add('docCheck：空文件/无标题/冲突标记都判红，正常文档判绿',
@@ -1472,8 +1472,8 @@ function selfCheck() {
     suggestVerify('regression/local/single-writer.cjs').cmd === 'node regression/run.cjs local --only=single-writer'
     && suggestVerify('regression/local/single-writer.cjs').kind === 'suite');
   add('指路：手册给 --surface（核命令表）',
-    suggestVerify('docs/鲁班锁技术手册-2026-12-09.md').cmd.indexOf('--surface') > 0
-    && suggestVerify('docs/鲁班锁技术手册-2026-12-09.md').kind === 'manual');
+    suggestVerify('docs/鲁班锁技术手册.md').cmd.indexOf('--surface') > 0
+    && suggestVerify('docs/鲁班锁技术手册.md').kind === 'manual');
   add('指路：无自检口的件退到语法检查，并说明「这只查语法」',
     suggestVerify('scripts/no-such-piece-xyz.cjs').kind === 'syntax'
     && String(VERIFY_KIND_NOTE.syntax).indexOf('只能查语法') >= 0);

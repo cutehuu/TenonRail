@@ -401,7 +401,7 @@
         "docs/_机器记忆/_使用痕迹.jsonl",
         "scripts/lib/tenonrail-machine-memory-migrate.cjs",
         "scripts/tenonrail-agent-boot.cjs",
-        "docs/鲁班锁技术手册-2026-12-09.md"
+        "docs/鲁班锁技术手册.md"
       ],
       "name": "机器记忆馆",
       "ir": "机器记忆册行（逐行 append，键 kind/text/source）"
@@ -417,7 +417,7 @@
         "scripts/lib/tenonrail-machine-books.cjs",
         "docs/_机器账本/_总账.jsonl",
         "docs/_机器账本/_档案目录.json",
-        "docs/鲁班锁技术手册-2026-12-09.md"
+        "docs/鲁班锁技术手册.md"
       ],
       "name": "账本馆",
       "ir": "产物：docs/_机器账本/册/summon.jsonl；消费方：scripts/lib/tenonrail-machine-books.cjs、scripts/lib/tenonrail-red-repair-toolbox.cjs、regression/local/chain-red-record.cjs"
@@ -2642,7 +2642,7 @@
         "scripts/lib/tenonrail-machine-books.cjs",
         "docs/_机器账本/_总账.jsonl",
         "docs/_机器账本/_档案目录.json",
-        "docs/鲁班锁技术手册-2026-12-09.md"
+        "docs/鲁班锁技术手册.md"
       ],
       "id": "read-trace",
       "name": "读轨器",
@@ -2658,7 +2658,7 @@
         "scripts/lib/tenonrail-machine-books.cjs",
         "docs/_机器账本/_总账.jsonl",
         "docs/_机器账本/_档案目录.json",
-        "docs/鲁班锁技术手册-2026-12-09.md"
+        "docs/鲁班锁技术手册.md"
       ],
       "id": "rename-kit",
       "name": "批量改名套件",
@@ -2674,7 +2674,7 @@
         "scripts/lib/tenonrail-machine-books.cjs",
         "docs/_机器账本/_总账.jsonl",
         "docs/_机器账本/_档案目录.json",
-        "docs/鲁班锁技术手册-2026-12-09.md"
+        "docs/鲁班锁技术手册.md"
       ],
       "id": "project-config",
       "name": "项目配置处",
@@ -2690,7 +2690,7 @@
         "scripts/lib/tenonrail-machine-books.cjs",
         "docs/_机器账本/_总账.jsonl",
         "docs/_机器账本/_档案目录.json",
-        "docs/鲁班锁技术手册-2026-12-09.md"
+        "docs/鲁班锁技术手册.md"
       ],
       "id": "selfcheck-lint",
       "name": "自检体检器",

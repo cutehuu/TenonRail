@@ -125,7 +125,7 @@ function suite() {
 
   /* 2026-11-24 主人：「架构机手册里也要补」——总纲与分册都算手册，缺一本就红。 */
   let totalMan = '';
-  try { totalMan = fs.readFileSync(path.join(ROOT, 'docs', '鲁班锁技术手册-2026-12-09.md'), 'utf8'); } catch (e) { totalMan = ''; }
+  try { totalMan = fs.readFileSync(path.join(ROOT, 'docs', '鲁班锁技术手册.md'), 'utf8'); } catch (e) { totalMan = ''; }
   const missingParts = parts.filter(function (p) {
     const k = String(p.id || '');
     if (!freshIds.has(k)) return false; /* 存量缺总纲＝旧债，不红 */
@@ -159,7 +159,7 @@ function suite() {
   /* 2026-11-24 主人：「1b.2 工具与零件（17 项）没同步」——项数是手写的，会烂。
      这条把它钉住：标题里的项数必须等于表里实际数据行数；本刀新件必须在表内。 */
   (function () {
-    const total = fs.readFileSync(path.join(ROOT, 'docs', '鲁班锁技术手册-2026-12-09.md'), 'utf8');
+    const total = fs.readFileSync(path.join(ROOT, 'docs', '鲁班锁技术手册.md'), 'utf8');
     const at = total.indexOf('### 1b.2 工具与零件');
     if (at < 0) { pass('⑥ 手册有 1b.2 工具与零件表', false, '缺节'); return; }
     const end = total.indexOf('\n### ', at + 10);

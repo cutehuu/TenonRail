@@ -16,7 +16,7 @@ const cp = require('child_process');
 const { gitAt } = require('../../scripts/lib/tenonrail-project-git.cjs');
 const ROOT = require('../lib/repo-root.cjs').repoRoot();
 /* 2026-11-23（主人定）：表放手册，盘点只引用。总表在这本手册里。 */
-const DOC = 'docs/鲁班锁技术手册-2026-12-09.md';
+const DOC = 'docs/鲁班锁技术手册.md';
 
 
 function hosts() {

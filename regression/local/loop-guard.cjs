@@ -54,7 +54,7 @@ function suite() {
 
   pass('④ 用法错不计入失败', /Number\(r\.status\) !== 2/.test(seal));
 
-  const doc = fs.readFileSync(path.join(ROOT, 'docs', '鲁班锁技术手册-2026-12-09.md'), 'utf8');
+  const doc = fs.readFileSync(path.join(ROOT, 'docs', '鲁班锁技术手册.md'), 'utf8');
   pass('⑥ 口径件记了这条纪律（AGENTS 或总纲有"死循环"口径）',
     /死循环/.test(doc) || /死循环/.test(fs.readFileSync(path.join(ROOT, 'AGENTS.md'), 'utf8')));
 

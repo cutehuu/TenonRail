@@ -38,7 +38,7 @@ function run() {
   const cli = read('scripts/tenonrail-sweep-machine.cjs');
   const orch = read('scripts/tenonrail-line-orchestrator.cjs');
   const book = read('docs/鲁班锁-清扫机技术手册-2026-11-20.md');
-  const arch = read('docs/鲁班锁技术手册-2026-12-09.md');
+  const arch = read('docs/鲁班锁技术手册.md');
   const agents = read('AGENTS.md');
   const sc = spawnSync(process.execPath, [path.join(ROOT, 'scripts', 'tenonrail-sweep-machine.cjs'), '--self-check'], {
     cwd: ROOT, encoding: 'utf8', timeout: 60000, windowsHide: true

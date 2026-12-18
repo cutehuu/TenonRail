@@ -258,7 +258,7 @@ function run() {
   pass('H8 指路：套件给「跑它自己」、已知机器给正路自检、手册给 --surface',
     eg.suggestVerify('regression/local/single-writer.cjs').cmd === 'node regression/run.cjs local --only=single-writer'
     && eg.suggestVerify('scripts/tenonrail-ship-machine.cjs').cmd === 'node scripts/tenonrail-ship-machine.cjs --self-check'
-    && eg.suggestVerify('docs/鲁班锁技术手册-2026-12-09.md').cmd.indexOf('--surface') > 0);
+    && eg.suggestVerify('docs/鲁班锁技术手册.md').cmd.indexOf('--surface') > 0);
   pass('H9 拦住时不留占位符：fail 文案含具体自证命令 ＋ 可直接粘的记账命令',
     (function () {
       const rr = eg.judgeStaged([{ path: 'scripts/tenonrail-ship-machine.cjs', status: 'M' }], [],
@@ -275,7 +275,7 @@ function run() {
       { root: root, mode: 'enforce', sinceMs: 0 }).judged === 1);
 
   pass('H12 文档分流：手册用 --surface、方案/说明类用 --doc-check（空转的 --surface 不算自证）',
-    eg.suggestVerify('docs/鲁班锁技术手册-2026-12-09.md').kind === 'manual'
+    eg.suggestVerify('docs/鲁班锁技术手册.md').kind === 'manual'
     && eg.suggestVerify('docs/02-在途-鲁班锁-付费常驻与七平台包-2026-11-18.md').kind === 'doc'
     && eg.VERIFY_KIND_NOTE.doc.indexOf('要人读') > 0);
   pass('H13 发布记录属账本类，不进判据（否则每次发版写日志都要自证）',

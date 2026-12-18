@@ -37,7 +37,7 @@ const fs = require('fs');
 const { spawnSync } = require('child_process');
 
 const ROOT = path.resolve(__dirname, '..');
-const HANDBOOK = 'docs/鲁班锁技术手册-2026-12-09.md';
+const HANDBOOK = 'docs/鲁班锁技术手册.md';
 const SEAL_HANDBOOK = 'docs/鲁班锁-入库机技术手册-2026-11-24.md';
 
 /* 两份手册都与入库机一同版本化。联接或冻结仓只能读本树，不能借用主仓或产品副本。 */

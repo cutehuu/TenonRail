@@ -123,7 +123,7 @@ function run() {
 
   pass('AGENTS 有正路三行', /正路三行/.test(read('AGENTS.md')) && /禁止编辑器改/.test(read('AGENTS.md')));
   pass('写稿机手册 §3 有正路', /正路三行/.test(read('docs/鲁班锁-写稿机技术手册-2026-11-16.md')));
-  pass('架构机手册 §2 有正路', /正路三行/.test(read('docs/鲁班锁技术手册-2026-12-09.md')));
+  pass('架构机手册 §2 有正路', /正路三行/.test(read('docs/鲁班锁技术手册.md')));
   pass('落刀机手册 §3 有正路', /正路三行/.test(read('docs/鲁班锁-落刀机技术手册-2026-11-15.md')));
 
   lines.push(fails ? ('[suite] FAIL ' + fails) : ('[suite] OK ' + lines.length));

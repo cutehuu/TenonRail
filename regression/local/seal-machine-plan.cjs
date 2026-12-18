@@ -259,7 +259,7 @@ function run() {
   pass('git 忙时裸 --apply 拒（零副作用夹具）', !rApply.ok
     && rApply.status === 2 && /禁止 apply|git busy/.test(rApply.lines.join('\n')), 'exit=' + rApply.status);
 
-  const hb = fs.readFileSync(path.join(ROOT, 'docs/鲁班锁技术手册-2026-12-09.md'), 'utf8');
+  const hb = fs.readFileSync(path.join(ROOT, 'docs/鲁班锁技术手册.md'), 'utf8');
   const sealHb = fs.readFileSync(path.join(ROOT, 'docs/鲁班锁-入库机技术手册-2026-11-24.md'), 'utf8');
   pass('总纲 §1b.1 点名入库机', /入库机/.test(hb) && hb.indexOf('tenonrail-seal-machine') >= 0);
   pass('入库机手册 §2 提交族表在', /## 2\. 提交与收口一族/.test(sealHb) && sealHb.indexOf('tenonrail-commit') >= 0);

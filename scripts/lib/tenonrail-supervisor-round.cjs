@@ -94,7 +94,7 @@ function collectMachinePaths(extra) {
   gitChangedUnder('scripts').forEach(function (p) { list.push(p); });
   gitChangedUnder('regression').forEach(function (p) { list.push(p); });
   ['docs/参考/03-参考-鲁班锁-架构机零件总册与匹配-2026-11-21.md',
-    'docs/鲁班锁技术手册-2026-12-09.md',
+    'docs/鲁班锁技术手册.md',
     'docs/wip/_claims-pair.json'].forEach(function (p) { list.push(p); });
   gitChangedUnder('docs/wip').forEach(function (p) {
     if (/_claims-|_claims-pair|_drafts/.test(p)) list.push(p);

@@ -38,7 +38,7 @@ function run() {
     && /鲁班锁技术手册/.test(sanctionSrc || ''));
   pass('LEGIT 正则仍认旧名「鲁班锁-架构机技术手册」', /鲁班锁-架构机/.test(sanctionSrc || ''));
   pass('提交白名单源仍两份命名都认（同源不漂移）',
-    commitSrc.includes('鲁班锁技术手册-')
+    commitSrc.includes('鲁班锁技术手册')
     && commitSrc.includes('鲁班锁-架构机技术手册-')
     && /AUTO_REGISTERED_BY_HOOK/.test(commitSrc || ''));
 
@@ -48,9 +48,9 @@ function run() {
   try { fix = require('../../scripts/lib/tenonrail-seal-sanction-fix.cjs'); } catch (e) { fix = null; }
   pass('可加载收口红自修件并导出 classify', !!fix && typeof fix.classify === 'function');
   if (fix && typeof fix.classify === 'function') {
-    const cNew = fix.classify('点名之外：docs/鲁班锁技术手册-2026-12-09.md');
+    const cNew = fix.classify('点名之外：docs/鲁班锁技术手册.md');
     const cOld = fix.classify('点名之外：docs/鲁班锁-架构机技术手册-2026-11-17.md');
-    const cMix = fix.classify('点名之外：docs/鲁班锁技术手册-2026-12-09.md, content/js/x.js');
+    const cMix = fix.classify('点名之外：docs/鲁班锁技术手册.md, content/js/x.js');
     const cOnly = fix.classify('点名之外：content/js/x.js');
     pass('新名手册判合法', cNew.ok === true && cNew.bad.length === 0);
     pass('旧名手册判合法', cOld.ok === true && cOld.bad.length === 0);
