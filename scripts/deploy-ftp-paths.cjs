@@ -37,7 +37,7 @@ function encodeFtpUrlPath(remotePath) {
 
 function ftpUploadUrl(env, rel, opts) {
   opts = opts || {};
-  const host = env.TENONRAIL_FTP_HOST || '106.14.200.124';
+  const host = env.TENONRAIL_FTP_HOST || ''; // 公开版不内置公网 IP，须显式配置
   const port = env.TENONRAIL_FTP_PORT || '21';
   const remotePath = ftpRemotePath(env, rel);
   const pathForUrl = opts.rawPath ? remotePath : encodeFtpUrlPath(remotePath);
