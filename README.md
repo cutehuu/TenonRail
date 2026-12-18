@@ -10,9 +10,9 @@
 
 *TenonRail — an agent execution framework with guardrails. Scope-bound permissions, tamper-proof audit trails, artifact-based verification. Agents think; machines enforce the rails.*
 
-[为什么需要它](#为什么需要它) · [和普通 agent 比](#和普通-agent-比差在哪) · [它怎么工作](#一条需求怎么走完全程) · [Demo](#demo-in-60-seconds) · [怎么用](#怎么用) · [已知边界](#已知边界如实说明) · [English](#english)
+[为什么需要它](#为什么需要它) · [和普通 agent 比](#和普通-agent-比强在哪) · [它怎么工作](#一条需求怎么走完全程) · [Demo](#demo-in-60-seconds) · [怎么用](#怎么用) · [已知边界](#已知边界如实说明) · [English](#english)
 
-> 60 秒试一下：只读自检、不碰你的项目 → [Demo](#demo-in-60-seconds)。想先看它解决什么问题 → [和普通 agent 比](#和普通-agent-比差在哪)。
+> 60 秒试一下：只读自检、不碰你的项目 → [Demo](#demo-in-60-seconds)。想先看它解决什么问题 → [和普通 agent 比](#和普通-agent-比强在哪)。
 
 ![Node.js 18+](https://img.shields.io/badge/Node.js-18%2B-339933?style=flat-square&logo=node.js&logoColor=white)
 ![版本 0.5.0](https://img.shields.io/badge/version-0.5.0-4285f4?style=flat-square)
@@ -32,7 +32,7 @@ agent 像奔腾的河流：思维活跃、能看清全局，但会跑偏、跑�
 
 "Tenon"是榫头——模块按约定接口咬合，可组合、可替换；"Rail"是轨道——每一步都有允许的动作和进入下一步的条件。所以即使模型猜错、改口、中断或过早宣布成功，受管执行仍守住原范围、保住已取得的成果。**用实物决定结论，不靠 agent 自述。**
 
-## 和普通 agent 比，差在哪
+## 和普通 agent 比，强在哪
 
 这张表是理解鲁班锁最快的入口——每一行都是冷启动阶段最常见的担心：
 
