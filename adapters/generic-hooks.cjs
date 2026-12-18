@@ -9,8 +9,8 @@
  * 本件把注册表落到**宿主目录之外的 .tenonrail/**，并提供 --run 直接派发，
  * 证明这些钩子不依赖任何特定 IDE。
  *
- *   node adapters/generic-hooks.cjs --check      只比对（0 一致 / 1 不一致）
- *   node adapters/generic-hooks.cjs --write      不一致时重建
+ *   node adapters/generic-hooks.cjs --check [--root=<根>]  只比对（0 一致 / 1 不一致）
+ *   node adapters/generic-hooks.cjs --write [--root=<根>]  不一致时重建（--root 指定分发副本所在根）
  *   node adapters/generic-hooks.cjs --run=<事件>  按产物派发该事件的所有命令（宿主无关执行）
  *   node adapters/generic-hooks.cjs --json       打印两侧摘要
  *   node adapters/generic-hooks.cjs --self-check 自证
@@ -48,7 +48,7 @@ function readSource(root) {
 
 /* 产物落项目侧（hook 是按工作区注册的），与 cursor 适配器同口径。 */
 function targetRoot(root) {
-  if (root && path.resolve(root) !== path.resolve(ROOT)) return path.resolve(root);
+  if (root) return path.resolve(root); // 显式 root 无条件优先；root===ROOT 也要写框架仓根的分发副本
   try { return require('../scripts/lib/tenonrail-paths.cjs').projectHome() || ROOT; } catch (e) { return ROOT; }
 }
 function targetPath(root) { return path.join(targetRoot(root), TARGET_REL); }
@@ -71,7 +71,10 @@ function write(opts) {
     return { ok: true, changed: false, why: '一致，不落盘' };
   }
   fs.mkdirSync(path.dirname(abs), { recursive: true });
-  fs.writeFileSync(abs, want, 'utf8');
+  const modePrior = fs.existsSync(abs) ? fs.statSync(abs).mode : null;
+  if (modePrior !== null) fs.chmodSync(abs, modePrior | 0o200); // 受保护分发副本临时可写
+  try { fs.writeFileSync(abs, want, 'utf8'); }
+  finally { if (modePrior !== null) fs.chmodSync(abs, modePrior); } // 权限还原
   return { ok: true, changed: true, why: '已重建 ' + TARGET_REL };
 }
 
@@ -109,6 +112,11 @@ function selfCheck() {
   ck('产物是合法 JSON 且带宿主无关 schema', !!parsed && parsed.schema === 'tenonrail-host-hooks.v1');
   ck('产物与单源事件数一致', !!parsed && parsed.events.length === Object.keys(src.hooks).length);
   ck('产物不落在 .cursor/ 下', TARGET_REL.indexOf('.cursor') < 0 && TARGET_REL.indexOf('.tenonrail/') === 0);
+  const cliSrc = fs.readFileSync(__filename, 'utf8');
+  ck('--check CLI 接 --root', /--check[\s\S]{0,160}compare\(argVal\('root'\)/.test(cliSrc));
+  ck('--write CLI 接 --root', /--write[\s\S]{0,160}write\(argVal\('root'\)/.test(cliSrc));
+  ck('显式root=ROOT时产物落框架仓根', targetPath(ROOT) === path.join(ROOT, TARGET_REL));
+  ck('write临时解锁444产物', /chmodSync\(abs, modePrior \| 0o200\)/.test(cliSrc));
 
   /* 隔离仓：改了单源，check 变红、write 修好 */
   const d = fs.mkdtempSync(path.join(os.tmpdir(), 'tenonrail-generic-hooks-'));
@@ -144,12 +152,12 @@ if (require.main === module) {
     process.exit(r.ok ? 0 : 1);
   }
   if (argv.indexOf('--check') >= 0) {
-    const r = compare();
+    const r = compare(argVal('root') ? { root: argVal('root') } : undefined);
     console.log('[generic-hooks] ' + r.why);
     process.exit(r.ok ? 0 : 1);
   }
   if (argv.indexOf('--write') >= 0) {
-    const r = write();
+    const r = write(argVal('root') ? { root: argVal('root') } : undefined);
     console.log('[generic-hooks] ' + r.why);
     process.exit(r.ok ? 0 : 1);
   }
