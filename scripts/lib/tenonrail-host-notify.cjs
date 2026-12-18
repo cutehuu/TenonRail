@@ -29,6 +29,8 @@ const HOSTS = [
     channel: 'chatgpt-native', note: 'ChatGPT 通道' },
   { id: 'dsh', test: e => !!e.DSH_HOME || !!e.DSH_SESSION_ID || !!e.DSH_PROFILE,
     channel: 'dsh-native', note: 'DeepSeek Harness 会话' },
+  { id: 'grok-build', test: e => e.CURSOR_AGENT === '1' && /[\\/]\.grok[\\/]agent-host-daemon[\\/]/i.test(String(e.CURSOR_AGENT_STORE_FILES_DIR || '')),
+    channel: 'pull-only', note: 'Grok Build' },
   { id: 'cli', test: e => !e.CLIENT_INFO_PRODUCT_NAME && !e.WORKBUDDY_APP_VERSION,
     channel: 'pull-only', note: '无宿主通知能力，降级为按任务号拉取' }
 ];
@@ -39,14 +41,15 @@ function detectHost(env) {
     || { id: 'unknown', channel: 'unknown', note: '未识别宿主，不假装送达' };
   /* 2026-12-05 主人令：对话账要按软件+窗口分册。会话 ID 从各宿主 env 取，取不到就是空，
      绝不编造；窗口身份是"有没有"，不是"必须"。detectHost 只附字段，不改原有 id/channel。 */
-  const sid = String(e.CODEBUDDY_SESSION_ID || e.CLAUDE_SESSION_ID || e.CODEX_SESSION_ID
+  const sid = String((found.id==='grok-build' && e.CURSOR_CONVERSATION_ID)
+    || e.CODEBUDDY_SESSION_ID || e.CLAUDE_SESSION_ID || e.CODEX_SESSION_ID
     || (found.id==='codex' && e.CODEX_THREAD_ID) || e.CHATGPT_SESSION_ID || e.CURSOR_SESSION_ID || e.DSH_SESSION_ID || '').trim();
   return Object.assign({}, found, { sessionId: sid });
 }
 
 function hostsReleaseJob(env = process.env) {
-  if (env.TENONRAIL_RELEASE_HOST_JOB === '1') return true;
-  if (env.TENONRAIL_RELEASE_HOST_JOB === '0') return false;
+  if (env.SDY_RELEASE_HOST_JOB === '1') return true;
+  if (env.SDY_RELEASE_HOST_JOB === '0') return false;
   return detectHost(env).id === 'codex' && !!env.CODEX_THREAD_ID && !!env.CODEX_APP_RUNTIME_CLI_PATH;
 }
 
@@ -81,7 +84,7 @@ function releaseThread(env=process.env) {
 function queueEvent(env,message,spawn) {
   const thread=env.CODEX_THREAD_ID;
   const clean={...process.env};
-  for (const key of Object.keys(clean)) if (/^(TENONRAIL_|NODE_OPTIONS$|CODEX_REMOTE)/i.test(key)) delete clean[key];
+  for (const key of Object.keys(clean)) if (/^(SDY_|NODE_OPTIONS$|CODEX_REMOTE)/i.test(key)) delete clean[key];
   const r=spawn(env.CODEX_APP_RUNTIME_CLI_PATH,['queue','--thread',thread,'--message',message,'--resume'],
     {cwd:ROOT,encoding:'utf8',env:clean,windowsHide:true,timeout:20000,maxBuffer:65536});
   const output=String(r.stdout || '')+'\n'+String(r.stderr || '');
@@ -96,9 +99,9 @@ function queueEvent(env,message,spawn) {
 // 守望子进程退出事件触发。先记唯一投递意图，意外中断不能再次投递或冒充签收。
 async function wakeRelease(runId,env=process.env,testSpawn) {
   const fingerprint=releaseThread(env);
-  const shadow=!!(process.env.TENONRAIL_CONSOLE_SHADOW_BOOK || env.TENONRAIL_CONSOLE_SHADOW_BOOK);
+  const shadow=!!(process.env.SDY_CONSOLE_SHADOW_BOOK || env.SDY_CONSOLE_SHADOW_BOOK);
   if (!fingerprint || !/^console-\d+-[a-f0-9]{12}$/.test(runId) ||
-      shadow!==!!testSpawn || env.TENONRAIL_SHIP_SNAPSHOT_ISO || process.env.TENONRAIL_SHIP_SNAPSHOT_ISO)
+      shadow!==!!testSpawn || env.SDY_SHIP_SNAPSHOT_ISO || process.env.SDY_SHIP_SNAPSHOT_ISO)
     return {state:'unavailable'};
   const bus=require('./tenonrail-console-bus.cjs');
   return require('./tenonrail-deploy-state.cjs').withProjectLock(ROOT,'notify:'+runId,()=>{
@@ -107,7 +110,7 @@ async function wakeRelease(runId,env=process.env,testSpawn) {
     const rows=book.rows;
     const plan=rows.find(r=>r.runId===runId && r.kind==='planned' && r.intentId==='release');
     if (!plan || plan.releaseThread!==fingerprint || !/^[\w.-]{1,120}$/.test(plan.taskId || '')
-        || !/^[\w.-]{1,80}$/.test(plan.project || '') || plan.project!==env.TENONRAIL_PROJECT ||
+        || !/^[\w.-]{1,80}$/.test(plan.project || '') || plan.project!==env.SDY_PROJECT ||
         rows.some(r=>r.project===plan.project && r.taskId===plan.taskId && r.kind==='skill-cancelled'))
       return {state:'unbound'};
     const order=bus.repairOrder(rows,plan.project,plan.taskId);
@@ -187,23 +190,26 @@ async function selfCheck() {
   t.push(['DSH 识别到自己的通道与会话ID', dsh.id === 'dsh' && dsh.sessionId === 'session-X']);
   const cl = detectHost({});
   t.push(['无宿主降级拉取、不假装送达', cl.channel === 'pull-only']);
+  const grok = detectHost({ CURSOR_AGENT: '1', CURSOR_CONVERSATION_ID: 'sess-g', CURSOR_AGENT_STORE_FILES_DIR: 'C:\\Users\\x\\.grok\\agent-host-daemon\\stores' });
+  t.push(['Grok Build 只认本机代理仓，通道为拉取', grok.id === 'grok-build' && grok.channel === 'pull-only' && grok.note === 'Grok Build' && grok.sessionId === 'sess-g']);
+  t.push(['仅有 Cursor 代理标记不算 Grok Build', detectHost({ CURSOR_AGENT: '1' }).id !== 'grok-build']);
   t.push(['未识别宿主不恒判 workbuddy', detectHost({ CLIENT_INFO_PRODUCT_NAME: 'OtherIDE' }).id === 'unknown']);
   t.push(['会话ID从env取供分窗', detectHost({ CLIENT_INFO_PRODUCT_NAME: 'WorkBuddy', CODEBUDDY_SESSION_ID: 'sess-X' }).sessionId === 'sess-X']);
   const codex = {CODEX_SESSION_ID:'codex-session',CODEX_THREAD_ID:'codex-thread',CODEX_APP_RUNTIME_CLI_PATH:'local-app'};
   t.push(['Codex 桌面后台作业默认持有发版生命周期，无需提交者补参',hostsReleaseJob(codex)
     && !hostsReleaseJob({CODEX_SESSION_ID:'codex-cli'}) && !hostsReleaseJob({})]);
-  t.push(['显式选择可覆盖宿主默认值',hostsReleaseJob({TENONRAIL_RELEASE_HOST_JOB:'1'})
-    && !hostsReleaseJob({...codex,TENONRAIL_RELEASE_HOST_JOB:'0'})]);
+  t.push(['显式选择可覆盖宿主默认值',hostsReleaseJob({SDY_RELEASE_HOST_JOB:'1'})
+    && !hostsReleaseJob({...codex,SDY_RELEASE_HOST_JOB:'0'})]);
   t.push(['无会话ID不编造', detectHost({ CLIENT_INFO_PRODUCT_NAME: 'WorkBuddy' }).sessionId === '']);
   t.push(['回执缺字段被拒', (await receipt({ runId: 'x', host: '' })).ok === false]);
   const fs=require('node:fs');
   const dir=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'tenonrail-native-notice-'));
-  const before=process.env.TENONRAIL_CONSOLE_SHADOW_BOOK;
-  process.env.TENONRAIL_CONSOLE_SHADOW_BOOK=path.join(dir,'console.jsonl');
+  const before=process.env.SDY_CONSOLE_SHADOW_BOOK;
+  process.env.SDY_CONSOLE_SHADOW_BOOK=path.join(dir,'console.jsonl');
   try {
     const bus=require('./tenonrail-console-bus.cjs'), runId='notify-fixture';
     const thread='00000000-0000-0000-0000-000000000001';
-    const env={CODEX_THREAD_ID:thread,CODEX_APP_RUNTIME_CLI_PATH:path.resolve(dir,'codex.exe'),TENONRAIL_PROJECT:'fixture'};
+    const env={CODEX_THREAD_ID:thread,CODEX_APP_RUNTIME_CLI_PATH:path.resolve(dir,'codex.exe'),SDY_PROJECT:'fixture'};
     const id='console-123-123456abcdef',calls=[];
     const send=(exe,args,opts)=>{
       calls.push({exe,args,opts});
@@ -253,8 +259,8 @@ async function selfCheck() {
       && bus.readRows().filter(row=>row.runId===runId && row.kind==='notification-delivered').length===1
       && bus.runStatus(runId).notification==='codex-native']);
   } finally {
-    if (before===undefined) delete process.env.TENONRAIL_CONSOLE_SHADOW_BOOK;
-    else process.env.TENONRAIL_CONSOLE_SHADOW_BOOK=before;
+    if (before===undefined) delete process.env.SDY_CONSOLE_SHADOW_BOOK;
+    else process.env.SDY_CONSOLE_SHADOW_BOOK=before;
     fs.rmSync(dir,{recursive:true,force:true});
   }
   return { ok: t.every(x => x[1]), checks: t };
