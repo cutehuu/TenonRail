@@ -228,5 +228,7 @@ function main(argv) {
 }
 
 module.exports = { collect: collect, run: run, selfCheck: selfCheck, INCLUDE_DIRS: INCLUDE_DIRS, EXCLUDE_DIRS: EXCLUDE_DIRS };
+// 签名包输入清单：machine-scope 据此按组包交集判红（脱敏映射自本仓 sourceFiles）。
+module.exports.sourceFiles = Object.freeze(["scripts/tenonrail-package.cjs","scripts/lib/tenonrail-skill-deploy.cjs","regression/manifests/tenonrail-skill-baselines.json","scripts/tenonrail-publish.cjs","scripts/tenonrail-package.cjs","scripts/lib/tenonrail-takeover.cjs","scripts/lib/tenonrail-draft.cjs","scripts/lib/tenonrail-readiness.cjs","scripts/lib/tenonrail-deliver-receipt.cjs","scripts/lib/tenonrail-draft-freeze-state.cjs","scripts/lib/tenonrail-project-git.cjs","scripts/lib/tenonrail-ship-frozen-source.cjs","scripts/lib/tenonrail-knife-machine.cjs","scripts/lib/tenonrail-draft-check.cjs","scripts/lib/tenonrail-project-imaging.cjs","scripts/lib/tenonrail-machine-memory.cjs","scripts/lib/tenonrail-live-root.cjs","scripts/lib/tenonrail-project-capture.cjs","scripts/lib/tenonrail-machine-books.cjs"]);
 
 if (require.main === module) process.exitCode = main(process.argv.slice(2));
