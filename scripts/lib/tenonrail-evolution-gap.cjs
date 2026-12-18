@@ -183,7 +183,7 @@ function draftGapBody(plan) {
 
 
 // 新查询以声明登记，运行器只读两个已有账源，声明中没有路径、命令或脚本。
-const queryCatalog = 'docs/03-参考-架构机-已接入的只读查询.md';
+const queryCatalog = 'docs/鲁班锁-已接入的只读查询.md';
 const catalogHeading = '# 鲁班锁已接入的只读查询\n\n';
 const digest = value => require('node:crypto').createHash('sha256').update(value).digest('hex');
 function querySpec(text) {
