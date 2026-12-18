@@ -20,6 +20,7 @@ const ROLE_GUIDES = {
   ],
   machine: [
     '【改机器件·第一念】我要用直写者改这个件——不是"改这个件、手段随意"。',
+    '  ★开工第一动作（2026-12-18 主人令）：回读本次派发账 input 原文，逐词列出验收条件——尤其"自动/全部/不用我管/连起来"这类形态词，逐个落成自证项；不许把主人的"自动"缩水成"点名手动 + 某一步自动"就当完成。原话存进账里不等于进了念头，必须取出来对账。',
     '  念一起就是两步：①用 Write/Edit 工具把内容直写进临时文件（零转义层，一次到位）；②cat 该文件 | node tenonrail-console.cjs "改机器件" --path=... --exec 落盘（stdin 是直写者的入参方式，不是另一条路）。',
     '  遇 EPERM/只读件（444 账本、ACL 锁）的正路第一念：绝不用 git checkout / checkout-index 恢复——它们先删后写，写失败就把文件删掉（2026-12-04 连丢中控与两册）。正路：git show HEAD:件 > /tmp/x 再 cp /tmp/x 回件（删后创建放行）；444 账本先 chmod u+w、写完立刻恢复 444。',
     '  ✗ "用 heredoc / 命令替换 / Python 拼字符串生成代码"这个念头压根不产生——三层转义必错，撞了再换是闸思维，不是正路。',
@@ -53,6 +54,8 @@ const ROLE_GUIDES = {
   part: [
     '【造零件·第一念】我先查册复用已有正路——不是"没有就手写一个新零件"。',
     '  part-registry --recall 先查；确有缺口走模具 mold() 产出即合规；新件登记三道账同源。',
+    '  ★开工第一动作（2026-12-18 主人令）：回读本次派发账 input 原文，逐词列出验收条件——尤其"自动/全部/不用我管/连起来"这类形态词，逐个落成自证项；不许把"自动"悄悄做成"手动+一步自动"就算完。原话存进账里不等于进了念头，必须取出来对账。',
+    '  ✗ 造完工具才回头补"识别这条意图"＝拿结果补过程，禁；分析原话是 agent 的工作，机器只把原话端到我面前，不许丢给意图表命中。',
   ],
   debug: [
     '【排障·第一念】我自动一条线推到根因——不是"先问人喂文件名/能否重现/查哪个时段"。',
@@ -259,7 +262,7 @@ function directEntry(role, argv = process.argv.slice(2)) {
     return true;
   }
   const stages = checkedStages(role);
-  if (!process.env.TENONRAIL_DISPATCH_PROOF && !argv.includes('--self-check')) {
+  if (!process.env.SDY_DISPATCH_PROOF && !argv.includes('--self-check')) {
     const first = stages.slice(0, 3);
     if (first.length) process.stderr.write(first.join('\n') + '\n');
   }
@@ -274,6 +277,10 @@ function selfCheck() {
   ck('九个关键节点齐全', need.every(function (r) { return roles().indexOf(r) >= 0; }));
   ck('每节点都有专属第一念', need.every(function (r) { return linesFor(r).length >= 2 && linesFor(r)[2].indexOf('第一念') >= 0; }));
   ck('每节点第一念互不相同', new Set(need.map(function (r) { return linesFor(r)[2]; })).size === need.length);
+  ck('造零件/改机器件第一念含原话对账(2026-12-18主人令)', ['part', 'machine'].every(function (r) {
+    return linesFor(r).join('\n').indexOf('回读本次派发账 input 原文') >= 0
+      && linesFor(r).join('\n').indexOf('逐词列出验收条件') >= 0;
+  }));
   ck('所有节点都带真实名称律（COMMON第二条）', need.every(function (r) { return linesFor(r)[1] === NAMING && /不许自造词/.test(linesFor(r)[1]); }));
   ck('真实名称律给出可执行查名命令（非口号）', /tenonrail-true-name\.cjs/.test(NAMING));
   ck('机器件第一念用直写者真名', /直写者/.test(linesFor('machine').join('')));
@@ -320,7 +327,7 @@ function checkEntrance() {
   const path = require('node:path');
   const { spawnSync } = require('node:child_process');
   const root = path.resolve(__dirname, '..', '..');
-  const script = 'scripts/tenonrail-entrance-hook.cjs';
+  const script = 'scripts/tenonrail-tenonrail-entrance-hook.cjs';
   const hooks = JSON.parse(fs.readFileSync(path.join(root,'.cursor','hooks.json'),'utf8')).hooks;
   const dir = fs.mkdtempSync(path.join(require('node:os').tmpdir(),'tenonrail-host-check-'));
   const registry = path.join(dir,'registry.json');
