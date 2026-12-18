@@ -1,2 +1,7 @@
 {"at":"2026-12-17T17:23:33.921Z","action":"verify","machine":"tenonrail-edit-guard","cmd":"node --check scripts/tenonrail-github-push.cjs","paths":["scripts/tenonrail-github-push.cjs"],"exitCode":0,"out":"","linkedGuards":{"scripts/tenonrail-github-push.cjs":[]}}
 {"at":"2026-12-17T17:23:33.941Z","action":"apply","path":"scripts/tenonrail-github-push.cjs","hash":"3f5f922b625f4468","machine":"tenonrail-edit-guard","why":"tenonrail-edit-guard"}
+{"at":"2026-12-18T04:02:54.588Z","action":"apply","path":"regression/manifests/arch-parts.json","hash":"2252a32e1dde086b","machine":"tenonrail-part-registry"}
+{"at":"2026-12-18T04:02:54.601Z","action":"apply","path":"docs/鲁班锁技术手册-2026-12-09.md","hash":"ea15d42fb11f83ed","machine":"tenonrail-part-registry"}
+{"at":"2026-12-18T04:16:39.043Z","action":"apply","path":"scripts/lib/tenonrail-true-name.cjs","hash":"425fbe75ee2c1f45","machine":"tenonrail-machine-edit","why":"tenonrail-machine-edit","targetId":""}
+{"at":"2026-12-18T04:16:39.502Z","action":"verify","machine":"tenonrail-edit-guard","cmd":"node scripts/lib/tenonrail-true-name.cjs --self-check","paths":["scripts/lib/tenonrail-true-name.cjs"],"exitCode":0,"out":"[OK] 反查产出端排在零件id前 | [OK] 按零件id反查也能回到直写者 | [全册真名] 全绿（索引 1228 词）","linkedGuards":{"scripts/lib/tenonrail-true-name.cjs":[]}}
+{"at":"2026-12-18T04:16:39.505Z","action":"apply","path":"scripts/lib/tenonrail-true-name.cjs","hash":"425fbe75ee2c1f45","machine":"tenonrail-edit-guard","why":"tenonrail-edit-guard"}

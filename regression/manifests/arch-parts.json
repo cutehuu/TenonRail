@@ -3334,6 +3334,20 @@
         "scripts/tenonrail-op-rollback.cjs"
       ],
       "name": "操作回滚机"
+    },
+    {
+      "id": "github-push",
+      "kind": "part",
+      "machine": "all",
+      "provides": "推GitHub：直连失败降级代理、ls-remote复核SHA（不信Everything up-to-date假成功）",
+      "entry": "scripts/tenonrail-github-push.cjs",
+      "triggers": "推GitHub,推送,发布同步",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/tenonrail-github-push.cjs"
+      ],
+      "name": "GitHub推送机"
     }
   ]
 }

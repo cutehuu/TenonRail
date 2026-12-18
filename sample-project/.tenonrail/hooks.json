@@ -1,0 +1,108 @@
+{
+  "schema": "tenonrail-host-hooks.v1",
+  "note": "宿主无关的 hook 注册表，由 adapters/generic-hooks.cjs 从 config/archon-hooks.json 生成。任何宿主读它、按事件跑里面的 command 即可；不依赖 Cursor。",
+  "version": 1,
+  "events": [
+    "sessionStart",
+    "beforeSubmitPrompt",
+    "stop",
+    "beforeShellExecution",
+    "afterShellExecution",
+    "preToolUse",
+    "postToolUse"
+  ],
+  "hooks": {
+    "sessionStart": [
+      {
+        "command": "node scripts/tenonrail-red-summon-hook.cjs",
+        "failClosed": false
+      },
+      {
+        "command": "node scripts/tenonrail-entrance-hook.cjs",
+        "failClosed": false
+      }
+    ],
+    "beforeSubmitPrompt": [
+      {
+        "command": "node scripts/tenonrail-red-summon-hook.cjs",
+        "failClosed": false
+      },
+      {
+        "command": "node scripts/tenonrail-entrance-hook.cjs",
+        "failClosed": false
+      }
+    ],
+    "stop": [
+      {
+        "command": "node scripts/tenonrail-red-summon-hook.cjs",
+        "failClosed": false
+      },
+      {
+        "command": "node scripts/tenonrail-watch-seal.cjs --once",
+        "failClosed": false
+      }
+    ],
+    "beforeShellExecution": [
+      {
+        "command": "node scripts/tenonrail-hand-knife-hook.cjs --shell",
+        "matcher": "content[/\\\\]|api[/\\\\]|includes[/\\\\]|mobile[/\\\\]|tools[/\\\\]|docs[/\\\\](wip[/\\\\](_drafts[/\\\\]|-plan-freeze\\.lock|.*-plan-freeze\\.lock)|02-在途-)",
+        "failClosed": false
+      },
+      {
+        "command": "node scripts/tenonrail-no-wait-hook.cjs",
+        "matcher": "sleep|setTimeout|\\bwait\\b",
+        "failClosed": false
+      },
+      {
+        "command": "node scripts/tenonrail-peel-gate.cjs --shell",
+        "failClosed": false
+      },
+      {
+        "command": "node scripts/tenonrail-evolve-hook.cjs --shell",
+        "matcher": "run\\.cjs|tenonrail-plan-gate|tenonrail-cut-retro|tenonrail-plan-retro|tenonrail-plan-preflight|gradlew",
+        "failClosed": false
+      }
+    ],
+    "afterShellExecution": [
+      {
+        "command": "node scripts/tenonrail-evolve-hook.cjs --shell-done",
+        "matcher": "run\\.cjs|tenonrail-plan-gate|tenonrail-cut-retro|tenonrail-plan-retro|tenonrail-plan-preflight|gradlew",
+        "failClosed": false
+      },
+      {
+        "command": "node scripts/tenonrail-edit-tail-hook.cjs --after-shell",
+        "matcher": "tenonrail-suite-machine|tenonrail-suite-count|tenonrail-red-repair|tenonrail-edit-tail|tenonrail-machine-commit|tenonrail-seal-commit|tenonrail-release-commit|tenonrail-virus-clock|tenonrail-ship-ready",
+        "failClosed": false
+      }
+    ],
+    "preToolUse": [
+      {
+        "command": "node scripts/tenonrail-hand-knife-hook.cjs",
+        "matcher": "Write|StrReplace",
+        "failClosed": false
+      },
+      {
+        "command": "node scripts/tenonrail-peel-gate.cjs --hook",
+        "matcher": "Write|StrReplace",
+        "failClosed": false
+      },
+      {
+        "command": "node scripts/tenonrail-evolve-hook.cjs --read",
+        "matcher": "Read",
+        "failClosed": false
+      }
+    ],
+    "postToolUse": [
+      {
+        "command": "node scripts/tenonrail-evolve-hook.cjs --read-done",
+        "matcher": "Read",
+        "failClosed": false
+      },
+      {
+        "command": "node scripts/tenonrail-edit-tail-hook.cjs --post-write",
+        "matcher": "Write|StrReplace",
+        "failClosed": false
+      }
+    ]
+  }
+}

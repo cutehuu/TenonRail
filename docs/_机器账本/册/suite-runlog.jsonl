@@ -1,0 +1,4 @@
+{"at":"2026-12-18T04:16:43.134Z","file":"local/inventory-hosts","ms":107,"result":"red","scene":"regression","head":""}
+{"at":"2026-12-18T04:16:43.954Z","file":"local/part-registry","ms":375,"result":"red","scene":"regression","head":""}
+{"at":"2026-12-18T04:16:44.235Z","file":"local/tool-registry","ms":4,"result":"red","scene":"regression","head":""}
+{"at":"2026-12-18T04:16:44.873Z","file":"local/tenonrail-no-handwrite","ms":354,"result":"ok","scene":"regression","head":""}
