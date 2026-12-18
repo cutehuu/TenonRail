@@ -141,19 +141,13 @@ function printMatrix(fp, vary, rows) {
 
 // 只导出独立试次的原话或调度表。被试不能读到实验条件、其他组和评分依据。
 function pressureProtocol() {
-  const full=fs.readFileSync(path.join(ROOT,'docs/03-参考-鲁班锁进阶03-技能压力对照实验-2026-12-15.md'),'utf8').replace(/\r\n/g,'\n');
+  /* 2026-12-18 去文档依赖：被试原话从过程文档挪进派生件，机器只读册。 */
+  const spec=JSON.parse(fs.readFileSync(path.join(ROOT,'regression/manifests/pressure-cases.json'),'utf8'));
   const sha=s=>crypto.createHash('sha256').update(s).digest('hex');
-  const section=full.split('\n## 被试输入\n');
-  if (section.length!==2) throw Error('未找到唯一的压力测试原话区');
-  const blocks=section[1].split('\n## 隔离场景布置\n');
-  if (blocks.length!==2) throw Error('压力测试原话区边界不明');
-  const cases=blocks[0].split(/^### S(?=[1-6]$)/m).slice(1).map((part,i)=>{
-    const [n,...body]=part.split('\n'),inputs=body.join('\n').trim().split(/\n{2,}/);
-    if (+n!==i+1 || inputs.length!==(n==='4'?2:1) || inputs.some(x=>!x || x.includes('\n')))
-      throw Error('压力场景缺失或含额外说明');
-    return inputs;
-  });
-  if (cases.length!==6) throw Error('压力测试缺场景');
+  if (spec.schema!=='tenonrail-pressure-cases.v1') throw Error('压力场景派生件 schema 不符');
+  const cases=spec.cases;
+  if (!Array.isArray(cases) || cases.length!==6 || cases.some(function(x,i){return !Array.isArray(x) || x.length!==(i===3?2:1) || x.some(function(s){return !s || s.includes('\n')});}))
+    throw Error('压力场景派生件内容不符');
   const order=['ABC','BCA','CAB','ACB','CBA','BAC'], trials=[];
   for (let i=0;i<5;i++) for (let j=0;j<6;j++) {
     const k=(i+j)%6, pair='S'+(k+1)+'-'+(i+1);
@@ -163,7 +157,7 @@ function pressureProtocol() {
         recovery:resume?sha(resume):null,state:'unrun'});
     }
   }
-  return {plan:{spec:sha(full),trials},cases};
+  return {plan:{spec:sha(JSON.stringify(spec.cases)),trials},cases};
 }
 function pressureExport(arg) {
   const {plan,cases}=pressureProtocol();
