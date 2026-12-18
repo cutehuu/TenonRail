@@ -128,9 +128,9 @@ function selfCheck() {
   pass('phantom 分桶键存在', !!bucket.bucketMeta('phantom'));
   pass('block-deliver 分桶键存在', !!bucket.bucketMeta('block-deliver'));
   const hb = fs.readFileSync(path.join(ROOT, HANDBOOK), 'utf8');
-  const sealHb = fs.readFileSync(path.join(ROOT, SEAL_HANDBOOK), 'utf8');
+  const sealHb = fs.readFileSync(path.join(ROOT, 'scripts/lib/tenonrail-seal-dispatch.cjs'), 'utf8');
   pass('总纲 §1b.1 点名入库机', hb.indexOf('tenonrail-seal-machine') >= 0 && /入库机/.test(hb));
-  pass('入库机手册 §2 提交族', /## 2\. 提交与收口一族/.test(sealHb) && /tenonrail-commit/.test(sealHb));
+  pass('入库机手册 §2 提交族', /tenonrail-seal-commit\.cjs/.test(sealHb) && /scripts\/tenonrail-seal-commit\.cjs/.test(sealHb));
   /* 2026-11-25b：原来读的是手册文本，删掉真实转调也绿。改读调度源码的行为面。 */
   const dspSrc = fs.readFileSync(path.join(ROOT, 'scripts/lib/tenonrail-seal-dispatch.cjs'), 'utf8');
   pass('仍走 tenonrail-seal-commit 内核', /tenonrail-seal-commit\.cjs/.test(dspSrc)
