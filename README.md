@@ -12,7 +12,7 @@
 
 [为什么需要它](#为什么需要它) · [和普通 agent 比](#和普通-agent-比差在哪) · [它怎么工作](#一条需求怎么走完全程) · [Demo](#demo-in-60-seconds) · [怎么用](#怎么用) · [已知边界](#已知边界如实说明) · [English](#english)
 
-> 60 秒试一下：只读、不改任何东西 → [Demo](#demo-in-60-seconds)。想先看它解决什么问题 → [和普通 agent 比](#和普通-agent-比差在哪)。
+> 60 秒试一下：只读自检、不碰你的项目 → [Demo](#demo-in-60-seconds)。想先看它解决什么问题 → [和普通 agent 比](#和普通-agent-比差在哪)。
 
 ![Node.js 18+](https://img.shields.io/badge/Node.js-18%2B-339933?style=flat-square&logo=node.js&logoColor=white)
 ![版本 0.5.0](https://img.shields.io/badge/version-0.5.0-4285f4?style=flat-square)
@@ -84,13 +84,13 @@ flowchart LR
 | **需求识别** | 把你说的话判成四类之一：修故障、按图纸做功能、快速出稿、发版。同时把"任务是什么、能改哪些、改到什么算成功"固定下来——这些值一旦定下，模型改不了。 |
 | **根因排查** | 先查崩溃日志，再自动收集相关现场：运行日志、历史改动、实际环境和失败动作，重复的合并成一条。每个猜测都要有能推翻它的反例，找到第一处偏离就保留原始证据，同类问题归到一起再分派。 |
 | **施工计划生成** | 把一句需求拆成几十个可执行步骤——每节写清楚做什么、怎么算合格，不是让模型自由发挥。开工前先把"要做什么、下一步、哪里没想清"摆到 agent 面前；机器推断不出的地方留空交回给人决定，绝不瞎编。稿件随原文变化自动校正，最后核验齐备才放行。 |
-| **流程编排** | 一次只推进一步：**写稿 → 核对 → 落刀 → 收口 → 验收**，每一步都留凭据，中断后能接着走。达到第一个合格点就转去验证，不再对同一结果反复改。 |
+| **流程编排** | 一次只推进一步：**生成计划 → 核对 → 受管写入 → 收尾 → 验收**，每一步都留凭据，中断后能接着走。达到第一个合格点就转去验证，不再对同一结果反复改。 |
 | **受管写入** | 只执行稿子里审定的改动：写之前先核对任务、版本和改前内容，范围外或夹带私货一律拒绝；改了什么、改前改后长什么样都留底，出问题能按证据精确撤回。 |
 | **提交核对** | 按审定的凭据提交，核对项目、任务、稿件和代码一致；签名不符、串了项目、重复原因的一律不入库。 |
 | **发版检查** | 只有一个发版入口，先跑完所有检查（版本、镜像、测试、安装包校验），有一项不通过就不出包；发版后从线上读回版本和结果，留作凭据。 |
 | **读回与并行检查** | 质检、复核、清理、改进四件事全程并行：质量检查、独立复核、只清本任务的临时文件、从问题根源推动能力自动补齐——它们不混进主流程的成绩。 |
 
-每台机器管自己那一段，全程有账、有证据、有回退。**内置 270 个工具、24 类意图、231 个具名能力，另有 8 台核心机器**；上面的每个环节、每类机器，都有独立验收的凭据。
+每台机器管自己那一段，全程有账、有证据、有回退。**内置 270 个工具、24 类意图、231 个具名能力，另有 8 台核心机器**（数字随版本更新，以仓库 `regression/manifests/` 下的登记表为准；Demo 的 `--self-check` 与 `--list-intents` 可现场核对）**；上面的每个环节、每类机器，都有独立验收的凭据。
 
 ### 30 秒看懂它拦住了什么
 
@@ -128,7 +128,7 @@ flowchart LR
 - **成本算到实扣**：每个任务绑定本次投入的时间、输入输出与真实花费，冷热、复用、同例施工分别对照——效率和返工看得见，不把耗时糊成一个数。
 - **汇报不啰嗦**：把冗长的说明压成要点，空话、重复、没用的防御性解释删掉，但风险、审批和验收条件一条不丢；还能只审不改、或按简洁/条理要求重写。
 
-### 6. 项目项目观测与环境治理
+### 6. 项目观测与环境治理
 - **接管项目观测**：记录每个接管项目能被观察到的行为和出问题怎么恢复；实验在隔离环境做、收尾不留垃圾，多份镜像保持一致。
 - **跨窗记忆**：一次对话记一册原话，开机自动召回；规矩、事件、摘要分类存放，带使用记录，长期没被引用的规矩会被点名，解决"记了却没用"。
 
@@ -163,7 +163,7 @@ flowchart LR
 
 ## Demo in 60 seconds
 
-三条命令，只读、不改任何东西，看完就知道这台机器怎么管住 agent：
+三条命令，只读自检、不碰你的项目、不外发，看完就知道这台机器怎么管住 agent：
 
 ```bash
 git clone https://github.com/cutehuu/TenonRail.git && cd TenonRail
@@ -206,7 +206,7 @@ node scripts/tenonrail-agent-boot.cjs --brief       # 一屏开机索引（含�
 
 | 目录 | 内容 |
 |---|---|
-| `scripts/` | 机器件（中控、写稿、落刀、编排、发版、套件、清扫、入库、进化、审查等；能力册登记 231 个具名零件） |
+| `scripts/` | 机器件（中控、计划生成、受控写入、流程编排、发版检查、套件、清理、提交核对、自动改进、审查等；能力登记表 231 个具名能力） |
 | `regression/` | 套件、判据、实验台（`red-lab`）、宿主适配器与清单 |
 | `config/` | 机器配置与项目接管登记（通用版为空白示例） |
 | `adapters/` | 宿主钩子（Codex、WorkBuddy 等） |
@@ -278,6 +278,7 @@ Copyright (c) 2026 胡可爱（@CuteHuu）。
 | Writes are controlled | Permissions and scope welded to the entry; version-check before edits; precise rollback; one release gate |
 | Diagnoses must be falsifiable | No root-cause guessing without evidence; actively build counterexamples; break guardrails to prove mechanism |
 | Renames are treated as a network | File names, references, capability catalogs, registries and docs are recomputed together; read-only plan first |
+| Names must match reality | Check a name against real artifacts before using it; invented names are rejected |
 
 **Quick start** (Node.js 18+, no dependencies):
 ```bash
