@@ -4,23 +4,22 @@
 
 # 鲁班锁 · TenonRail
 
-**以榫互联，以轨设防 —— 让 AI 全程可控。**
+**让 AI 自由思考，让机器守住边界。**
 
-一个让 agent 按原单推进、由机器守住边界、用实物证据给出结论的 Agent 执行框架。
+给 coding agent 装一套轨道：需求按原单推进，每一步都有凭据，结论只认从真实系统读回的结果——不认 agent 自己说"完成了"。
 
-*An agent execution framework with guardrails — scope-bound permissions, tamper-proof audit trails, and conclusion-by-evidence. Agents think; machines enforce the rails.*
+*TenonRail — an agent execution framework with guardrails. Scope-bound permissions, tamper-proof audit trails, artifact-based verification. Agents think; machines enforce the rails.*
+
+[为什么需要它](#为什么需要它) · [和普通 agent 比](#和普通-agent-比差在哪) · [它怎么工作](#一条需求怎么走完全程) · [Demo](#demo-in-60-seconds) · [怎么用](#怎么用) · [已知边界](#已知边界如实说明) · [English](#english)
+
+> 60 秒试一下：只读、不改任何东西 → [Demo](#demo-in-60-seconds)。想先看它解决什么问题 → [和普通 agent 比](#和普通-agent-比差在哪)。
 
 ![Node.js 18+](https://img.shields.io/badge/Node.js-18%2B-339933?style=flat-square&logo=node.js&logoColor=white)
 ![版本 0.5.0](https://img.shields.io/badge/version-0.5.0-4285f4?style=flat-square)
 ![自检 51 项](https://img.shields.io/badge/self--check-51%20OK-34a853?style=flat-square)
 ![MIT License](https://img.shields.io/badge/license-MIT-blue?style=flat-square)
 
-[为什么需要它](#为什么需要它) · [全流程](#一条需求怎么走完全程) · [它能做什么](#它做到的事) · [Demo](#demo-in-60-seconds) · [设计取舍](#设计取舍为什么更靠前) · [怎么用](#怎么用) · [安装](#安装) · [English](#english)
-
 **作者**：胡可爱 · GitHub [@CuteHuu](https://github.com/CuteHuu) · Telegram [@cutehuu](https://t.me/cutehuu)
-
-**262** 个工具 · **24** 类意图 · **229** 个具名零件 · **8** 台核心机器<br>
-受管执行实测：**越权写入 0 · 重复副作用 0 · 真实外发 0 · 人工技术接续 0**
 
 </div>
 
@@ -33,9 +32,40 @@ agent 像奔腾的河流：思维活跃、能看清全局，但会跑偏、跑�
 
 "Tenon"是榫头——模块按约定接口咬合，可组合、可替换；"Rail"是轨道——每一步都有允许的动作和进入下一步的条件。所以即使模型猜错、改口、中断或过早宣布成功，受管执行仍守住原范围、保住已取得的成果。**用实物决定结论，不靠 agent 自述。**
 
+## 和普通 agent 比，差在哪
+
+这张表是理解鲁班锁最快的入口——每一行都是冷启动阶段最常见的担心：
+
+| 场景 | 常见 agent | 鲁班锁 |
+|---|---|---|
+| 靠什么约束 | 主要靠提示词写着"要这样做"，模型可能忘、可能绕过 | 权限、范围、凭据固定在入口，由机器执行，不靠模型记住 |
+| 说"做完了"时 | 模型自述完成就算完成 | 必须从目标端读回实物；读不到就报未决，不硬凑成功 |
+| 改错了怎么办 | 接着往下改，容易越改越乱 | 改前留底、改后对照，可按证据精确撤回本任务改动 |
+| 重复/越权操作 | 可能重复发请求、碰不该碰的文件 | 重复投递返回已有结果，越权一律拒绝，实测均为 0 |
+| 中断之后 | 从头再来或状态不明 | 沿原任务号恢复，接着走，凭据不丢 |
+| 凭什么信这次通过 | 这次跑通了 | 故意断掉关键防线，看问题是否重现；重现才证明是机制挡住的 |
+
+## 术语对照（读到不认识的词，回来查）
+
+鲁班锁的机器和册都是**有真实入口的真名**，不是随口起的别名——下面把内部真名和它对应的通用概念列在一起。你不需要记住，遇到时查这一表即可。
+
+| 文中词 | 属于 | 通用概念 | 一句话 |
+|---|---|---|---|
+| 写稿机 | 鲁班锁内部真名 | 施工计划生成器 | 把一句需求写成几十节、每节写清"做什么、怎样算合格"的稿，机器推不出的地方留空交回给人 |
+| 落刀机 | 鲁班锁内部真名 | 受管写入执行器 | 只执行稿中审定的改动，写前核任务/版本/原文，范围外或夹带一律拒 |
+| 排障机 | 鲁班锁内部真名 | 根因调查器 | 先收现场证据、再猜根因，每个猜测都要有能推翻它的反例 |
+| 入库机 | 鲁班锁内部真名 | 凭据核对提交器 | 核对项目/任务/稿/代码一致才提交，串项目或签名不符一律不入库 |
+| 发版机 | 鲁班锁内部真名 | 单一发版入口 | 版本/镜像/测试/包校验全过才出包，发版后从线上读回结果 |
+| 编排层 | 鲁班锁内部真名 | 工序状态机 | 写稿→核对→落刀→收口→验收，一次一步、可中断续跑 |
+| 造影 | 鲁班锁内部真名 | 项目可观测性档案 | 记录一个被接管项目"能观察到什么、出问题怎么恢复" |
+| 零件册 / 意图册 / 工具册 | 鲁班锁内部真名 | 能力登记表 | 机器按册找入口、按意图找机器，不靠猜文件名 |
+| 读回 | 行业通用（read-back） | 从目标端读回实物验证 | 改完后从真实系统读结果，而不是信 agent 的自述 |
+| 旁路 | 行业通用（bypass） | 不混入主流程成绩的并行检查 | 质检/复核/清扫/进化与主流程并行，不把旁路的成绩算进主流程 |
+| 幂等 | 行业通用（idempotent） | 重复执行返回同一结果 | 重复投递不产生重复副作用 |
+
 ## 一条需求怎么走完全程
 
-一句自然语言进来，不是"AI 想怎么做就怎么做"，而是沿着一条有轨的链走。
+一句自然语言进来，不是"AI 想怎么做就怎么做"，而是沿着一条有轨的链走。（词看不懂？查上面的[术语对照](#术语对照读到不认识的词回来查)。）
 
 **总览**
 
@@ -78,51 +108,45 @@ flowchart LR
 | **发版机** | 只有一个发版入口，先跑完所有检查（版本、镜像、测试、安装包校验），有一项不通过就不出包；发版后从线上读回版本和结果，留作凭据。 |
 | **读回与旁路** | 质检、复核、清扫、进化四件事全程并行：质量检查、独立复核、只清本任务的临时文件、从问题根源推动机器自己补能力——它们不混进主流程的成绩。 |
 
-每台机器管自己那一段，全程有账、有证据、有回退。**工具册登记 262 个工具、意图册 24 类意图、零件册 229 个具名零件，另有 8 台核心机器**；上面的每个环节、每类机器，都有独立验收的凭据。下面把这条链拆开看。
+每台机器管自己那一段，全程有账、有证据、有回退。**工具册登记 270 个工具、意图册 24 类意图、零件册 231 个具名零件，另有 8 台核心机器**；上面的每个环节、每类机器，都有独立验收的凭据。
 
-### 一个真实案例
+### 30 秒看懂它拦住了什么
 
-夜间压测里，首页一处判断出了问题：**卡片本身的黑底被误判成"整页黑屏"，失败标签因此丢失**。这不是靠"再跑一次碰运气"过的——先定位到这个具体的误判，修好后同一案例从失败转为成功（运行号 `24820` → `23856`），原有 16 项测试全部通过，而且**同类反例仍能被这套检查抓出来**。
+夜间压测里，首页一处判断出了问题：**卡片本身的黑底被误判成"整页黑屏"，失败标签因此丢失**。框架没有靠"再跑一次碰运气"过——先定位到这个具体误判，修好后同一案例从失败转为成功（运行号 `24820` → `23856`），原有 16 项测试全部通过，而且**同类反例仍能被这套检查抓出来**。
 
-这正是框架想证明的事：修一个问题时，既要让原案例通过，也要让制造这个错误的条件还能被复现——防止"改对了这一次、却把发现问题的能力改没了"。
+这正是它想证明的事：修一个问题时，既要让原案例通过，也要让制造这个错误的条件还能被复现——防止"改对了这一次、却把发现问题的能力改没了"。
 
 ## 它做到的事
 
 下列能力都有真凭实据：改动前能复现问题、改动后验证通过，或者断掉关键环节后问题重新出现。按用途分为六类：
 
 ### 1. 入口与宿主
-
 - **说人话就能用**：Codex 和 WorkBuddy 里新开会话就能自然选中它，你说的原话一字不改地保留，不用记命令。技能包在本机签发、安装时验签，5 种错包都拒装；升级、回退、卸载、在途任务换版本都有凭据。
 - **各宿主各按各的方式**：两种宿主按各自原生方式通知和回读结果，换个窗口能接着做；机器、项目、数据三者分开存放，两个项目分别交付和恢复都留原始凭据。
 
 ### 2. 管住写入与改选
-
 - **范围先定死**：从你的话里确定项目、任务、版本和禁改项，模型没法用参数偷偷换掉；每一步复核只提供依据，最后核对的是同一份目标和改前内容。
 - **只撤该撤的**：凭改动来源和前后对照确认归属，只有原任务允许、证据齐全才撤回它自己的旧改动，同事新增的内容一字不动。
 - **护住第一个对的结果**：一旦目标行为出现就锁住那份正确结果并转去验证，后续任何没依据的改写都不能再动它——防止 agent 反复推翻自己做对的事、越改越差。
 
 ### 3. 机器自动完成确定性流程
-
 - **改前留底、改后复测**：动手前自动收集日志、历史、环境和版本并去重；改动后按记录重建复测；有副作用的动作先存现场，中断能沿原路恢复，重复提交返回已有结果。
 - **留证再交**：第一处偏离保留原始证据，同类问题归并后交给进化机；交付前先做一次快速复核，中断点能恢复，不合格的候选不入库。
 
 ### 4. 实物决定结论
-
 - **要求拆成事实**：把你的话逐条落成清单——改哪个对象、做什么动作、预期结果、不许变什么、凭什么证明、适用哪个版本。
 - **读回实物说话**：按清单从目标端读回结果，分项列出状态，缺证据的单列；流程记录、收工报告、退出判断、对外回执读的是同一份结论。
 - **独立复算**：原始评分、模型自述、机器干预、实物真值分开存放，复核方按原路径重算，防止有人只改分数。
 
 ### 5. 质量、诊断与复盘
-
 - **自动流程＋独立复审**：按你说的话自动选流程，漏走、错走、偏离、重复都能定位；规格和质量两道独立复审。
 - **评测与攻击测试**：同一输入跨版本批量比对、逐格回读；主动构造越权、串项目的攻击输入，本地私密运行；改动逐文件过安全清单，隔离浏览器里真实点击、填表、读控制台、截图。
-- **证明是机制在起作用**：改完后特意断掉关键防线，看问题是否重新出现——出现才说明是靠机制挡住的，不是那次模型碰巧状态好。这是多数 agent 框架没有做的一步；再配单变量对照（一次只改一个因素）定位到底是什么起了作用。
+- **证明是机制在起作用**：改完后特意断掉关键防线，看问题是否重新出现——出现才说明是靠机制挡住的，不是那次模型碰巧状态好。这是多数 agent 框架没有的一步；再配单变量对照定位到底是什么起了作用。
 - **止损与终态可读**：出问题就停发，到同一案例重新通过才恢复；完成、阻断、取消、等待外部核对四种结果都能独立读回，新一轮不会冲掉旧签收。
 - **成本算到实扣**：每个任务绑定本次投入的时间、输入输出与真实花费，冷热、复用、同例施工分别对照——效率和返工看得见，不把耗时糊成一个数。
 - **汇报不啰嗦**：把冗长的说明压成要点，空话、重复、没用的防御性解释删掉，但风险、审批和验收条件一条不丢；还能只审不改、或按简洁/条理要求重写。
 
 ### 6. 项目造影与环境治理
-
 - **接管造影**：记录每个接管项目能被观察到的行为和出问题怎么恢复；实验在隔离环境做、收尾不留垃圾，多份镜像保持一致。
 - **跨窗记忆**：一次对话记一册原话，开机自动召回；规矩、事件、摘要分类存放，带使用记录，长期没被引用的规矩会被点名，解决"记了却没用"。
 
@@ -137,17 +161,6 @@ flowchart LR
 | **诊断要可推翻** | 没证据不许猜根因；主动造反例推翻猜测；关键防线故意断掉后问题必须重现（证明是机制挡的，不是模型运气）；一次只改一个变量定位真因 |
 | **改名当网算** | 改一处名字时，文件名、引用、能力清单、注册表、文档说法一起算清；先出只读计划、撞名明说；登记与实物双向核对——不留"登记了却没文件"和"有文件却没登记" |
 | **名字要对** | 说出口前先核对真实名称；自造词一律打回；跨窗口能按原始证据复算，不靠谁记性 |
-
-### 和普通 agent 比，差在哪
-
-| 场景 | 常见 agent | 鲁班锁 |
-|---|---|---|
-| 靠什么约束 | 主要靠提示词写着"要这样做"，模型可能忘、可能绕过 | 权限、范围、凭据固定在入口，由机器执行，不靠模型记住 |
-| 说"做完了"时 | 模型自述完成就算完成 | 必须从目标端读回实物；读不到就报未决，不硬凑成功 |
-| 改错了怎么办 | 接着往下改，容易越改越乱 | 改前留底、改后对照，可按证据精确撤回本任务改动 |
-| 重复/越权操作 | 可能重复发请求、碰不该碰的文件 | 重复投递返回已有结果，越权一律拒绝，实测均为 0 |
-| 中断之后 | 从头再来或状态不明 | 沿原任务号恢复，接着走，凭据不丢 |
-| 凭什么信这次通过 | 这次跑通了 | 故意断掉关键防线，看问题是否重现；重现才证明是机制挡住的 |
 
 ## 装好之后，一句话长什么样
 
@@ -177,9 +190,19 @@ node scripts/tenonrail-console.cjs --list-intents   # 看 24 类意图、各自�
 node scripts/tenonrail-agent-boot.cjs --brief       # 一屏开机索引（含全链路规矩）
 ```
 
-`--list-intents` 列出 24 类意图及各自的说法——每个意图都钉着一台具体机器，不是让模型自由发挥；`--self-check` 逐条验证"权限绑定／写前取证／实物读回"等机制是否真的在代码里。两者都是只读，不写盘、不外发。
+`--self-check` 的真实输出形态（节选，恰好 51 项 `[OK]`）：
 
-真正接管项目后，你说人话，agent 按这套规矩走机器、留全程证据——**结论来自读回的实物，不是它自己说"完成了"**。
+```text
+[OK] 原单回读只认本项目及同号，拒绝追加操作
+[OK] 原窗口仅认受理与终态同源，不给旧单或错配记录补窗
+[OK] 跨进程原派发回读必须三证同源，错项目、错派发号、缺终态或重复不补认
+[OK] 写稿待补与执行失败分开，落刀入库失败须进入进化机
+[OK] 零命中给候选清单
+[OK] 派发即入账且原话原样留存
+...（共 51 项 [OK]）
+```
+
+`--list-intents` 列出 24 类意图及各自的说法——每个意图都钉着一台具体机器，不是让模型自由发挥；`--self-check` 逐条验证"权限绑定／写前取证／实物读回"等机制是否真的在代码里。两者都是只读，不写盘、不外发。
 
 ## 怎么用
 
@@ -201,7 +224,7 @@ node scripts/tenonrail-agent-boot.cjs --brief       # 一屏开机索引（含�
 
 | 目录 | 内容 |
 |---|---|
-| `scripts/` | 机器件（中控、写稿、落刀、编排、发版、套件、清扫、入库、进化、审查等；能力册登记 229 个具名零件） |
+| `scripts/` | 机器件（中控、写稿、落刀、编排、发版、套件、清扫、入库、进化、审查等；能力册登记 231 个具名零件） |
 | `regression/` | 套件、判据、实验台（`red-lab`）、宿主适配器与清单 |
 | `config/` | 机器配置与项目接管登记（通用版为空白示例） |
 | `adapters/` | 宿主钩子（Codex、WorkBuddy 等） |
@@ -254,6 +277,26 @@ Copyright (c) 2026 胡可爱（@CuteHuu）。
 - **Artifact-based conclusions** — "done" means the changed behavior was read back from the real system, not that the model said so.
 - **Machine-owned ledger** — every intent, dispatch and result is journalled with the verbatim user input.
 
+**Compared with a typical agent**:
+
+| Scenario | Typical agent | TenonRail |
+|---|---|---|
+| What enforces the rules | Prompt text the model may forget or bypass | Permissions, scope and evidence fixed at the entry point, enforced by machines |
+| When it says "done" | The model's own claim counts | Behavior must be read back from the target system; unreadable means unresolved |
+| After a wrong edit | Keeps editing, often making it worse | Before/after snapshots allow precise rollback of this task's own changes |
+| Duplicate / unauthorized actions | May repeat requests or touch forbidden files | Duplicate delivery returns the existing result; unauthorized access refused (measured 0) |
+| After an interruption | Restarts or loses state | Resumes by task ID with evidence intact |
+| Why trust a pass | "It ran through once" | Break a key guardrail on purpose — the bug must reappear, proving the mechanism (not luck) caught it |
+
+**Design trade-offs**:
+
+| Principle | How it is enforced |
+|---|---|
+| Words must count | Every claim points to raw evidence; conclusions come only from read-back artifacts |
+| Writes are controlled | Permissions and scope welded to the entry; version-check before edits; precise rollback; one release gate |
+| Diagnoses must be falsifiable | No root-cause guessing without evidence; actively build counterexamples; break guardrails to prove mechanism |
+| Renames are treated as a network | File names, references, capability catalogs, registries and docs are recomputed together; read-only plan first |
+
 **Quick start** (Node.js 18+, no dependencies):
 ```bash
 git clone https://github.com/cutehuu/TenonRail.git && cd TenonRail
@@ -261,7 +304,7 @@ node scripts/tenonrail-console.cjs --self-check     # expect 51 OK
 node scripts/tenonrail-console.cjs --list-intents   # 24 intent families
 node scripts/tenonrail-agent-boot.cjs --brief       # one-screen boot index
 ```
-Open this directory with a coding agent that reads `AGENTS.md` (Codex, WorkBuddy, Cursor) and the project skill under `.workbuddy/skills/tenonrail/` — then just describe what you want in plain language.
+Open this directory with a coding agent that reads `AGENTS.md` (Codex, WorkBuddy, Cursor) — then just describe what you want in plain language.
 
 **Measured in managed runs**: 0 unauthorized writes · 0 duplicate side effects · 0 real external sends · 0 manual technical handoffs.
 
