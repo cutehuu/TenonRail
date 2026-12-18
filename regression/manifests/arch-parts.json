@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-17",
+  "updated": "2026-12-18",
   "parts": [
     {
       "id": "island-build",
@@ -3320,6 +3320,20 @@
         "scripts/lib/tenonrail-skill-read.cjs"
       ],
       "name": "技能只读分流"
+    },
+    {
+      "id": "op-rollback",
+      "kind": "part",
+      "machine": "all",
+      "provides": "scope级精确回滚：tracked恢复+untracked只删改名产物(防误删)，dry/real",
+      "entry": "scripts/tenonrail-op-rollback.cjs",
+      "triggers": "回滚,操作回滚,scope回滚",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/tenonrail-op-rollback.cjs"
+      ],
+      "name": "操作回滚机"
     }
   ]
 }
