@@ -395,7 +395,7 @@ function status(root) {
     /* 像残渣但不在表里：不清，只报（见 residueSuspects 注释） */
     suspects: residueSuspects(root),
     sidecar: recyc.listSidecar().length,
-    other-project: recyc.countXimu()
+    otherProject: recyc.countXimu()
   };
 }
 
