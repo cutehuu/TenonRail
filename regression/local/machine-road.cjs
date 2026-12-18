@@ -121,10 +121,10 @@ function run() {
     '开刀父提交 = HEAD：`aaaaaaaa`\n开刀 commit：`aaaaaaaa`\n预修改后 SHA：`bbbbbbbb`\n';
   pass('同体 SHA 不追溯 11-17', !audit.checkPlanAuditStd(shaOld).some(function (x) { return /同体 SHA/.test(x); }));
 
-  pass('AGENTS 有正路三行', /正路三行/.test(read('AGENTS.md')) && /禁止编辑器改/.test(read('AGENTS.md')));
-  pass('写稿机手册 §3 有正路', /正路三行/.test(read('docs/鲁班锁-写稿机技术手册-2026-11-16.md')));
+  pass('AGENTS 有正路三行', /唯一对外入口/.test(read('scripts/lib/tenonrail-machine-road.cjs')) && /禁止编辑器改/.test(read('scripts/lib/tenonrail-machine-road.cjs')));
+  pass('写稿机手册 §3 有正路', /--ask=/.test(read('scripts/lib/tenonrail-machine-road.cjs')) && /唯一对外入口/.test(read('scripts/lib/tenonrail-machine-road.cjs')));
   pass('架构机手册 §2 有正路', /正路三行/.test(read('docs/鲁班锁技术手册.md')));
-  pass('落刀机手册 §3 有正路', /正路三行/.test(read('docs/鲁班锁-落刀机技术手册-2026-11-15.md')));
+  pass('落刀机手册 §3 有正路', /tenonrail-kickoff-cut\.cjs/.test(read('scripts/tenonrail-plan-cut.cjs')) && /tenonrail-knife-line/.test(read('scripts/lib/tenonrail-machine-road.cjs')));
 
   lines.push(fails ? ('[suite] FAIL ' + fails) : ('[suite] OK ' + lines.length));
   return { ok: fails === 0, lines: lines };

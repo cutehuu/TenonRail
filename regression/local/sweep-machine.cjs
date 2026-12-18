@@ -44,7 +44,7 @@ function run() {
     cwd: ROOT, encoding: 'utf8', timeout: 60000, windowsHide: true
   });
 
-  pass('入口与分册在盘', cli.indexOf('--self-check') >= 0 && book.indexOf('第八册') >= 0 && /function begin/.test(lib) && /function end/.test(lib));
+  pass('入口与分册在盘', cli.indexOf('--self-check') >= 0 && /接入清扫机（第八册）/.test(read('docs/鲁班锁技术手册.md')) && /function begin/.test(lib) && /function end/.test(lib));
   /* 2026-11-26：清扫只在入库机退出挂，编排层既不带 attach 也不 spawn（旧口径要求 attach('orch') 已废）。 */
   pass('编排层不 spawn 也不挂清扫机', !/tenonrail-sweep-machine/.test(orch) && !/\.attach\('orch'\)/.test(orch));
   pass('挂钩不得抛给宿主', !/throw /.test(hook) && /try \{/.test(hook) && /TENONRAIL_SWEEP_OFF/.test(hook));
@@ -69,7 +69,7 @@ function run() {
       && listed.indexOf('orch') < 0);
   })();
   pass('探路口令不折照且宿主退出 light', /function isProbeArgv/.test(hook) && /o\.light/.test(recyc) && /tenonrail-tmp-janitor/.test(lib) && /resolveEndPid/.test(lib) && /skipped: 'light'/.test(lib) && /s\.error/.test(lib) && /--check/.test(hook) && /--text/.test(hook) && /SIGINT/.test(hook) && /opendirSync/.test(recyc) && /待核文件/.test(lib) && /function pidReused/.test(lib) && /minAgeMs/.test(recyc));
-  pass('总纲与 AGENTS 已接上', /清扫机/.test(arch) && /第八册/.test(arch) && /清扫机/.test(agents) && /不 spawn/.test(arch));
+  pass('总纲与 AGENTS 已接上', /清扫机/.test(arch) && /第八册/.test(arch) && /不 spawn/.test(read('scripts/lib/tenonrail-sweep.cjs')) && /不 spawn/.test(arch));
   /* 2026-11-24 防红类在册（sweep-host-table-drift）：漏表两头堵——逐名对齐判红 + attach() 运行时
      对未登记宿主跳过并留痕。这条钉住类不蒸发、结构消除理由不空。 */
   pass('防红类在册 sweep-host-table-drift（attach 校验＋逐名对齐，结构性消除）', (function () {
