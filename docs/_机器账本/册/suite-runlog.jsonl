@@ -18,3 +18,7 @@
 {"at":"2026-12-18T04:22:40.864Z","file":"local/inventory-hosts","ms":102,"result":"red","scene":"regression","head":""}
 {"at":"2026-12-18T04:23:11.359Z","file":"local/tenonrail-no-handwrite","ms":371,"result":"red","scene":"regression","head":""}
 {"at":"2026-12-18T04:23:17.863Z","file":"local/tenonrail-no-handwrite","ms":375,"result":"ok","scene":"regression","head":""}
+{"at":"2026-12-18T04:24:34.153Z","file":"local/part-registry","ms":334,"result":"ok","scene":"regression","head":""}
+{"at":"2026-12-18T04:24:34.474Z","file":"local/tool-registry","ms":4,"result":"ok","scene":"regression","head":""}
+{"at":"2026-12-18T04:24:34.991Z","file":"local/inventory-hosts","ms":121,"result":"red","scene":"regression","head":""}
+{"at":"2026-12-18T04:24:35.881Z","file":"local/tenonrail-no-handwrite","ms":349,"result":"ok","scene":"regression","head":""}
