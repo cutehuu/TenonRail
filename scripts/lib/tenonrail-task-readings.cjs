@@ -823,7 +823,7 @@ function contractProof(order,proof,git,product) {
 
 // 首次接入生成器时，预备升级触发跨机登记。登记只增加这个入口，并补同册的两行手册投影。
 function preparationStats(order,p,git) {
-  const reg=p.registration, manual='docs/鲁班锁技术手册-2026-12-09.md', catalog='regression/manifests/arch-parts.json';
+  const reg=p.registration, manual='docs/鲁班锁技术手册.md', catalog='regression/manifests/arch-parts.json';
   const read=(...args)=>{
     const r=git(['--no-replace-objects',...args]);
     if (r.status!==0) throw Error('预备升级缺原件');
