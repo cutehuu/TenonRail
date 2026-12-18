@@ -39,7 +39,7 @@ const cp = require('child_process');
 
 const ROOT = path.resolve(__dirname, '..');
 const HOSTS_MANIFEST = 'regression/manifests/sweep-hosts.json';
-const ARCH = 'docs/鲁班锁技术手册-2026-12-09.md';
+const ARCH = 'docs/鲁班锁技术手册.md';
 const HANDBOOK = 'docs/鲁班锁-审查机技术手册-2026-11-25.md';
 const AUDIT_LEDGER = 'docs/wip/_审查报告账.jsonl';   // 融合进化机事件账：每次审查留一行可回看
 const RESUME_STATE = 'docs/wip/_审查续跑.state.json'; // 融合写稿机续跑指针（只记进度，不改判据）
@@ -433,7 +433,7 @@ function verifyReport(rel) {
   if (md == null) return { lines: ['[审查机] 读不到报告 ' + rel], findings: findings, status: 2 };
   /* 形如 `path:123` 或 path:123 的锚点 */
   /* 2026-11-25b（机器复核抓到的第三类误报）：原字符集只含 ASCII，中文路径
-     `docs/鲁班锁技术手册-2026-12-09.md:75` 被截成 `-2026-11-17.md:75` 误报不存在。
+     `docs/鲁班锁技术手册.md:75` 被截成 `-2026-11-17.md:75` 误报不存在。
      改为接受任何非空白/非反引号/非括号的路径字符。 */
   const anchors = md.match(/[^\s`()，,；;：:（）]+\.(?:cjs|js|md|json):\d+/g) || [];
   let bad = 0;
