@@ -320,7 +320,7 @@ function linkRegistrations(root, file, linked, afterCommit) {
     if (!internal) throw Error(partsPlan.failed[0]?.why || '零件登记预演失败');
   }
   if (partsPlan.done.length) plans.push({
-    producer:'tenonrail-part-registry', files:['regression/manifests/arch-parts.json','docs/鲁班锁技术手册-2026-12-09.md']
+    producer:'tenonrail-part-registry', files:['regression/manifests/arch-parts.json','docs/鲁班锁技术手册.md']
   });
   if (!file.startsWith('scripts/lib/') && tools.apply([file], {dryRun:true}).done.length) plans.push({
     producer:'tenonrail-derived-pen', files:['regression/manifests/tenonrail-tools.json']
