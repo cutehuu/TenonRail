@@ -142,7 +142,7 @@ function selfCheck() {
   t('Edit 改已有稿也拒绝', judgeTool({ tool_name: 'Edit', tool_input: { path: 'docs/wip/_drafts/A.md' } }) === DRAFT_DENY);
   t('在途子稿 StrReplace 拒绝', judgeTool({
     tool_name: 'StrReplace',
-    tool_input: { path: 'docs/02-在途-鲁班锁-付费部件常驻与站长开关-2026-11-18.md' }
+    tool_input: { path: 'docs/02-在途-产品功能-2026-11-18.md' }
   }) === DRAFT_DENY);
   t('体裁子稿不在在途路径也拒', judgeTool({
     tool_name: 'Write',
@@ -199,7 +199,7 @@ function contractHook(root,task,host,readTask){
     if(!s || /["\r\n$%!\x60]/.test(s))throw Error('钩子参数不合法');
     return '"'+s.replace(/\\/g,'/')+'"';
   };
-  if(!['codex','workbuddy'].includes(host))throw Error('未登记宿主');
+  if(!['codex','workbuddy','grok-build'].includes(host))throw Error('未登记宿主');
   // cmd /C 会把以双引号开头的多参数命令首尾引号剥掉，导致宿主跳过拦截。
   // 无特殊字符的绝对路径可直接执行。带空格时用 cmd 的 @ 前缀保留引号。
   const exe = quote(process.execPath);
@@ -219,7 +219,7 @@ function contractTool(root,task,host,input){
   let view,rel='',decision;
   try{
     const post=input?.hook_event_name==='PostToolUse';
-    if(!['codex','workbuddy','generic'].includes(host)||!post&&input?.hook_event_name!=='PreToolUse'||!task||!root)throw Error('缺少调用身份');
+    if(!['codex','workbuddy','grok-build','generic'].includes(host)||!post&&input?.hook_event_name!=='PreToolUse'||!task||!root)throw Error('缺少调用身份');
     const real=fs.realpathSync(root);
     if(!input.cwd || path.relative(real,fs.realpathSync(input.cwd)))throw Error('宿主工作目录不属于已绑定项目');
     const c=gate.taskContract(real,task);

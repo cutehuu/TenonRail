@@ -292,7 +292,7 @@ function answerQuestion(question) {
     const state = books.inspectRows(file);
     if (!fs.existsSync(file) || state.readError || state.damagedLines.length)
       console.log('账源缺证或不完整，可读行如下：'+path.relative(projectRoot,file));
-    const rows = state.rows.filter(row => task ? row.taskId === question.id && (!row.project || row.project === 'your-project')
+    const rows = state.rows.filter(row => task ? row.taskId === question.id && (!row.project || row.project === (require('./lib/tenonrail-paths.cjs').currentProject() || {}).project)
       : Number.isFinite(Date.parse(row.at)) && (!question.success || row.ok === true));
     if (!task && (!question.n || question.n>100)) { console.error('查询次数范围为 1 至 100'); return 2; }
     const found = rows.sort((a,b)=>Date.parse(b.at)-Date.parse(a.at)).slice(0,task?30:question.n);
@@ -394,7 +394,7 @@ async function changeMemory(argv, contract, taskId, ownFlags) {
     const registered=require('../regression/manifests/arch-parts.json').parts.find(p=>p.id==='lesson-to-capability');
     if (registered?.entry!=='scripts/lib/tenonrail-lesson-to-capability.cjs') {console.error('教训写入件与零件册不符');return 7;}
     const gate=require('./lib/tenonrail-console-gate.cjs'), runId='lesson-'+require('node:crypto').randomUUID();
-    const env={...gate.actionEnv(ROOT,runId,'lib/tenonrail-lesson-to-capability',action,taskId),TENONRAIL_CONSOLE_RUNID:runId};
+    const env={...gate.actionEnv(ROOT,runId,'lib/tenonrail-lesson-to-capability',action,taskId),SDY_CONSOLE_RUNID:runId};
     const result=await require('./lib/tenonrail-lesson-to-capability.cjs').record(text,flags.map(flag=>flag.slice(6)),source,env);
     if (!result.ok) {console.error(result.why);return 2;} console.log(JSON.stringify(result));return 0;
   }
@@ -439,7 +439,7 @@ async function changeMemory(argv, contract, taskId, ownFlags) {
   const runId = 'memory-' + require('node:crypto').randomUUID();
   const gate = require('./lib/tenonrail-console-gate.cjs');
   const machine = 'lib/tenonrail-machine-memory';
-  const env = { ...gate.actionEnv(ROOT,runId,machine,action,taskId), TENONRAIL_CONSOLE_RUNID:runId };
+  const env = { ...gate.actionEnv(ROOT,runId,machine,action,taskId), SDY_CONSOLE_RUNID:runId };
   const grant = gate.enterAction(ROOT,machine,action,env);
   if (!grant.ok) {console.error(grant.why); return 7;}
   const result = await require('./lib/tenonrail-deploy-state.cjs').withProjectLock(ROOT,'machine-memory',()=>verb === 'write' ? memory.write(a,b,options) : memory.consult(a,b,c));
@@ -534,7 +534,7 @@ function needsWriterRelaunch(intentId, argv, env, launcherOk) {
   if (!WRITER_INTENTS.has(intentId)) return false;
   if ((argv || []).indexOf('--exec') < 0) return false;
   if (writerLib.isWriter(env)) return false;
-  if (String((env || {}).TENONRAIL_WRITER_NO_RELAUNCH || '') === '1') return false;
+  if (String((env || {}).SDY_WRITER_NO_RELAUNCH || '') === '1') return false;
   return launcherOk == null ? writerLib.launcherAvailable() : !!launcherOk;
 }
 
@@ -549,7 +549,7 @@ function relaunchAsWriter(argv) {
 
 function jobLog(runId) {
   // 写者启动器在中控退出后清理 work-temp，长活仍在运行。其日志须落到机器的运行回执目录。
-  const dir = writerLib.isWriter() ? path.join(ROOT,'.tenonrail','console-jobs')
+  const dir = writerLib.isWriter() ? path.join(ROOT,'.sdy','console-jobs')
     : path.join(require('os').tmpdir(),'tenonrail-console-jobs');
   return path.join(dir,runId+'.log');
 }
@@ -635,7 +635,7 @@ function writerClaim(order,args,rows) {
 function prepareResumeGuard(env) {
   const guard = '--require="' + path.join(__dirname,'lib','tenonrail-ro-guard.cjs').replace(/\\/g,'/') + '"';
   const options = String(env.NODE_OPTIONS || '').trim();
-  env.TENONRAIL_RO_GUARD_PRELOAD = '1';
+  env.SDY_RO_GUARD_PRELOAD = '1';
   env.NODE_OPTIONS = [guard,...options.split(guard).map(s=>s.trim()).filter(Boolean)].join(' ');
 }
 
@@ -645,12 +645,12 @@ async function resumeDelivery(order,writer,environment) {
   if (!writerClaim(pendingRepair(order.runId),args,readRows())) throw Error('原施工单已接收交件或已失效');
   const env={...environment,...gate.issueEnv(order.runId,'release-auto'),
     ...gate.actionEnv(ROOT,order.runId,'tenonrail-release-auto',args,order.taskId),
-    TENONRAIL_SHIP_EXPECT_PRODUCT_HEAD:order.productHead};
-  delete env.TENONRAIL_EDIT_REQUEST_TOKEN;
-  delete env.TENONRAIL_MACHINE_ROUTE;
-  delete env.TENONRAIL_PRODUCT_REPAIR_GRANT;
+    SDY_SHIP_EXPECT_PRODUCT_HEAD:order.productHead};
+  delete env.SDY_EDIT_REQUEST_TOKEN;
+  delete env.SDY_MACHINE_ROUTE;
+  delete env.SDY_PRODUCT_REPAIR_GRANT;
   prepareResumeGuard(env);
-  env.TENONRAIL_TASK_ID=order.taskId;
+  env.SDY_TASK_ID=order.taskId;
   console.log('[进化机] 已收施工单 '+order.roundId+' 交件 '+writer+'，由原派发复验 '+order.runId);
   return launchHostRelease(order.runId,args,env,writer);
 }
@@ -711,7 +711,7 @@ async function watchRelease(args) {
   const gate=require('./lib/tenonrail-console-gate.cjs');
   const grant=gate.verify(process.env,'release-auto');
   const runId=grant.runId;
-  if (!grant.ok || runId!==process.env.TENONRAIL_CONSOLE_RUNID ||
+  if (!grant.ok || runId!==process.env.SDY_CONSOLE_RUNID ||
       !gate.verifyAction(ROOT,'tenonrail-release-auto',args).ok) return 7;
   const begin=readRows();
   const plan=begin.findLast(r=>r.runId===runId && r.kind!=='release-wake');
@@ -791,7 +791,7 @@ async function runLong(id, args) {
   if (!intent || !backgroundAction(intent, args)) return 2;
   const grant = require('./lib/tenonrail-console-gate.cjs').verify(process.env,
     id === 'release' ? 'release-auto' : intent.machine);
-  if (!grant.ok || grant.runId !== process.env.TENONRAIL_CONSOLE_RUNID ||
+  if (!grant.ok || grant.runId !== process.env.SDY_CONSOLE_RUNID ||
       !require('./lib/tenonrail-console-gate.cjs').verifyAction(ROOT,machineCommand(intent),args).ok) return 7;
   const runId = grant.runId;
   const lock=require('./lib/tenonrail-deploy-state.cjs').withProjectLock;
@@ -1087,10 +1087,15 @@ function skillProject(dir, wanted) {
 function skillCaller(env=process.env) {
   const unknown={source:'environment',host:null,windowDigest:null};
   const host=require('./lib/tenonrail-host-notify.cjs').detectHost(env).id;
-  if (!['codex','workbuddy'].includes(host) || env.CLAUDE_SESSION_ID || env.CURSOR_SESSION_ID || env.DSH_SESSION_ID) return unknown;
+  const isGrok=host==='grok-build';
+  if (!['codex','workbuddy','grok-build'].includes(host) || env.CLAUDE_SESSION_ID || env.DSH_SESSION_ID) return unknown;
+  if (!isGrok && env.CURSOR_SESSION_ID) return unknown;
+  if (!isGrok && env.CURSOR_AGENT==='1' && /[\\/]\.grok[\\/]agent-host-daemon[\\/]/i.test(String(env.CURSOR_AGENT_STORE_FILES_DIR||''))) return unknown;
   const isCodex=host==='codex';
-  if (isCodex ? env.CODEBUDDY_SESSION_ID || env.WORKBUDDY_APP_VERSION : env.CODEX_THREAD_ID || env.CODEX_SESSION_ID) return unknown;
-  const ids=new Set((isCodex?[env.CODEX_THREAD_ID,env.CODEX_SESSION_ID]:[env.CODEBUDDY_SESSION_ID])
+  if (isCodex ? env.CODEBUDDY_SESSION_ID || env.WORKBUDDY_APP_VERSION
+      : isGrok ? env.CODEX_THREAD_ID || env.CODEX_SESSION_ID || env.CODEBUDDY_SESSION_ID || env.WORKBUDDY_APP_VERSION
+      : env.CODEX_THREAD_ID || env.CODEX_SESSION_ID) return unknown;
+  const ids=new Set((isCodex?[env.CODEX_THREAD_ID,env.CODEX_SESSION_ID]:isGrok?[env.CURSOR_CONVERSATION_ID]:[env.CODEBUDDY_SESSION_ID])
     .filter(v=>typeof v==='string' && v.trim()).map(v=>v.trim()));
   if (ids.size>1) return unknown;
   const [id]=ids;
@@ -1119,7 +1124,7 @@ function statusReadings(project,taskId,runId,book) {
 
 // 只在登记过的项目内检索。无命中或时态冲突时不可穿透到跨项目的全文检索。
 function messageMemory(text,scope,route,contract) {
-  const inheritedTask=process.env.TENONRAIL_TASK_ID || '';
+  const inheritedTask=process.env.SDY_TASK_ID || '';
   if (inheritedTask && inheritedTask!==scope.taskId) {
     const gate=require('./lib/tenonrail-console-gate.cjs'), inherited=gate.taskContract(ROOT,inheritedTask);
     gate.checkWindow(ROOT,inherited,skillCaller().windowDigest);
@@ -1169,7 +1174,7 @@ async function skillRequest(argv) {
         next:'node scripts/tenonrail-console.cjs 压测 --exec --pressure-pending'}};
     if(preview)return respond({...view,ok:true},0);
     try{
-      memoryAuthority(requestedTask||process.env.TENONRAIL_TASK_ID);
+      memoryAuthority(requestedTask||process.env.SDY_TASK_ID);
       const queue=require('./tenonrail-evolution-machine.cjs').pressureStatus();
       if(queue.project!==context.project)return deny('当前项目和压测任务不符');
       const items=queue.items.filter(r=>!requestedTask||r.taskId===requestedTask)
@@ -1193,7 +1198,7 @@ async function skillRequest(argv) {
   if(projection?.deny)return deny(projection.deny);
   const intent=matched || (projection?.taskId?'status':'');
   const lookup=!projection && !intent && !decision && !analysisOnly && require('./lib/tenonrail-machine-memory.cjs').turnRoute(text);
-  const inheritedTask=process.env.TENONRAIL_TASK_ID || '';
+  const inheritedTask=process.env.SDY_TASK_ID || '';
   function memoryAuthority(task) {
     const gate=require('./lib/tenonrail-console-gate.cjs');
     if (task && !skillTaskId.test(task)) throw Error('记忆任务号不合法');
@@ -1237,8 +1242,8 @@ async function skillRequest(argv) {
   const begin=intent==='debug' || intent==='draft';
   const taskId=reading || resume || projection?.taskId || requestedTask || (begin && !preview ? require('node:crypto').randomUUID() : '');
   if (!taskId && (intent==='cancel' || intent==='continue')) return deny('请点名原任务号');
-  const taskFile=process.env.TENONRAIL_CONTINUE_SHADOW || (process.env.TENONRAIL_CONSOLE_SHADOW_BOOK
-    ? process.env.TENONRAIL_CONSOLE_SHADOW_BOOK+'.tasks' : undefined);
+  const taskFile=process.env.SDY_CONTINUE_SHADOW || (process.env.SDY_CONSOLE_SHADOW_BOOK
+    ? process.env.SDY_CONSOLE_SHADOW_BOOK+'.tasks' : undefined);
   const base={...receipt,taskId,intent,request:text};
   // 受理普通工作流时，也能从独立陈述句抽取候选。先有原任务凭据，抽错不能中断工作流。
   function rememberAcceptedRequest() {
@@ -1316,7 +1321,7 @@ async function skillRequest(argv) {
             next:stage.workflow.next,runId:stage.runId,exitCode:stage.exitCode}},0);
       }
     }
-    if(intent==='status'&&taskId&&!card.ok&&!stage&&(!taskFile||process.env.TENONRAIL_CONSOLE_SHADOW_BOOK)){
+    if(intent==='status'&&taskId&&!card.ok&&!stage&&(!taskFile||process.env.SDY_CONSOLE_SHADOW_BOOK)){
       const pressure=require('./lib/tenonrail-skill-read.cjs').pressureCheckpoint(book,context.project,taskId);
       if(pressure)return respond({...base,...pressure},pressure.ok?0:7);
     }
@@ -1397,12 +1402,14 @@ async function skillRequest(argv) {
       }
       const codexHooks = require('../adapters/tenonrail-codex-hooks.cjs').register(context.projectHome, { registry:context.registryFile });
       if (codexHooks.state !== 'other-host') base.codexHooks = codexHooks;
+      const grokHooks = require('./lib/tenonrail-grok-build.cjs').register(context.projectHome, { registry:context.registryFile });
+      if (grokHooks.state !== 'other-host') base.grokHooks = grokHooks;
       const planned=base.workflow.route==='planned';
       if(planned)base.attempt=require('node:crypto').randomUUID();
       record({...base,kind:planned?'workflow-prepared':'skill-started'});
-      const env={...process.env,TENONRAIL_PROJECT:context.project,TENONRAIL_PROJECT_HOME:planned?base.workflow.tree:context.projectHome,
-        TENONRAIL_WORKFLOW_BASE:planned?base.attempt:'',
-        TENONRAIL_PROJECTS_FILE:context.registryFile,TENONRAIL_ARCHON_HOME:context.machineRoot,TENONRAIL_NO_AUTO_CUT:'1'};
+      const env={...process.env,SDY_PROJECT:context.project,SDY_PROJECT_HOME:planned?base.workflow.tree:context.projectHome,
+        SDY_WORKFLOW_BASE:planned?base.attempt:'',
+        SDY_PROJECTS_FILE:context.registryFile,SDY_ARCHON_HOME:context.machineRoot,SDY_NO_AUTO_CUT:'1'};
       const r=require('child_process').spawnSync(process.execPath,
         [__filename,...execArgs,'--task-id='+taskId,'--task-request='+request],
         {cwd:context.machineRoot,env,windowsHide:true,encoding:'utf8',maxBuffer:16*1024*1024});
@@ -1464,6 +1471,14 @@ async function main() {
     console.log(JSON.stringify({ writer: writerLib.isWriter(), username: process.env.USERNAME || '' }));
     return 0;
   }
+  if (argv.length === 1 && argv[0] === '--register-project-hooks') {
+    if (!writerLib.isWriter()) { console.error('仅限登记写者'); return 7; }
+    const home = require('./lib/tenonrail-paths.cjs').projectHome();
+    if (!home) { console.error('没有已接管项目目录'); return 7; }
+    const written = require('./lib/tenonrail-grok-build.cjs').writeProjectHooks(home);
+    console.log(JSON.stringify(written));
+    return written.ok ? 0 : 1;
+  }
   /* 2026-12-16 路由分工①：事实问句在最外层先走全账互证，优先于任何意图（含按题召回 recall）。
      旧实现在 route 之后才判问句，"技能2是不是已经全部完成"被 recall 抢答成"没有可确认的偏好或进度"。
      这里只拦问句、不拦写操作：带 --exec/--dry 的照原样走命令。 */
@@ -1501,7 +1516,7 @@ async function main() {
   const positional = argv.filter(arg => !arg.startsWith('--'));
   const gap = require('./lib/tenonrail-evolution-gap.cjs');
   const requestText = positional.join(' ').trim();
-  const taskIdForGap = argv.find(arg => arg.startsWith('--task-id='))?.slice(10) || process.env.TENONRAIL_TASK_ID || '';
+  const taskIdForGap = argv.find(arg => arg.startsWith('--task-id='))?.slice(10) || process.env.SDY_TASK_ID || '';
   const gateForTask=require('./lib/tenonrail-console-gate.cjs');
   const modeArg=argv.find(arg=>arg.startsWith('--task-mode='));
   const targetArgs=argv.filter(arg=>arg.startsWith('--task-target='));
@@ -1582,7 +1597,7 @@ async function main() {
       const machine = historical ? 'lib/tenonrail-machine-ledger' : 'lib/tenonrail-machine-books';
       if (!historical && !require('./lib/tenonrail-true-name.cjs').lookup(argv[0]).hits.some(hit =>
           hit.kind === '零件' && hit.thing === 'node scripts/lib/tenonrail-machine-books.cjs')) throw Error('账本馆入口与零件册不符');
-      const env = {...gateForTask.actionEnv(ROOT,runId,machine,action,taskIdForGap),TENONRAIL_CONSOLE_RUNID:runId};
+      const env = {...gateForTask.actionEnv(ROOT,runId,machine,action,taskIdForGap),SDY_CONSOLE_RUNID:runId};
       const receipt = historical ? require('./lib/tenonrail-machine-ledger.cjs').historicalReceipt(action,env)
         : await require('./lib/tenonrail-machine-books.cjs').maintenance(action,env);
       console.log(JSON.stringify(receipt));
@@ -1654,7 +1669,7 @@ async function main() {
     const lookup=memory.turnRoute(positional.length===2?'问记忆 '+text:text);
     if(lookup && (positional[0]!=='问记忆' || lookup==='query')) {
       try {
-        const context=skillProject(process.cwd(),process.env.TENONRAIL_PROJECT||'');
+        const context=skillProject(process.cwd(),process.env.SDY_PROJECT||'');
         const scope={project:context.project,taskId:taskIdForGap};
         const result=messageMemory(text,scope,lookup,contract);
         console.log(JSON.stringify(result));
@@ -1681,7 +1696,7 @@ async function main() {
   if (argv.indexOf('--self-check') >= 0 && !namedIntentForSelfCheck) {
     /* 2026-11-29：自检写影子账，不污染真实派发账（--status 只显示真实派发） */
     const os = require('os');
-    process.env.TENONRAIL_CONSOLE_SHADOW_BOOK = path.join(os.tmpdir(), 'tenonrail-console-front-selftest-' + process.pid + '.jsonl');
+    process.env.SDY_CONSOLE_SHADOW_BOOK = path.join(os.tmpdir(), 'tenonrail-console-front-selftest-' + process.pid + '.jsonl');
     const checks = [];
     function ck(n, ok) { checks.push({ name: n, ok: !!ok }); }
     {
@@ -1689,7 +1704,7 @@ async function main() {
       prepareResumeGuard(env);
       const once = env.NODE_OPTIONS;
       prepareResumeGuard(env);
-      ck('产品维修继承宿主时补主仓只读哨兵，机器交件重复经过不叠加',env.TENONRAIL_RO_GUARD_PRELOAD==='1'
+      ck('产品维修继承宿主时补主仓只读哨兵，机器交件重复经过不叠加',env.SDY_RO_GUARD_PRELOAD==='1'
         && env.NODE_OPTIONS===once && source.NODE_OPTIONS==='--no-warnings' && once.endsWith(' --no-warnings')
         && once.startsWith('--require="'+path.join(__dirname,'lib','tenonrail-ro-guard.cjs').replace(/\\/g,'/')+'"'));
     }
@@ -1711,7 +1726,7 @@ async function main() {
     && new Set(INTENTS.intents.map(function (it) { return it.id; })).size === INTENTS.intents.length);
     {
       const book=require('./tenonrail-continue.cjs');
-      const file=process.env.TENONRAIL_CONSOLE_SHADOW_BOOK+'.resume';
+      const file=process.env.SDY_CONSOLE_SHADOW_BOOK+'.resume';
       const base={taskId:'replay',from:'中控',project:'test',file};
       const put=(kind,text,evidence,eventId='repair')=>book.taskEvent({...base,kind,text,evidence,eventId});
       try {
@@ -1816,7 +1831,7 @@ async function main() {
       && needsWriterRelaunch('projdoc', ['改项目件'], { USERNAME: 'Administrator' }, true) === false
       && needsWriterRelaunch('machine', ['改机器件', '--exec'], { USERNAME: 'Administrator' }, true) === false
       && needsWriterRelaunch('projdoc', ['改项目件', '--exec'], { USERNAME: 'Administrator' }, false) === false
-      && needsWriterRelaunch('projdoc', ['改项目件', '--exec'], { USERNAME: 'Administrator', TENONRAIL_WRITER_NO_RELAUNCH: '1' }, true) === false);
+      && needsWriterRelaunch('projdoc', ['改项目件', '--exec'], { USERNAME: 'Administrator', SDY_WRITER_NO_RELAUNCH: '1' }, true) === false);
     ck('重投命令按 PowerShell 单引号转义构造',
       writerLib.relaunchCommand(['改项目件', '--exec', "--path=docs/it's a b.md"]).includes("'--path=docs/it''s a b.md'")
       && writerLib.relaunchCommand(['改项目件']).indexOf('-ConsoleArguments @(') >= 0);
@@ -1849,6 +1864,11 @@ async function main() {
       ck('混宿主、串窗口及空身份都不给窗口关联',
         [{}, {...codex,...wb},{...codex,CODEBUDDY_SESSION_ID:'wrong'},{...codex,CODEX_SESSION_ID:'other'},
           {WORKBUDDY_APP_VERSION:'test'}].every(e=>!skillCaller(e).windowDigest));
+      const grok={CURSOR_AGENT:'1',CURSOR_CONVERSATION_ID:'grok-window',CURSOR_AGENT_STORE_FILES_DIR:'C:\\Users\\x\\.grok\\agent-host-daemon\\stores'};
+      const g=skillCaller(grok);
+      ck('Grok Build 窗口可复核，混入其他宿主不关联',
+        g.host==='grok-build' && g.windowDigest===skillCaller(grok).windowDigest
+        && !skillCaller({...grok,...codex}).windowDigest && !JSON.stringify(g).includes('grok-window'));
     }
     const qContext={project:'app',aliases:['甲项目']}, qId='home-first-12';
     const question='甲项目，查一下 home-first-12 这个任务现在是什么状态，实际发版成功了吗？';
@@ -1894,7 +1914,7 @@ async function main() {
       skillIntent('修复登录接口超时时缺少重试')==='debug' && skillIntent('查询任务状态')==='status'
       && skillIntent('做一个小的bug修复。首页的内容乱序加载，晚到的内容把页面中的元素挤下去。')==='debug'
       && skillIntent('修复首页的加载顺序')==='debug'
-      && skillIntent('鲁班锁网页端发现了新bug，\n1、首页推荐古籍模块，古籍封面左侧的装订线图片现在没有显示。')==='debug'
+      && skillIntent('产品网页端发现了新bug，\n1、首页推荐模块，封面左侧的装订线图片现在没有显示。')==='debug'
       && skillIntent('网页首页封面未显示')==='debug'
       && skillIntent('网页首页封面没有显示，顺便发版')===''
       && skillIntent('首页图片没有显示吗？')===''
@@ -2090,12 +2110,12 @@ async function main() {
     console.log(out.human);
     process.exit(7);
   }
-  if (argv.includes('--exec') && String(process.env.TENONRAIL_PROJECT || '').trim()
+  if (argv.includes('--exec') && String(process.env.SDY_PROJECT || '').trim()
       && ['debug','draft','cut','seal','submit','release','chain'].includes(r.intent.id)
       && !require('./lib/tenonrail-paths.cjs').currentProject()) {
     /* 未接管不是终点，是缺一步接管。只改引导、不放行：没有接管凭据仍不派发产品操作。
        主人问「为什么要给目录」时指出：已接管项目从登记册自动识别，未接管的应告知怎么接管。 */
-    const wantedName = String(process.env.TENONRAIL_PROJECT || '').trim();
+    const wantedName = String(process.env.SDY_PROJECT || '').trim();
     console.error('[中控台] 项目「' + wantedName + '」尚未被鲁班锁接管，未派发产品操作。');
     console.error('  若现在开始接管：在 Skill 入口用 takeover --take=' + wantedName + ' --home=<项目目录>（默认预演，确认后加 --apply 落盘）。');
     console.error('  已接管却报此错，说明当前目录与登记册不一致；从项目目录进入，或核对 config/projects/registry.json 的 takenOver 位。');
@@ -2251,10 +2271,10 @@ async function main() {
         const previous=collect();
         if (previous) return previous;
         if (delegate) throw Error('写者未交回探针子单的唯一完成回执');
-        const env={...process.env,TENONRAIL_TASK_ID:ticket.childTaskId,
-          TENONRAIL_PRODUCT_REPAIR_GRANT:gateForTask.issueEnv(ticket.runId,chain.productGrant(ticket)).TENONRAIL_CONSOLE_TOKEN};
-        for (const k of ['TENONRAIL_CONSOLE_TOKEN','TENONRAIL_CONSOLE_RUNID','TENONRAIL_DISPATCH_ACTION','TENONRAIL_DISPATCH_PROOF',
-          'TENONRAIL_DEPLOY_DAEMON','TENONRAIL_SHIP_MACHINE','TENONRAIL_EDIT_REQUEST_TOKEN','TENONRAIL_MACHINE_ROUTE']) delete env[k];
+        const env={...process.env,SDY_TASK_ID:ticket.childTaskId,
+          SDY_PRODUCT_REPAIR_GRANT:gateForTask.issueEnv(ticket.runId,chain.productGrant(ticket)).SDY_CONSOLE_TOKEN};
+        for (const k of ['SDY_CONSOLE_TOKEN','SDY_CONSOLE_RUNID','SDY_DISPATCH_ACTION','SDY_DISPATCH_PROOF',
+          'SDY_DEPLOY_DAEMON','SDY_SHIP_MACHINE','SDY_EDIT_REQUEST_TOKEN','SDY_MACHINE_ROUTE']) delete env[k];
         const child=require('node:child_process').spawnSync(process.execPath,
           [__filename,'走链','--exec','--task-id='+ticket.childTaskId,...args],
           {cwd:ROOT,stdio:'inherit',windowsHide:true,env});
@@ -2316,7 +2336,7 @@ async function main() {
     if (r.intent.id === 'draft') { try { console.log(require('./lib/tenonrail-write-usage.cjs').usage()); } catch (eU2) {} }
     /* 透传：中控台自己的第 0 个位置参数是自然语言意图（吃掉），--exec/--dry 是自己的开关（吃掉）；
        其余全部透传给内部命令——含 --seed/--ask 等开关和稿路径等位置参数。 */
-    const taskId = argv.find(arg => arg.startsWith('--task-id='))?.slice(10) || process.env.TENONRAIL_TASK_ID || '';
+    const taskId = argv.find(arg => arg.startsWith('--task-id='))?.slice(10) || process.env.SDY_TASK_ID || '';
     const request = argv.find(arg => arg.startsWith('--task-request='))?.slice(15);
     let eatenIntent = false;
     let passthrough = argv.filter(function (a) {
@@ -2416,27 +2436,27 @@ async function main() {
       passthrough = [matched];
     }
     /* 2026-11-30 欠账107/108 去根：中控台派发时**剥离自己的发版态环境变量**。
-       实测事故：我用 TENONRAIL_DEPLOY_DAEMON=1 起发版，这个变量透传给直写者 ⇒
+       实测事故：我用 SDY_DEPLOY_DAEMON=1 起发版，这个变量透传给直写者 ⇒
        tenonrail-edit-tail.shipBlocking() 判"发版中" ⇒ 直写者写任何机器件都回滚 ⇒
        只能 cp 手写 + --no-verify ⇒ 一串红。派发者身份不该传给被派发者。
        令牌/运行必需保留，发版态/守卫态变量一律不继承。 */
-    const SELF_ENV = ['TENONRAIL_DEPLOY_DAEMON', 'TENONRAIL_SHIP_MACHINE', 'TENONRAIL_DEPLOY_COMMIT_DURING_SHIP',
-      'TENONRAIL_CLEAN_AUTH_PRIMARY', 'TENONRAIL_NO_MACHINE_COMMIT', 'TENONRAIL_EDIT_TAIL_OFF', 'TENONRAIL_EDIT_GUARD', 'TENONRAIL_CONSOLE_TOKEN', 'TENONRAIL_CONSOLE_RUNID'];
+    const SELF_ENV = ['SDY_DEPLOY_DAEMON', 'SDY_SHIP_MACHINE', 'SDY_DEPLOY_COMMIT_DURING_SHIP',
+      'SDY_CLEAN_AUTH_PRIMARY', 'SDY_NO_MACHINE_COMMIT', 'SDY_EDIT_TAIL_OFF', 'SDY_EDIT_GUARD', 'SDY_CONSOLE_TOKEN', 'SDY_CONSOLE_RUNID'];
     const childEnv = Object.assign({}, process.env, tokenEnv);
-    if(strength) childEnv.TENONRAIL_IMPLEMENTATION_REVIEW=strength;
+    if(strength) childEnv.SDY_IMPLEMENTATION_REVIEW=strength;
     SELF_ENV.forEach(function (k) { if (!(k in tokenEnv)) delete childEnv[k]; });
     /* 2026-11-30 欠账22：受控进程预加载只读哨兵——中控台派发的机器能写受保护文件
        (写前自动解锁写后恢复)，agent 手写/裸 node 无此预加载⇒EPERM 挡死。一处改全覆盖。 */
     /* Windows 路径反斜杠会被 Node 当 NODE_OPTIONS 转义吞掉 ⇒ 统一转正斜杠 */
     const guardAbs = require('path').join(__dirname, 'lib', 'tenonrail-ro-guard.cjs').replace(/\\/g, '/');
-    childEnv.TENONRAIL_RO_GUARD_PRELOAD = '1';
-    childEnv.TENONRAIL_MACHINE_ROUTE = JSON.stringify({ intentId: r.intent.id, intentTitle: r.intent.title,
+    childEnv.SDY_RO_GUARD_PRELOAD = '1';
+    childEnv.SDY_MACHINE_ROUTE = JSON.stringify({ intentId: r.intent.id, intentTitle: r.intent.title,
       machine: r.intent.machine, targetPath: path.relative(ROOT, cmd).replace(/\\/g, '/') });
     const windowClaim=contract?.window&&r.intent.id==='machine'?{id:contract.id,digest:windowDigest,child}:undefined;
     Object.assign(childEnv,gate.actionEnv(ROOT,out.runId,machineCommand(r.intent),passthrough,taskId,windowClaim));
-    delete childEnv.TENONRAIL_EDIT_REQUEST_TOKEN;
+    delete childEnv.SDY_EDIT_REQUEST_TOKEN;
     if (r.intent.id === 'machine') {
-      childEnv.TENONRAIL_EDIT_REQUEST_TOKEN = gate.issueEnv(out.runId, gate.editRequest(ROOT, passthrough)).TENONRAIL_CONSOLE_TOKEN;
+      childEnv.SDY_EDIT_REQUEST_TOKEN = gate.issueEnv(out.runId, gate.editRequest(ROOT, passthrough)).SDY_CONSOLE_TOKEN;
     }
     const prevNO = childEnv.NODE_OPTIONS || '';
     childEnv.NODE_OPTIONS = (prevNO ? prevNO + ' ' : '') + '--require="' + guardAbs + '"';
@@ -2457,8 +2477,8 @@ async function main() {
       }
       return 0;
     }
-    const taskFile = process.env.TENONRAIL_CONTINUE_SHADOW || (process.env.TENONRAIL_CONSOLE_SHADOW_BOOK
-      ? process.env.TENONRAIL_CONSOLE_SHADOW_BOOK + '.tasks' : undefined);
+    const taskFile = process.env.SDY_CONTINUE_SHADOW || (process.env.SDY_CONSOLE_SHADOW_BOOK
+      ? process.env.SDY_CONSOLE_SHADOW_BOOK + '.tasks' : undefined);
     const event = (kind, text, evidence, eventId=out.runId) => require('./tenonrail-continue.cjs').taskEvent({
       taskId, project: require('./lib/tenonrail-paths.cjs').currentProject()?.project, from: '中控', kind, text, evidence, eventId, file: taskFile
     });
@@ -2478,12 +2498,12 @@ async function main() {
         return 7;
       }
       const basis=map.revisions(key).at(-1);
-      if (basis) childEnv.TENONRAIL_INTENT_VERSION=basis.version;
+      if (basis) childEnv.SDY_INTENT_VERSION=basis.version;
     }
     if (taskId && !r.intent.long) {
       const supplied = request || passthrough.find(arg => arg.startsWith('--ask='))?.slice(6);
       if (supplied) {
-        const original=childEnv.TENONRAIL_INTENT_VERSION && dispatchProject && ['debug','draft'].includes(r.intent.id)
+        const original=childEnv.SDY_INTENT_VERSION && dispatchProject && ['debug','draft'].includes(r.intent.id)
           ? require('./tenonrail-intent-map.cjs').revisions({taskId,project:dispatchProject}).at(-1)?.effective : '';
         event('request',original || supplied,'');
       }
@@ -2494,7 +2514,7 @@ async function main() {
     const stage = taskId && dispatchProject && !passthrough.some(x=>['--analyze','--triage','--dry-run','--self-check'].includes(x))
       && (draftPhase ? (draftPhase==='--fill-literal' ? 'literal' : draftPhase.slice(2)) : r.intent.id==='cut' ? 'cut' : '');
     if (stage) {
-      childEnv.TENONRAIL_WORKFLOW_DISPATCH=out.runId;
+      childEnv.SDY_WORKFLOW_DISPATCH=out.runId;
       // 先按当前项目、任务和稿号核对撤销记录，禁止旧稿经另一命令重入。
       const plan=passthrough.find(x=>x.startsWith('--plan='))?.slice(7)
         || passthrough.find(x=>x.startsWith('docs/wip/_drafts/'));
@@ -2510,11 +2530,11 @@ async function main() {
     }
     // 只信同项目同任务的已验基线。核对实际传给写稿进程的路径和冻结版本。
     let workflowBaseline;
-    if(r.intent.id==='draft' && process.env.TENONRAIL_WORKFLOW_BASE){
-      const start=readRows().findLast(x=>x.project===dispatchProject && x.taskId===taskId && x.attempt===process.env.TENONRAIL_WORKFLOW_BASE);
+    if(r.intent.id==='draft' && process.env.SDY_WORKFLOW_BASE){
+      const start=readRows().findLast(x=>x.project===dispatchProject && x.taskId===taskId && x.attempt===process.env.SDY_WORKFLOW_BASE);
       if(start?.kind!=='workflow-prepared' || start.workflow?.route!=='planned'
           || start.request!==request || path.relative(ROOT,start.machineRoot)
-          || path.relative(start.workflow.tree,childEnv.TENONRAIL_PROJECT_HOME)
+          || path.relative(start.workflow.tree,childEnv.SDY_PROJECT_HOME)
           || path.relative(start.workflow.tree,require('./lib/tenonrail-paths.cjs').projectHome()))
         throw Error('写稿项目与已验计划不符');
       const {at,actor,...prepared}=start;
@@ -2526,7 +2546,7 @@ async function main() {
       }
       BUS.record({...prepared,kind:'skill-started'});
       workflowBaseline={tree:w.tree,commit:w.baseline.commit,files:w.files,requestDigest:start.requestDigest};
-      delete childEnv.TENONRAIL_WORKFLOW_BASE;
+      delete childEnv.SDY_WORKFLOW_BASE;
     }
     const res = cp.spawnSync(process.execPath, [cmd].concat(passthrough), {
       cwd: ROOT, stdio: stage ? ['inherit','pipe','pipe'] : 'inherit', env: childEnv,
