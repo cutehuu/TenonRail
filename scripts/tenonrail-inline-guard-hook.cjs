@@ -31,7 +31,7 @@ function judge(command) {
   return {
     inline: true,
     write,
-    reason: '此命令被拦截，不是失败——任务继续。立即改用 Write/Edit 把完整内容直写进文件后继续原任务——这是两套系统共用的正路（整机与精简版第一念都写明：写结构化数据一律用 Write/Edit 落文件），零转义层、一次到位。不要重试这条内联写、也不要改写参数绕过。'
+    reason: '此命令被拦截，不是失败——任务继续。立即回到你 SKILL.md「开工前第一念」指定的写文件正路继续原任务——那份第一念已按你的系统形态写明唯一正路（写什么、走哪条机器或工具），照它做，不要自己发明新路、也不要用内联重写。不要重试这条内联写、也不要改写参数绕过。'
   };
 }
 
@@ -70,11 +70,12 @@ function main() {
 
 /** 自测：拦/放两侧夹具。 */
 function selfCheck() {
-  // ★行动指令用两家共有的正路：inline-guard 被整机与免费版共用，两者第一念都写"结构化数据用 Write/Edit 落文件"。
-  // 直写者是整机"改机器件"专用（与内联写拦截无关），写进 reason 会让免费版无路可走(2026-12-19 主人点破)。
+  // ★行动指令不硬编码任何具体写路：inline-guard 被整机(产品件走写稿机/落刀机、机器件走直写者)
+  // 与免费版(走 Write/Edit)共用，写死任何一条都会误导另一家(2026-12-19 主人两次点破)。
+  // 正解=指回各自 SKILL.md 第一念——那份第一念已按系统形态写明唯一正路。
   const reason = judge('node -e "fs.writeFileSync(1,2)"').reason;
-  if (reason.indexOf('Write/Edit') < 0 || /直写者/.test(reason)) {
-    console.log('FAIL 行动指令须用两家共有的Write/Edit正路、不得提直写者');
+  if (reason.indexOf('第一念') < 0 || /直写者|写稿机|落刀机|Write\/Edit/.test(reason)) {
+    console.log('FAIL 行动指令须指回各自第一念、不得硬编码具体路名');
     return 1;
   }
   const cases = [
