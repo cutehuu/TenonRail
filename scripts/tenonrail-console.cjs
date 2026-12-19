@@ -1040,8 +1040,14 @@ function skillIntent(text) {
     // 混合意图不回退到宽泛的报错或改稿匹配。
     return '';
   }
+  /* 2026-12-19 主人令：0 门槛起手拦——"为什么XXX不显示/白字"是排障需求，不是纯问句。
+     原规则把含"为什么"的一律拒掉，导致 Skill 入口接不住自然语言、装上就卡第一步。
+     正路：为什么 + 产品上下文 + 故障现象 = debug；其余疑问仍按原规则拒绝。 */
+  const whyDebug = /(?:为什么|为何)/u.test(command)
+    && /(?:\b(?:content|api|includes|mobile|pay|download)\/|应用|客户端|网页|首页|主页|首屏|页面|页签|播放|笔记|按钮|列表|界面|功能|接口|服务端|鉴权|日志|登录|下载|用户|任务|项目|状态栏)/iu.test(command)
+    && /(?:闪退|黑屏|报错|卡死|卡顿|失效|失败|异常|(?:没有|未能?|不)显示|显示不出来|加载不出|无法加载|白字|白色|丢失|(?:没(?:有)?|无)(?:反应|响应)|不生效|没(?:有)?按要求(?:淡入|淡出))/u.test(command);
   if (/不要|禁止|先别|暂不|只看|仅观察|顺便|同时(?![ \t]*(?:上移|升到|升至|上升|淡入|淡出|平移))|或者|以及|发版|发布到|上线|热更|打壳|上架|付款|删库|删除数据/u.test(command) ||
-      /[？?]$/u.test(text) || /(?:能否|可否|能不能|要不要|如何|怎么做|为什么)/u.test(command)) return '';
+      /[？?]$/u.test(text) || (!whyDebug && /(?:能否|可否|能不能|要不要|如何|怎么做|为什么)/u.test(command))) return '';
   const productContext = /(?:\b(?:content|api|includes|mobile|pay|download)\/|应用|客户端|网页|首页|主页|首屏|页面|页签|播放|笔记|按钮|列表|界面|功能|接口|服务端|鉴权|日志|登录|下载|用户|任务|项目)/iu.test(command);
   const declaredBug = /^(?:排障|上排障机|看日志)(?:[：:\s]|$)|^(?:有(?:一)?个|遇到(?:一)?个|报(?:一)?个)?\s*(?:bug(?:\b|[：:])|故障[：:]|报错[：:])|^(?:闪退|黑屏|报错|卡死)(?:了|[。！!\s]|$)/iu.test(command);
   const titledBug = /^(?:做|处理|解决)\s*(?:一)?个\s*(?:小(?:的)?\s*)?(?:bug\s*(?:修复)?|故障修复)\s*[。！!：:\n]/iu.test(command);
@@ -1052,7 +1058,7 @@ function skillIntent(text) {
   if (draft && clauses.slice(1).some(v=>/^(?:首页|主页|播放页|笔记|按钮|列表|登录|接口|网页|客户端|APP)/iu.test(v) && fault.test(v))) return '';
   if (draft && report && /^(?:新增|添加|修改|更新)[^，,。！？?!]{1,28}后(?:出现|就|会)?(?:内容丢失|数据丢失|闪退|黑屏|卡死|报错|没反应|无响应)了?$/u.test(command)) return 'debug';
   if (wrapped && (!draft || report)) return '';
-  return draft ? 'draft' : declaredBug || report || (productContext && titledBug) ? 'debug' : '';
+  return draft ? 'draft' : declaredBug || report || (productContext && titledBug) || whyDebug ? 'debug' : '';
 }
 
 function skillProject(dir, wanted) {
@@ -1945,6 +1951,12 @@ async function main() {
         '播放页黑屏，改成浅色'].every(s=>!skillIntent(s))
       && !skillIntent('首页黑屏接着新增播放按钮') && !skillIntent('提交首页调整后接着上次做')
       && ['帮我看看现在任务状态','进展怎么样'].every(s=>skillIntent(s)==='status'));
+    /* 2026-12-19 主人令：0 门槛——"为什么状态栏字白"是排障，不是纯问句；
+       变异自证：把 whyDebug 判定去掉，这条就红。 */
+    ck('为什么+产品+故障=排障(0门槛起手拦)',
+      ['为什么冷启动首页状态栏字是白色的','为什么播放页封面不显示','为何首页按钮没反应']
+        .every(s=>skillIntent(s)==='debug')
+      && !skillIntent('为什么今天天气好') && !skillIntent('为什么需要交税'));
     {
       const c={project:'orchard',aliases:['果园']};
       ck('单一修复请求保留保护范围，问题复述、扩权和附加操作不派件',
