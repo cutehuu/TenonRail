@@ -20,11 +20,11 @@ const writerLib = require('./lib/tenonrail-writer.cjs');
 
 const ROOT = path.resolve(__dirname, '..');
 
-/* 2026-12-08（拆耦合第一步）：账本路径可由 TENONRAIL_PROJECTS_FILE 或 opts.registry 指定。
+/* 2026-12-08（拆耦合第一步）：账本路径可由 SDY_PROJECTS_FILE 或 opts.registry 指定。
    插件与异地安装时，机器不再假设自己活在 TenonRail 仓里。 */
 function registryFile(opts) {
   const o = opts || {};
-  const p = o.registry || process.env.TENONRAIL_PROJECTS_FILE || '';
+  const p = o.registry || process.env.SDY_PROJECTS_FILE || '';
   return p ? path.resolve(String(p)) : path.join(ROOT, 'config/projects/registry.json');
 }
 
@@ -35,7 +35,7 @@ function readRegistry(opts) {
   try { return { missing: false, file: f, projects: (JSON.parse(fs.readFileSync(f, 'utf8')).projects || []) }; }
   catch (e) { return { missing: false, file: f, projects: [], bad: String(e.message || e) }; }
 }
-const STATION = process.env.TENONRAIL_STATION || 'C:/ProgramData/TenonRail-Writer';
+const STATION = process.env.SDY_STATION || 'C:/ProgramData/TenonRail-Writer';
 const STATE_FILE = path.join(STATION, 'work-temp', 'lock-state.json');
 const READY_LINE = '主人，鲁班锁已就绪，现在遵从您的指令开始执行任务。';
 
@@ -104,7 +104,7 @@ function boot(dir, opts) {
   }
   /* 2026-12-09 主人令：开机就确认写者身份通道，不是等写失败再切。
      真正起一次写者子进程（经启动器跑 tenonrail-console --writer-probe）；dry-run 只报静态可用性。 */
-  const probeOn = o.probe !== false && String(process.env.TENONRAIL_BOOT_WRITER_PROBE || '') !== '0' && !o.dryRun;
+  const probeOn = o.probe !== false && String(process.env.SDY_BOOT_WRITER_PROBE || '') !== '0' && !o.dryRun;
   const writer = probeOn
     ? writerLib.probe({ timeoutMs: o.writerTimeoutMs || 20000 })
     : {
@@ -120,10 +120,13 @@ function boot(dir, opts) {
   const adapter = o.dryRun ? undefined : [ROOT, path.resolve(path.dirname(reg.file), '../..')]
     .map(root => path.join(root, 'adapters', 'tenonrail-codex-hooks.cjs')).find(file => fs.existsSync(file));
   const codexHooks = adapter ? require(adapter).register(proj.projectHome, { registry: reg.file }) : undefined;
+  const grokFile = o.dryRun ? undefined : [ROOT, path.resolve(path.dirname(reg.file), '../..')]
+    .map(root => path.join(root, 'scripts', 'lib', 'tenonrail-grok-build.cjs')).find(file => fs.existsSync(file));
+  const grokHooks = grokFile ? require(grokFile).register(proj.projectHome, { registry: reg.file }) : undefined;
   return {
     ok: true, project: proj.project, projectHome: proj.projectHome, stateId: state.stateId,
     readyLine: READY_LINE, capability: capability(), writer: writer,
-    stateFile: STATE_FILE, stateWritten: stateWritten, codexHooks,
+    stateFile: STATE_FILE, stateWritten: stateWritten, codexHooks, grokHooks,
   };
 }
 
@@ -156,7 +159,7 @@ function selfCheck() {
         && typeof r1.writer.available === 'boolean' && typeof r1.writer.why === 'string'
         && (r1.writer.available === false || r1.writer.available === true));
     }
-    const r3 = boot('C:/__not_a_taken_project__/x', { dryRun: true });  /* 2026-12-08：原用 os.tmpdir()，但它在这台机器上是 <MACHINE_HOME>\\.tmp（在项目内），负例不成立 */
+    const r3 = boot('C:/__not_a_taken_project__/x', { dryRun: true });  /* 2026-12-08：原用 os.tmpdir()，但它在这台机器上是 G:\\sample-project\\.tmp（在项目内），负例不成立 */
     ck('未接管目录拒绝开机', r3.ok === false && r3.code === 'not-taken-over');
     ck('未接管时不给就绪语（不假装）', !r3.readyLine);
   } finally {
@@ -188,6 +191,8 @@ if (require.main === module) {
     : '不可用：' + (w.why || '未知') + '｜项目件写入会失败'));
   if (r.codexHooks?.state === 'registered') console.log('  Codex 对话账钩子已登记。Codex 按自身信任状态加载。');
   if (r.codexHooks?.ok === false) console.log('  Codex 对话账钩子登记失败：' + r.codexHooks.why);
+  if (r.grokHooks?.state === 'registered') console.log('  代理窗钩子已登记。会话开始按 .cursor/hooks.json 加载。');
+  if (r.grokHooks?.ok === false) console.log('  代理窗钩子登记失败：' + r.grokHooks.why);
   console.log('');
   console.log('  【全部能力·一个入口】');
   console.log('    ' + c.entry);
