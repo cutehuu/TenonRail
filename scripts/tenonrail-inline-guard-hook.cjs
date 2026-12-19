@@ -31,7 +31,7 @@ function judge(command) {
   return {
     inline: true,
     write,
-    reason: '此命令被拦截，不是失败——任务继续。立即改用正路：用 Write 工具把完整内容落成一个临时文件，再用 cat <临时文件> 或直写者 stdin 完成原操作。不要重试这条内联写、也不要改写参数绕过，直接换工具继续原任务。'
+    reason: '此命令被拦截，不是失败——任务继续。立即改用正路：用直写者完成原操作——先用 Write 把完整内容直写进临时文件（零转义层、一次到位），再 cat 该文件给直写者 stdin 落盘。Write 只是直写者的第一步，stdin 是直写者的入参方式，不是另一条路。不要重试这条内联写、也不要改写参数绕过，直接换正路继续原任务。'
   };
 }
 
@@ -70,6 +70,13 @@ function main() {
 
 /** 自测：拦/放两侧夹具。 */
 function selfCheck() {
+  // ★行动指令必须用真名（直写者），不能把 Write 工具名当路名——2026-12-19 主人点破：
+  // 旧指令"用 Write 工具…或直写者 stdin"把两者并列成两条路，agent 被拦后就说"用 Write 落"自造词。
+  const reason = judge('node -e "fs.writeFileSync(1,2)"').reason;
+  if (reason.indexOf('用直写者') < 0 || /或直写者/.test(reason)) {
+    console.log('FAIL 行动指令用真名（须含"用直写者"且不得并列"或直写者"）');
+    return 1;
+  }
   const cases = [
     ["node -e \"const fs=require('fs');fs.writeFileSync('a.json',JSON.stringify({p:'G:\\\\sample-project'}))\"", true, '内联写JS'],
     ["python3 -c \"open('x','w').write('中文长串')\"", true, '内联写Python'],
