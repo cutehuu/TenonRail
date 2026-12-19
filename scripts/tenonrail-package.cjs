@@ -108,6 +108,18 @@ function collect(srcRoot, opts) {
   return out;
 }
 
+/* 派生产物里的受保护件可能是 444（册/账），写前解锁、写完恢复原权限。
+   只改本次派生的副本，不碰本体。 */
+function writableWrite(file, content) {
+  const prior = fs.existsSync(file) ? fs.statSync(file).mode : null;
+  try {
+    if (prior !== null) fs.chmodSync(file, 0o644);
+    fs.writeFileSync(file, content);
+  } finally {
+    if (prior !== null) fs.chmodSync(file, prior & 0o777);
+  }
+}
+
 /* ===== 用户版派生（2026-12-19 主人令）：本体不动，打包时派生只含用户功能的变体 ===== */
 const USER_INTENTS = ['debug','draft','cut','status','release','verify','submit','dialogue','takeover','chain'];
 /* 鲁班锁产品业务脚本（非鲁班锁框架），用户版与整机包都不该带。 */
@@ -149,7 +161,7 @@ function deriveUserEdition(outDir) {
   j.intents = (j.intents || []).filter(function (it) { return USER_INTENTS.indexOf(it.id) >= 0; });
   if (j.intents.length !== USER_INTENTS.length) throw Error('用户版派生失败：意图数不符 ' + j.intents.length);
   j.note = '用户版意图表：本体24意图，用户版只保留10个用户功能意图。开发类不在用户版。';
-  fs.writeFileSync(intentsPath, JSON.stringify(j, null, 2) + '\n');
+  writableWrite(intentsPath, JSON.stringify(j, null, 2) + '\n');
   let removedScripts = 0;
   PRODUCT_SCRIPTS.forEach(function (name) {
     const f = path.join(outDir, 'scripts', name + '.cjs');
@@ -167,7 +179,7 @@ function deriveUserEdition(outDir) {
       src = src.split(pair[0]).join(pair[1]); patched++;
     }
   });
-  fs.writeFileSync(consolePath, src);
+  writableWrite(consolePath, src);
   /* 兜底资产不留（判据套件/皮肤图/大证据图），正路完整。 */
   const drop = ['regression/local', 'regression/suite-labels.json', 'regression/emu/evidence', 'scripts/skin-preview'];
   drop.forEach(function (rel) { fs.rmSync(path.join(outDir, rel.split('/').join(path.sep)), { recursive: true, force: true }); });
@@ -206,7 +218,7 @@ function deriveWorkBuddyEdition(outDir) {
     '}'
   ].join('\n');
   src = src.slice(0, src.indexOf(anchor)) + fixed + src.slice(src.indexOf('\n}', src.indexOf(anchor)) + 2);
-  fs.writeFileSync(notifyPath, src);
+  writableWrite(notifyPath, src);
   let removedAdapters = 0;
   OTHER_HOST_ADAPTERS.forEach(function (name) {
     const f = path.join(outDir, 'adapters', name);
@@ -219,7 +231,7 @@ function deriveWorkBuddyEdition(outDir) {
     if (csrc.indexOf(pair[0]) < 0) throw Error('WorkBuddy 定制失败：断言锚缺失 ' + pair[0].slice(0, 40));
     csrc = csrc.split(pair[0]).join(pair[1]); patched++;
   });
-  fs.writeFileSync(consolePath, csrc);
+  writableWrite(consolePath, csrc);
   return { removedAdapters: removedAdapters, patchedAssertions: patched, hostFixed: true };
 }
 
