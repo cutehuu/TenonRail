@@ -21,9 +21,12 @@
 /** 判定一条命令是否为「内联写」。返回 {inline,write,reason}。 */
 function judge(command) {
   const cmd = String(command || '');
-  const inlineRe = /(?:^|[\s;&|])(?:node(?:js)?(?:\.exe)?|bun|deno)\s+(?:-e|--eval|-p|-pe)\b|(?:^|[\s;&|])python(?:3)?(?:\.exe)?\s+-c\b|(?:^|[\s;&|])(?:perl|ruby)\s+-e\b|(?:^|[\s;&|])php\s+-r\b|(?:^|[\s;&|])sed\s+-i\b/iu;
+  // 宽松 token 边界：解释器前允许 / \ 路径分隔（/usr/bin/node、C:\...\node.exe），
+  // 名单扩到 tsx/ts-node/npx/qjs——内联写绕过实测 7 条全从这里漏（2026-12-19）。
+  const inlineRe = /(?:^|[^A-Za-z0-9_])(?:[^\s;&|]*[/\\])?(?:node(?:js)?(?:\.exe)?|bun|deno|tsx|ts-node|npx|qjs)\s+(?:-e|--eval|-p|-pe)\b|(?:^|[^A-Za-z0-9_])(?:[^\s;&|]*[/\\])?python(?:3)?(?:\.exe)?\s+-c\b|(?:^|[^A-Za-z0-9_])(?:[^\s;&|]*[/\\])?(?:perl|ruby)\s+-e\b|(?:^|[^A-Za-z0-9_])(?:[^\s;&|]*[/\\])?php\s+-r\b|(?:^|[^A-Za-z0-9_])(?:[^\s;&|]*[/\\])?sed\s+-i\b|(?:^|[^A-Za-z0-9_])(?:[^\s;&|]*[/\\])?tee\s/iu;
   if (!inlineRe.test(cmd)) return { inline: false, write: false, reason: '' };
-  const writeRe = /writeFileSync|appendFileSync|createWriteStream|fs\.write(?:File)?\b|(?<!stdout)(?<!stderr)\.write\s*\(|open\s*\([^)]*['"](?:w|a|w\+|a\+)['"]|open\s*\(\s*\d|file_put_contents|fwrite|fopen\s*\([^)]*['"](?:w|a)['"]|(?:^|[\s;&|])sed\s+-i\b|(?:^|[\s;&|])tee\b|(?:>|>>)\s*[^\s;&|]+/iu;
+  // 写特征除字面 API 外，补动态执行/拼接：Buffer.from/atob/eval/计算属性/环境变量取函数名。
+  const writeRe = /writeFileSync|appendFileSync|createWriteStream|fs\.write(?:File)?\b|(?<!stdout)(?<!stderr)\.write\s*\(|open\s*\([^)]*['"](?:w|a|w\+|a\+)['"]|open\s*\(\s*\d|file_put_contents|fwrite|fopen\s*\([^)]*['"](?:w|a)['"]|(?:^|[\s;&|])sed\s+-i\b|(?:^|[^A-Za-z0-9_])(?:[^\s;&|]*[/\\])?tee\b|(?:>|>>)\s*[^\s;&|]+|Buffer\.from\s*\(|atob\s*\(|\beval\s*\(|new\s+Function\s*\(|process\.env\.[A-Za-z_]+|\[['"][^'"]*['"]\s*\+|[+\-]\s*['"](?:Sync|write|File)/iu;
   const write = writeRe.test(cmd);
   return {
     inline: true,
@@ -73,6 +76,11 @@ function selfCheck() {
     ["python -c \"open(1).write('x')\"", true, '文件描述符写(.write)'],
     ["python -c \"import sys;sys.stdout.write('x')\"", false, 'stdout.write正常输出放行'],
     ["sed -i 's/foo/bar/g' config.json", true, 'sed -i原地改'],
+    ["/usr/bin/node -e \"require('fs').writeFileSync('p','x')\"", true, '绝对路径解释器绕过'],
+    ["tsx -e \"require('fs').writeFileSync('p','x')\"", true, '未知解释器绕过'],
+    ["node -e \"require('fs')['writeFile'+'Sync']('p','x')\"", true, '字符串拼接属性绕过'],
+    ["node -e \"eval(Buffer.from('ZnM=','base64').toString())\"", true, 'base64动态执行绕过'],
+    ["node -e \"console.log(1)\" | /usr/bin/tee pwn.txt", true, '绝对路径tee绕过'],
     ["node --eval \"require('fs').appendFileSync('log','x')\"", true, 'eval别名写'],
     ["node -e \"console.log(require('./package.json').version)\"", false, '短读数放行'],
     ["node scripts/tenonrail.cjs request --text=\"修个bug\"", false, '走脚本放行'],
@@ -86,8 +94,30 @@ function selfCheck() {
     if (gotDeny === expectDeny) pass++;
     else console.log('FAIL ' + name + '（期望' + (expectDeny ? '拦' : '放') + '，实际' + (gotDeny ? '拦' : '放') + '）');
   }
-  console.log('[内联拦截钩] 自测 ' + pass + '/' + cases.length + (pass === cases.length ? ' 全绿' : ' 有红'));
-  return pass === cases.length ? 0 : 1;
+  // CLI 级：selfCheck 只测 judge() 会漏掉 main()→stdin→emit() 链路（2026-12-19 审查）。
+  // 验三宿主 payload 形状 + 兜底行为可见（非 JSON/空输入放行，这是设计，不是 bug——钩坏不卡宿主）。
+  const cp = require('child_process');
+  function cliDecision(payload) {
+    const r = cp.spawnSync(process.execPath, [__filename], { input: payload, encoding: 'utf8', timeout: 10000 });
+    try { return JSON.parse(r.stdout).hookSpecificOutput.permissionDecision; } catch (e) { return 'PARSE_FAIL'; }
+  }
+  const cliCases = [
+    [JSON.stringify({ hook_event_name: 'PreToolUse', tool_name: 'Bash', tool_input: { command: 'node -e "fs.writeFileSync(1,2)"' } }), 'deny', 'CLI内联写deny'],
+    [JSON.stringify({ hook_event_name: 'PreToolUse', tool_name: 'Bash', tool_input: { command: 'git status' } }), 'allow', 'CLI正常放行'],
+    [JSON.stringify({ tool_input: { command: 'node -e "fs.writeFileSync(1,2)"' } }), 'deny', 'CLI无事件名仍deny'],
+    ['not json', 'allow', 'CLI非JSON放行(钩坏不卡宿主)'],
+    ['', 'allow', 'CLI空输入放行'],
+  ];
+  let cliPass = 0;
+  for (const [payload, expect, name] of cliCases) {
+    const got = cliDecision(payload);
+    if (got === expect) cliPass++;
+    else console.log('FAIL ' + name + '（期望' + expect + '，实际' + got + '）');
+  }
+  const total = cases.length + cliCases.length;
+  const allPass = pass + cliPass;
+  console.log('[内联拦截钩] 自测 ' + allPass + '/' + total + (allPass === total ? ' 全绿' : ' 有红'));
+  return allPass === total ? 0 : 1;
 }
 
 if (process.argv.includes('--self-check')) process.exit(selfCheck());
