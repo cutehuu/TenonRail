@@ -39,10 +39,18 @@ function extractCommand(payload) {
   return String(ti.command || payload.command || payload.input || '');
 }
 
-function allow() { process.stdout.write(JSON.stringify({ permission: 'allow' })); }
-function deny(msg) {
-  process.stdout.write(JSON.stringify({ permission: 'deny', user_message: msg, agent_message: msg }));
+/* 双协议：Cursor 系读 permission:deny；WorkBuddy 系读 hookSpecificOutput.permissionDecision。
+   2026-12-19 实证：只发 permission:deny 时 WorkBuddy 宿主不认，内联写命令照跑。 */
+function emit(decision, reason) {
+  process.stdout.write(JSON.stringify({
+    continue: decision !== 'deny',
+    permission: decision,
+    user_message: reason || '', agent_message: reason || '',
+    hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: decision, permissionDecisionReason: reason || '' }
+  }));
 }
+function allow() { emit('allow', ''); }
+function deny(msg) { emit('deny', msg); }
 
 function main() {
   let raw = '';
