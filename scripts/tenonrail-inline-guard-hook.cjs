@@ -23,7 +23,7 @@ function judge(command) {
   const cmd = String(command || '');
   const inlineRe = /(?:^|[\s;&|])(?:node(?:js)?(?:\.exe)?|bun|deno)\s+(?:-e|--eval|-p|-pe)\b|(?:^|[\s;&|])python(?:3)?(?:\.exe)?\s+-c\b|(?:^|[\s;&|])(?:perl|ruby)\s+-e\b|(?:^|[\s;&|])php\s+-r\b|(?:^|[\s;&|])sed\s+-i\b/iu;
   if (!inlineRe.test(cmd)) return { inline: false, write: false, reason: '' };
-  const writeRe = /writeFileSync|appendFileSync|createWriteStream|fs\.write(?:File)?\b|open\s*\([^)]*['"](?:w|a|w\+|a\+)['"]|file_put_contents|fwrite|fopen\s*\([^)]*['"](?:w|a)['"]|(?:^|[\s;&|])sed\s+-i\b|(?:^|[\s;&|])tee\b|(?:>|>>)\s*[^\s;&|]+/iu;
+  const writeRe = /writeFileSync|appendFileSync|createWriteStream|fs\.write(?:File)?\b|(?<!stdout)(?<!stderr)\.write\s*\(|open\s*\([^)]*['"](?:w|a|w\+|a\+)['"]|open\s*\(\s*\d|file_put_contents|fwrite|fopen\s*\([^)]*['"](?:w|a)['"]|(?:^|[\s;&|])sed\s+-i\b|(?:^|[\s;&|])tee\b|(?:>|>>)\s*[^\s;&|]+/iu;
   const write = writeRe.test(cmd);
   return {
     inline: true,
@@ -70,6 +70,8 @@ function selfCheck() {
   const cases = [
     ["node -e \"const fs=require('fs');fs.writeFileSync('a.json',JSON.stringify({p:'G:\\\\sample-project'}))\"", true, '内联写JS'],
     ["python3 -c \"open('x','w').write('中文长串')\"", true, '内联写Python'],
+    ["python -c \"open(1).write('x')\"", true, '文件描述符写(.write)'],
+    ["python -c \"import sys;sys.stdout.write('x')\"", false, 'stdout.write正常输出放行'],
     ["sed -i 's/foo/bar/g' config.json", true, 'sed -i原地改'],
     ["node --eval \"require('fs').appendFileSync('log','x')\"", true, 'eval别名写'],
     ["node -e \"console.log(require('./package.json').version)\"", false, '短读数放行'],
