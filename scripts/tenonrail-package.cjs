@@ -193,9 +193,11 @@ const WORKBUDDY_ASSERTIONS = [
   ["      const codex={CODEX_THREAD_ID:'same-test-window',CODEX_APP_RUNTIME_CLI_PATH:'app'};",
    "      const codex={CODEX_THREAD_ID:'other-window',CODEX_APP_RUNTIME_CLI_PATH:'app'};"],
   ["        a.host==='codex' && b.host==='workbuddy' && a.windowDigest!==b.windowDigest",
-   "        a.host==='unknown' && b.host==='workbuddy' && !a.windowDigest && !!b.windowDigest"],
+   "        a.host===null && b.host==='workbuddy' && !a.windowDigest && !!b.windowDigest"],
   ["        g.host==='grok-build' && g.windowDigest===skillCaller(grok).windowDigest",
-   "        g.host==='unknown' && !g.windowDigest"]
+   "        g.host===null && !g.windowDigest"],
+  ["    const routedCaller=skillCaller({CODEX_SESSION_ID:'receipt-only-01'});",
+   "    const routedCaller=skillCaller({CODEBUDDY_SESSION_ID:'receipt-only-01',WORKBUDDY_APP_VERSION:'test'});"]
 ];
 
 /** 在用户版基础上派生 WorkBuddy 定制版：detectHost 固定 workbuddy、删另三个宿主适配器、改宿主断言。 */
@@ -310,7 +312,7 @@ function selfCheck() {
   ck('用户版派生改自检断言(源码级)', fs.readFileSync(__filename, 'utf8').indexOf('function deriveUserEdition') >= 0
     && USER_ASSERTIONS.length >= 6);
   ck('WorkBuddy定制有宿主清单+断言(源码级)', fs.readFileSync(__filename, 'utf8').indexOf('function deriveWorkBuddyEdition') >= 0
-    && OTHER_HOST_ADAPTERS.length === 4 && WORKBUDDY_ASSERTIONS.length === 3
+    && OTHER_HOST_ADAPTERS.length === 4 && WORKBUDDY_ASSERTIONS.length === 4
     && OTHER_HOST_ADAPTERS.indexOf('workbuddy-hooks.cjs') < 0);
   try {
     const t2 = fs.mkdtempSync(path.join(os.tmpdir(), 'tenonrail-flavor-'));
