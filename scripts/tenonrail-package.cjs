@@ -49,11 +49,20 @@ function excluded(rel) {
   return EXCLUDE_DIRS.some(function (d) { return r === d || r.indexOf(d + '/') === 0; });
 }
 
+/* 可信发行公钥 hash 列表：默认当前公钥；合法换钥过渡期可用环境变量 SDY_TRUSTED_ISSUER_HASHES
+   追加新 hash（逗号分隔，新旧并存），避免换钥后所有历史安装自锁（2026-12-19 审查）。 */
+const DEFAULT_ISSUER_HASH = '08815d7bffcbfe1dbba1ca2107eed8a00af03c2fc2d2949842c52786e9c5391f';
+function trustedIssuerHashes() {
+  const extra = String(process.env.SDY_TRUSTED_ISSUER_HASHES || '').split(',').map(s=>s.trim()).filter(Boolean);
+  return [DEFAULT_ISSUER_HASH, ...extra];
+}
 function verifiedIssuer(file) {
   const stat=fs.lstatSync(file,{throwIfNoEntry:false});
-  if(!stat || !stat.isFile() || stat.isSymbolicLink() || stat.nlink!==1 ||
-     require('node:crypto').createHash('sha256').update(fs.readFileSync(file)).digest('hex')!=='08815d7bffcbfe1dbba1ca2107eed8a00af03c2fc2d2949842c52786e9c5391f')
-    throw Error('Skill 安装器必须配套已核准的发行公钥，请从原发行渠道核对');
+  const actual = stat && stat.isFile() ? require('node:crypto').createHash('sha256').update(fs.readFileSync(file)).digest('hex') : '';
+  if(!stat || !stat.isFile() || stat.isSymbolicLink() || stat.nlink!==1 || trustedIssuerHashes().indexOf(actual)<0)
+    throw Error('Skill 安装器必须配套已核准的发行公钥（实际 sha256=' + actual.slice(0,16) + '…）。'
+      + '请从原发行渠道核对；合法换钥过渡期可设 SDY_TRUSTED_ISSUER_HASHES=<新hash> 后重试；'
+      + '或用 --machine=<路径> 指向已信任的离线机器仓。');
 }
 
 /** 收集要带的文件（相对路径）。 */
@@ -406,6 +415,6 @@ function main(argv) {
   return 0;
 }
 
-module.exports = { collect: collect, run: run, selfCheck: selfCheck, deriveUserEdition: deriveUserEdition, deriveWorkBuddyEdition: deriveWorkBuddyEdition, USER_INTENTS: USER_INTENTS, PRODUCT_SCRIPTS: PRODUCT_SCRIPTS, OTHER_HOST_ADAPTERS: OTHER_HOST_ADAPTERS, INCLUDE_DIRS: INCLUDE_DIRS, EXCLUDE_DIRS: EXCLUDE_DIRS };
+module.exports = { collect: collect, run: run, selfCheck: selfCheck, deriveUserEdition: deriveUserEdition, deriveWorkBuddyEdition: deriveWorkBuddyEdition, USER_INTENTS: USER_INTENTS, PRODUCT_SCRIPTS: PRODUCT_SCRIPTS, OTHER_HOST_ADAPTERS: OTHER_HOST_ADAPTERS, INCLUDE_DIRS: INCLUDE_DIRS, EXCLUDE_DIRS: EXCLUDE_DIRS, trustedIssuerHashes: trustedIssuerHashes, verifiedIssuer: verifiedIssuer };
 
 if (require.main === module) process.exitCode = main(process.argv.slice(2));
