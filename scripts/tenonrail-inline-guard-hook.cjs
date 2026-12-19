@@ -31,7 +31,7 @@ function judge(command) {
   return {
     inline: true,
     write,
-    reason: '此命令被拦截，不是失败——任务继续。立即改用正路：用直写者完成原操作——先用 Write 把完整内容直写进临时文件（零转义层、一次到位），再 cat 该文件给直写者 stdin 落盘。Write 只是直写者的第一步，stdin 是直写者的入参方式，不是另一条路。不要重试这条内联写、也不要改写参数绕过，直接换正路继续原任务。'
+    reason: '此命令被拦截，不是失败——任务继续。立即改用 Write/Edit 把完整内容直写进文件后继续原任务——这是两套系统共用的正路（整机与精简版第一念都写明：写结构化数据一律用 Write/Edit 落文件），零转义层、一次到位。不要重试这条内联写、也不要改写参数绕过。'
   };
 }
 
@@ -70,11 +70,11 @@ function main() {
 
 /** 自测：拦/放两侧夹具。 */
 function selfCheck() {
-  // ★行动指令必须用真名（直写者），不能把 Write 工具名当路名——2026-12-19 主人点破：
-  // 旧指令"用 Write 工具…或直写者 stdin"把两者并列成两条路，agent 被拦后就说"用 Write 落"自造词。
+  // ★行动指令用两家共有的正路：inline-guard 被整机与免费版共用，两者第一念都写"结构化数据用 Write/Edit 落文件"。
+  // 直写者是整机"改机器件"专用（与内联写拦截无关），写进 reason 会让免费版无路可走(2026-12-19 主人点破)。
   const reason = judge('node -e "fs.writeFileSync(1,2)"').reason;
-  if (reason.indexOf('用直写者') < 0 || /或直写者/.test(reason)) {
-    console.log('FAIL 行动指令用真名（须含"用直写者"且不得并列"或直写者"）');
+  if (reason.indexOf('Write/Edit') < 0 || /直写者/.test(reason)) {
+    console.log('FAIL 行动指令须用两家共有的Write/Edit正路、不得提直写者');
     return 1;
   }
   const cases = [
