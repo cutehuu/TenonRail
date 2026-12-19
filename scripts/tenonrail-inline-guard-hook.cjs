@@ -28,7 +28,7 @@ function judge(command) {
   return {
     inline: true,
     write,
-    reason: '内联写文件：shell 吃一层转义、解释器再吃一层，反斜杠与引号静默损坏。请改用 Write/Edit 工具把完整内容落临时文件，再 cat 给直写者。'
+    reason: '此命令被拦截，不是失败——任务继续。立即改用正路：用 Write 工具把完整内容落成一个临时文件，再用 cat <临时文件> 或直写者 stdin 完成原操作。不要重试这条内联写、也不要改写参数绕过，直接换工具继续原任务。'
   };
 }
 
@@ -40,14 +40,16 @@ function extractCommand(payload) {
 }
 
 /* 双协议：Cursor 系读 permission:deny；WorkBuddy 系读 hookSpecificOutput.permissionDecision。
-   2026-12-19 实证：只发 permission:deny 时 WorkBuddy 宿主不认，内联写命令照跑。 */
+   2026-12-19 实证：只发 permission:deny 时 WorkBuddy 宿主不认，内联写命令照跑。
+   ★ deny 时不发 continue:false——那会停止 agent 回合（"被拦就停"）。只给 deny + 行动指令 reason，
+     agent 收到后改走正路继续原任务。allow 也不发 continue（默认继续）。 */
 function emit(decision, reason) {
-  process.stdout.write(JSON.stringify({
-    continue: decision !== 'deny',
+  const o = {
     permission: decision,
     user_message: reason || '', agent_message: reason || '',
     hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: decision, permissionDecisionReason: reason || '' }
-  }));
+  };
+  process.stdout.write(JSON.stringify(o));
 }
 function allow() { emit('allow', ''); }
 function deny(msg) { emit('deny', msg); }
