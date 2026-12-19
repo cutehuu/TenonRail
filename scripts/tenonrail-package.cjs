@@ -108,6 +108,72 @@ function collect(srcRoot, opts) {
   return out;
 }
 
+/* ===== 用户版派生（2026-12-19 主人令）：本体不动，打包时派生只含用户功能的变体 ===== */
+const USER_INTENTS = ['debug','draft','cut','status','release','verify','submit','dialogue','takeover','chain'];
+/* 鲁班锁产品业务脚本（非鲁班锁框架），用户版与整机包都不该带。 */
+const PRODUCT_SCRIPTS = [
+  'add-player-skin','assert-oss-apk-head','assert-shipped-apk','boot-entry-cases','build-mobile-app',
+  'check-php-asset-versioning','check-release','compare-yinduiyi-split','copy-personal-home',
+  'db-migrate-moment-indexes','db-migrate-order-unique','deploy-dashboard-server','deploy-domain-fold',
+  'deploy-ftp-paths','deploy-paths','deploy-release','deploy-unpack-ip','extract-native-player-js',
+  'fix-android-branding','fix-branding-pass2','fix-scripts-branding','fix-stable-manifest-leg',
+  'make-hearth-thumbs','make-skin-preview','migrate-hot-path-schema','organize-daodejing-yi',
+  'organize-yi-by-zheng','organize-yi-daodejing-patches','patch-android-gradle-mirrors',
+  'patch-handbook-ota-rev','promote-stable-release','prune-ota-oss','prune-retired-bundle-files',
+  'query-silent-probes','rebuild-unrecorded-works','rename-machine','restore-login-db-from-backup',
+  'restore-www-twins','set-release-version','ship-listing-mode','ship-native-app','splash-clips',
+  'splash-pack','sync-content-bundle','sync-yin-dui-yi-split-to-kezhan','upload-kezhan-yin-share-ftp',
+  'upload-native-deploy-fast','upload-skin-packs-oss','upload-web-root-ftp','verify-native-app-server',
+  'verify-release-version','_band-probe','_tmp-miss-needle','_tmp-needles-gap','译文整理'
+];
+/* 用户版自检里依赖开发意图的断言，改成用户版语义。 */
+const USER_ASSERTIONS = [
+  ['意图表结构完整（至少 11 个，四件齐、id 不重）', '意图表结构完整（用户版至少 10 个，四件齐、id 不重）', 'INTENTS.intents.length >= 11', 'INTENTS.intents.length >= 10'],
+  ["ck('改机器件只路由到直写者', machine.verdict === 'hit' && machine.intent.id === 'machine');",
+   "ck('用户版不暴露改机器件（开发意图已裁）', machine.verdict !== 'hit' || machine.intent.id !== 'machine');"],
+  ["ck('改项目件路由命中', projdoc.verdict === 'hit' && projdoc.intent.id === 'projdoc');",
+   "ck('用户版不暴露改项目件（开发意图已裁）', projdoc.verdict !== 'hit' || projdoc.intent.id !== 'projdoc');"],
+  ["    const quality = dispatch(repair,sync);",
+   "    if (repair.verdict !== 'hit') { ck('用户版不暴露修红（开发意图已裁）', true); } else {\n    const quality = dispatch(repair,sync);"],
+  ["      && !backgroundAction(repair.intent,[...sync,'--extra']));",
+   "      && !backgroundAction(repair.intent,[...sync,'--extra']));\n    }"],
+  ["    const r2 = route('写稿修红');", "    const r2 = route('写稿发版');"],
+  ["      routeCommand(['写稿修红']).verdict === 'ask');", "      routeCommand(['写稿发版']).verdict === 'ask');"]
+];
+
+/** 在产出目录上派生用户版：换意图表、删产品脚本、改自检断言。本体不动。 */
+function deriveUserEdition(outDir) {
+  const intentsPath = path.join(outDir, 'regression', 'manifests', 'console-intents.json');
+  if (!fs.existsSync(intentsPath)) throw Error('用户版派生失败：意图册缺失');
+  const j = JSON.parse(fs.readFileSync(intentsPath, 'utf8'));
+  j.intents = (j.intents || []).filter(function (it) { return USER_INTENTS.indexOf(it.id) >= 0; });
+  if (j.intents.length !== USER_INTENTS.length) throw Error('用户版派生失败：意图数不符 ' + j.intents.length);
+  j.note = '用户版意图表：本体24意图，用户版只保留10个用户功能意图。开发类不在用户版。';
+  fs.writeFileSync(intentsPath, JSON.stringify(j, null, 2) + '\n');
+  let removedScripts = 0;
+  PRODUCT_SCRIPTS.forEach(function (name) {
+    const f = path.join(outDir, 'scripts', name + '.cjs');
+    if (fs.existsSync(f)) { fs.unlinkSync(f); removedScripts++; }
+  });
+  const consolePath = path.join(outDir, 'scripts', 'tenonrail-console.cjs');
+  let src = fs.readFileSync(consolePath, 'utf8');
+  let patched = 0;
+  USER_ASSERTIONS.forEach(function (pair) {
+    if (pair.length === 4) {
+      if (src.indexOf(pair[2]) < 0) throw Error('用户版自检锚缺失：' + pair[2]);
+      src = src.split(pair[2]).join(pair[3]); patched++;
+    } else {
+      if (src.indexOf(pair[0]) < 0) throw Error('用户版自检锚缺失：' + pair[0]);
+      src = src.split(pair[0]).join(pair[1]); patched++;
+    }
+  });
+  fs.writeFileSync(consolePath, src);
+  /* 兜底资产不留（判据套件/皮肤图/大证据图），正路完整。 */
+  const drop = ['regression/local', 'regression/suite-labels.json', 'regression/emu/evidence', 'scripts/skin-preview'];
+  drop.forEach(function (rel) { fs.rmSync(path.join(outDir, rel.split('/').join(path.sep)), { recursive: true, force: true }); });
+  return { intents: j.intents.length, removedScripts: removedScripts, patchedAssertions: patched, dropped: drop.length };
+}
+
 function totalOf(files) {
   return files.reduce(function (n, f) { return n + f.bytes; }, 0);
 }
@@ -174,6 +240,45 @@ function selfCheck() {
   } finally {
     try { fs.rmSync(tmp, { recursive: true, force: true }); } catch (e) { /* 夹具不构成判据 */ }
   }
+  /* 用户版派生判据（源码级 + 常量完整）：丢了能发现。 */
+  ck('用户版派生有10意图清单', USER_INTENTS.length === 10
+    && USER_INTENTS.indexOf('debug') >= 0 && USER_INTENTS.indexOf('release') >= 0
+    && USER_INTENTS.indexOf('machine') < 0);
+  ck('用户版派生清掉产品脚本(55件)', PRODUCT_SCRIPTS.length === 55
+    && PRODUCT_SCRIPTS.indexOf('deploy-orchestrator') < 0);
+  ck('用户版派生改自检断言(源码级)', fs.readFileSync(__filename, 'utf8').indexOf('function deriveUserEdition') >= 0
+    && USER_ASSERTIONS.length >= 6);
+  try {
+    const t2 = fs.mkdtempSync(path.join(os.tmpdir(), 'tenonrail-flavor-'));
+    const src2 = path.join(t2, 'src'), out2 = path.join(t2, 'out');
+    fs.mkdirSync(path.join(src2, 'regression', 'manifests'), { recursive: true });
+    fs.mkdirSync(path.join(src2, 'scripts'), { recursive: true });
+    const fake = { intents: USER_INTENTS.map(function (id) { return { id: id, title: id, machine: id, say: [id], slots: {}, guard: '', forbid: '', reply: '' }; })
+      .concat([{ id: 'machine', title: '改机器件', machine: 'machine-edit', say: ['改机器件'], slots: {}, guard: '', forbid: '', reply: '' }]) };
+    fs.writeFileSync(path.join(src2, 'regression', 'manifests', 'console-intents.json'), JSON.stringify(fake));
+    /* 伪中控要带真实断言锚，deriveUserEdition 才能替换（源码级锚依赖）。 */
+    const fakeConsole = [
+      "// 伪中控（行为验夹具）",
+      "  ck('意图表结构完整（至少 11 个，四件齐、id 不重）', INTENTS.intents.length >= 11 && true);",
+      "    const machine = route('改机器件');",
+      "    ck('改机器件只路由到直写者', machine.verdict === 'hit' && machine.intent.id === 'machine');",
+      "    const projdoc = route('改项目件');",
+      "    ck('改项目件路由命中', projdoc.verdict === 'hit' && projdoc.intent.id === 'projdoc');",
+      "    const repair = route('修红');",
+      "    const quality = dispatch(repair,sync);",
+      "      && !backgroundAction(repair.intent,[...sync,'--extra']));",
+      "    const r2 = route('写稿修红');",
+      "      routeCommand(['写稿修红']).verdict === 'ask');"
+    ].join('\n');
+    fs.writeFileSync(path.join(src2, 'scripts', 'tenonrail-console.cjs'), fakeConsole + '\n');
+    fs.writeFileSync(path.join(src2, 'scripts', 'add-player-skin.cjs'), '// 产品脚本\n');
+    run(src2, out2);
+    const d = deriveUserEdition(out2);
+    const after = JSON.parse(fs.readFileSync(path.join(out2, 'regression', 'manifests', 'console-intents.json'), 'utf8'));
+    ck('用户版派生行为验：意图裁到10、产品脚本删、开发意图不在', d.intents === 10 && d.removedScripts === 1
+      && after.intents.every(function (it) { return USER_INTENTS.indexOf(it.id) >= 0; }));
+    fs.rmSync(t2, { recursive: true, force: true });
+  } catch (e) { ck('用户版派生行为验：意图裁到10、产品脚本删、开发意图不在', false, 'ERR:' + e.message); }
   return { ok: checks.every(function (c) { return c.ok; }), checks: checks };
 }
 
@@ -188,7 +293,7 @@ function main(argv) {
   }
   const outArg = (argv.find(function (a) { return a.indexOf('--out=') === 0; }) || '').slice(6);
   if(!outArg && !argv.includes('--dry-run')){
-    console.log('用法：--dry-run 或 --out=<仓外新目录> [--tar]');
+    console.log('用法：--dry-run 或 --out=<仓外新目录> [--tar] [--flavor=user]');
     return argv.length?2:0;
   }
   const outDir=outArg?path.resolve(outArg):null;
@@ -215,6 +320,10 @@ function main(argv) {
 
   const r = run(SRC, outDir);
   console.log('  已产出：' + outDir + '  ' + r.files.length + ' 个文件，' + mb(r.bytes));
+  if (argv.indexOf('--flavor=user') >= 0) {
+    const d = deriveUserEdition(outDir);
+    console.log('  用户版派生：' + d.intents + ' 意图 / 删产品脚本 ' + d.removedScripts + ' / 改自检断言 ' + d.patchedAssertions + ' / 去兜底目录 ' + d.dropped);
+  }
 
   if (argv.indexOf('--tar') >= 0) {
     const stamp = new Date().toISOString().slice(0, 10).replace(/-/g, '');
@@ -227,6 +336,6 @@ function main(argv) {
   return 0;
 }
 
-module.exports = { collect: collect, run: run, selfCheck: selfCheck, INCLUDE_DIRS: INCLUDE_DIRS, EXCLUDE_DIRS: EXCLUDE_DIRS };
+module.exports = { collect: collect, run: run, selfCheck: selfCheck, deriveUserEdition: deriveUserEdition, USER_INTENTS: USER_INTENTS, PRODUCT_SCRIPTS: PRODUCT_SCRIPTS, INCLUDE_DIRS: INCLUDE_DIRS, EXCLUDE_DIRS: EXCLUDE_DIRS };
 
 if (require.main === module) process.exitCode = main(process.argv.slice(2));
