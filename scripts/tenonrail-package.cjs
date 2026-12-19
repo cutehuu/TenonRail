@@ -174,6 +174,55 @@ function deriveUserEdition(outDir) {
   return { intents: j.intents.length, removedScripts: removedScripts, patchedAssertions: patched, dropped: drop.length };
 }
 
+/* ===== WorkBuddy 定制版（2026-12-19 主人令）：在用户版基础上去掉另两个宿主，只管 WorkBuddy ===== */
+const OTHER_HOST_ADAPTERS = ['cursor-hooks.cjs', 'generic-hooks.cjs', 'grok-build-hooks.cjs', 'tenonrail-codex-hooks.cjs'];
+/* 定制版自检断言：把"多宿主/混宿主"三条改成"只认 WorkBuddy"语义。 */
+const WORKBUDDY_ASSERTIONS = [
+  ["      const codex={CODEX_THREAD_ID:'same-test-window',CODEX_APP_RUNTIME_CLI_PATH:'app'};",
+   "      const codex={CODEX_THREAD_ID:'other-window',CODEX_APP_RUNTIME_CLI_PATH:'app'};"],
+  ["        a.host==='codex' && b.host==='workbuddy' && a.windowDigest!==b.windowDigest",
+   "        a.host==='unknown' && b.host==='workbuddy' && !a.windowDigest && !!b.windowDigest"],
+  ["        g.host==='grok-build' && g.windowDigest===skillCaller(grok).windowDigest",
+   "        g.host==='unknown' && !g.windowDigest"]
+];
+
+/** 在用户版基础上派生 WorkBuddy 定制版：detectHost 固定 workbuddy、删另三个宿主适配器、改宿主断言。 */
+function deriveWorkBuddyEdition(outDir) {
+  const notifyPath = path.join(outDir, 'scripts', 'lib', 'tenonrail-host-notify.cjs');
+  if (!fs.existsSync(notifyPath)) throw Error('WorkBuddy 定制失败：宿主通知件缺失');
+  let src = fs.readFileSync(notifyPath, 'utf8');
+  const anchor = 'function detectHost(env) {';
+  if (src.indexOf(anchor) < 0) throw Error('WorkBuddy 定制失败：detectHost 锚缺失');
+  /* 固定返回 workbuddy：保留 sessionId 提取（WorkBuddy 的 CODEBUDDY_SESSION_ID），其余宿主一律不认。 */
+  const fixed = [
+    'function detectHost(env) {',
+    '  /* WorkBuddy 定制版：只认 WorkBuddy 宿主，其余宿主一律 unknown。本体不动，此处为派生产物。 */',
+    '  const e = env || process.env;',
+    '  const isWb = !!e.WORKBUDDY_APP_VERSION || !!e.CODEBUDDY_SESSION_ID;',
+    '  const found = isWb ? { id: \'workbuddy\', channel: \'workbuddy-native\', note: \'WorkBuddy 会话\' }',
+    '    : { id: \'unknown\', channel: \'unknown\', note: \'WorkBuddy 定制版不认此宿主\' };',
+    '  const sid = String((found.id === \'workbuddy\' && e.CODEBUDDY_SESSION_ID) || \'\').trim();',
+    '  return Object.assign({}, found, { sessionId: sid });',
+    '}'
+  ].join('\n');
+  src = src.slice(0, src.indexOf(anchor)) + fixed + src.slice(src.indexOf('\n}', src.indexOf(anchor)) + 2);
+  fs.writeFileSync(notifyPath, src);
+  let removedAdapters = 0;
+  OTHER_HOST_ADAPTERS.forEach(function (name) {
+    const f = path.join(outDir, 'adapters', name);
+    if (fs.existsSync(f)) { fs.unlinkSync(f); removedAdapters++; }
+  });
+  const consolePath = path.join(outDir, 'scripts', 'tenonrail-console.cjs');
+  let csrc = fs.readFileSync(consolePath, 'utf8');
+  let patched = 0;
+  WORKBUDDY_ASSERTIONS.forEach(function (pair) {
+    if (csrc.indexOf(pair[0]) < 0) throw Error('WorkBuddy 定制失败：断言锚缺失 ' + pair[0].slice(0, 40));
+    csrc = csrc.split(pair[0]).join(pair[1]); patched++;
+  });
+  fs.writeFileSync(consolePath, csrc);
+  return { removedAdapters: removedAdapters, patchedAssertions: patched, hostFixed: true };
+}
+
 function totalOf(files) {
   return files.reduce(function (n, f) { return n + f.bytes; }, 0);
 }
@@ -248,6 +297,9 @@ function selfCheck() {
     && PRODUCT_SCRIPTS.indexOf('deploy-orchestrator') < 0);
   ck('用户版派生改自检断言(源码级)', fs.readFileSync(__filename, 'utf8').indexOf('function deriveUserEdition') >= 0
     && USER_ASSERTIONS.length >= 6);
+  ck('WorkBuddy定制有宿主清单+断言(源码级)', fs.readFileSync(__filename, 'utf8').indexOf('function deriveWorkBuddyEdition') >= 0
+    && OTHER_HOST_ADAPTERS.length === 4 && WORKBUDDY_ASSERTIONS.length === 3
+    && OTHER_HOST_ADAPTERS.indexOf('workbuddy-hooks.cjs') < 0);
   try {
     const t2 = fs.mkdtempSync(path.join(os.tmpdir(), 'tenonrail-flavor-'));
     const src2 = path.join(t2, 'src'), out2 = path.join(t2, 'out');
@@ -293,7 +345,7 @@ function main(argv) {
   }
   const outArg = (argv.find(function (a) { return a.indexOf('--out=') === 0; }) || '').slice(6);
   if(!outArg && !argv.includes('--dry-run')){
-    console.log('用法：--dry-run 或 --out=<仓外新目录> [--tar] [--flavor=user]');
+    console.log('用法：--dry-run 或 --out=<仓外新目录> [--tar] [--flavor=user|workbuddy]');
     return argv.length?2:0;
   }
   const outDir=outArg?path.resolve(outArg):null;
@@ -320,9 +372,13 @@ function main(argv) {
 
   const r = run(SRC, outDir);
   console.log('  已产出：' + outDir + '  ' + r.files.length + ' 个文件，' + mb(r.bytes));
-  if (argv.indexOf('--flavor=user') >= 0) {
+  if (argv.indexOf('--flavor=user') >= 0 || argv.indexOf('--flavor=workbuddy') >= 0) {
     const d = deriveUserEdition(outDir);
     console.log('  用户版派生：' + d.intents + ' 意图 / 删产品脚本 ' + d.removedScripts + ' / 改自检断言 ' + d.patchedAssertions + ' / 去兜底目录 ' + d.dropped);
+  }
+  if (argv.indexOf('--flavor=workbuddy') >= 0) {
+    const w = deriveWorkBuddyEdition(outDir);
+    console.log('  WorkBuddy 定制：删宿主适配器 ' + w.removedAdapters + ' / 改宿主断言 ' + w.patchedAssertions + ' / detectHost 固定 workbuddy');
   }
 
   if (argv.indexOf('--tar') >= 0) {
@@ -336,6 +392,6 @@ function main(argv) {
   return 0;
 }
 
-module.exports = { collect: collect, run: run, selfCheck: selfCheck, deriveUserEdition: deriveUserEdition, USER_INTENTS: USER_INTENTS, PRODUCT_SCRIPTS: PRODUCT_SCRIPTS, INCLUDE_DIRS: INCLUDE_DIRS, EXCLUDE_DIRS: EXCLUDE_DIRS };
+module.exports = { collect: collect, run: run, selfCheck: selfCheck, deriveUserEdition: deriveUserEdition, deriveWorkBuddyEdition: deriveWorkBuddyEdition, USER_INTENTS: USER_INTENTS, PRODUCT_SCRIPTS: PRODUCT_SCRIPTS, OTHER_HOST_ADAPTERS: OTHER_HOST_ADAPTERS, INCLUDE_DIRS: INCLUDE_DIRS, EXCLUDE_DIRS: EXCLUDE_DIRS };
 
 if (require.main === module) process.exitCode = main(process.argv.slice(2));
