@@ -35,6 +35,11 @@
     ],
     "beforeShellExecution": [
       {
+        "command": "node scripts/tenonrail-inline-guard-hook.cjs",
+        "matcher": "node[^\"']*\\s-e\\b|--eval|python[^\"']*\\s-c\\b|sed\\s+-i\\b|perl\\s+-e\\b|php\\s+-r\\b",
+        "failClosed": false
+      },
+      {
         "command": "node scripts/tenonrail-hand-knife-hook.cjs --shell",
         "matcher": "content[/\\\\]|api[/\\\\]|includes[/\\\\]|mobile[/\\\\]|tools[/\\\\]|docs[/\\\\](wip[/\\\\](_drafts[/\\\\]|-plan-freeze\\.lock|.*-plan-freeze\\.lock)|02-在途-)",
         "failClosed": false

@@ -6,13 +6,13 @@
         "hooks": [
           {
             "type": "command",
-            "command": "cd \"<MACHINE_HOME>\" && node scripts/tenonrail-red-summon-hook.cjs",
+            "command": "cd \"G:\\TenonRail-public\" && node scripts/tenonrail-red-summon-hook.cjs",
             "timeout": 30,
             "description": "鲁班锁单源事件 sessionStart → SessionStart"
           },
           {
             "type": "command",
-            "command": "cd \"<MACHINE_HOME>\" && node scripts/tenonrail-entrance-hook.cjs",
+            "command": "cd \"G:\\TenonRail-public\" && node scripts/tenonrail-entrance-hook.cjs",
             "timeout": 30,
             "description": "鲁班锁单源事件 sessionStart → SessionStart"
           }
@@ -24,13 +24,13 @@
         "hooks": [
           {
             "type": "command",
-            "command": "cd \"<MACHINE_HOME>\" && node scripts/tenonrail-red-summon-hook.cjs",
+            "command": "cd \"G:\\TenonRail-public\" && node scripts/tenonrail-red-summon-hook.cjs",
             "timeout": 30,
             "description": "鲁班锁单源事件 beforeSubmitPrompt → UserPromptSubmit"
           },
           {
             "type": "command",
-            "command": "cd \"<MACHINE_HOME>\" && node scripts/tenonrail-entrance-hook.cjs",
+            "command": "cd \"G:\\TenonRail-public\" && node scripts/tenonrail-entrance-hook.cjs",
             "timeout": 30,
             "description": "鲁班锁单源事件 beforeSubmitPrompt → UserPromptSubmit"
           }
@@ -42,13 +42,13 @@
         "hooks": [
           {
             "type": "command",
-            "command": "cd \"<MACHINE_HOME>\" && node scripts/tenonrail-red-summon-hook.cjs",
+            "command": "cd \"G:\\TenonRail-public\" && node scripts/tenonrail-red-summon-hook.cjs",
             "timeout": 30,
             "description": "鲁班锁单源事件 stop → Stop"
           },
           {
             "type": "command",
-            "command": "cd \"<MACHINE_HOME>\" && node scripts/tenonrail-watch-seal.cjs --once",
+            "command": "cd \"G:\\TenonRail-public\" && node scripts/tenonrail-watch-seal.cjs --once",
             "timeout": 30,
             "description": "鲁班锁单源事件 stop → Stop"
           }
@@ -60,27 +60,34 @@
         "hooks": [
           {
             "type": "command",
-            "command": "cd \"<MACHINE_HOME>\" && node scripts/tenonrail-hand-knife-hook.cjs --shell",
+            "command": "cd \"G:\\TenonRail-public\" && node scripts/tenonrail-inline-guard-hook.cjs",
+            "matcher": "node[^\"']*\\s-e\\b|--eval|python[^\"']*\\s-c\\b|sed\\s+-i\\b|perl\\s+-e\\b|php\\s+-r\\b",
+            "timeout": 30,
+            "description": "鲁班锁单源事件 beforeShellExecution → PreToolUse"
+          },
+          {
+            "type": "command",
+            "command": "cd \"G:\\TenonRail-public\" && node scripts/tenonrail-hand-knife-hook.cjs --shell",
             "matcher": "content[/\\\\]|api[/\\\\]|includes[/\\\\]|mobile[/\\\\]|tools[/\\\\]|docs[/\\\\](wip[/\\\\](_drafts[/\\\\]|-plan-freeze\\.lock|.*-plan-freeze\\.lock)|02-在途-)",
             "timeout": 30,
             "description": "鲁班锁单源事件 beforeShellExecution → PreToolUse"
           },
           {
             "type": "command",
-            "command": "cd \"<MACHINE_HOME>\" && node scripts/tenonrail-no-wait-hook.cjs",
+            "command": "cd \"G:\\TenonRail-public\" && node scripts/tenonrail-no-wait-hook.cjs",
             "matcher": "sleep|setTimeout|\\bwait\\b",
             "timeout": 30,
             "description": "鲁班锁单源事件 beforeShellExecution → PreToolUse"
           },
           {
             "type": "command",
-            "command": "cd \"<MACHINE_HOME>\" && node scripts/tenonrail-peel-gate.cjs --shell",
+            "command": "cd \"G:\\TenonRail-public\" && node scripts/tenonrail-peel-gate.cjs --shell",
             "timeout": 30,
             "description": "鲁班锁单源事件 beforeShellExecution → PreToolUse"
           },
           {
             "type": "command",
-            "command": "cd \"<MACHINE_HOME>\" && node scripts/tenonrail-evolve-hook.cjs --shell",
+            "command": "cd \"G:\\TenonRail-public\" && node scripts/tenonrail-evolve-hook.cjs --shell",
             "matcher": "run\\.cjs|tenonrail-plan-gate|tenonrail-cut-retro|tenonrail-plan-retro|tenonrail-plan-preflight|gradlew",
             "timeout": 30,
             "description": "鲁班锁单源事件 beforeShellExecution → PreToolUse"
@@ -91,21 +98,21 @@
         "hooks": [
           {
             "type": "command",
-            "command": "cd \"<MACHINE_HOME>\" && node scripts/tenonrail-hand-knife-hook.cjs",
+            "command": "cd \"G:\\TenonRail-public\" && node scripts/tenonrail-hand-knife-hook.cjs",
             "matcher": "Write|StrReplace",
             "timeout": 30,
             "description": "鲁班锁单源事件 preToolUse → PreToolUse"
           },
           {
             "type": "command",
-            "command": "cd \"<MACHINE_HOME>\" && node scripts/tenonrail-peel-gate.cjs --hook",
+            "command": "cd \"G:\\TenonRail-public\" && node scripts/tenonrail-peel-gate.cjs --hook",
             "matcher": "Write|StrReplace",
             "timeout": 30,
             "description": "鲁班锁单源事件 preToolUse → PreToolUse"
           },
           {
             "type": "command",
-            "command": "cd \"<MACHINE_HOME>\" && node scripts/tenonrail-evolve-hook.cjs --read",
+            "command": "cd \"G:\\TenonRail-public\" && node scripts/tenonrail-evolve-hook.cjs --read",
             "matcher": "Read",
             "timeout": 30,
             "description": "鲁班锁单源事件 preToolUse → PreToolUse"
@@ -118,14 +125,14 @@
         "hooks": [
           {
             "type": "command",
-            "command": "cd \"<MACHINE_HOME>\" && node scripts/tenonrail-evolve-hook.cjs --shell-done",
+            "command": "cd \"G:\\TenonRail-public\" && node scripts/tenonrail-evolve-hook.cjs --shell-done",
             "matcher": "run\\.cjs|tenonrail-plan-gate|tenonrail-cut-retro|tenonrail-plan-retro|tenonrail-plan-preflight|gradlew",
             "timeout": 30,
             "description": "鲁班锁单源事件 afterShellExecution → PostToolUse"
           },
           {
             "type": "command",
-            "command": "cd \"<MACHINE_HOME>\" && node scripts/tenonrail-edit-tail-hook.cjs --after-shell",
+            "command": "cd \"G:\\TenonRail-public\" && node scripts/tenonrail-edit-tail-hook.cjs --after-shell",
             "matcher": "tenonrail-suite-machine|tenonrail-suite-count|tenonrail-red-repair|tenonrail-edit-tail|tenonrail-machine-commit|tenonrail-seal-commit|tenonrail-release-commit|tenonrail-virus-clock|tenonrail-ship-ready",
             "timeout": 30,
             "description": "鲁班锁单源事件 afterShellExecution → PostToolUse"
@@ -136,14 +143,14 @@
         "hooks": [
           {
             "type": "command",
-            "command": "cd \"<MACHINE_HOME>\" && node scripts/tenonrail-evolve-hook.cjs --read-done",
+            "command": "cd \"G:\\TenonRail-public\" && node scripts/tenonrail-evolve-hook.cjs --read-done",
             "matcher": "Read",
             "timeout": 30,
             "description": "鲁班锁单源事件 postToolUse → PostToolUse"
           },
           {
             "type": "command",
-            "command": "cd \"<MACHINE_HOME>\" && node scripts/tenonrail-edit-tail-hook.cjs --post-write",
+            "command": "cd \"G:\\TenonRail-public\" && node scripts/tenonrail-edit-tail-hook.cjs --post-write",
             "matcher": "Write|StrReplace",
             "timeout": 30,
             "description": "鲁班锁单源事件 postToolUse → PostToolUse"
