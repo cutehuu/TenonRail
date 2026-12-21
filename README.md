@@ -26,11 +26,10 @@
 
 [60 秒只读自检](#demo-in-60-seconds)　·　[看旧授权如何失效](scripts/lib/tenonrail-cut-scope.cjs#L155-L169)　·　[了解接入条件与能力边界](#已知边界如实说明)
 
-[为什么需要它](#为什么需要它) · [和普通 agent 比](#和普通-agent-比强在哪) · [它怎么工作](#一条需求怎么走完全程) · [怎么用](#怎么用) · [English](#english)
+[为什么需要它](#为什么需要它) · [和普通 agent 比](#和普通-agent-比强在哪) · [它怎么工作](#一条需求怎么走完全程) · [怎么用](#怎么用) · [安装与自检](#安装) · [English](#english)
 
 ![Node.js 24 tested](https://img.shields.io/badge/Node.js-24%20tested-339933?style=flat-square&logo=node.js&logoColor=white)
 ![版本 0.5.0](https://img.shields.io/badge/version-0.5.0-4285f4?style=flat-square)
-[安装与自检](#安装)
 ![MIT License](https://img.shields.io/badge/license-MIT-blue?style=flat-square)
 
 **作者**：胡可爱 · GitHub [@CuteHuu](https://github.com/CuteHuu) · Telegram [@cutehuu](https://t.me/cutehuu)
