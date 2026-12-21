@@ -4,15 +4,29 @@
 
 # 鲁班锁 · TenonRail
 
-**让 AI 自由思考，让机器守住边界。**
+## 让 AI 写代码，别让自己变成全职监工。
 
-给 coding agent 装一套轨道：需求按约定范围推进，每一步都有凭据，结论只认从真实系统读回的结果——不认 agent 自己说"完成了"。
+从排查到发版，你定目标和边界，鲁班锁把规矩写进执行流程。换个窗口，也不用从头交代。
 
-*TenonRail — an agent execution framework with guardrails. Scope-bound permissions, tamper-proof audit trails, artifact-based verification. Agents think; machines enforce the rails.*
+</div>
 
-[为什么需要它](#为什么需要它) · [和普通 agent 比](#和普通-agent-比强在哪) · [它怎么工作](#一条需求怎么走完全程) · [Demo](#demo-in-60-seconds) · [怎么用](#怎么用) · [已知边界](#已知边界如实说明) · [English](#english)
+- **说好只查，就只查。** AI 想顺手改代码，写入时就会被拦下。
+- **改一处，先看会影响哪几处。** 动手前追查调用关系，找出需要一起验证的地方。
+- **你刚改好的代码，别让 AI 又覆盖了。** 写入前发现文件有变，就停下来重新核对。撤回时，只撤这次任务的改动。
+- **好不容易改对了，先保住这一版。** 主功能通过后，锁定当前版本，接着补验。
+- **任务断了，进度还在。** 沿原任务继续。上次到底发没发出去，先查清再动手。
+- **写代码的 AI，不能给自己签字。** 你要求网页和 App 都修好，少验一端都不算完成。
 
-> 60 秒试一下：只读自检、不碰你的项目 → [Demo](#demo-in-60-seconds)。想先看它解决什么问题 → [和普通 agent 比](#和普通-agent-比强在哪)。
+**连鲁班锁自己的防线，也要证明管用。**<br>
+专项压测时，拿同一个案例撤掉修复再跑一遍。看老问题会不会回来，也查正常操作有没有被误拦。
+
+<div align="center">
+
+### 鲁班锁，让AI全程可控。
+
+[60 秒只读自检](#demo-in-60-seconds)　·　[看旧授权如何失效](scripts/lib/tenonrail-cut-scope.cjs#L155-L169)　·　[了解接入条件与能力边界](#已知边界如实说明)
+
+[为什么需要它](#为什么需要它) · [和普通 agent 比](#和普通-agent-比强在哪) · [它怎么工作](#一条需求怎么走完全程) · [怎么用](#怎么用) · [English](#english)
 
 ![Node.js 24 tested](https://img.shields.io/badge/Node.js-24%20tested-339933?style=flat-square&logo=node.js&logoColor=white)
 ![版本 0.5.0](https://img.shields.io/badge/version-0.5.0-4285f4?style=flat-square)
