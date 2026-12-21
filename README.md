@@ -28,9 +28,11 @@
 
 [为什么需要它](#为什么需要它) · [和普通 agent 比](#和普通-agent-比强在哪) · [它怎么工作](#一条需求怎么走完全程) · [怎么用](#怎么用) · [安装与自检](#安装) · [English](#english)
 
-![Node.js 18+](https://img.shields.io/badge/Node.js-18%2B-339933?style=flat-square&logo=node.js&logoColor=white)
-![版本 0.5.0](https://img.shields.io/badge/version-0.5.0-4285f4?style=flat-square)
-![MIT License](https://img.shields.io/badge/license-MIT-blue?style=flat-square)
+[![Node.js 18+](https://img.shields.io/badge/Node.js-18%2B-339933?style=flat-square&logo=node.js&logoColor=white)](#安装)
+[![接入 Codex · WorkBuddy · Grok Build](https://img.shields.io/badge/%E6%8E%A5%E5%85%A5-Codex%20%C2%B7%20WorkBuddy%20%C2%B7%20Grok%20Build-6f42c1?style=flat-square)](#1-入口与宿主)
+[![无需 npm install](https://img.shields.io/badge/%E6%97%A0%E9%9C%80-npm%20install-0f766e?style=flat-square)](#安装)
+[![版本 0.5.0](https://img.shields.io/badge/version-0.5.0-4285f4?style=flat-square)](https://github.com/cutehuu/TenonRail/releases/latest)
+[![MIT License](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](./LICENSE)
 
 **作者**：胡可爱 · GitHub [@CuteHuu](https://github.com/CuteHuu) · Telegram [@cutehuu](https://t.me/cutehuu)
 
@@ -125,7 +127,8 @@ flowchart LR
 
 ### 1. 入口与宿主
 - **说人话就能用**：Codex 和 WorkBuddy 里新开会话就能自然选中它，你说的原话一字不改地保留，不用记命令。技能包在本机签发、安装时验签，5 种错包都拒装；升级、回退、卸载、在途任务换版本都有凭据。
-- **各宿主各按各的方式**：两种宿主按各自原生方式通知和回读结果，换个窗口能接着做；机器、项目、数据三者分开存放，两个项目分别交付和恢复都留原始凭据。
+- **Codex 和 WorkBuddy** 通过各自的原生通道通知和回读结果，换个窗口能接着做。机器、项目、数据三者分开存放，两个项目分别交付和恢复都留原始凭据。
+- **Grok Build** 通过[宿主适配器](adapters/grok-build-hooks.cjs)接入，可按原会话核对任务用量。运行 `node adapters/grok-build-hooks.cjs --self-check` 可在临时目录验证适配器。
 
 ### 2. 管住写入与改选
 - **范围先定死**：从你的话里确定项目、任务、版本和禁改项，模型没法用参数偷偷换掉；每一步复核只提供依据，最后核对的是同一份目标和改前内容。
@@ -239,7 +242,7 @@ node scripts/tenonrail-agent-boot.cjs --brief       # 一屏开机索引（含�
 | `scripts/` | 机器件（中控、计划生成、受控写入、流程编排、发版检查、套件、清理、提交核对、自动改进、审查等；能力登记表 231 个具名能力） |
 | `regression/` | 套件、判据、实验台（`red-lab`）、宿主适配器与清单 |
 | `config/` | 机器配置与项目接管登记（初始为空） |
-| `adapters/` | 宿主钩子（Codex、WorkBuddy 等） |
+| `adapters/` | 宿主钩子（Codex、WorkBuddy、Grok Build 等） |
 | `.tenonrail/` | 开工规则与意图约束 |
 | `docs/` | 技术手册、设计方案与验收标准，含《鲁班锁技术手册》总纲 |
 | `dist/` / `releases/` | 历史打包器与发行记录 |
