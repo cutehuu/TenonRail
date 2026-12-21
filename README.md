@@ -28,7 +28,7 @@
 
 [为什么需要它](#为什么需要它) · [和普通 agent 比](#和普通-agent-比强在哪) · [它怎么工作](#一条需求怎么走完全程) · [怎么用](#怎么用) · [安装与自检](#安装) · [English](#english)
 
-![Node.js 24 tested](https://img.shields.io/badge/Node.js-24%20tested-339933?style=flat-square&logo=node.js&logoColor=white)
+![Node.js 18+](https://img.shields.io/badge/Node.js-18%2B-339933?style=flat-square&logo=node.js&logoColor=white)
 ![版本 0.5.0](https://img.shields.io/badge/version-0.5.0-4285f4?style=flat-square)
 ![MIT License](https://img.shields.io/badge/license-MIT-blue?style=flat-square)
 
