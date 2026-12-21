@@ -1,0 +1,27 @@
+---
+description: 新页贴底必须认 --tenonrail-sab，整条加高，禁止只给按钮加边距
+alwaysApply: true
+---
+
+# 鲁班锁 · 贴底必须认 `--tenonrail-sab`
+
+三星等机型有固定底部导航条。新页面、新浮层、新固定底栏、新购买条必须闪避。手册最前 **㉒**、**「写在最前 · 贴底必须认 `--tenonrail-sab`」**、§7.1 第 16 条。
+
+**规格（`.bottom-nav`）**
+
+- `height`（或条子本身）加上 `var(--tenonrail-sab)`
+- `padding-bottom: var(--tenonrail-sab)`，图标/按钮在垫高之上
+- 条子背景铺进系统栏区域
+- `--tenonrail-sab` 由 `content/js/tenonrailStatusBar.js` 写到 `html`；CSS 根上默认 `env(safe-area-inset-bottom, 0px)`
+
+会员购买条 `.tenonrail-vip-buy-bar` 与底栏同一套。
+
+**禁止**
+
+- 只给按钮加 `margin-bottom` / `bottom: 8px` 当闪避
+- 新页当 `--tenonrail-sab` 恒为 0，或只用 `env()` 不用变量
+- 浮层 `inset:0` 盖住系统栏却不给贴底条加高
+
+**自查**
+
+写出贴底那一条的 `padding-bottom`（或等价加高）用了 `--tenonrail-sab`。只有 margin、没有整条加高 → 停，改成底栏这一套。

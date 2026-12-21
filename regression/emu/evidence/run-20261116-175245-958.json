@@ -1,0 +1,534 @@
+{
+  "startedAt": "2026-11-16T09:51:25.023Z",
+  "durationMs": 80931,
+  "total": 1,
+  "ok": 0,
+  "fail": 1,
+  "skip": 0,
+  "slow": 0,
+  "bySuite": {
+    "home": {
+      "ok": 0,
+      "fail": 1,
+      "skip": 0,
+      "slow": 0
+    }
+  },
+  "sound": {
+    "n": 0,
+    "min": 0,
+    "p50": 0,
+    "p90": 0,
+    "max": 0
+  },
+  "open": {
+    "n": 0,
+    "min": 0,
+    "p50": 0,
+    "p90": 0,
+    "max": 0
+  },
+  "lyric": {
+    "n": 1,
+    "min": 5143,
+    "p50": 5143,
+    "p90": 5143,
+    "max": 5143
+  },
+  "next": {
+    "n": 1,
+    "min": 1120,
+    "p50": 1120,
+    "p90": 1120,
+    "max": 1120
+  },
+  "rows": [
+    {
+      "suite": "home",
+      "case": "next",
+      "ok": false,
+      "skip": false,
+      "level": "fail",
+      "reason": "next-stuck",
+      "lyricMs": 5143,
+      "nextMs": 1120,
+      "detail": {
+        "n": 3,
+        "rows": [
+          {
+            "i": 0,
+            "ok": false,
+            "ms": 1120,
+            "id": "2850",
+            "predicted": "2850",
+            "title": "和子由论书",
+            "engineTid": "2850",
+            "nativeReopened": false,
+            "nextResolveMs": 373,
+            "nextResult": true,
+            "sound": {
+              "ms": 1120,
+              "id": "2850"
+            },
+            "pushLog": [
+              {
+                "at": 1794822727730,
+                "id": "2850",
+                "yw": 0,
+                "cues": -1,
+                "force": true
+              },
+              {
+                "at": 1794822728139,
+                "id": "2850",
+                "yw": 272,
+                "cues": -1,
+                "force": true
+              },
+              {
+                "at": 1794822728147,
+                "id": "2850",
+                "yw": 272,
+                "cues": -1,
+                "force": false
+              },
+              {
+                "at": 1794822728463,
+                "id": "2850",
+                "yw": 272,
+                "cues": -1,
+                "force": true
+              },
+              {
+                "at": 1794822728793,
+                "id": "2850",
+                "yw": 272,
+                "cues": -1,
+                "force": true
+              }
+            ],
+            "fillLog": [
+              {
+                "at": 1794822727817,
+                "id": "2850",
+                "ev": "enter",
+                "yw": 0,
+                "srt": 0,
+                "loaded": 0,
+                "loading": 0,
+                "want": "2850"
+              },
+              {
+                "at": 1794822727876,
+                "id": "2850",
+                "ev": "enter",
+                "yw": 272,
+                "srt": 749,
+                "loaded": 1,
+                "loading": 0,
+                "want": "2850"
+              },
+              {
+                "at": 1794822727876,
+                "id": "2850",
+                "ev": "loadedPush",
+                "yw": 272
+              },
+              {
+                "at": 1794822727880,
+                "id": "2850",
+                "ev": "cache-apply",
+                "yw": 272
+              },
+              {
+                "at": 1794822727880,
+                "id": "2850",
+                "ev": "loadedPush",
+                "yw": 272
+              },
+              {
+                "at": 1794822728068,
+                "id": "2850",
+                "ev": "enter",
+                "yw": 272,
+                "srt": 749,
+                "loaded": 1,
+                "loading": 0,
+                "want": "2850"
+              },
+              {
+                "at": 1794822728068,
+                "id": "2850",
+                "ev": "loadedPush",
+                "yw": 272
+              },
+              {
+                "at": 1794822728135,
+                "id": "2850",
+                "ev": "enter",
+                "yw": 272,
+                "srt": 749,
+                "loaded": 1,
+                "loading": 0,
+                "want": "2850"
+              },
+              {
+                "at": 1794822728135,
+                "id": "2850",
+                "ev": "loadedPush",
+                "yw": 272
+              }
+            ],
+            "loadMark": null,
+            "authBag": null,
+            "disc": {
+              "loopMode": "list",
+              "queueLength": 24,
+              "index": 4,
+              "indexIdMatchesTrack": true,
+              "nativeTrackId": "2850",
+              "userQueueTab": "",
+              "userQueueLen": 0,
+              "resolveVsPlayAt": {
+                "resolveNext": 4,
+                "playAt": 4
+              }
+            },
+            "lyricLen": 12,
+            "lyricMs": 1064,
+            "match": {
+              "checked": true,
+              "titleOk": true,
+              "textOk": true,
+              "workTitle": "苏轼《和子由论书》",
+              "expectHead": "吾虽不善书晓书莫如我苟能通其意常谓不学可貌妍容有",
+              "gotHead": "吾虽不善书晓书莫如我",
+              "introOk": false,
+              "reason": ""
+            },
+            "reason": "over-1s"
+          },
+          {
+            "i": 1,
+            "ok": false,
+            "ms": 840,
+            "id": "10921",
+            "predicted": "10921",
+            "title": "老子·第五十八章",
+            "engineTid": "10921",
+            "nativeReopened": false,
+            "nextResolveMs": 396,
+            "nextResult": true,
+            "sound": {
+              "ms": 840,
+              "id": "10921"
+            },
+            "pushLog": [
+              {
+                "at": 1794822737215,
+                "id": "10921",
+                "yw": 0,
+                "cues": -1,
+                "force": true
+              },
+              {
+                "at": 1794822738088,
+                "id": "10921",
+                "yw": 87,
+                "cues": -1,
+                "force": true
+              },
+              {
+                "at": 1794822738095,
+                "id": "10921",
+                "yw": 87,
+                "cues": -1,
+                "force": false
+              },
+              {
+                "at": 1794822738396,
+                "id": "10921",
+                "yw": 87,
+                "cues": -1,
+                "force": true
+              },
+              {
+                "at": 1794822738710,
+                "id": "10921",
+                "yw": 87,
+                "cues": -1,
+                "force": true
+              }
+            ],
+            "fillLog": [
+              {
+                "at": 1794822737289,
+                "id": "10921",
+                "ev": "enter",
+                "yw": 0,
+                "srt": 0,
+                "loaded": 0,
+                "loading": 0,
+                "want": "10921"
+              },
+              {
+                "at": 1794822737374,
+                "id": "10921",
+                "ev": "enter",
+                "yw": 87,
+                "srt": 0,
+                "loaded": 1,
+                "loading": 0,
+                "want": "10921"
+              },
+              {
+                "at": 1794822737374,
+                "id": "10921",
+                "ev": "loadedPush",
+                "yw": 87
+              },
+              {
+                "at": 1794822737382,
+                "id": "10921",
+                "ev": "cache-apply",
+                "yw": 87
+              },
+              {
+                "at": 1794822737382,
+                "id": "10921",
+                "ev": "loadedPush",
+                "yw": 87
+              },
+              {
+                "at": 1794822737561,
+                "id": "10921",
+                "ev": "enter",
+                "yw": 87,
+                "srt": 0,
+                "loaded": 1,
+                "loading": 0,
+                "want": "10921"
+              },
+              {
+                "at": 1794822737561,
+                "id": "10921",
+                "ev": "loadedPush",
+                "yw": 87
+              },
+              {
+                "at": 1794822738087,
+                "id": "10921",
+                "ev": "enter",
+                "yw": 87,
+                "srt": 0,
+                "loaded": 1,
+                "loading": 0,
+                "want": "10921"
+              },
+              {
+                "at": 1794822738087,
+                "id": "10921",
+                "ev": "loadedPush",
+                "yw": 87
+              }
+            ],
+            "loadMark": null,
+            "authBag": null,
+            "disc": {
+              "loopMode": "list",
+              "queueLength": 24,
+              "index": 5,
+              "indexIdMatchesTrack": true,
+              "nativeTrackId": "10921",
+              "userQueueTab": "",
+              "userQueueLen": 0,
+              "resolveVsPlayAt": {
+                "resolveNext": 5,
+                "playAt": 5
+              }
+            },
+            "lyricLen": 10,
+            "lyricMs": 5143,
+            "match": {
+              "checked": true,
+              "titleOk": true,
+              "textOk": true,
+              "workTitle": "老子《老子·第五十八章》",
+              "expectHead": "其政闷闷其民淳淳其政察察其民缺缺祸兮福所倚福兮祸",
+              "gotHead": "其政闷闷其民淳淳",
+              "introOk": false,
+              "reason": ""
+            },
+            "reason": "over-1s"
+          },
+          {
+            "i": 2,
+            "ok": false,
+            "ms": 6693,
+            "id": "3663",
+            "predicted": "3663",
+            "title": "天马二首·其一",
+            "engineTid": "3663",
+            "nativeReopened": false,
+            "nextResolveMs": 6200,
+            "nextResult": true,
+            "sound": {
+              "ms": 6693,
+              "id": "3663"
+            },
+            "pushLog": [
+              {
+                "at": 1794822744056,
+                "id": "3663",
+                "yw": 0,
+                "cues": -1,
+                "force": true
+              },
+              {
+                "at": 1794822750779,
+                "id": "3663",
+                "yw": 64,
+                "cues": -1,
+                "force": true
+              },
+              {
+                "at": 1794822750784,
+                "id": "3663",
+                "yw": 64,
+                "cues": -1,
+                "force": false
+              },
+              {
+                "at": 1794822751114,
+                "id": "3663",
+                "yw": 64,
+                "cues": -1,
+                "force": true
+              }
+            ],
+            "fillLog": [
+              {
+                "at": 1794822744095,
+                "id": "3663",
+                "ev": "enter",
+                "yw": 0,
+                "srt": 0,
+                "loaded": 0,
+                "loading": 0,
+                "want": "3663"
+              },
+              {
+                "at": 1794822744119,
+                "id": "3663",
+                "ev": "enter",
+                "yw": 0,
+                "srt": 0,
+                "loaded": 0,
+                "loading": 0,
+                "want": "3663"
+              },
+              {
+                "at": 1794822744123,
+                "id": "3663",
+                "ev": "enter",
+                "yw": 0,
+                "srt": 0,
+                "loaded": 0,
+                "loading": 0,
+                "want": "3663"
+              },
+              {
+                "at": 1794822747053,
+                "id": "3663",
+                "ev": "enter",
+                "yw": 64,
+                "srt": 207,
+                "loaded": 1,
+                "loading": 0,
+                "want": "3663"
+              },
+              {
+                "at": 1794822747053,
+                "id": "3663",
+                "ev": "loadedPush",
+                "yw": 64
+              },
+              {
+                "at": 1794822747056,
+                "id": "3663",
+                "ev": "cache-apply",
+                "yw": 64
+              },
+              {
+                "at": 1794822747056,
+                "id": "3663",
+                "ev": "loadedPush",
+                "yw": 64
+              },
+              {
+                "at": 1794822750229,
+                "id": "3663",
+                "ev": "enter",
+                "yw": 64,
+                "srt": 207,
+                "loaded": 1,
+                "loading": 0,
+                "want": "3663"
+              },
+              {
+                "at": 1794822750229,
+                "id": "3663",
+                "ev": "loadedPush",
+                "yw": 64
+              },
+              {
+                "at": 1794822750778,
+                "id": "3663",
+                "ev": "enter",
+                "yw": 64,
+                "srt": 207,
+                "loaded": 1,
+                "loading": 0,
+                "want": "3663"
+              },
+              {
+                "at": 1794822750778,
+                "id": "3663",
+                "ev": "loadedPush",
+                "yw": 64
+              }
+            ],
+            "loadMark": null,
+            "authBag": null,
+            "disc": {
+              "loopMode": "list",
+              "queueLength": 24,
+              "index": 6,
+              "indexIdMatchesTrack": true,
+              "nativeTrackId": "3663",
+              "userQueueTab": "",
+              "userQueueLen": 0,
+              "resolveVsPlayAt": {
+                "resolveNext": 6,
+                "playAt": 6
+              }
+            },
+            "lyricLen": 16,
+            "lyricMs": 7047,
+            "match": {
+              "checked": true,
+              "titleOk": true,
+              "textOk": true,
+              "workTitle": "刘彻《天马二首·其一》",
+              "expectHead": "太一况天马下沾赤汗沫流赭志俶傥精权奇籋浮云晻上驰",
+              "gotHead": "太一况天马下沾赤汗沫流赭",
+              "introOk": false,
+              "reason": ""
+            },
+            "reason": "over-1s"
+          }
+        ]
+      }
+    }
+  ]
+}

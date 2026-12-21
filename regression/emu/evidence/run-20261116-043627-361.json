@@ -1,0 +1,100 @@
+{
+  "startedAt": "2026-11-15T20:34:52.075Z",
+  "durationMs": 95284,
+  "total": 3,
+  "ok": 2,
+  "fail": 1,
+  "skip": 0,
+  "slow": 0,
+  "bySuite": {
+    "playlist": {
+      "ok": 2,
+      "fail": 1,
+      "skip": 0,
+      "slow": 0
+    }
+  },
+  "sound": {
+    "n": 0,
+    "min": 0,
+    "p50": 0,
+    "p90": 0,
+    "max": 0
+  },
+  "open": {
+    "n": 0,
+    "min": 0,
+    "p50": 0,
+    "p90": 0,
+    "max": 0
+  },
+  "lyric": {
+    "n": 0,
+    "min": 0,
+    "p50": 0,
+    "p90": 0,
+    "max": 0
+  },
+  "next": {
+    "n": 1,
+    "min": 3349,
+    "p50": 3349,
+    "p90": 3349,
+    "max": 3349
+  },
+  "rows": [
+    {
+      "suite": "playlist",
+      "case": "open-pick",
+      "ok": true,
+      "skip": false,
+      "level": "ok",
+      "reason": "",
+      "nextMs": 3349,
+      "detail": {
+        "from": "7525",
+        "to": "7441",
+        "tabs": [
+          "history",
+          "favorite",
+          "myread",
+          "genre",
+          "author",
+          "book"
+        ],
+        "activeTab": "genre",
+        "queueTab": "work"
+      }
+    },
+    {
+      "suite": "playlist",
+      "case": "tabs",
+      "ok": false,
+      "skip": false,
+      "level": "fail",
+      "reason": "no-track",
+      "detail": null
+    },
+    {
+      "suite": "playlist",
+      "case": "genre",
+      "ok": true,
+      "skip": false,
+      "level": "ok",
+      "reason": "",
+      "detail": {
+        "queueTab": "genre",
+        "activeTab": "genre",
+        "tabs": [
+          "history",
+          "favorite",
+          "myread",
+          "genre",
+          "author",
+          "collection",
+          "book"
+        ]
+      }
+    }
+  ]
+}

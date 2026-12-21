@@ -1,0 +1,6 @@
+{
+  "domain": "night-page-surface",
+  "empty": {
+    "page.day": "#f7f8fb"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "domain": "player-seq-prefetch",
+  "plan": "docs/鲁班锁-随机顺序播切曲预拉实施方案.md",
+  "empty": {
+    "ahead-empty": "没有可预取的下一首",
+    "ahead-wait": "下一首还没准备好",
+    "yp-auth": "音频需鉴权，请升级客户端"
+  },
+  "emptyCopy": [
+    "没有可预取的下一首",
+    "下一首还没准备好",
+    "音频需鉴权，请升级客户端"
+  ],
+  "forbid": [
+    "AHEAD_DEPTH = 10",
+    "只改 depth",
+    "把预拉10当成引擎窗",
+    "addNext 挂 /yp/ 直链"
+  ]
+}

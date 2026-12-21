@@ -1,0 +1,6 @@
+{
+  "domain": "plan-session-span",
+  "empty": {
+    "span.none": "命令里还没有这份方案的全名"
+  }
+}

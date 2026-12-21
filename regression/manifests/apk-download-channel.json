@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "updated": "2026-12-04",
+  "note": "检查 content/ 与 download/ 的静态 APK 字面。网页官方和六厂商按钮从版本接口取本轨 OSS 地址。仅已点名的 App 兼容固定地址仍在册，新增静态站点直链会红。",
+  "ossHostPattern": "(?:^|\\.)aliyuncs\\.com$|^oss\\.songduke\\.com$",
+  "allowNonOss": [
+    {
+      "host": "example.com",
+      "pathPrefix": "/your-project/tenonrail.apk",
+      "count": 5,
+      "reason": "App 兼容客户端仍识别官方根下载地址；版本接口分轨时不返回可变站点回退。只有这两个文件可保留精确兼容地址。",
+      "files": [
+        "content/js/tenonrailApkGate.js",
+        "content/js/native/native-apk.js"
+      ],
+      "requiresOverride": "content/js/tenonrailApkGate.js",
+      "declaredBy": "2026-11-24 七包全走 OSS"
+    }
+  ]
+}

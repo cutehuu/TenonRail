@@ -1,0 +1,7 @@
+{
+  "domain": "suite-domain-ship",
+  "empty": {
+    "changed.empty": "改动名单空仍跑整包",
+    "suite.untagged": "套件没标域仍跑"
+  }
+}

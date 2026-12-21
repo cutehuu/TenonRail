@@ -1,0 +1,16 @@
+{
+  "note": "仅这些探针允许 6 小时 sample / 本页 seen。未列出的默认每次入库。",
+  "probes": [
+    "discover.feed",
+    "discover.rank",
+    "follow-read.glyph",
+    "follow-read.chrome",
+    "follow-read.sleep",
+    "native-ui.splash",
+    "statusbar.sat",
+    "ota.check.start",
+    "ota.auto-behind",
+    "home.recommend",
+    "native-perf.tick"
+  ]
+}

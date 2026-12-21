@@ -1,0 +1,186 @@
+{
+  "schema": 1,
+  "plan": "docs/wip/_drafts/鲁班锁-播放核专项总实施方案-2026-11-14.md",
+  "note": "pointer 为 left 只表示流水可以离开这一格。不是总表完成，也不是可以发版。P5 不在此队列。",
+  "cells": [
+    {
+      "id": "P1-01a",
+      "kind": "evidence",
+      "draft": "docs/wip/_drafts/P1-01a-本地证据-2026-11-14.md",
+      "pointer": "left"
+    },
+    {
+      "id": "P1-01b",
+      "kind": "device",
+      "draft": "docs/wip/_drafts/P1-01b-device-sign-2026-11-14.md",
+      "pointer": ""
+    },
+    {
+      "id": "P1-02",
+      "kind": "knife",
+      "draft": "docs/wip/_drafts/关窗仍推引擎字幕-P1-02-2026-11-14.md",
+      "suite": "p1-02-closed-lyric",
+      "pointer": "left"
+    },
+    {
+      "id": "P1-03",
+      "kind": "device",
+      "draft": "docs/wip/_drafts/P1-03-url-device-2026-11-14.md",
+      "pointer": ""
+    },
+    {
+      "id": "P1-04",
+      "kind": "hold",
+      "draft": "docs/wip/_drafts/P1-04-ledger-align-2026-11-14.md",
+      "pointer": ""
+    },
+    {
+      "id": "P1-05",
+      "kind": "device",
+      "draft": "docs/wip/_drafts/P1-05-emu-harness-2026-11-14.md",
+      "pointer": ""
+    },
+    {
+      "id": "P1-06",
+      "kind": "stamp",
+      "draft": "docs/wip/_drafts/P1-06-m1-close-2026-11-14.md",
+      "pointer": ""
+    },
+    {
+      "id": "P2-01",
+      "kind": "knife",
+      "draft": "docs/wip/_drafts/P2-01-queue-mirror-2026-11-14.md",
+      "suite": "p2-01-queue-mirror",
+      "pointer": "left"
+    },
+    {
+      "id": "P2-02",
+      "kind": "knife",
+      "draft": "docs/wip/_drafts/P2-02-session-title-2026-11-14.md",
+      "suite": "p2-02-session-title",
+      "pointer": "left"
+    },
+    {
+      "id": "P2-03",
+      "kind": "knife",
+      "draft": "docs/wip/_drafts/P2-03-random-submit-2026-11-14.md",
+      "suite": "p2-03-random-submit",
+      "pointer": "left"
+    },
+    {
+      "id": "P2-04",
+      "kind": "knife",
+      "draft": "docs/wip/_drafts/P2-04-网页回落合同-2026-11-14.md",
+      "suite": "p2-04-html-fallback",
+      "pointer": "left"
+    },
+    {
+      "id": "P2-05",
+      "kind": "evidence",
+      "draft": "docs/wip/_drafts/P2-05-shell-bucket-2026-11-14.md",
+      "pointer": "left"
+    },
+    {
+      "id": "P2-06",
+      "kind": "out",
+      "draft": "docs/wip/_drafts/P2-06-outside-n1-2026-11-14.md",
+      "pointer": "left"
+    },
+    {
+      "id": "P3-01",
+      "kind": "knife",
+      "draft": "docs/wip/_drafts/P3-01-url-write-2026-11-14.md",
+      "suite": "p3-01-url-write",
+      "pointer": "left"
+    },
+    {
+      "id": "P3-02",
+      "kind": "knife",
+      "draft": "docs/wip/_drafts/P3-02-ready-write-2026-11-14.md",
+      "suite": "p3-02-ready-write",
+      "pointer": "left"
+    },
+    {
+      "id": "P3-03",
+      "kind": "knife",
+      "draft": "docs/wip/_drafts/P3-03-poll-entry-2026-11-14.md",
+      "suite": "p3-03-poll-entry",
+      "pointer": "left"
+    },
+    {
+      "id": "P3-04",
+      "kind": "knife",
+      "draft": "docs/wip/_drafts/P3-04-want-playing-2026-11-14.md",
+      "suite": "p3-04-want-playing",
+      "pointer": "left"
+    },
+    {
+      "id": "P3-05",
+      "kind": "evidence",
+      "draft": "docs/wip/_drafts/P3-05-k43b-close-2026-11-14.md",
+      "pointer": "left"
+    },
+    {
+      "id": "P4-01",
+      "kind": "knife",
+      "draft": "docs/wip/_drafts/P4-01-door-mini-2026-11-14.md",
+      "suite": "p4-01-door-mini",
+      "pointer": "left"
+    },
+    {
+      "id": "P4-02",
+      "kind": "knife",
+      "draft": "docs/wip/_drafts/P4-02-door-random-2026-11-14.md",
+      "suite": "p4-02-door-random",
+      "pointer": "left"
+    },
+    {
+      "id": "P4-03",
+      "kind": "knife",
+      "draft": "docs/wip/_drafts/P4-03-door-discover-2026-11-14.md",
+      "suite": "p4-03-door-discover",
+      "pointer": "left"
+    },
+    {
+      "id": "P4-04",
+      "kind": "knife",
+      "draft": "docs/wip/_drafts/P4-04-door-lyric-2026-11-14.md",
+      "suite": "p4-04-door-lyric",
+      "pointer": "left"
+    },
+    {
+      "id": "P4-05",
+      "kind": "knife",
+      "draft": "docs/wip/_drafts/P4-05-door-rest-2026-11-14.md",
+      "suite": "p4-05-door-rest",
+      "pointer": "left"
+    },
+    {
+      "id": "P4-06",
+      "kind": "knife",
+      "draft": "docs/wip/_drafts/P4-06-next-forward-2026-11-14.md",
+      "suite": "p4-06-next-forward",
+      "pointer": "left"
+    },
+    {
+      "id": "P4-07",
+      "kind": "knife",
+      "draft": "docs/wip/_drafts/P4-07-open-close-2026-11-14.md",
+      "suite": "p4-07-open-close",
+      "pointer": "left"
+    },
+    {
+      "id": "P4-08",
+      "kind": "knife",
+      "draft": "docs/wip/_drafts/P4-08-seek-peel-2026-11-14.md",
+      "suite": "p4-08-seek-peel",
+      "pointer": "left"
+    },
+    {
+      "id": "P4-09",
+      "kind": "hold",
+      "draft": "docs/wip/_drafts/P4-09-line-ratchet-2026-11-14.md",
+      "pointer": ""
+    }
+  ]
+}

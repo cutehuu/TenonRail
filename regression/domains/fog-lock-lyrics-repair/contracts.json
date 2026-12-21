@@ -1,0 +1,16 @@
+{
+  "domain": "fog-lock-lyrics-repair",
+  "plan": "docs/鲁班锁-云雾横屏锁屏字幕与工单维修实施方案.md",
+  "empty": {
+    "lockLyrics": "锁屏后字幕还在，按钮可以藏",
+    "aheadEmpty": "没有可预取的下一首",
+    "aheadAuth": "下一首还没准备好",
+    "aheadFail": "前方缓冲失败，点下一首可能要等"
+  },
+  "forbid": [
+    "无铁证改 autoHideLockBtn 或 stackLyricsOnFog",
+    "把云雾 hide 套到荷塘/神光",
+    "涨 AHEAD_DEPTH=10",
+    "听书第二 Exo"
+  ]
+}

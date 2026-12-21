@@ -1,0 +1,101 @@
+{
+  "domain": "growth",
+  "schema": "tenonrail-contract-v1",
+  "empty": {
+    "fill.probe.none": "本域还没有结算探针",
+    "fill.passport": "护照不算填满",
+    "scan.files.empty": "本域没有源文件"
+  },
+  "inbound": [
+    {
+      "symbol": "SdyProfileOverlay",
+      "writer": "content/js/profileOverlay.js",
+      "reader": "content/js/profileCenterModule.js"
+    },
+    {
+      "symbol": "SdyProfileUserStats",
+      "writer": "content/js/profileUserStats.js",
+      "reader": "content/js/profileCenterModule.js"
+    },
+    {
+      "symbol": "SdyProfileAccount",
+      "writer": "content/js/tenonrailProfileAccount.js",
+      "reader": "content/js/profileCenterModule.js"
+    },
+    {
+      "symbol": "SdyProfileAdminUsers",
+      "writer": "content/js/tenonrailProfileAdminUsers.js",
+      "reader": "content/js/profileCenterModule.js"
+    },
+    {
+      "symbol": "SdyProfileApply",
+      "writer": "content/js/tenonrailProfileApply.js",
+      "reader": "content/js/profileCenterModule.js"
+    },
+    {
+      "symbol": "SdyProfileCore",
+      "writer": "content/js/tenonrailProfileCore.js",
+      "reader": "content/js/profileCenterModule.js"
+    },
+    {
+      "symbol": "SdyProfileInvitees",
+      "writer": "content/js/tenonrailProfileInvitees.js",
+      "reader": "content/js/profileCenterModule.js"
+    },
+    {
+      "symbol": "SdyProfileNotify",
+      "writer": "content/js/tenonrailProfileNotify.js",
+      "reader": "content/js/profileCenterModule.js"
+    },
+    {
+      "symbol": "SdyProfileOverlay",
+      "writer": "content/js/tenonrailProfileOverlay.js",
+      "reader": "content/js/profileCenterModule.js"
+    },
+    {
+      "symbol": "SdyProfilePassword",
+      "writer": "content/js/tenonrailProfilePassword.js",
+      "reader": "content/js/profileCenterModule.js"
+    },
+    {
+      "symbol": "SdyProfilePhone",
+      "writer": "content/js/tenonrailProfilePhone.js",
+      "reader": "content/js/profileCenterModule.js"
+    },
+    {
+      "symbol": "SdyProfilePrivacy",
+      "writer": "content/js/tenonrailProfilePrivacy.js",
+      "reader": "content/js/profileCenterModule.js"
+    },
+    {
+      "symbol": "SdyProfilePromoters",
+      "writer": "content/js/tenonrailProfilePromoters.js",
+      "reader": "content/js/profileCenterModule.js"
+    },
+    {
+      "symbol": "SdyProfileRedeem",
+      "writer": "content/js/tenonrailProfileRedeem.js",
+      "reader": "content/js/profileCenterModule.js"
+    },
+    {
+      "symbol": "SdyProfileUpdate",
+      "writer": "content/js/tenonrailProfileUpdate.js",
+      "reader": "content/js/profileCenterModule.js"
+    },
+    {
+      "symbol": "SdyPullRefresh",
+      "writer": "content/js/tenonrailPullRefresh.js",
+      "reader": "content/js/profileCenterModule.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/js/profileCenterModule.js"
+    },
+    {
+      "symbol": "SdyVipIntro",
+      "writer": "content/js/vipIntroModule.js",
+      "reader": "content/js/profileCenterModule.js"
+    }
+  ]
+}

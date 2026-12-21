@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "known-red": [
+    {
+      "check": "net-timeout",
+      "evidence": "cold:0:srt-timeout",
+      "expires": "2026-12-31"
+    },
+    {
+      "check": "net-slow",
+      "evidence": "warm:1:warm-over-fast",
+      "expires": "2026-12-31"
+    }
+  ]
+}

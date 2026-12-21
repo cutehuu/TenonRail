@@ -1,0 +1,9 @@
+{
+  "domain": "random-host-peel",
+  "plan": "docs/鲁班锁-摘随机宿主实施方案.md",
+  "empty": {
+    "host.missing": "宿主未挂上",
+    "host.stuck": "离开后宿主还在",
+    "xml.include": "播放页仍含随机 include"
+  }
+}

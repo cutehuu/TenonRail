@@ -1,0 +1,647 @@
+{
+  "version": 1,
+  "scope": "裸三族动态/路由成功体",
+  "rows": [
+    {
+      "file": "api/asset-manifest.php",
+      "family": "裸success",
+      "mode": "resolved",
+      "keys": [
+        "success",
+        "scope",
+        "revision",
+        "asset_count",
+        "assets"
+      ]
+    },
+    {
+      "file": "api/get-conversations.php",
+      "family": "裸success",
+      "mode": "resolved",
+      "keys": [
+        "conversations"
+      ]
+    },
+    {
+      "file": "api/get-unread-messages.php",
+      "family": "裸success",
+      "mode": "resolved",
+      "keys": [
+        "unread_count"
+      ]
+    },
+    {
+      "file": "api/native-ota-manifest.php",
+      "family": "裸success",
+      "mode": "runtime",
+      "keys": [
+        "success",
+        "revision",
+        "bundle_base",
+        "file_count",
+        "files",
+        "apk_version_name",
+        "apk_url",
+        "apk_url_oss",
+        "apk_filename",
+        "min_shell_code"
+      ],
+      "staticKeys": [
+        "success"
+      ],
+      "runtimeKeys": [
+        "revision",
+        "bundle_base",
+        "file_count",
+        "files",
+        "apk_version_name",
+        "apk_url",
+        "apk_url_oss",
+        "apk_filename",
+        "min_shell_code"
+      ]
+    },
+    {
+      "file": "api/release-promote.php",
+      "family": "裸success",
+      "mode": "resolved",
+      "keys": [
+        "success",
+        "message",
+        "revision",
+        "done",
+        "total",
+        "pct",
+        "stable_version_name",
+        "stable_version_code",
+        "stable_ota_revision"
+      ]
+    },
+    {
+      "file": "api/release-promote-progress.php",
+      "family": "裸success",
+      "mode": "resolved",
+      "keys": [
+        "success",
+        "done",
+        "total",
+        "pct"
+      ]
+    },
+    {
+      "file": "api/skin-pack.php",
+      "family": "裸ok",
+      "mode": "resolved",
+      "keys": [
+        "ok",
+        "reason",
+        "url"
+      ]
+    },
+    {
+      "file": "api/moments.php",
+      "family": "裸success",
+      "mode": "router",
+      "keys": []
+    }
+  ],
+  "keys": {
+    "success": {
+      "endpoints": [
+        "api/asset-manifest.php",
+        "api/native-ota-manifest.php",
+        "api/release-promote.php",
+        "api/release-promote-progress.php"
+      ],
+      "readers": [
+        "content/js/catalogHomeRecBtn.js",
+        "content/js/divineModeEarlyInit.js",
+        "content/js/home/home-catalog.js",
+        "content/js/home/home-guji.js",
+        "content/js/home/home-strips.js",
+        "content/js/homeHejiTypeRec.js",
+        "content/js/homeTabCardRec.js",
+        "content/js/message-detail/message-block.js",
+        "content/js/message-detail/message-load.js",
+        "content/js/message-detail/message-poll.js",
+        "content/js/message-detail/message-read.js",
+        "content/js/message-detail/message-send.js",
+        "content/js/messageListModule.js",
+        "content/js/momentDetailModule.js",
+        "content/js/momentsPublish.js",
+        "content/js/native/native-auth.js",
+        "content/js/native/native-bootstrap.js",
+        "content/js/notificationModule.js",
+        "content/js/personal-home/personal-home-menu.js",
+        "content/js/personal-home/personal-home-moments.js",
+        "content/js/playerDocExport.js",
+        "content/js/profilePlaybackLikes.js",
+        "content/js/profileUserStats.js",
+        "content/js/tenonrailApkGate.js",
+        "content/js/tenonrailCatalogIndex.js",
+        "content/js/tenonrailCatalogWorksScroll.js",
+        "content/js/tenonrailContentBoot.js",
+        "content/js/tenonrailContentCategories.js",
+        "content/js/tenonrailContentCore.js",
+        "content/js/tenonrailContentProfile.js",
+        "content/js/tenonrailDiscoverWorkList.js",
+        "content/js/tenonrailHomeRecommendApply.js",
+        "content/js/tenonrailHomeVideo.js",
+        "content/js/tenonrailListingFreePaint.js",
+        "content/js/tenonrailLyricRetry.js",
+        "content/js/tenonrailMessageBlock.js",
+        "content/js/tenonrailMomentCommentFail.js",
+        "content/js/tenonrailMomentLikes.js",
+        "content/js/tenonrailMomentReplies.js",
+        "content/js/tenonrailMomentsFeed.js",
+        "content/js/tenonrailMomentsFilter.js",
+        "content/js/tenonrailMomentsList.js",
+        "content/js/tenonrailPersonalFollow.js",
+        "content/js/tenonrailPersonalMoments.js",
+        "content/js/tenonrailPlayBindTrack.js",
+        "content/js/tenonrailProfileAccount.js",
+        "content/js/tenonrailProfileAdminUsers.js",
+        "content/js/tenonrailProfileApply.js",
+        "content/js/tenonrailProfileInvitees.js",
+        "content/js/tenonrailProfilePassword.js",
+        "content/js/tenonrailProfilePhone.js",
+        "content/js/tenonrailProfilePrivacy.js",
+        "content/js/tenonrailProfilePromoters.js",
+        "content/js/tenonrailProfileRedeem.js",
+        "content/js/tenonrailRandomActCount.js",
+        "content/js/tenonrailReleasePromoteBar.js",
+        "content/js/tenonrailRepairDanAccept.js",
+        "content/js/tenonrailSocialPlay.js",
+        "content/js/tenonrailWorkCommentThread.js",
+        "content/js/tenonrailWorkFavBtn.js",
+        "content/js/tenonrailWorkLikeBtn.js",
+        "content/js/searchPage.js",
+        "content/js/tenonrailAudioAccess.js",
+        "content/js/tenonrailCrashLog.js",
+        "content/js/tenonrailLibrary.js",
+        "content/js/tenonrailLoginModal.js",
+        "content/js/tenonrailUserWorks.js",
+        "content/js/video-pager/video-pager-meta.js",
+        "content/js/video-pager/video-pager-playback.js",
+        "content/js/vipIntroModule.js"
+      ],
+      "target": "统一 success（4-3 定案）"
+    },
+    "scope": {
+      "endpoints": [
+        "api/asset-manifest.php"
+      ],
+      "readers": [
+        "content/js/tenonrailFetchLane.js",
+        "content/js/tenonrailFetchLaneLeave.js",
+        "content/js/tenonrailFetchLanePick.js",
+        "content/js/tenonrailFetchLaneStale.js",
+        "content/js/tenonrailPageBound.js",
+        "content/js/tenonrailPageDirectFetch.js",
+        "content/js/tenonrailPullRefresh.js"
+      ],
+      "target": "保持"
+    },
+    "revision": {
+      "endpoints": [
+        "api/asset-manifest.php",
+        "api/native-ota-manifest.php",
+        "api/release-promote.php"
+      ],
+      "readers": [
+        "content/js/native/native-ota.js",
+        "content/js/native/native-player-bridge.js",
+        "content/js/native/native-splash.js",
+        "content/js/tenonrailShellOtaStay.js",
+        "content/js/tenonrailAppBuildInfo.js",
+        "content/js/tenonrailCrashLog.js"
+      ],
+      "target": "保持"
+    },
+    "asset_count": {
+      "endpoints": [
+        "api/asset-manifest.php"
+      ],
+      "readers": [],
+      "target": "保持（无读方，待核）"
+    },
+    "assets": {
+      "endpoints": [
+        "api/asset-manifest.php"
+      ],
+      "readers": [],
+      "target": "保持（无读方，待核）"
+    },
+    "conversations": {
+      "endpoints": [
+        "api/get-conversations.php"
+      ],
+      "readers": [
+        "content/js/message-list-unread.js",
+        "content/js/messageCacheManager.js",
+        "content/js/messageCacheResolve.js",
+        "content/js/messageListModule.js"
+      ],
+      "target": "保持"
+    },
+    "unread_count": {
+      "endpoints": [
+        "api/get-unread-messages.php"
+      ],
+      "readers": [
+        "content/js/message-list-absorb.js",
+        "content/js/messageListModule.js",
+        "content/js/tenonrailMessageRealtime.js",
+        "content/js/tenonrailSocialMessage.js"
+      ],
+      "target": "保持"
+    },
+    "bundle_base": {
+      "endpoints": [
+        "api/native-ota-manifest.php"
+      ],
+      "readers": [],
+      "target": "保持（无读方，待核）"
+    },
+    "file_count": {
+      "endpoints": [
+        "api/native-ota-manifest.php"
+      ],
+      "readers": [],
+      "target": "保持（无读方，待核）"
+    },
+    "files": {
+      "endpoints": [
+        "api/native-ota-manifest.php"
+      ],
+      "readers": [
+        "content/js/momentDetailModule.js",
+        "content/js/tenonrailMomentsPublishUi.js",
+        "content/js/tenonrailProfileAccount.js",
+        "content/js/tenonrailThemeEngine.js"
+      ],
+      "target": "保持"
+    },
+    "apk_version_name": {
+      "endpoints": [
+        "api/native-ota-manifest.php"
+      ],
+      "readers": [],
+      "target": "保持（无读方，待核）"
+    },
+    "apk_url": {
+      "endpoints": [
+        "api/native-ota-manifest.php"
+      ],
+      "readers": [
+        "content/js/tenonrailApkGate.js",
+        "content/js/tenonrailContentProfile.js"
+      ],
+      "target": "保持"
+    },
+    "apk_url_oss": {
+      "endpoints": [
+        "api/native-ota-manifest.php"
+      ],
+      "readers": [
+        "content/js/tenonrailApkGate.js",
+        "content/js/tenonrailContentProfile.js"
+      ],
+      "target": "保持"
+    },
+    "apk_filename": {
+      "endpoints": [
+        "api/native-ota-manifest.php"
+      ],
+      "readers": [
+        "content/js/tenonrailApkGate.js"
+      ],
+      "target": "保持"
+    },
+    "min_shell_code": {
+      "endpoints": [
+        "api/native-ota-manifest.php"
+      ],
+      "readers": [
+        "content/js/native/native-player-bridge.js"
+      ],
+      "target": "保持"
+    },
+    "message": {
+      "endpoints": [
+        "api/release-promote.php"
+      ],
+      "readers": [
+        "content/js/catalogHomeRecBtn.js",
+        "content/js/discoverListChrome.js",
+        "content/js/discoverRank.js",
+        "content/js/divineModeEarlyInit.js",
+        "content/js/home/home-catalog.js",
+        "content/js/home/home-dirs.js",
+        "content/js/message-detail/message-composer.js",
+        "content/js/message-detail/message-init.js",
+        "content/js/message-detail/message-load.js",
+        "content/js/message-detail/message-read.js",
+        "content/js/message-detail/message-render.js",
+        "content/js/message-detail/message-send.js",
+        "content/js/message-list-absorb.js",
+        "content/js/message-list-unread.js",
+        "content/js/messageListModule.js",
+        "content/js/momentDetailModule.js",
+        "content/js/momentsPublish.js",
+        "content/js/native/native-auth.js",
+        "content/js/native/native-config.js",
+        "content/js/native/native-notify.js",
+        "content/js/native/native-ota.js",
+        "content/js/native/native-player-bridge.js",
+        "content/js/native/native-share.js",
+        "content/js/nativePlayDiagProbe.js",
+        "content/js/nativePlayerAcceptOrient.js",
+        "content/js/nativePlayerAcceptSplit.js",
+        "content/js/nativePlayerMode.js",
+        "content/js/notificationModule.js",
+        "content/js/personal-home/personal-home-init.js",
+        "content/js/personal-home/personal-home-menu.js",
+        "content/js/personal-home/personal-home-moments.js",
+        "content/js/playerDocExport.js",
+        "content/js/profileUserStats.js",
+        "content/js/tenonrailAbortFetch.js",
+        "content/js/tenonrailActBurst.js",
+        "content/js/tenonrailApkGate.js",
+        "content/js/tenonrailApproveFail.js",
+        "content/js/tenonrailAsyncFail.js",
+        "content/js/tenonrailCatalogIndex.js",
+        "content/js/tenonrailCatalogWorksScroll.js",
+        "content/js/tenonrailContentAudioCache.js",
+        "content/js/tenonrailContentCategories.js",
+        "content/js/tenonrailContentCore.js",
+        "content/js/tenonrailDiscoverWorkList.js",
+        "content/js/tenonrailFetchAbort.js",
+        "content/js/tenonrailFetchLane.js",
+        "content/js/tenonrailHomeRecFail.js",
+        "content/js/tenonrailHomeRecommend.js",
+        "content/js/tenonrailHomeRecommendApply.js",
+        "content/js/tenonrailHomeVideo.js",
+        "content/js/tenonrailHomeWarmPull.js",
+        "content/js/tenonrailHtmlPlayError.js",
+        "content/js/tenonrailListingFreePaint.js",
+        "content/js/tenonrailLyricNextPrefetch.js",
+        "content/js/tenonrailMessageComposer.js",
+        "content/js/tenonrailMessagePaint.js",
+        "content/js/tenonrailMomentsFeed.js",
+        "content/js/tenonrailMomentsFilter.js",
+        "content/js/tenonrailMomentsList.js",
+        "content/js/tenonrailNativeSheetOpen.js",
+        "content/js/tenonrailPageDirectFetch.js",
+        "content/js/tenonrailPersonalBehavior.js",
+        "content/js/tenonrailPersonalMoments.js",
+        "content/js/tenonrailPlayBindTrack.js",
+        "content/js/tenonrailPlayDirectFetch.js",
+        "content/js/tenonrailProfileAccount.js",
+        "content/js/tenonrailProfileAdminUsers.js",
+        "content/js/tenonrailProfileApply.js",
+        "content/js/tenonrailProfileInvitees.js",
+        "content/js/tenonrailProfilePassword.js",
+        "content/js/tenonrailProfilePhone.js",
+        "content/js/tenonrailProfilePrivacy.js",
+        "content/js/tenonrailProfilePromoters.js",
+        "content/js/tenonrailProfileRedeem.js",
+        "content/js/tenonrailRandomFinishOpen.js",
+        "content/js/tenonrailRandomOpen.js",
+        "content/js/tenonrailRandomPoolFetch.js",
+        "content/js/tenonrailReleasePromote.js",
+        "content/js/tenonrailReleasePromoteBar.js",
+        "content/js/tenonrailRepairDanAccept.js",
+        "content/js/tenonrailSocialMessage.js",
+        "content/js/tenonrailSocialNav.js",
+        "content/js/tenonrailSocialOverlay.js",
+        "content/js/tenonrailThemeEngine.js",
+        "content/js/tenonrailThemePackChunk.js",
+        "content/js/tenonrailThemePackFetch.js",
+        "content/js/tenonrailWorkCommentThread.js",
+        "content/js/tenonrailWorkFavBtn.js",
+        "content/js/tenonrailWorkLikeBtn.js",
+        "content/js/searchPage.js",
+        "content/js/tenonrailAudioAccess.js",
+        "content/js/tenonrailAudioCache.js",
+        "content/js/tenonrailCrashLog.js",
+        "content/js/tenonrailLibrary.js",
+        "content/js/tenonrailLoginModal.js",
+        "content/js/tenonrailOfflineStore.js",
+        "content/js/tenonrailUserWorks.js",
+        "content/js/video-pager/video-pager-meta.js",
+        "content/js/video-pager/video-pager-playback.js",
+        "content/js/vipIntroModule.js"
+      ],
+      "target": "保持"
+    },
+    "done": {
+      "endpoints": [
+        "api/release-promote.php",
+        "api/release-promote-progress.php"
+      ],
+      "readers": [
+        "content/js/native/native-ota.js",
+        "content/js/overlayStack.js",
+        "content/js/tenonrailHomeLaneHoldMetrics.js",
+        "content/js/tenonrailReleasePromoteBar.js"
+      ],
+      "target": "保持"
+    },
+    "total": {
+      "endpoints": [
+        "api/release-promote.php",
+        "api/release-promote-progress.php"
+      ],
+      "readers": [
+        "content/js/discoverSquareLoad.js",
+        "content/js/discoverSquareMore.js",
+        "content/js/home/home-catalog.js",
+        "content/js/native/native-ota.js",
+        "content/js/tenonrailCatalogWorksScroll.js",
+        "content/js/tenonrailDiscoverWorkList.js",
+        "content/js/tenonrailPlayWorkSettle.js",
+        "content/js/tenonrailProfileAdminUsers.js",
+        "content/js/tenonrailProfilePromoters.js",
+        "content/js/tenonrailReleasePromoteBar.js",
+        "content/js/tenonrailThemePackChunk.js",
+        "content/js/tenonrailThemePackNative.js",
+        "content/js/searchPage.js",
+        "content/js/tenonrailLibrary.js"
+      ],
+      "target": "保持"
+    },
+    "pct": {
+      "endpoints": [
+        "api/release-promote.php",
+        "api/release-promote-progress.php"
+      ],
+      "readers": [
+        "content/js/native/native-ota.js",
+        "content/js/tenonrailAppBuildInfo.js"
+      ],
+      "target": "保持"
+    },
+    "stable_version_name": {
+      "endpoints": [
+        "api/release-promote.php"
+      ],
+      "readers": [
+        "content/js/tenonrailApkGate.js",
+        "content/js/tenonrailReleasePromote.js"
+      ],
+      "target": "保持"
+    },
+    "stable_version_code": {
+      "endpoints": [
+        "api/release-promote.php"
+      ],
+      "readers": [],
+      "target": "保持（无读方，待核）"
+    },
+    "stable_ota_revision": {
+      "endpoints": [
+        "api/release-promote.php"
+      ],
+      "readers": [
+        "content/js/tenonrailApkGate.js",
+        "content/js/tenonrailReleasePromote.js",
+        "content/js/tenonrailReleasePromoteBar.js"
+      ],
+      "target": "保持"
+    },
+    "ok": {
+      "endpoints": [
+        "api/skin-pack.php"
+      ],
+      "readers": [
+        "content/js/divineModeEarlyInit/plugins/background/volumetricCloudWebGLPlugin.js",
+        "content/js/message-detail/message-block.js",
+        "content/js/message-detail/message-init.js",
+        "content/js/message-detail/message-load.js",
+        "content/js/message-detail/message-poll.js",
+        "content/js/message-detail/message-read.js",
+        "content/js/messageListModule.js",
+        "content/js/native/native-config.js",
+        "content/js/native/native-player-mode.js",
+        "content/js/native/native-splash.js",
+        "content/js/personal-home/personal-home-init.js",
+        "content/js/playerDocExport.js",
+        "content/js/profileUserStats.js",
+        "content/js/tenonrailAbortFetch.js",
+        "content/js/tenonrailAdoptReady.js",
+        "content/js/tenonrailApkGate.js",
+        "content/js/tenonrailAudioStandby.js",
+        "content/js/tenonrailContentCore.js",
+        "content/js/tenonrailCutAlign.js",
+        "content/js/tenonrailCutMissHit.js",
+        "content/js/tenonrailDurableCache.js",
+        "content/js/tenonrailMessageComposer.js",
+        "content/js/tenonrailMomentsPublishUi.js",
+        "content/js/tenonrailPaintStandby.js",
+        "content/js/tenonrailPersonalBehavior.js",
+        "content/js/tenonrailProfileAccount.js",
+        "content/js/tenonrailRandomPick.js",
+        "content/js/tenonrailRandomPickCloud.js",
+        "content/js/tenonrailRandomPoolFetch.js",
+        "content/js/tenonrailRepairDanAccept.js",
+        "content/js/tenonrailThemeEngine.js",
+        "content/js/tenonrailThemePackUrl.js",
+        "content/js/tenonrailAppBuildInfo.js",
+        "content/js/tenonrailAudioCache.js",
+        "content/js/tenonrailCrashLog.js",
+        "content/js/tenonrailLoginModal.js",
+        "content/js/tenonrailUserWorks.js",
+        "content/js/vipIntroModule.js"
+      ],
+      "target": "统一 success（4-3 定案）"
+    },
+    "reason": {
+      "endpoints": [
+        "api/skin-pack.php"
+      ],
+      "readers": [
+        "content/js/discoverRank.js",
+        "content/js/discoverSquareMore.js",
+        "content/js/divineModeEarlyInit/plugins/background/volumetricCloudWebGLPlugin.js",
+        "content/js/message-detail/message-composer.js",
+        "content/js/message-list-absorb.js",
+        "content/js/native/native-splash.js",
+        "content/js/nativePlayCuePack.js",
+        "content/js/nativePlayerAcceptAction.js",
+        "content/js/nativePlayerAcceptChrome.js",
+        "content/js/nativePlayerAcceptCloud.js",
+        "content/js/nativePlayerAcceptFollow.js",
+        "content/js/nativePlayerAcceptLockLyrics.js",
+        "content/js/nativePlayerAcceptLyrics.js",
+        "content/js/nativePlayerAcceptMode.js",
+        "content/js/nativePlayerAcceptSheet.js",
+        "content/js/nativePlayerAcceptSplit.js",
+        "content/js/nativePlayerCloseAction.js",
+        "content/js/nativePlayerCues.js",
+        "content/js/nativePlayerMode.js",
+        "content/js/nativePlayerOpen.js",
+        "content/js/nativePlayerSheet.js",
+        "content/js/nativePlayerWebSheet.js",
+        "content/js/personal-home/personal-home-message.js",
+        "content/js/probe/expand-foreground.js",
+        "content/js/profilePlaybackLikes.js",
+        "content/js/tenonrailAheadProbeExtra.js",
+        "content/js/tenonrailAudioStandby.js",
+        "content/js/tenonrailCatalogIndex.js",
+        "content/js/tenonrailCatalogIntro.js",
+        "content/js/tenonrailContentEnv.js",
+        "content/js/tenonrailContentPlayer.js",
+        "content/js/tenonrailDiscoverCatalogOpen.js",
+        "content/js/tenonrailHomeRecStripVis.js",
+        "content/js/tenonrailLyricPaintAfter.js",
+        "content/js/tenonrailOpenSheetDefer.js",
+        "content/js/tenonrailPersonalFollow.js",
+        "content/js/tenonrailPlayBindTrack.js",
+        "content/js/tenonrailPlayBindWrap.js",
+        "content/js/tenonrailProfileApply.js",
+        "content/js/tenonrailProfilePromoters.js",
+        "content/js/tenonrailPullRefresh.js",
+        "content/js/tenonrailRandomPage.js",
+        "content/js/tenonrailRandomPick.js",
+        "content/js/tenonrailRecordLoop.js",
+        "content/js/tenonrailReleasePromote.js",
+        "content/js/tenonrailRepairDanRound.js",
+        "content/js/tenonrailThemePackChunk.js",
+        "content/js/tenonrailThemePackFetch.js",
+        "content/js/tenonrailThemePackUrl.js",
+        "content/js/searchPage.js",
+        "content/js/tenonrailCrashLog.js",
+        "content/js/tenonrailUserWorks.js"
+      ],
+      "target": "保持"
+    },
+    "url": {
+      "endpoints": [
+        "api/skin-pack.php"
+      ],
+      "readers": [
+        "content/js/native/native-share.js",
+        "content/js/tenonrailAheadYp.js",
+        "content/js/tenonrailPageDirectFetch.js",
+        "content/js/tenonrailPlayBindTrack.js",
+        "content/js/tenonrailPrefetchArm.js",
+        "content/js/tenonrailPrefetchArmSync.js",
+        "content/js/tenonrailQueueActivate.js",
+        "content/js/tenonrailSocialCore.js",
+        "content/js/tenonrailThemePackUrl.js",
+        "content/js/tenonrailAudioAccess.js",
+        "content/js/tenonrailCrashLog.js"
+      ],
+      "target": "保持"
+    }
+  },
+  "counts": {
+    "endpoints": 8,
+    "resolved": 6,
+    "runtime": 1,
+    "router": 1,
+    "keys": 25,
+    "unreadKeys": 6
+  }
+}

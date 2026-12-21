@@ -1,0 +1,19 @@
+{
+  "domain": "legal-web",
+  "schema": "tenonrail-contract-v1",
+  "plan": "docs/鲁班锁-上架体检实施方案.md",
+  "empty": {
+    "fill.probe.none": "本域还没有结算探针",
+    "fill.passport": "护照不算填满",
+    "scan.files.empty": "本域没有源文件",
+    "list.mic.missing": "政策未写跟读麦克风",
+    "list.mic.negation": "门禁把「不使用麦克风」当成已披露",
+    "list.pay.404": "仓库有、线上 nginx HTML 404",
+    "list.key.ignore": "密钥文件未忽略",
+    "list.beian.empty": "备案号空",
+    "list.lyric.clock": "字幕不跟进度",
+    "list.skin.origin": "样式包仍走源站",
+    "list.skin.see": "去看看未切皮肤"
+  },
+  "inbound": []
+}

@@ -1,0 +1,8 @@
+{
+  "domain": "player-cut-seamless",
+  "empty": {
+    "cut-no-prefetch": "邻居未预签仍整首 prepare",
+    "cut-pos-zero": "切曲窗口进度不露旧秒",
+    "cut-old-shell": "旧壳无 seekToTrack 回 prepare"
+  }
+}

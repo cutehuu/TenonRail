@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "knownRed": [
+    {"id": "A1", "check": "signed-url-refresh", "evidence": "A1 签名 URL 刷新另计", "expires": "2026-12-31"},
+    {"id": "A4", "check": "cold-lyric", "evidence": "A4 冷字幕另计", "expires": "2026-12-31"},
+    {"id": "A2A3", "check": "standby-catch", "evidence": "A2/A3 失败体另计", "expires": "2026-12-31"}
+  ]
+}

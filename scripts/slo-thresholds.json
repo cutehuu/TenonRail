@@ -1,0 +1,7 @@
+{
+  "note": "SLO 阈值（可改；口径见 docs/鲁班锁-SLO与可观测-读数与方案-2026-10-30.md）。minSamples 未达只报不判。excludeUsers 是站长/测试账号，不计入分母。",
+  "excludeUsers": [1, 9],
+  "S2": { "p90Ms": 2500, "failRate": 0.01, "minSamples": 20 },
+  "S3": { "failShare": 0.02, "minSamples": 20 },
+  "S4": { "failShare": 0.02, "minSamples": 20 }
+}

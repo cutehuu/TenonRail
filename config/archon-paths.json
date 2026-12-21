@@ -1,0 +1,17 @@
+{
+  "schema": "tenonrail-archon-paths.v1",
+  "note": "鲁班锁本体（archon）的路径真相源。项目侧在 config/projects/registry.json 的 projectHome。分家时只改本文件的 archonHome，机器代码一行不改。取用一律走 scripts/lib/tenonrail-paths.cjs。",
+  "archonHome": ".",
+  "archonMemoryHome": "docs/_机器记忆",
+  "archonLedgerHome": "docs/_机器账本",
+  "projectLedgerHome": "docs/plan-exec",
+  "projectDraftHome": "docs/wip",
+  "suiteHome": "regression",
+  "productDirs": [
+    "content",
+    "includes",
+    "api",
+    "assets",
+    "app"
+  ]
+}

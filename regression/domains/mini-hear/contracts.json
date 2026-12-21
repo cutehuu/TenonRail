@@ -1,0 +1,10 @@
+{
+  "domain": "mini-hear",
+  "plan": "docs/鲁班锁-迷你条出声与关随机维修方案.md",
+  "empty": {
+    "history.empty": "还没有历史可播",
+    "standby.empty": "随机曲还没备好",
+    "leave.paused": "关页后保持暂停"
+  },
+  "probes": ["standby.take", "home.warm", "random.page"]
+}

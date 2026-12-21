@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "note": "宿主内建全局名白名单（坑 #30 / B2）。这些名字不是本仓定义的符号，是平台全局；文件里 `global.X = ...` 属于「覆盖式赋值」而非「定义」，默认不产依赖边。只有同时满足「本条白名单」+「覆盖行上方紧邻的 @patch-global 注解」时才产 kind=patch 的边：保留给 --impact 用（补丁影响面是真的），但不计入三把尺子（补丁不是模块耦合）。",
+  "discipline": {
+    "kind": "条目与注解必须一一对应：有注解必有条目（缺条目 ⇒ 硬红），有条目必须有注解（僵尸条目 ⇒ 硬红）。要摘掉一条 patch 边，唯一合法动作是注解和条目一起删。",
+    "standard": "每条必须有 standard 字段写明依据（规范名或宿主实测）。空则硬红——防「我觉得它是内建」，那是坑 #30 批判的同一类病：凭直觉判符号。",
+    "ratchet": "patchEdges 现读 33（fetch 32 + Audio 1）为基线，涨一条要单独一笔提交并写理由。"
+  },
+  "globals": [
+    {
+      "symbol": "fetch",
+      "standard": "WHATWG Fetch Standard §5.4（globalThis.fetch）；宿主实测 typeof fetch === 'function'",
+      "reason": "把原生 fetch 包一层（超时／重试／埋点）后才调，用于观察跨域请求。补丁必须覆盖宿主 fetch 才能对全仓生效，不能改成别名（改成 g.fetch = 只是绕开解析器正则，骗工具不骗运行时）",
+      "since": "2026-11-09",
+      "patches": [
+        "content/js/tenonrailChazuoAssetBase.js",
+        "content/js/tenonrailSocialCore.js"
+      ]
+    },
+    {
+      "symbol": "Audio",
+      "standard": "HTML Standard §8.2 HTMLAudioElement（globalThis.Audio 构造器）；宿主实测 typeof Audio === 'function'",
+      "reason": "把内建构造器包一层再挂回（PatchedAudio.prototype = Orig.prototype），用于音频创建计数与兼容处理。同 fetch：必须同名覆盖才生效",
+      "since": "2026-11-09",
+      "patches": [
+        "content/js/tenonrailChazuoAssetBase.js"
+      ]
+    }
+  ]
+}

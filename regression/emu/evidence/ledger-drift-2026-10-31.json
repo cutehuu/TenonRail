@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "at": "2026-10-31T14:51:24.409Z",
+  "checks": [
+    {
+      "check": "ledger-rows",
+      "ok": true,
+      "detail": "112"
+    },
+    {
+      "check": "cut-sha-missing",
+      "detail": "_跳过|live "
+    },
+    {
+      "check": "plan-file-missing",
+      "detail": "_跳过"
+    },
+    {
+      "check": "cleanup-stop",
+      "ok": true,
+      "detail": "默认只报；--confirm+TENONRAIL_LEDGER_CLEAN=1 才列删除清单"
+    }
+  ]
+}

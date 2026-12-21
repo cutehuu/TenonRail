@@ -1,0 +1,28 @@
+{
+  "generatedAt": "2026-10-30T12:34:49.635Z",
+  "files": 434,
+  "counts": {
+    "content/js/discoverRank.js|innerHTML-concat": 4,
+    "content/js/home/home-catalog.js|innerHTML-concat": 1,
+    "content/js/home/home-grid.js|insertAdjacentHTML": 1,
+    "content/js/home/home-slideshow.js|innerHTML-concat": 1,
+    "content/js/home/home-strips.js|innerHTML-concat": 3,
+    "content/js/homeTabCardRec.js|innerHTML-concat": 1,
+    "content/js/homeWorkGridItem.js|innerHTML-concat": 1,
+    "content/js/notificationModule.js|innerHTML-template": 1,
+    "content/js/notificationModule.js|insertAdjacentHTML": 2,
+    "content/js/personal-home/personal-home-init.js|innerHTML-concat": 2,
+    "content/js/personal-home/personal-home-message.js|innerHTML-concat": 4,
+    "content/js/personal-home/personal-home-moments.js|innerHTML-concat": 2,
+    "content/js/tenonrailCatalogWorksScroll.js|innerHTML-concat": 1,
+    "content/js/tenonrailContentCategories.js|innerHTML-concat": 1,
+    "content/js/tenonrailMessageBubble.js|innerHTML-concat": 1,
+    "content/js/tenonrailMomentsFeed.js|innerHTML-concat": 2,
+    "content/js/tenonrailPersonalBehavior.js|innerHTML-concat": 1,
+    "content/js/tenonrailProfileAdminUsers.js|innerHTML-concat": 2,
+    "content/js/tenonrailProfileApply.js|innerHTML-concat": 1,
+    "content/js/tenonrailProfilePromoters.js|innerHTML-concat": 1,
+    "content/js/searchPage.js|innerHTML-concat": 1,
+    "content/js/tenonrailUserWorks.js|innerHTML-concat": 1
+  }
+}

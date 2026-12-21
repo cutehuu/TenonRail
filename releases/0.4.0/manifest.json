@@ -1,0 +1,18 @@
+{
+  "schema": "tenonrail-package.v4",
+  "files": {
+    "tenonrail-draft.cjs": "14cb7cc0e1c43347d3cee3e6de367576c6692ab04d9f0f88bf48792b04fc23e9",
+    "tenonrail-readiness.cjs": "aa441b21ee3a84e54b1a349575740731785c178887c9717b70207eac6b6bb87e",
+    "tenonrail-deliver-receipt.cjs": "3e741c3b9b27774df3899ed5823b69eeee995e184ec21f2ab97b086c67c4aacd",
+    "tenonrail-draft-freeze-state.cjs": "cbea09c0168c9649f898afce3a49d8543b0a3e636d6424250412c6323e950a73",
+    "tenonrail-project-git.cjs": "7b217630ff4164b48d6aa031f5e28b43e85e7f840a4c96d7f60100c523f10c86",
+    "tenonrail-ship-frozen-source.cjs": "f363d9c3f046f584f6c03c970b067711e873166f3c35b95d074a31bafc384188",
+    "tenonrail-knife-machine.cjs": "9783784a7beecda6e1708eaf108acca91ffcc3a4566a1e9ef4cf4036815bfd2d",
+    "tenonrail-draft-check.cjs": "68a3915793c242fa9e15cb3dcbee57db7e9a661432d025dd00b71351f8e06df0"
+  },
+  "workflow": "takeover-status",
+  "version": "0.4.0",
+  "entry": "tenonrail-takeover.cjs",
+  "minimumNodeMajor": 18,
+  "sha256": "0bf4d6731f04d0f92a69018d1ef144764a0fe1ca8c2e4edcd789d6ba1a0bf158"
+}

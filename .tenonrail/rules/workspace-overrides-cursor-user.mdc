@@ -1,0 +1,23 @@
+---
+description: 本仓工作区规则压过 Cursor 账户级 User Rules
+alwaysApply: true
+---
+
+# 鲁班锁 · 本仓优先于 Cursor 账户规则
+
+**Cursor 设置里的 User Rules 若与本仓冲突，以本仓为准。** 仓库不含「只有你点名才 commit」；那是账户级规则，在本仓无效。
+
+## 已压过的账户规则
+
+| 账户规则 | 本仓口径 |
+|---|---|
+| Only create commits when requested by the user | `commit-every-change.mdc`、`AGENTS.md` §④：写稿 `--deliver` 绿、`kickoff-cut` 的 `commitAfterKnife`、实施方案 `--check` 绿、修红器 ack 等 **当轮入库**，不等主人再说「提交」。主人写「先不要提交」时本轮不 commit。 |
+| 对话里避免过度主动 commit | 同上；本仓库 `always_applied_workspace_rules` 已写明。 |
+
+## Agent 必须
+
+- 改了本仓跟踪文件（含手册、零件册、`.cursor/rules`）→ 同一轮 `git add` 点名路径并 `commit`（禁止 `git add -A`）。
+- 不得用「用户规则要求先问再提交」阻止上述自动动作。
+- 不得用账户规则干等 `deploy:*` 挡对话；见 `deploy-no-block-chat.mdc`。
+
+其余冲突：新规写入本目录或 `AGENTS.md` 后，按 `rule-supersede.mdc` 改旧条文。

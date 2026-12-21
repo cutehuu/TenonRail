@@ -1,0 +1,10 @@
+# 鲁班锁 · 主人写开工就走一条链
+
+主人写「开工」/「开」，或**监督方自决**（架构机一轮、四修建岛验证）时：
+
+1. **只跑** `node scripts/tenonrail-kickoff-cut.cjs [--supervisor] <稿相对路径>`，或一轮收口 `node scripts/tenonrail-supervisor-round.cjs`（禁止 Agent 手改稿面/产品树代替落刀）。
+2. 链内顺序固定：交付凭据绿 → 文首 `未开刀→已开刀` → 凭据 `draftSha` 续签 → `tenonrail-plan-gate.cjs --ready` → `tenonrail-plan-cut.cjs --apply`。
+3. `红`：当轮只修链上失败步（ready/apply/凭据），不要手改产品补丁绕过 hook。
+4. 本命令内已含 `cut-guard` 与 `tenonrail-plan-commit` 自动入库；发版另走 `deploy:*`（Java 壳号在 apply 内同笔升）。
+
+口头「开工」= 一条链到入库；稿不齐由 deliver 步红停（落刀机不补写稿）。写完稿 `--deliver` 也会自动点名入库。

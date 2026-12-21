@@ -1,0 +1,131 @@
+{
+  "domain": "ota-hotupdate",
+  "schema": "tenonrail-contract-v1",
+  "empty": {
+    "fill.probe.none": "本域还没有结算探针",
+    "fill.passport": "护照不算填满",
+    "scan.files.empty": "本域没有源文件"
+  },
+  "inbound": [
+    {
+      "symbol": "TENONRAIL_CONTENT_CONFIG",
+      "writer": "content/js/config.js",
+      "reader": "content/js/tenonrailAppBuildInfo.js"
+    },
+    {
+      "symbol": "SdyContentApp",
+      "writer": "content/js/content-app.js",
+      "reader": "content/js/tenonrailAppBuildInfo.js"
+    },
+    {
+      "symbol": "TENONRAIL_SERVER_BOOT",
+      "writer": "content/js/native/native-accounts.js",
+      "reader": "content/js/tenonrailReleasePromote.js"
+    },
+    {
+      "symbol": "TENONRAIL_SERVER_BOOT",
+      "writer": "content/js/native/native-accounts.js",
+      "reader": "content/js/tenonrailReleasePromoteBar.js"
+    },
+    {
+      "symbol": "TENONRAIL_SERVER_BOOT",
+      "writer": "content/js/native/native-bootstrap.js",
+      "reader": "content/js/tenonrailReleasePromote.js"
+    },
+    {
+      "symbol": "TENONRAIL_SERVER_BOOT",
+      "writer": "content/js/native/native-bootstrap.js",
+      "reader": "content/js/tenonrailReleasePromoteBar.js"
+    },
+    {
+      "symbol": "TENONRAIL_APP_CONFIG",
+      "writer": "content/js/native/native-ota.js",
+      "reader": "content/js/tenonrailAppBuildInfo.js"
+    },
+    {
+      "symbol": "SdyNativeOta",
+      "writer": "content/js/native/native-ota.js",
+      "reader": "content/js/tenonrailAppBuildInfo.js"
+    },
+    {
+      "symbol": "__TENONRAIL_PAGE_BOOT_REV__",
+      "writer": "content/js/native/native-ota.js",
+      "reader": "content/js/tenonrailAppBuildInfo.js"
+    },
+    {
+      "symbol": "SdyOverlayStack",
+      "writer": "content/js/overlayStack.js",
+      "reader": "content/js/tenonrailReleasePromoteDialog.js"
+    },
+    {
+      "symbol": "SdyProfileCenter",
+      "writer": "content/js/profileCenterModule.js",
+      "reader": "content/js/tenonrailAppBuildInfo.js"
+    },
+    {
+      "symbol": "TENONRAIL_SERVER_BOOT",
+      "writer": "content/js/tenonrailListingFreePaint.js",
+      "reader": "content/js/tenonrailReleasePromote.js"
+    },
+    {
+      "symbol": "TENONRAIL_SERVER_BOOT",
+      "writer": "content/js/tenonrailListingFreePaint.js",
+      "reader": "content/js/tenonrailReleasePromoteBar.js"
+    },
+    {
+      "symbol": "UserInfo",
+      "writer": "content/js/tenonrailSocialUser.js",
+      "reader": "content/js/tenonrailReleasePromote.js"
+    },
+    {
+      "symbol": "SdyStateWrite",
+      "writer": "content/js/tenonrailStateWrite.js",
+      "reader": "content/js/tenonrailReleasePromoteBar.js"
+    },
+    {
+      "symbol": "SdyStateWrite",
+      "writer": "content/js/tenonrailStateWrite.js",
+      "reader": "content/js/tenonrailReleasePromoteDialog.js"
+    },
+    {
+      "symbol": "SdyStateWrite",
+      "writer": "content/js/tenonrailStateWrite.js",
+      "reader": "content/js/tenonrailAppBuildInfo.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/js/tenonrailInstallApk.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/js/tenonrailInstallSocket.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/js/tenonrailReleasePromote.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/js/tenonrailAppBuildInfo.js"
+    },
+    {
+      "symbol": "TenonRailNativeApp",
+      "writer": "content/js/tenonrailNativeApp.js",
+      "reader": "content/js/tenonrailReleasePromote.js"
+    },
+    {
+      "symbol": "TenonRailNativeApp",
+      "writer": "content/js/tenonrailNativeApp.js",
+      "reader": "content/js/tenonrailReleasePromoteBar.js"
+    },
+    {
+      "symbol": "TenonRailNativeApp",
+      "writer": "content/js/tenonrailNativeApp.js",
+      "reader": "content/js/tenonrailAppBuildInfo.js"
+    }
+  ]
+}

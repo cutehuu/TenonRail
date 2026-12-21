@@ -1,0 +1,37 @@
+---
+description: 改哪处就在哪处挂真机探针，失败走 TenonRailCrashLog.accept 落库。
+alwaysApply: true
+---
+
+# 鲁班锁 · 改哪处就加哪处探针
+
+改用户在真机上能走到的行为时，**挂钩写在刚改的那几个函数里**。没有探针 = 没想完（与「改一处要一次想完」同时成立）。探针挂上之后仍须自查落点/回裁，真机是第二轮（`.cursor/rules/desk-check-after-change.mdc`）。Cursor 当轮看不见屏幕；regression 绿也不能代替探针。
+
+**要挂**
+
+播放、字幕、登录、原生页、热更刷新、会失败却不 throw 的路径。失败必须 `TenonRailCrashLog.accept(probe, extra)`，禁止 `console.error` 冒充验收。
+
+**怎么挂**
+
+- **点击链先挂点击和浮层出现**（`via=click` / `via=overlay`），再挂 fetch 结束。成功路径可以 `accept` 但不入库；失败必须 persist。人点了失败却没有 click 行，才是挂钩没挂上。
+- `via=click` / `via=overlay` **失败才 persist**，禁止再写「每次必报」。
+- 结算点仍要有异步结束（如 `ensure` 的 then），不要固定 sleep。
+- 只在「该有结果且界面还开着」时判失败。不适用就不报（无 SRT、人已关页）。
+- `probe`：`区域.动作`（已有 `native-lyrics.open` / `native-lyrics.skip`）。
+- `extra`：`reason`、`trackId` 或 `key`，再加上判定用过的字段；必须带 `apk`/`ota`（见 crash-log-version）。**动 UI 时 extra 必须有点名控件的显隐/尺寸/位置**（如 `searchV`/`favT`/`playW`）；错位 `reason=ui-miss` 入库。Java 回读（`getLyricsState`）只在新壳有该方法时跑；旧壳跳过，不要报 java-empty。
+- PHP `source` 白名单已有 `accept`。不要新造 source。
+- 新探针在 `regression/local/` 用正则锁住挂钩（对照 `crash-log-accept.cjs`）。
+
+**证据不足也要挂（排障）**
+
+你点名了、但 extra 对不上或没有对应行：当轮必须在那条链加字段，不许空过。反例（2026-09-09）：只补了神光 extra，开屏/生僻字以「没有 232 新行」空过。
+
+**移植证据不足**
+
+写不出网页出处：当轮打开网页文件，不准改行为，也不准用 extra 数字冒充规格。纯样式且无失败信号，不要为了「有 extra」硬挂探针。
+
+**不要挂**
+
+只改规则/手册/文案、与本轮点名无关的旁路。纯样式也要 vis/尺寸/位置 extra（错位才入库），不准再用「无失败信号」空过 UI。
+
+人再说「还是没有」：排障先查库 `source=accept`、`message` 以 `[accept]` 开头，对着 extra 打开函数。移植打开网页出处再对。现成样例：`settleNativeLyricsAccept`。

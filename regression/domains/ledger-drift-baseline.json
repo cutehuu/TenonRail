@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "known-red": [
+    {
+      "check": "cut-sha-missing",
+      "evidence": "_跳过|live ",
+      "expires": "2026-12-31"
+    },
+    {
+      "check": "plan-file-missing",
+      "evidence": "_跳过",
+      "expires": "2026-12-31"
+    }
+  ]
+}

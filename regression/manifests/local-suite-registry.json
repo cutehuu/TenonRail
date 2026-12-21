@@ -1,0 +1,128 @@
+{
+  "schema": 1,
+  "note": "regression/local/ 下「不在 regression/run.cjs 注册面」的套件登记表。目的是让「没被跑」这件事有人管，而不是无人知晓：覆盖闸 regression/local/suite-registry-cover.cjs 双向核——目录里每个 .cjs 必须被 run.cjs 引用或在本书里；本书每条必须真实存在、必须不在 run.cjs 里、理由非空、证据能在该文件正文逐字命中。2026-11-17 建表：当时 537 把套件里 13 把未注册。",
+  "recheck": "node scripts/tenonrail-suite-stats.cjs --only=<file 去掉 .cjs，逗号分隔>",
+  "snapshotAt": "2026-11-17",
+  "maxEntries": 14,
+  "maxEntriesNote": "零余量硬顶，与 perf-budget 同一口径：登记第 14 把必须同时把 maxEntries 改成实测值，并在本文件 note 里写清来由。目的是让「又一把套件悄悄退出执行面」必须经过一次显式决策。2026-11-26 因 content-player-heart.cjs 四产品件修复未落刀、预修改负锁常红，登记为第 15 把 prewrite 并抬顶到 15（实测值），属显式决策。",
+  "statusRule": {
+    "retired": "已退役留体：头注写明退役理由，按规范 §4.2-671 只标不删体。不再修、不注册；要复活须整份重写并重新注册。",
+    "prewrite": "预写闸：方案已写好、刀未开，闸先落盘等开刀轮转正。此期不注册，避免常红噪音。",
+    "stage-lock": "阶段锁件：断言「缺陷现场仍在」或「落刀面已在」二者之一，相位由件内 PHASE 常量声明，不是头注说了算。头注与 PHASE 相反即登记缺陷（2026-11-17 follow-read-source-chain 实证：头注写 before、代码 after，被误判成矛盾件挂了一拍），处置见本条 disposition。",
+    "fixture": "非套件：数据件或反向夹具，没有 run 导出，本就不该被 runner 执行。"
+  },
+  "entries": [
+    {
+      "file": "crash-pending.cjs",
+      "status": "fixture",
+      "why": "数据件，不是套件：只导出 pendingNames／pendingRels／feelGoldNames 三个集合，被 crash-log-accept 与 native-page-* 共 6 把套件 require 当夹具用。它自己一条断言都没有，被 runner 执行没有意义。",
+      "evidence": "视觉债已按当前原生体感指纹结案",
+      "registeredAt": "2026-11-17",
+      "reading": "n/a"
+    },
+    {
+      "file": "native-first-sound-slot-boundary.cjs",
+      "status": "fixture",
+      "why": "预写反向夹具：文件头注明写「开刀前不注册进 regression/run.cjs；本文件先作为预写闸的字面载体与反向夹具」，且没有 module.exports（连 run 导出都不该有）。零外部引用，等「原生首声预载」那刀开刀时再转成真套件。",
+      "evidence": "开刀前不注册进 regression/run.cjs",
+      "registeredAt": "2026-11-17",
+      "reading": "n/a"
+    },
+    {
+      "file": "dead-branch-truth.cjs",
+      "status": "retired",
+      "why": "2026-10-29 批量退役留体（6 把同批，与本表另外 5 条同头注）：契约针对历史当轮，现网已演进。方案档 docs/鲁班锁-死枝真跑底数实施方案.md 已归档到 docs/历史方案/ 且状态为已开刀，闸的七项口径与现值已脱节。",
+      "evidence": "2026-10-29 退役：契约针对历史当轮，现网已演进",
+      "registeredAt": "2026-11-17",
+      "reading": "red",
+      "redSince": "2026-11-17",
+      "disposition": "真红但不修：洞2「四档之和 === 死枝总条数」随现网死枝条数变化而失效。退役件不承担读数准确性，复活须整份重写并重新注册。"
+    },
+    {
+      "file": "gate-flag-wall-anchor.cjs",
+      "status": "retired",
+      "why": "2026-10-29 批量退役留体，且文件头另有「本刀不写 regression/run.cjs 注册面（他窗在途一行 halfhour-open-faults）」。原登记称方案档「必抛 ENOENT」是错的：2026-11-17 查 f31dde57a（2026-10-29「收文档整理」）发现它是该笔唯一被 D 掉的文件、无改名目标，而提交说明写「归档 5 份」——整理脚本的 keep 规则漏归档。已从 f31dde57a^ 原样取回 docs/历史方案/（135,223 字节／688 行），并在件内装回落补丁；ENOENT 消失，现在读到的是真断言。",
+      "evidence": "2026-10-29 退役：契约针对历史当轮，现网已演进",
+      "registeredAt": "2026-11-17",
+      "reading": "red",
+      "redSince": "2026-11-17",
+      "disposition": "真红但不修（退役件）：ENOENT 消失后露出 3 条真红——① `--check` 两形的尾行从「执行漏未红」变成「写作成稿未齐」；② `--cut-guard` 两形同判的尾行契约同移；③ 盖章断言名为「≥ 比较，不写等值」却写死 `/规范规则至：2026-10-19i。/`，现网盖章已到 2026-10-31a。三条都是判据停在 2026-10-19 那版闸契约上，按退役口径不修体；复活须整份重写并重新注册。"
+    },
+    {
+      "file": "gate-self-hole.cjs",
+      "status": "retired",
+      "why": "2026-10-29 批量退役留体。方案档 docs/鲁班锁-闸面死枝与自证夹具实施方案.md 已归档且状态已开刀，六洞的「已修」断言与现值脱节。",
+      "evidence": "2026-10-29 退役：契约针对历史当轮，现网已演进",
+      "registeredAt": "2026-11-17",
+      "reading": "red",
+      "redSince": "2026-11-17",
+      "disposition": "真红但不修：洞3、洞6 两条锚已失效。退役件不修；复活须整份重写。"
+    },
+    {
+      "file": "lifecycle-ledger.cjs",
+      "status": "retired",
+      "why": "2026-10-29 批量退役留体。方案档 docs/鲁班锁-生命周期四列账本实施方案.md 已归档且状态已开刀。",
+      "evidence": "2026-10-29 退役：契约针对历史当轮，现网已演进",
+      "registeredAt": "2026-11-17",
+      "reading": "red",
+      "redSince": "2026-11-17",
+      "disposition": "真红但不修：两条红分别是「8 组共享态每列引的路径:行号此刻真存在且该行含所引原文」与「读写分类三个反例都判对」，属内容锚漂移，随退役不再维护。"
+    },
+    {
+      "file": "play-family-fixes.cjs",
+      "status": "retired",
+      "why": "2026-10-29 批量退役留体。方案档 docs/鲁班锁-播放族对齐与入库词收口实施方案.md 已归档且状态已开刀。",
+      "evidence": "2026-10-29 退役：契约针对历史当轮，现网已演进",
+      "registeredAt": "2026-11-17",
+      "reading": "red",
+      "redSince": "2026-11-17",
+      "disposition": "真红但不修：一条红「点播接上在飞袋且保留退路（resolveFresh 是本件具名函数）」——具名函数已被重构，锚失效。"
+    },
+    {
+      "file": "probe-contract-loop.cjs",
+      "status": "retired",
+      "why": "2026-10-29 批量退役留体。方案档 docs/鲁班锁-真正确性检查实施方案.md 已归档且状态已开刀。与同批 5 把不同，它实测仍绿——因为它读的三路扫描件仍在，但退役属性不变。",
+      "evidence": "2026-10-29 退役：契约针对历史当轮，现网已演进",
+      "registeredAt": "2026-11-17",
+      "reading": "green"
+    },
+    {
+      "file": "font-subset.cjs",
+      "status": "prewrite",
+      "why": "预写闸，方案 docs/鲁班锁-字体子集化实施方案.md 的第六刀，产品侧一刀未开。头注明写「预写闸」，方案档不在 docs 根也不在历史方案（本文件正文里没有 docs/ 路径引用，只有标题名），属「稿可能已丢」一族。",
+      "evidence": "字体子集化 · 预写闸",
+      "registeredAt": "2026-11-17",
+      "reading": "red",
+      "redSince": "2026-11-17",
+      "disposition": "如期红：12 条全是「目标：slice woff2 产物存在／build 脚本引 subset-font／tenonrailFonts.js 有 SLICE_COMMON_RANGES」这类「目标未达成」断言，刀没开当然全红。开刀轮翻面后注册。方案档缺失需先确认（P2 缺方案档一族）。"
+    },
+    {
+      "file": "gate-blast-shell-gap.cjs",
+      "status": "prewrite",
+      "why": "预写闸（刀 A 在途稿冲击量聚合 ＋ 刀 B --shell 与规范 §2 互认）。所引方案 docs/鲁班锁-在途稿冲击量与骨架差集实施方案.md 状态为未开刀，已归档到 docs/历史方案/。",
+      "evidence": "闸面刀预写闸",
+      "registeredAt": "2026-11-17",
+      "reading": "red",
+      "redSince": "2026-11-17",
+      "disposition": "待核红：唯一红是 D5「方案文首三行自洽且写明纯闸刀零产品码（状态未开刀／预修改启动／发版不准／产品清单＝无）」，它检的是方案文档自身，不是产品码。红了说明那份方案文首三行当前不合规，属文档问题，不是「刀未开所以红」。开刀前需先把方案文首三行改自洽。"
+    },
+    {
+      "file": "spec-clause-uniq-gate.cjs",
+      "status": "prewrite",
+      "why": "预写闸，头注写「未开刀态」，检的是规范 §4.2 条文重号。未开刀期间它的红是如实的现状读数，不是坏件。",
+      "evidence": "预写闸（未开刀态）",
+      "registeredAt": "2026-11-17",
+      "reading": "red",
+      "redSince": "2026-11-17",
+      "disposition": "如期红：「现网 §4.2 重号仍在：144/179/180/673 各 ≥2 行（未开刀态＝重号未清）」。这条红就是它存在的意义，开刀轮翻面后再注册。"
+    },
+    {
+      "file": "rollback-drill-claim-gate.cjs",
+      "status": "prewrite",
+      "why": "预写锁件，方案 docs/鲁班锁-回滚演练与跨窗认领入闸实施方案.md 状态未开刀。与其他 prewrite 件不同，它是 phase=before 形（断言现状＝未开刀），所以实测绿。",
+      "evidence": "回滚演练结果与跨窗认领入闸",
+      "registeredAt": "2026-11-17",
+      "reading": "green"
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "at": "2026-12-06T11:29:48.811Z",
+  "note": "派生件：由 scripts/tenonrail-sweep-hosts.cjs --write 生成，不手改",
+  "hosts": {
+    "seal-commit": "scripts/tenonrail-seal-commit.cjs",
+    "seal-machine": "scripts/tenonrail-seal-machine.cjs"
+  }
+}

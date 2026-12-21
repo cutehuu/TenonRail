@@ -1,0 +1,36 @@
+{
+  "domain": "lyric-release-flush",
+  "schema": "tenonrail-contract-v1",
+  "empty": {
+    "cue.after-align-empty": "对齐后字幕空",
+    "cue.whole-track-empty": "整篇无字幕",
+    "cue.cut-wrong": "切窗错字"
+  },
+  "inbound": [
+    {
+      "symbol": "SdyCutAlign",
+      "writer": "content/js/tenonrailCutAlign.js",
+      "reader": "content/player-shell/lyricSplitMiss.js"
+    },
+    {
+      "symbol": "SdyPlayerWebDoor",
+      "writer": "content/js/tenonrailHtmlPlayError.js",
+      "reader": "content/player-shell/lyricSplitMiss.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/player-shell/lyricSplitMiss.js"
+    },
+    {
+      "symbol": "SdyLyricsPinyin",
+      "writer": "content/player-shell/lyrics-panel/lyrics-pinyin.js",
+      "reader": "content/player-shell/lyricSplitMiss.js"
+    },
+    {
+      "symbol": "SdyPlayerCore",
+      "writer": "content/player-shell/playerCore.js",
+      "reader": "content/player-shell/lyricSplitMiss.js"
+    }
+  ]
+}

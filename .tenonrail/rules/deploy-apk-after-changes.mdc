@@ -1,0 +1,46 @@
+---
+description: 鲁班锁按文件自判发版；热更默认只 OTA，壳才打 APK
+alwaysApply: true
+---
+
+# 鲁班锁 · 改动后必须上线（命令自判）
+
+会影响线上的修改必须上线，不得只改本地或只 `sync-content-bundle`。只改 `.cursor/rules` 或手册、不影响线上包的，不发版。质检 Q1–Q8 未过不准启动发版。移植 Q4 没有规格页计算值 → 不准发版（⑲），本条让路。
+
+**禁止**把「改完即部署 / 必须完整发版」理解成逢改必 `deploy:fast`。先按手册 **§3.4.0** 自判。不需要重装壳 → 只传 OTA。正在执行的实施方案未到最后一刀：只 commit，禁止中途 OTA；须 Java 的刀留最后一轮打 APK，不准问主人。
+
+- 仅 `download/`、`legal/` → `node scripts/upload-web-root-ftp.cjs <路径>`（禁止 Gradle / ota-only）
+- Java / Manifest / 通知 → `cd <MACHINE_HOME>\mobile && npm run deploy:fast`（须升号）
+- `content/`、`api/`、`includes/` → **`deploy:ota-only`**。仅当用户**本轮已写**「打包 APK / 打 APK / 完整发版 / 需要重装」才 `deploy:fast`
+
+`deploy:fast` 含：打新 **APK** → 发布 **OTA** → 上传 → `verify:server` + `regression:remote`。只对必须重装壳的 C 类用（或人明确要求打 APK 的 D 类）。
+
+## 必须重装 APK 时（Java / Manifest / 通知 layout）
+
+升壳号**跑命令，不要手改**——真值有四处，手改前两处会红三把套件（2026-10-17 第四刀实测返工 8 分钟）：
+
+```
+node scripts/tenonrail-shell-version.cjs --check     # 查：哪里还留着旧号
+node scripts/tenonrail-shell-version.cjs --apply     # 升一号，一次带齐四处
+```
+
+四处是：`mobile/android/app/build.gradle`（`versionCode` + `versionName`）、`includes/tenonrail_app_version.php`（`version_code` + `version_name`）、`regression/local/iron-rules.cjs`（两条 pass 的名字与正则都写着旧号）、`regression/local/ship-spec-lock.cjs`（§4.2-469/72 各写一遍）。`--apply` 只动非产品目录；产品树或文档里若也写着号，它只报不改（改那属产品码，须另轮「开工」）。发版硬门：`scripts/assert-native-apk-version.cjs` 现在也会拦「锁里留着旧号」，所以漏带一处，`ship:apk` 直接开不起来。
+
+只改原生播放页 overlay 时 **不要**升 `required_code`。引擎 / 通知 / MainActivity 必须把 `required_code` 升到与 `version_code` 相同。强制下载一律最新包。
+
+不要把 `download/index.html` 当第三处。下载页版本从 `version_tenonrail.php` 读。
+
+门禁：`deploy:fast` / `ship:apk` / `ota-only` 开打前先过 `node regression/run.cjs local`，红则停；本轮改过的文件须已 commit（㉓）；再跑 `scripts/assert-native-apk-version.cjs`。不要只改 Java 就发版。
+
+## 禁止
+
+- 只跑 `node scripts/sync-content-bundle.cjs` 不上线
+- 只改 `content/` / `api/` / `includes/` 却跑 `deploy:fast`（除非本轮人已写要打 APK）
+- 只 FTP 上传部分 `content/` 文件（OTA hash 会坏）
+- 只改 `download/`、`legal/` 网站页却跑 `deploy:fast` 或 `deploy:ota-only`（用 `node scripts/upload-web-root-ftp.cjs <路径>`，手册 §3.4）
+- 改了原生 Java / Manifest / 通知 layout 却不升 `versionCode`，或改了壳却只 `deploy:ota-only`
+
+## 发版后
+
+- `deploy:fast` / `ota-only`：顶部号用 `node scripts/patch-handbook-ota-rev.cjs <rev>`，禁止对手册 `StrReplace`；以 `https://example.com/your-project/api/native-ota-manifest.php` 为准。回复写 OTA revision 和 **git 短 SHA**（㉔）。
+- 仅 FTP 网站页：不改 OTA revision；回复里写 URL 和 **git 短 SHA**

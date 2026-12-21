@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "plan": "docs/wip/_drafts/版本检查与个人中心修复-2026-11-19.md",
+  "note": "六刀一份子稿，一次一格。pointer=left 只表示流水可以离开这一格，不是总表完成。",
+  "cells": [
+    {
+      "id": "H-01",
+      "kind": "knife",
+      "draft": "docs/wip/_drafts/版本检查与个人中心修复-2026-11-19.md",
+      "suite": "local/hotupdate-guards",
+      "pointer": "left"
+    }
+  ]
+}

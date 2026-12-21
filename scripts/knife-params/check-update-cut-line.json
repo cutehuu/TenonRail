@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "note": "检查更新、通用气泡、连点不交第三首。只这一格。",
+  "cells": [
+    {
+      "id": "U-01",
+      "kind": "knife",
+      "draft": "docs/wip/_drafts/检查更新气泡与连点切曲-2026-11-17.md",
+      "suite": "check-update-cut",
+      "pointer": ""
+    }
+  ]
+}

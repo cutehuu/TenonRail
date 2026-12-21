@@ -1,0 +1,174 @@
+{
+  "version": 1,
+  "domain": "home",
+  "slice": "home-recommend",
+  "versionList": "content/version-lists/js-09-home.php",
+  "platform": [
+    "Capacitor",
+    "TENONRAIL_BOOTSTRAP",
+    "SdyAbortFetch",
+    "SdyAsyncFail",
+    "SdyFetchAbort",
+    "SdyFetchLane",
+    "SdyHomeCatalog",
+    "SdyHomeChromeReady",
+    "SdyHomeDirs",
+    "SdyHomeGrid",
+    "SdyHomeGuji",
+    "SdyHomeRecommendShell",
+    "SdyHomeSlideshow",
+    "SdyHomeStrips",
+    "SdyHomeTabs",
+    "SdyHomeVideoShell",
+    "SdyHomeWarm",
+    "SdyPageDirectFetch",
+    "SdyPrefetchReady",
+    "SdyPullRefresh",
+    "SdyStateWrite",
+    "TenonRailCrashLog",
+    "TenonRailNativeApp",
+    "addEventListener",
+    "document",
+    "getComputedStyle",
+    "innerHeight",
+    "innerWidth",
+    "sessionStorage",
+    "setTimeout"
+  ],
+  "sharedWriters": {
+    "__tenonrailHomePaintIds": [
+      "content/js/homeWorkGridItem.js",
+      "content/js/tenonrailHomeRecommendApply.js"
+    ],
+    "__tenonrailHomeRecBusy": [
+      "content/js/tenonrailHomeRecommend.js",
+      "content/js/tenonrailHomeRecommendApply.js"
+    ]
+  },
+  "orderDebt": [
+    {
+      "file": "content/js/tenonrailHomeRecommendApply.js",
+      "after": "content/js/homeWorkGridItem.js",
+      "reason": "call-time"
+    }
+  ],
+  "files": [
+    {
+      "file": "content/js/tenonrailHomeRecStripVis.js",
+      "provides": [
+        "SdyHomeRecStripVis"
+      ],
+      "requires": [],
+      "loadAfter": []
+    },
+    {
+      "file": "content/js/homeHejiTypeRec.js",
+      "provides": [
+        "SdyHomeHejiTypeRec",
+        "requestAnimationFrame"
+      ],
+      "requires": [
+        "SdyHomeRecStripVis"
+      ],
+      "loadAfter": [
+        "content/js/tenonrailHomeRecStripVis.js"
+      ]
+    },
+    {
+      "file": "content/js/homeTabCardRec.js",
+      "provides": [
+        "SdyHomeTabCardRec"
+      ],
+      "requires": [
+        "SdyHomeHejiTypeRec",
+        "SdyHomeRecStripVis"
+      ],
+      "loadAfter": [
+        "content/js/tenonrailHomeRecStripVis.js",
+        "content/js/homeHejiTypeRec.js"
+      ]
+    },
+    {
+      "file": "content/js/catalogHomeRecBtn.js",
+      "provides": [
+        "SdyCatalogHomeRecBtn"
+      ],
+      "requires": [],
+      "loadAfter": []
+    },
+    {
+      "file": "content/js/tenonrailHomePageLoad.js",
+      "provides": [
+        "SdyHomePageLoad",
+        "requestIdleCallback"
+      ],
+      "requires": [
+        "SdyHomeLaneHold"
+      ],
+      "loadAfter": []
+    },
+    {
+      "file": "content/js/tenonrailHomeRecommendApply.js",
+      "provides": [
+        "SdyHomeRecommendApply",
+        "__tenonrailHomePaintIds",
+        "__tenonrailHomeRecBusy"
+      ],
+      "requires": [
+        "SdyHomeRecFail",
+        "SdyHomeWorkGridItem",
+        "SdyVueHomeBridge"
+      ],
+      "loadAfter": [
+        "content/js/homeWorkGridItem.js"
+      ]
+    },
+    {
+      "file": "content/js/tenonrailHomeRecommend.js",
+      "provides": [
+        "SdyHomeRecommend",
+        "__tenonrailHomeRecBusy"
+      ],
+      "requires": [
+        "SdyHomeRecommendApply"
+      ],
+      "loadAfter": [
+        "content/js/tenonrailHomeRecommendApply.js"
+      ]
+    },
+    {
+      "file": "content/js/tenonrailHomeRecommendKick.js",
+      "provides": [
+        "SdyHomeRecommendKick"
+      ],
+      "requires": [
+        "SdyHomeRecommend"
+      ],
+      "loadAfter": [
+        "content/js/tenonrailHomeRecommend.js"
+      ]
+    },
+    {
+      "file": "content/js/homeWorkGridItem.js",
+      "provides": [
+        "SdyHomeWorkGridItem",
+        "__tenonrailHomePaintIds",
+        "__tenonrailHomePaintPrefetched",
+        "__tenonrailHomePrefetchClaimed"
+      ],
+      "requires": [],
+      "loadAfter": [
+        "content/js/tenonrailHomeRecommendApply.js"
+      ]
+    },
+    {
+      "file": "content/js/homeShell.js",
+      "provides": [
+        "SdyHomeShell",
+        "SdyHomeShellState"
+      ],
+      "requires": [],
+      "loadAfter": []
+    }
+  ]
+}

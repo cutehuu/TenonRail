@@ -1,0 +1,97 @@
+{
+  "version": 1,
+  "updated": "2026-11-24T02:40:00+08:00",
+  "note": "机器咬合表：每一行是「上游产出 → 下游接收」，status=enforced 时 enforcedBy 必须在该文件里真找到那条判断（suite local/machine-interlock 会 grep 验证）；status=gap 表示下游还没接判断，只能靠人/文档。",
+  "rows": [
+    {
+      "from": "写稿机",
+      "to": "落刀机",
+      "handoff": "稿（交付绿）→ 开刀",
+      "precondition": "稿有交付凭据（交付：绿 / 写作成稿：齐）",
+      "status": "enforced",
+      "enforcedBy": "scripts/tenonrail-kickoff-cut.cjs",
+      "evidence": "checkMove(rel, 'open') 要求刀状态 draft-delivered；否则 exit 7 并指路回写稿机",
+      "guard": "regression/local/knife-route.cjs"
+    },
+    {
+      "from": "落刀机",
+      "to": "套件机",
+      "handoff": "开刀 → knife-test/emu-gate",
+      "precondition": "刀已真开（账上有 apply）",
+      "status": "enforced",
+      "enforcedBy": "scripts/lib/tenonrail-knife-route.cjs",
+      "evidence": "ALLOWED.opened 只含 test/derive；inferState 用机器账的 apply 行判 opened（不看稿面字面）",
+      "guard": "regression/local/knife-route.cjs"
+    },
+    {
+      "from": "套件机",
+      "to": "写稿机",
+      "handoff": "测红 → 派生维修稿",
+      "precondition": "测红（_knife-test 有 ok:false）",
+      "status": "enforced",
+      "enforcedBy": "scripts/lib/tenonrail-knife-route.cjs",
+      "evidence": "ALLOWED['tested-red'] 含 derive；路线给的命令是 kickoff-cut <维修稿>，不是原地改产品",
+      "guard": "regression/local/knife-route.cjs"
+    },
+    {
+      "from": "编排层",
+      "to": "落刀机",
+      "handoff": "格位 ready → 五拍/落刀",
+      "precondition": "格的稿已交付绿、未 left",
+      "status": "enforced",
+      "enforcedBy": "scripts/tenonrail-knife-line.cjs",
+      "evidence": "--once 开跑前 checkMove(cell,'cut')，不合法 exit 7 并打印格位路线",
+      "guard": "regression/local/cell-route.cjs"
+    },
+    {
+      "from": "修红器",
+      "to": "进化机",
+      "handoff": "机器步法尽 → 自动分诊+处方",
+      "precondition": "同一红类步法已试尽",
+      "status": "enforced",
+      "enforcedBy": "scripts/tenonrail-red-repair-machine.cjs",
+      "evidence": "heal-loop-exhausted 类登记 CLASS_FIX→进化机；ack 前过防红审计（machine-level 才放行）",
+      "guard": "regression/local/preflight-blockers.cjs"
+    },
+    {
+      "from": "发版机",
+      "to": "提交口",
+      "handoff": "预检收口 → 自动提交",
+      "precondition": "批次只接本轮点名路径；保留其他事务的暂存；mtime 边界",
+      "status": "enforced",
+      "enforcedBy": "scripts/tenonrail-release-commit.cjs",
+      "evidence": "发版机只交本轮候选，入库机只暂存本批未暂存路径；相同路径存在不同字节时保留现场；真实 Git 夹具验证两种情况。",
+      "guard": "regression/local/preflight-blockers.cjs"
+    },
+    {
+      "from": "写稿机",
+      "to": "套件机",
+      "handoff": "填槽 → 焊 heart 套件",
+      "precondition": "稿里的锚能在现网找到",
+      "status": "enforced",
+      "enforcedBy": "scripts/lib/tenonrail-draft-fill-heart.cjs",
+      "evidence": "snipOf 取现网那一行；取不到报「本刀已删该行」不冒充；自检红就停机不编",
+      "guard": "regression/local/draft-guide.cjs"
+    },
+    {
+      "from": "排障机",
+      "to": "写稿机",
+      "handoff": "根因定 → 直连起稿（不经进化机）",
+      "precondition": "排障输出产品根因与现网锚（root-claim）",
+      "status": "enforced",
+      "enforcedBy": "scripts/lib/tenonrail-debug-handoff.cjs",
+      "evidence": "排障机手册 §1『根因定了下一拍才是写稿机』：debug-handoff 从 root-claim 取根因+现网锚，直产写稿机 --ask 正门诉求（analyze→triage→seed 由写稿机自己跑）；机器件不被塞进来（归进化机的机器能力边界链）；进化机只管机器升级，不中转产品根因",
+      "guard": "regression/local/debug-handoff.cjs"
+    },
+    {
+      "from": "清扫机",
+      "to": "全部",
+      "handoff": "收工清理临时件",
+      "precondition": "不碰产品树/登录态/队列",
+      "status": "gap",
+      "enforcedBy": "",
+      "evidence": "sweep-hook 的 deny 名单是口径级，没有套件断言它真不碰产品树（待补判据）",
+      "guard": ""
+    }
+  ]
+}

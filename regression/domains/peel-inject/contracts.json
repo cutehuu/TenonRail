@@ -1,0 +1,10 @@
+{
+  "domain": "peel-inject",
+  "plan": "docs/鲁班锁-拆分裸标识纠偏实施方案.md",
+  "empty": {
+    "message.paint": "请更新 App",
+    "message.paint.user": "用户信息错误",
+    "personal-home.hero": "请更新 App"
+  },
+  "probes": ["message.paint", "personal-home.titles"]
+}

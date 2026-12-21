@@ -1,0 +1,24 @@
+---
+description: 鲁班锁禁止一轮拖到对话超时。看手册读完写在最前，发版必须后台，问答零工具。
+alwaysApply: true
+---
+
+# 鲁班锁 · 本轮不许超时
+
+超时几乎都是一轮事太多。本规则优先于「再多看一点更稳」。报错类先跑查库脚本（窄命令）与本条同时成立，禁止用全仓 Grep `crash` 代替。移植/对齐网页先打开网页文件，不要先查库。
+
+**禁止**
+
+- `Read` 运维手册全文（不带 `limit`）。用户说「看手册 / 防掉坑 / 只看手册」= 对该文件 `Read` **`limit: 200`**（全部「写在最前」，到 `## 0. 域名规划` 之前）。要对某节：先 Grep 标题，再按行号读那一小节。发版先自判（§3.4.0），人问解决方案做成 `download/` 网页时 FTP，不要默认 Gradle。
+- **禁止**对 `docs/鲁班锁-运维维护手册.md` 做不带 `limit` 的 `Read`，以及发版后为改 OTA 号而对手册 `StrReplace`/`Write`。反例（2026-09-14）：发版通知后再 `StrReplace` 手册顶部 revision，工具卡十几分钟。改号只许 `node scripts/patch-handbook-ota-rev.cjs <rev>`。系统通知「后台任务结束」且当轮已经报过该 revision → **零手册写入**。人本轮写了「写入手册」：只许对该节 `StrReplace`（先 Grep 标题再改那一小段），仍禁止全文 Read/Write。
+- 同一轮里干等 `deploy:fast` / `ota-only` / **无 `--only=` 的整包** `regression/run.cjs local`，或对它 `AwaitShell` 空转。Gradle / OTA / 302 套常数分钟，对话先死。必须 `block_until_ms: 0` 后台跑，**同一条回复先回主人**（硬闸 `.cursor/rules/deploy-no-block-chat.mdc`）。反例（2026-10-01）：ota-only 干等挡对话。反例（2026-10-04）：整包 local `AwaitShell` 挡对话。整条拖过十几分钟且停在 Version API 之后：杀掉 verify，不要再打（手册 §7.1 第 13 条）。
+- 为防掉坑去扫全仓、开 explore 子代理、通读 git status、写长方案/长复盘。
+- **禁止对仓库根做宽 Grep / Glob**（`path` 空着或 `<MACHINE_HOME>`，pattern 像 `crash|CREATE TABLE|报错`）。会钻进 `.gradle`、`dist`、`mobile/www` 拷贝，常卡十几分钟。同一轮多个工具会等最慢的那个，手册 `limit: 200` 也会被一起拖死。要对上现有表/接口：`path` 收到 `api/`、`includes/` 或点名的那几个文件；找不到就先打开已知入口，不要放大到全仓。报错查库：`node scripts/query-crash-logs.cjs`（北京时间，dump 从最新 id 往前）。
+- 人问「为什么慢 / 为什么超时 / 成功了没有 / 这是什么版本」时再翻脚本、终端、手册。
+
+**必须**
+
+- **不会轻易超时就当轮改对，不许停。** 改锁、改已经落地的审计、改规则、秒级 `--only=` 都算。禁止用「可能超时」预停，禁止回「可以说继续发版」来代替这次修改。只有下一步真要干等整包、Gradle 或上传、对话会先死时，才把那一次等待放进后台（`block_until_ms: 0`），同一条回复先把已经改对的部分说完。**禁止窄路：** 禁止把例外清单、套件名、刚才红的是不是 `--only=` 当成同轮发的入口。闸红不是漏因，也不是停下的理由。漏因必须是把「A」当成「B」。禁止把「停下原因：闸红」写成漏因。只有主人还没写开工，才写「停下原因：等人」。
+- 先改完、回读刚改的函数自查（落点/回裁，真机是第二轮），再用几句话告诉人，再按手册 **§3.4.0 自判** 发版（网站页 FTP，热更 `ota-only`，壳才 `deploy:fast`）。系统通知「后台任务结束」时：没报过的报 OTA revision、**git 短 SHA**、打了 APK 再报 APK / regression；**不要**再打开终端全文、不要 `StrReplace` 手册。尚未写入顶部号时用 `patch-handbook-ota-rev.cjs`，写过或已口头报过则跳过。
+- 改码只打开会走到的那几个函数。用户明确说只看手册、只分析、先不改：就停在手册最前，不要再打开业务文件。
+- 只改 `.cursor/rules` 或手册条文、不影响 Web/OTA/APK 的，**不发版**。

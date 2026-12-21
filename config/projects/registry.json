@@ -1,0 +1,5 @@
+{
+  "schema": "tenonrail-project-registry.v1",
+  "note": "首次接管时写入本机项目。请勿将本机路径、域名或凭据提交到公开仓库。",
+  "projects": []
+}

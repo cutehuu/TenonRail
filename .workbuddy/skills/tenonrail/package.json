@@ -1,0 +1,8 @@
+{
+  "name": "tenonrail-skill",
+  "version": "1.0.0",
+  "private": true,
+  "description": "鲁班锁 TenonRail 通用版宿主薄壳。项目级 skill：clone 仓库后在本目录生效，说人话走机器根中控。",
+  "files": ["SKILL.md"],
+  "engines": { "node": ">=18" }
+}

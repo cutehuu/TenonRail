@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "known-red": [
+    {
+      "id": "T5C",
+      "check": "state-error-blocked",
+      "evidence": "eth0 down 后仍缓存/无加载失败",
+      "expires": "2026-12-31"
+    },
+    {
+      "id": "T5C",
+      "check": "state-offline-blocked",
+      "evidence": "未打开离线面板；eth0 down 无面板",
+      "expires": "2026-12-31"
+    }
+  ]
+}

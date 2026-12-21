@@ -1,0 +1,256 @@
+{
+  "domain": "messages",
+  "schema": "tenonrail-contract-v1",
+  "empty": {
+    "fill.probe.none": "本域还没有结算探针",
+    "fill.passport": "护照不算填满",
+    "scan.files.empty": "本域没有源文件"
+  },
+  "inbound": [
+    {
+      "symbol": "AvatarHelper",
+      "writer": "content/js/avatar-helper.js",
+      "reader": "content/js/message-detail/message-utils.js"
+    },
+    {
+      "symbol": "AvatarHelper",
+      "writer": "content/js/avatar-helper.js",
+      "reader": "content/js/messageListModule.js"
+    },
+    {
+      "symbol": "AvatarHelper",
+      "writer": "content/js/avatar-helper.js",
+      "reader": "content/js/tenonrailMessageBubble.js"
+    },
+    {
+      "symbol": "TENONRAIL_CONTENT_CONFIG",
+      "writer": "content/js/config.js",
+      "reader": "content/js/messageListModule.js"
+    },
+    {
+      "symbol": "SdyContentApp",
+      "writer": "content/js/content-app.js",
+      "reader": "content/js/messageListModule.js"
+    },
+    {
+      "symbol": "SdyNativeConfig",
+      "writer": "content/js/native/native-config.js",
+      "reader": "content/js/message-list-absorb.js"
+    },
+    {
+      "symbol": "SdyOverlayStack",
+      "writer": "content/js/overlayStack.js",
+      "reader": "content/js/messageListModule.js"
+    },
+    {
+      "symbol": "SdySocialSpa",
+      "writer": "content/js/tenonrailChazuoSocialAdapter.js",
+      "reader": "content/js/message-detail/message-url.js"
+    },
+    {
+      "symbol": "SdySocialSpa",
+      "writer": "content/js/tenonrailChazuoSocialAdapter.js",
+      "reader": "content/js/messageListModule.js"
+    },
+    {
+      "symbol": "SdyShellDoor",
+      "writer": "content/js/tenonrailCycleTable.js",
+      "reader": "content/js/message-detail/message-composer.js"
+    },
+    {
+      "symbol": "SdyFetchLane",
+      "writer": "content/js/tenonrailFetchLane.js",
+      "reader": "content/js/message-list-absorb.js"
+    },
+    {
+      "symbol": "SdyMessageBlock",
+      "writer": "content/js/tenonrailMessageBlock.js",
+      "reader": "content/js/message-detail/message-block.js"
+    },
+    {
+      "symbol": "SdyMessageComposer",
+      "writer": "content/js/tenonrailMessageComposer.js",
+      "reader": "content/js/message-detail/message-composer.js"
+    },
+    {
+      "symbol": "SdyMessagePoll",
+      "writer": "content/js/tenonrailMessagePoll.js",
+      "reader": "content/js/message-detail/message-poll.js"
+    },
+    {
+      "symbol": "_sseNewMessageHandler",
+      "writer": "content/js/tenonrailMessagePoll.js",
+      "reader": "content/js/message-detail/message-poll.js"
+    },
+    {
+      "symbol": "_sseRecipientReadStatusHandler",
+      "writer": "content/js/tenonrailMessagePoll.js",
+      "reader": "content/js/message-detail/message-poll.js"
+    },
+    {
+      "symbol": "SdySocialSpa",
+      "writer": "content/js/tenonrailSocialCore.js",
+      "reader": "content/js/message-detail/message-url.js"
+    },
+    {
+      "symbol": "SdySocialAvatar",
+      "writer": "content/js/tenonrailSocialCore.js",
+      "reader": "content/js/message-detail/message-utils.js"
+    },
+    {
+      "symbol": "SdySocialAvatar",
+      "writer": "content/js/tenonrailSocialCore.js",
+      "reader": "content/js/messageCacheManager.js"
+    },
+    {
+      "symbol": "SdySocialAvatar",
+      "writer": "content/js/tenonrailSocialCore.js",
+      "reader": "content/js/messageListModule.js"
+    },
+    {
+      "symbol": "SdySocialSpa",
+      "writer": "content/js/tenonrailSocialCore.js",
+      "reader": "content/js/messageListModule.js"
+    },
+    {
+      "symbol": "SdySocialDoor",
+      "writer": "content/js/tenonrailSocialDoor.js",
+      "reader": "content/js/message-detail/message-utils.js"
+    },
+    {
+      "symbol": "UserInfo",
+      "writer": "content/js/tenonrailSocialUser.js",
+      "reader": "content/js/message-detail/message-block.js"
+    },
+    {
+      "symbol": "ViewerInfo",
+      "writer": "content/js/tenonrailSocialUser.js",
+      "reader": "content/js/message-detail/message-block.js"
+    },
+    {
+      "symbol": "UserInfo",
+      "writer": "content/js/tenonrailSocialUser.js",
+      "reader": "content/js/message-detail/message-init.js"
+    },
+    {
+      "symbol": "UserHeader",
+      "writer": "content/js/tenonrailSocialUser.js",
+      "reader": "content/js/message-detail/message-utils.js"
+    },
+    {
+      "symbol": "UserInfo",
+      "writer": "content/js/tenonrailSocialUser.js",
+      "reader": "content/js/message-detail/message-utils.js"
+    },
+    {
+      "symbol": "UserHeader",
+      "writer": "content/js/tenonrailSocialUser.js",
+      "reader": "content/js/message-list-absorb.js"
+    },
+    {
+      "symbol": "UserInfo",
+      "writer": "content/js/tenonrailSocialUser.js",
+      "reader": "content/js/message-list-absorb.js"
+    },
+    {
+      "symbol": "UserHeader",
+      "writer": "content/js/tenonrailSocialUser.js",
+      "reader": "content/js/messageCacheManager.js"
+    },
+    {
+      "symbol": "UserInfo",
+      "writer": "content/js/tenonrailSocialUser.js",
+      "reader": "content/js/messageCacheManager.js"
+    },
+    {
+      "symbol": "UserHeader",
+      "writer": "content/js/tenonrailSocialUser.js",
+      "reader": "content/js/messageCacheResolve.js"
+    },
+    {
+      "symbol": "UserInfo",
+      "writer": "content/js/tenonrailSocialUser.js",
+      "reader": "content/js/messageCacheResolve.js"
+    },
+    {
+      "symbol": "UserHeader",
+      "writer": "content/js/tenonrailSocialUser.js",
+      "reader": "content/js/messageListModule.js"
+    },
+    {
+      "symbol": "UserInfo",
+      "writer": "content/js/tenonrailSocialUser.js",
+      "reader": "content/js/messageListModule.js"
+    },
+    {
+      "symbol": "UserHeader",
+      "writer": "content/js/tenonrailSocialUser.js",
+      "reader": "content/js/tenonrailMessageRealtime.js"
+    },
+    {
+      "symbol": "UserInfo",
+      "writer": "content/js/tenonrailSocialUser.js",
+      "reader": "content/js/tenonrailMessageRealtime.js"
+    },
+    {
+      "symbol": "SdyStateWrite",
+      "writer": "content/js/tenonrailStateWrite.js",
+      "reader": "content/js/message-detail/message-composer.js"
+    },
+    {
+      "symbol": "SdyStateWrite",
+      "writer": "content/js/tenonrailStateWrite.js",
+      "reader": "content/js/message-detail/message-render.js"
+    },
+    {
+      "symbol": "SdyStateWrite",
+      "writer": "content/js/tenonrailStateWrite.js",
+      "reader": "content/js/messageListModule.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/js/message-detail/message-composer.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/js/message-detail/message-load.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/js/message-detail/message-poll.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/js/message-list-absorb.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/js/message-list-unread.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/js/messageListModule.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/js/tenonrailMessagePaint.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/js/tenonrailMessageRealtime.js"
+    },
+    {
+      "symbol": "TenonRailNativeApp",
+      "writer": "content/js/tenonrailNativeApp.js",
+      "reader": "content/js/messageListModule.js"
+    }
+  ]
+}

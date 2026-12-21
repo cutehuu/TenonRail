@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="鲁班锁 TenonRail 标志">
+  <title>鲁班锁 TenonRail</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f2fbf8"/>
+      <stop offset="1" stop-color="#dcefe9"/>
+    </linearGradient>
+    <linearGradient id="rail" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#c9a227"/>
+      <stop offset="1" stop-color="#f2d06b"/>
+    </linearGradient>
+  </defs>
+  <rect x="24" y="24" width="464" height="464" rx="112" fill="url(#bg)"/>
+  <path d="M 120 388 A 160 160 0 0 0 392 388" fill="none" stroke="url(#rail)" stroke-width="14" stroke-linecap="round"/>
+  <circle cx="256" cy="432" r="11" fill="#238a68"/>
+  <polygon points="213,316.6 256,341.4 256,294.9 213,270.1" fill="#c79530" stroke="#9a7420" stroke-width="2" stroke-linejoin="round"/>
+  <polygon points="299,316.6 256,341.4 256,294.9 299,270.1" fill="#e2b451" stroke="#9a7420" stroke-width="2" stroke-linejoin="round"/>
+  <polygon points="112.6,225.8 332.8,352.9 332.8,284.7 112.6,157.6" fill="#278c6a" stroke="#166a4e" stroke-width="2" stroke-linejoin="round"/>
+  <polygon points="399.4,314.4 332.8,352.9 332.8,284.7 399.4,246.2" fill="#37b189" stroke="#166a4e" stroke-width="2" stroke-linejoin="round"/>
+  <polygon points="179.2,119.1 264.6,168.4 198,206.9 112.6,157.6" fill="#5fdcb0" stroke="#166a4e" stroke-width="2" stroke-linejoin="round"/>
+  <polygon points="314,196.9 399.4,246.2 332.8,284.7 247.4,235.4" fill="#5fdcb0" stroke="#166a4e" stroke-width="2" stroke-linejoin="round"/>
+  <polygon points="264.6,168.4 314,196.9 305.4,201.9 256,173.4" fill="#5fdcb0" stroke="#166a4e" stroke-width="2" stroke-linejoin="round"/>
+  <polygon points="206.6,201.9 256,230.4 247.4,235.4 198,206.9" fill="#5fdcb0" stroke="#166a4e" stroke-width="2" stroke-linejoin="round"/>
+  <polygon points="256,241.6 206.6,270.1 206.6,201.9 256,173.4" fill="#1c7a5c" stroke="#166a4e" stroke-width="2" stroke-linejoin="round"/>
+  <polygon points="256,241.6 305.4,270.1 305.4,201.9 256,173.4" fill="#1c7a5c" stroke="#166a4e" stroke-width="2" stroke-linejoin="round"/>
+  <polygon points="213,201.9 256,226.7 256,180.2 213,155.4" fill="#c79530" stroke="#9a7420" stroke-width="2" stroke-linejoin="round"/>
+  <polygon points="299,201.9 256,226.7 256,180.2 299,155.4" fill="#e2b451" stroke="#9a7420" stroke-width="2" stroke-linejoin="round"/>
+  <polygon points="256,130.6 299,155.4 256,180.2 213,155.4" fill="#f7d97e" stroke="#9a7420" stroke-width="2" stroke-linejoin="round"/>
+  <polygon points="256,177.1 299,201.9 256,226.7 213,201.9" fill="#ffe9a8" stroke="#c79530" stroke-width="2" stroke-linejoin="round" opacity="0.35"/>
+</svg>

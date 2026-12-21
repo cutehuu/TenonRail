@@ -1,0 +1,11 @@
+{
+  "domain": "native-queue-fresh",
+  "schema": "tenonrail-contract-v1",
+  "plan": "docs/鲁班锁-快照行过期时刻N1实施方案-2026-10-29.md",
+  "empty": {
+    "noExpires": "无过期时刻写 0，旧数据按不陈旧处理",
+    "noUrl": "下一行没地址就跳过，不发网络请求",
+    "noWriter": "过期时刻只经 playbackExpires 写，绕过即红（写点基线锁）"
+  },
+  "inbound": []
+}

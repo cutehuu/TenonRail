@@ -1,0 +1,185 @@
+{
+  "startedAt": "2026-11-05T20:30:07.357Z",
+  "durationMs": 140708,
+  "total": 4,
+  "ok": 2,
+  "fail": 1,
+  "skip": 1,
+  "slow": 0,
+  "bySuite": {
+    "random": {
+      "ok": 2,
+      "fail": 1,
+      "skip": 1,
+      "slow": 0
+    }
+  },
+  "sound": {
+    "n": 1,
+    "min": 6244,
+    "p50": 6244,
+    "p90": 6244,
+    "max": 6244
+  },
+  "open": {
+    "n": 1,
+    "min": 914,
+    "p50": 914,
+    "p90": 914,
+    "max": 914
+  },
+  "lyric": {
+    "n": 0,
+    "min": 0,
+    "p50": 0,
+    "p90": 0,
+    "max": 0
+  },
+  "next": {
+    "n": 1,
+    "min": 2965,
+    "p50": 2965,
+    "p90": 2965,
+    "max": 2965
+  },
+  "rows": [
+    {
+      "suite": "random",
+      "case": "open",
+      "ok": true,
+      "skip": false,
+      "level": "ok",
+      "reason": "random-match",
+      "soundMs": 6244,
+      "openMs": 914,
+      "lyricMs": -1,
+      "detail": {
+        "id": "3650",
+        "title": "谒金门·杨花落",
+        "match": {
+          "checked": true,
+          "titleOk": true,
+          "textOk": null,
+          "workTitle": "李清臣《谒金门·杨花落》",
+          "expectHead": "杨花落燕子横穿朱阁苦恨春醪如水薄闲愁无处着绿野带",
+          "gotHead": "",
+          "introOk": false,
+          "reason": "no-subtitle-or-expect"
+        }
+      }
+    },
+    {
+      "suite": "random",
+      "case": "next",
+      "ok": true,
+      "skip": false,
+      "level": "ok",
+      "reason": "",
+      "nextMs": 2965,
+      "detail": {
+        "n": 3,
+        "rows": [
+          {
+            "i": 0,
+            "ok": true,
+            "ms": 2965,
+            "id": "14428",
+            "title": "探芳信·为春瘦",
+            "state": {
+              "owner": "random",
+              "coreTid": "14428",
+              "nativeTid": "14428",
+              "startedId": "14428",
+              "randN": 9
+            },
+            "lyricLen": 0,
+            "lyricMs": -1,
+            "match": {
+              "checked": true,
+              "titleOk": true,
+              "textOk": null,
+              "workTitle": "吴文英《探芳信·为春瘦》",
+              "expectHead": "为春瘦更瘦如梅花花应知否任枕函云坠离怀半中酒雨声",
+              "gotHead": "",
+              "introOk": false,
+              "reason": "no-subtitle-or-expect"
+            },
+            "reason": ""
+          },
+          {
+            "i": 1,
+            "ok": true,
+            "ms": 3778,
+            "id": "5614",
+            "title": "念奴娇·断虹霁雨",
+            "state": {
+              "owner": "random",
+              "coreTid": "5614",
+              "nativeTid": "5614",
+              "startedId": "5614",
+              "randN": 9
+            },
+            "lyricLen": 0,
+            "lyricMs": -1,
+            "match": {
+              "checked": true,
+              "titleOk": true,
+              "textOk": null,
+              "workTitle": "黄庭坚《念奴娇·断虹霁雨》",
+              "expectHead": "八月十七日同诸生步自永安城楼过张宽夫园待月偶有名",
+              "gotHead": "",
+              "introOk": false,
+              "reason": "no-subtitle-or-expect"
+            },
+            "reason": ""
+          },
+          {
+            "i": 2,
+            "ok": true,
+            "ms": 2883,
+            "id": "2192",
+            "title": "朝中措·长年心事寄林扃",
+            "state": {
+              "owner": "random",
+              "coreTid": "2192",
+              "nativeTid": "2192",
+              "startedId": "2192",
+              "randN": 9
+            },
+            "lyricLen": 0,
+            "lyricMs": -1,
+            "match": {
+              "checked": true,
+              "titleOk": true,
+              "textOk": null,
+              "workTitle": "范成大《朝中措·长年心事寄林扃》",
+              "expectHead": "长年心事寄林扃尘鬓已星星芳意不如水远归心欲与云平",
+              "gotHead": "",
+              "introOk": false,
+              "reason": "no-subtitle-or-expect"
+            },
+            "reason": ""
+          }
+        ]
+      }
+    },
+    {
+      "suite": "random",
+      "case": "pick",
+      "ok": true,
+      "skip": true,
+      "level": "ok",
+      "reason": "no-chips",
+      "detail": null
+    },
+    {
+      "suite": "random",
+      "case": "toggle",
+      "ok": false,
+      "skip": false,
+      "level": "fail",
+      "reason": "throw: cdp-timeout",
+      "detail": null
+    }
+  ]
+}

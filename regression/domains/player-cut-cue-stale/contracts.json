@@ -1,0 +1,9 @@
+{
+  "domain": "player-cut-cue-stale",
+  "plan": "docs/鲁班锁-切曲错字幕粘住维修实施方案.md",
+  "empty": {
+    "toast": "这首暂时播不了",
+    "hint": "无字幕，请手动滚屏",
+    "auth": "无法获取音频"
+  }
+}

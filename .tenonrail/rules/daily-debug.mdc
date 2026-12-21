@@ -1,0 +1,46 @@
+---
+description: 主人说看哪个时段的日志时先跑日常排障脚本
+alwaysApply: true
+---
+
+# 鲁班锁 · 日常排障入口
+
+主人原句有「排障：」或「上排障机」：先跑 `node scripts/tenonrail-daily-debug.cjs --text "原句"`，打开现网函数。这一档不查库。现网分不开才跑下面的查库。不认「改bug」。
+
+主人说「看日志」「最近半小时日志」「看哪个时段的日志」「这段日志」：
+
+**当轮第一件事**跑
+
+```bash
+node scripts/tenonrail-daily-debug.cjs --hours=0.5
+# 或 --since="YYYY-MM-DD HH:MM:SS" --until="YYYY-MM-DD HH:MM:SS"
+```
+
+可加 `--user` / `--users` / `--ota` / `--apk`。
+
+脚本会：查全窗 → 维修单去重 → 按**来源**分桶 → **定层**（`tenonrail-root-layer`，印 `层=`，写 `.tmp-root-layers.json`）→ **内驱动**（印当前步卡片，写 `.tmp-root-drive.md`，§4.2-649）→ `.tmp-daily-debug.md` → 证伪草稿 → `tenonrail-debug-settle --falsify`。
+
+**两条脚本：** 日常排障是 `tenonrail-daily-debug.cjs`（内调 `tenonrail-repair-dan` + settle）。写方案是 `tenonrail-plan-gate.cjs`。日常**禁止**调 `--check`。文档≥2026-10-18n 的维修方案，「函数推演」复用本条的 `checkRootAsk`/`checkRootChase`（§4.2-653）；内驱动卡片与 after-dump 复测仍只在本条。跨切曲等主人写「实施方案」再 `--text`。把分桶**来源**与机器 **层=** 抄进论证。分桶「对照提示」不是已选定最优解，也不是层判定。
+
+**内驱动（指路，不是闸）：** 定层后先读卡片「须打开 / 不能停 / 还可走 / 再下一步」。闸只拦错；未走完不准结案。回主人须写「内驱动：第 n/N 步」或「已走完」。
+
+**结案前自审（§4.2-650）：** 硬锚齐了先自问「现在是不是根因？」claim 须五句：`自审·记账或赋值` / `自审·谁让条件为真`（调用方路径:行号）/ `自审·四选一` / `自审·从→到能消` / `自审·是不是根因`。答「否」或「记账」→ 再往前，不准结案。
+
+**脚本追问到函数尽头（§4.2-651）：** 自审过了读「本轮追问」——一轮只答一句写进 claim → 再 `settle --layers --claim`。须 `追问·1`/`追问·2` + `函数尽头`（该行含 `=` 或 `return`）+ `下一层还有：无` + `追问·尽头：是`。像对话往上顶，直到赋值尽头。
+
+**回主人前（听感层）：** `class=hear` 且 `允许记账刀=否` 时，须填 `.tmp-root-claim.md`：
+
+- 层 / 深层根因（失效|覆盖|删掉|没包住）/ 改完从→到 / **复测状态**
+- **走到头硬锚（§4.2-648）**
+- **结案前自审五句（§4.2-650）**
+- **追问链到函数尽头（§4.2-651）**
+
+```bash
+node scripts/tenonrail-debug-settle.cjs --falsify=.tmp-root-falsify.md --layers=.tmp-root-layers.json --claim=.tmp-root-claim.md
+```
+
+缺 claim、假修、假硬锚、自审缺/答否、追问未到尽头 → 红（§4.2-646/648/650/651）。`允许记账刀=是` 才许只改结算。
+
+**L4 已验前：** 发版后再查库 → `--after-dump=.tmp-crash-logs-after.json`；claim「复测状态：已过」。after 里仍 `authMs≥500`（或 identity 仍 cutP=0 tid-mis）→ 红，不准写已验（§4.2-647）。
+
+禁止只跑 `query-crash-logs` 就回主人。禁止把分桶里的 `reason` 或对照提示当根因去改产品。回复表须有 **层** 列、**深层根因** 列、写已验时还须 **复测** 列。

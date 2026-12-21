@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>鲁班锁 · 一键部署</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main class="wrap">
+    <header class="hero">
+      <h1>鲁班锁 · 一键部署</h1>
+      <p class="sub">本地控制台 · Zip 极速上传（1 个文件 + 服务端解压，替代 400+ 次 FTP）</p>
+      <div class="meta" id="metaBar">加载中…</div>
+    </header>
+
+    <section class="actions card">
+      <h2>快捷操作</h2>
+      <div class="btn-row">
+        <button type="button" class="btn primary" data-preset="ota_fast">一键 OTA 部署（推荐）</button>
+        <button type="button" class="btn" data-preset="upload_only">仅上传 + 解压</button>
+        <button type="button" class="btn" data-preset="verify_only">仅校验线上</button>
+      </div>
+      <p class="hint">推荐流程：发布 OTA → 生成部署包 → Zip 上传 → 服务端解压 → 校验 revision</p>
+    </section>
+
+    <section class="steps card">
+      <h2>步骤明细</h2>
+      <ul id="stepList" class="step-list"></ul>
+      <label class="check optional"><input type="checkbox" id="optBundles"> 包含「重建 JS Bundle」（改 home-shell / 各模块 bundle 时勾选）</label>
+    </section>
+
+    <section class="log card">
+      <div class="log-head">
+        <h2>运行日志</h2>
+        <button type="button" class="btn small" id="clearLog">清空</button>
+      </div>
+      <pre id="logBox" aria-live="polite"></pre>
+    </section>
+  </main>
+  <script src="/app.js"></script>
+</body>
+</html>

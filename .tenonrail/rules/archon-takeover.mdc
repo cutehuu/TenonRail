@@ -1,0 +1,8 @@
+---
+description: TenonRail 接管规则已迁移
+alwaysApply: false
+---
+
+# 架构机接管口令旧址
+
+现行规则在 `.cursor/rules/tenonrail-takeover.mdc`。

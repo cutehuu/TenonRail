@@ -1,0 +1,487 @@
+{
+  "startedAt": "2026-11-15T16:32:38.667Z",
+  "durationMs": 88642,
+  "total": 1,
+  "ok": 0,
+  "fail": 1,
+  "skip": 0,
+  "slow": 0,
+  "bySuite": {
+    "home": {
+      "ok": 0,
+      "fail": 1,
+      "skip": 0,
+      "slow": 0
+    }
+  },
+  "sound": {
+    "n": 0,
+    "min": 0,
+    "p50": 0,
+    "p90": 0,
+    "max": 0
+  },
+  "open": {
+    "n": 0,
+    "min": 0,
+    "p50": 0,
+    "p90": 0,
+    "max": 0
+  },
+  "lyric": {
+    "n": 1,
+    "min": 5329,
+    "p50": 5329,
+    "p90": 5329,
+    "max": 5329
+  },
+  "next": {
+    "n": 1,
+    "min": 797,
+    "p50": 797,
+    "p90": 797,
+    "max": 797
+  },
+  "rows": [
+    {
+      "suite": "home",
+      "case": "next",
+      "ok": false,
+      "skip": false,
+      "level": "fail",
+      "reason": "next-stuck",
+      "lyricMs": 5329,
+      "nextMs": 797,
+      "detail": {
+        "n": 3,
+        "rows": [
+          {
+            "i": 0,
+            "ok": false,
+            "ms": 797,
+            "id": "5300",
+            "predicted": "5300",
+            "title": "生查子·元夕",
+            "engineTid": "5300",
+            "nativeReopened": false,
+            "nextResolveMs": 241,
+            "nextResult": true,
+            "sound": {
+              "ms": 797,
+              "id": "5300"
+            },
+            "pushLog": [
+              {
+                "at": 1794760399915,
+                "id": "5300",
+                "yw": 0,
+                "cues": -1,
+                "force": true
+              },
+              {
+                "at": 1794760400637,
+                "id": "5300",
+                "yw": 0,
+                "cues": -1,
+                "force": false
+              }
+            ],
+            "fillLog": [
+              {
+                "at": 1794760399962,
+                "id": "5300",
+                "ev": "enter",
+                "yw": 0,
+                "srt": 0,
+                "loaded": 0,
+                "loading": 0,
+                "want": "5300"
+              },
+              {
+                "at": 1794760399975,
+                "id": "5300",
+                "ev": "enter",
+                "yw": 0,
+                "srt": 0,
+                "loaded": 0,
+                "loading": 0,
+                "want": "5300"
+              },
+              {
+                "at": 1794760399980,
+                "id": "5300",
+                "ev": "enter",
+                "yw": 0,
+                "srt": 0,
+                "loaded": 0,
+                "loading": 0,
+                "want": "5300"
+              },
+              {
+                "at": 1794760400114,
+                "id": "5300",
+                "ev": "enter",
+                "yw": 0,
+                "srt": 0,
+                "loaded": 0,
+                "loading": 0,
+                "want": "5300"
+              },
+              {
+                "at": 1794760400637,
+                "id": "5300",
+                "ev": "enter",
+                "yw": 0,
+                "srt": 0,
+                "loaded": 0,
+                "loading": 0,
+                "want": "5300"
+              }
+            ],
+            "loadMark": null,
+            "authBag": null,
+            "disc": {
+              "loopMode": "keep",
+              "queueLength": 101,
+              "index": 1,
+              "indexIdMatchesTrack": true,
+              "nativeTrackId": "5300",
+              "userQueueTab": "genre",
+              "userQueueLen": 101,
+              "resolveVsPlayAt": {
+                "resolveNext": 1,
+                "playAt": 1
+              }
+            },
+            "lyricLen": 0,
+            "lyricMs": -1,
+            "match": {
+              "checked": true,
+              "titleOk": true,
+              "textOk": null,
+              "workTitle": "欧阳修/朱淑真《生查子·元夕》",
+              "expectHead": "去年元夜时花市灯如昼月上柳梢头人约黄昏后今年元夜",
+              "gotHead": "",
+              "introOk": false,
+              "reason": "no-subtitle-or-expect"
+            },
+            "reason": "next-match"
+          },
+          {
+            "i": 1,
+            "ok": true,
+            "ms": 529,
+            "id": "6440",
+            "predicted": "6440",
+            "title": "水调歌头·建炎庚戌题吴江",
+            "engineTid": "6440",
+            "nativeReopened": false,
+            "nextResolveMs": 314,
+            "nextResult": true,
+            "sound": {
+              "ms": 529,
+              "id": "6440"
+            },
+            "pushLog": [
+              {
+                "at": 1794760419869,
+                "id": "6440",
+                "yw": 0,
+                "cues": -1,
+                "force": true
+              },
+              {
+                "at": 1794760420382,
+                "id": "6440",
+                "yw": 122,
+                "cues": -1,
+                "force": true
+              },
+              {
+                "at": 1794760420393,
+                "id": "6440",
+                "yw": 122,
+                "cues": -1,
+                "force": false
+              }
+            ],
+            "fillLog": [
+              {
+                "at": 1794760399975,
+                "id": "6440",
+                "ev": "enter",
+                "yw": 0,
+                "srt": 0,
+                "loaded": 0,
+                "loading": 0,
+                "want": "5300"
+              },
+              {
+                "at": 1794760399980,
+                "id": "6440",
+                "ev": "enter",
+                "yw": 0,
+                "srt": 0,
+                "loaded": 0,
+                "loading": 0,
+                "want": "5300"
+              },
+              {
+                "at": 1794760419905,
+                "id": "6440",
+                "ev": "enter",
+                "yw": 0,
+                "srt": 0,
+                "loaded": 0,
+                "loading": 0,
+                "want": "6440"
+              },
+              {
+                "at": 1794760419929,
+                "id": "6440",
+                "ev": "enter",
+                "yw": 122,
+                "srt": 470,
+                "loaded": 1,
+                "loading": 0,
+                "want": "6440"
+              },
+              {
+                "at": 1794760419929,
+                "id": "6440",
+                "ev": "loadedPush",
+                "yw": 122
+              },
+              {
+                "at": 1794760419934,
+                "id": "6440",
+                "ev": "cache-apply",
+                "yw": 122
+              },
+              {
+                "at": 1794760419935,
+                "id": "6440",
+                "ev": "loadedPush",
+                "yw": 122
+              },
+              {
+                "at": 1794760420112,
+                "id": "6440",
+                "ev": "enter",
+                "yw": 122,
+                "srt": 470,
+                "loaded": 1,
+                "loading": 0,
+                "want": "6440"
+              },
+              {
+                "at": 1794760420112,
+                "id": "6440",
+                "ev": "loadedPush",
+                "yw": 122
+              },
+              {
+                "at": 1794760420380,
+                "id": "6440",
+                "ev": "enter",
+                "yw": 122,
+                "srt": 470,
+                "loaded": 1,
+                "loading": 0,
+                "want": "6440"
+              },
+              {
+                "at": 1794760420380,
+                "id": "6440",
+                "ev": "loadedPush",
+                "yw": 122
+              }
+            ],
+            "loadMark": null,
+            "authBag": null,
+            "disc": {
+              "loopMode": "keep",
+              "queueLength": 101,
+              "index": 2,
+              "indexIdMatchesTrack": true,
+              "nativeTrackId": "6440",
+              "userQueueTab": "genre",
+              "userQueueLen": 21,
+              "resolveVsPlayAt": {
+                "resolveNext": 2,
+                "playAt": 2
+              }
+            },
+            "lyricLen": 12,
+            "lyricMs": 790,
+            "match": {
+              "checked": true,
+              "titleOk": true,
+              "textOk": true,
+              "workTitle": "佚名《水调歌头·建炎庚戌题吴江》",
+              "expectHead": "平生太湖上短棹几经过如今重到何事愁与水云多拟把匣",
+              "gotHead": "平生太湖上短棹几经过",
+              "introOk": false,
+              "reason": ""
+            },
+            "reason": ""
+          },
+          {
+            "i": 2,
+            "ok": true,
+            "ms": 817,
+            "id": "6505",
+            "predicted": "6505",
+            "title": "鹧鸪天·种得门阑五福全",
+            "engineTid": "6505",
+            "nativeReopened": false,
+            "nextResolveMs": 234,
+            "nextResult": true,
+            "sound": {
+              "ms": 817,
+              "id": "6505"
+            },
+            "pushLog": [
+              {
+                "at": 1794760422255,
+                "id": "6505",
+                "yw": 0,
+                "cues": -1,
+                "force": true
+              },
+              {
+                "at": 1794760422713,
+                "id": "6505",
+                "yw": 0,
+                "cues": -1,
+                "force": false
+              },
+              {
+                "at": 1794760432003,
+                "id": "6505",
+                "yw": 72,
+                "cues": -1,
+                "force": true
+              },
+              {
+                "at": 1794760432094,
+                "id": "6505",
+                "yw": 72,
+                "cues": -1,
+                "force": false
+              }
+            ],
+            "fillLog": [
+              {
+                "at": 1794760422299,
+                "id": "6505",
+                "ev": "enter",
+                "yw": 0,
+                "srt": 0,
+                "loaded": 0,
+                "loading": 0,
+                "want": "6505"
+              },
+              {
+                "at": 1794760422318,
+                "id": "6505",
+                "ev": "enter",
+                "yw": 0,
+                "srt": 0,
+                "loaded": 0,
+                "loading": 0,
+                "want": "6505"
+              },
+              {
+                "at": 1794760422324,
+                "id": "6505",
+                "ev": "enter",
+                "yw": 0,
+                "srt": 0,
+                "loaded": 0,
+                "loading": 0,
+                "want": "6505"
+              },
+              {
+                "at": 1794760422459,
+                "id": "6505",
+                "ev": "enter",
+                "yw": 0,
+                "srt": 0,
+                "loaded": 0,
+                "loading": 0,
+                "want": "6505"
+              },
+              {
+                "at": 1794760422712,
+                "id": "6505",
+                "ev": "enter",
+                "yw": 0,
+                "srt": 0,
+                "loaded": 0,
+                "loading": 0,
+                "want": "6505"
+              },
+              {
+                "at": 1794760432093,
+                "id": "6505",
+                "ev": "enter",
+                "yw": 72,
+                "srt": 0,
+                "loaded": 1,
+                "loading": 0,
+                "want": "6505"
+              },
+              {
+                "at": 1794760432093,
+                "id": "6505",
+                "ev": "loadedPush",
+                "yw": 72
+              },
+              {
+                "at": 1794760432103,
+                "id": "6505",
+                "ev": "cache-apply",
+                "yw": 72
+              },
+              {
+                "at": 1794760432103,
+                "id": "6505",
+                "ev": "loadedPush",
+                "yw": 72
+              }
+            ],
+            "loadMark": null,
+            "authBag": null,
+            "disc": {
+              "loopMode": "keep",
+              "queueLength": 101,
+              "index": 3,
+              "indexIdMatchesTrack": true,
+              "nativeTrackId": "6505",
+              "userQueueTab": "genre",
+              "userQueueLen": 21,
+              "resolveVsPlayAt": {
+                "resolveNext": 3,
+                "playAt": 3
+              }
+            },
+            "lyricLen": 32,
+            "lyricMs": 9867,
+            "match": {
+              "checked": true,
+              "titleOk": true,
+              "textOk": true,
+              "workTitle": "李鼐《鹧鸪天·种得门阑五福全》",
+              "expectHead": "种得门阑五福全常珍初喜庆华筵王环醉拍春衫舞今见康",
+              "gotHead": "种得门阑五福全常珍初喜庆华筵王环醉拍春衫舞今见康",
+              "introOk": false,
+              "reason": ""
+            },
+            "reason": ""
+          }
+        ]
+      }
+    }
+  ]
+}

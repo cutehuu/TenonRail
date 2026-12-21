@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "plan": "docs/02-在途-鲁班锁-发现特区总图纸-2026-11-18.md",
+  "note": "由 `--roadmap` 从总图纸 `## 分格表` 派生（2026-11-16v）。改格改总图纸，别手改本文件。",
+  "cells": [
+    {
+      "id": "D-01",
+      "kind": "knife",
+      "draft": "docs/wip/_drafts/发现特区总图纸-认领-2026-11-18.md",
+      "suite": "discover-zone",
+      "pointer": "left"
+    },
+    {
+      "id": "D-02",
+      "kind": "hold",
+      "draft": "docs/02-在途-鲁班锁-发现特区总图纸-2026-11-18.md",
+      "pointer": null
+    },
+    {
+      "id": "D-03",
+      "kind": "hold",
+      "draft": "docs/02-在途-鲁班锁-发现特区总图纸-2026-11-18.md",
+      "pointer": null
+    },
+    {
+      "id": "D-04",
+      "kind": "hold",
+      "draft": "docs/02-在途-鲁班锁-发现特区总图纸-2026-11-18.md",
+      "pointer": null
+    },
+    {
+      "id": "D-05",
+      "kind": "knife",
+      "draft": "docs/wip/_drafts/发现特区总图纸-离开全量-2026-11-18.md",
+      "suite": "discover-zone",
+      "pointer": "left"
+    },
+    {
+      "id": "D-06",
+      "kind": "knife",
+      "draft": "docs/wip/_drafts/发现特区总图纸-发版闸-2026-11-18.md",
+      "suite": "discover-zone",
+      "pointer": "left"
+    }
+  ]
+}

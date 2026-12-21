@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "known-red": [
+    {
+      "check": "backup-missing",
+      "evidence": "TENONRAIL_DB_BACKUP 未设",
+      "expires": "2026-12-31"
+    }
+  ]
+}

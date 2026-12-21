@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "updated": "2026-10-30",
+  "note": "测试分层清单（刀 3-5）。计数为钉死值：层内文件增删须同步改本文件，检查器 tenonrail-test-layers.cjs 判漂移；耗时为实测值，只记录不判据。",
+  "layers": [
+    {
+      "id": "unit",
+      "name": "单元层",
+      "runner": "node --test regression/unit/*.test.cjs",
+      "dir": "regression/unit",
+      "match": ".test.cjs",
+      "files": 14,
+      "tests": 213,
+      "duration_sec": 1,
+      "deps": "无网络、无仓库状态：全部临时目录夹具"
+    },
+    {
+      "id": "integration",
+      "name": "集成层（local 套件）",
+      "runner": "TENONRAIL_EVOLVE_RERUN=1 node regression/run.cjs local",
+      "dir": "regression/local",
+      "registered": null,
+      "duration_sec": 454,
+      "deps": "真读仓库源码；唯一已知红 local/mirror-sync（C 面未重建，发版重建后消失）"
+    },
+    {
+      "id": "locks",
+      "name": "锁层（locks 套件随 local 模式加载）",
+      "runner": "TENONRAIL_EVOLVE_RERUN=1 node regression/run.cjs local",
+      "dir": "regression/locks",
+      "registered": null,
+      "duration_sec": 0,
+      "deps": "含在 integration 读数内；锁退役时随 run.cjs 自动增减"
+    },
+    {
+      "id": "e2e-emu",
+      "name": "端到端层（模拟器 AVD）",
+      "runner": "node regression/emu/run.cjs --suite=daily",
+      "dir": "regression/emu/suites",
+      "files": 10,
+      "duration_sec": null,
+      "deps": "需 AVD 在线＋APK；本轮未实测耗时"
+    },
+    {
+      "id": "e2e-remote",
+      "name": "端到端层（线上只读）",
+      "runner": "node regression/run.cjs remote",
+      "dir": "regression/remote",
+      "files": 7,
+      "duration_sec": null,
+      "deps": "需线上可达；本轮未实测耗时"
+    }
+  ]
+}

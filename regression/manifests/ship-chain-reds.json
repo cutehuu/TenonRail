@@ -1,0 +1,12 @@
+{
+  "schema": 2,
+  "note": "发版链全程红灯。on＝有红。发版机第 6 盏 chain 灯读此。schema 2 起带 zone/canAuto（P1.1 分诊结论）。不入库。",
+  "at": "2026-12-15T20:04:10.173Z",
+  "head": "1961ac12ba344886e810299d2bf98079da1ec94c",
+  "run_ok": true,
+  "runId": "2026-12-15T19-38-18-963Z-26540",
+  "consoleRunId": "console-1797358434388-7a511f0fb570",
+  "taskId": "diagnose-799-1215",
+  "project": "your-project",
+  "reds": []
+}

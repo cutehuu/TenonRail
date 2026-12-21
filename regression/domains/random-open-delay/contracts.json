@@ -1,0 +1,9 @@
+{
+  "domain": "random-open-delay",
+  "plan": "docs/鲁班锁-随机页打开延迟维修实施方案.md",
+  "empty": {
+    "random.empty": "还没有可播的随机作品",
+    "random.fail": "随机失败",
+    "home.recommend.fail": "推荐加载失败"
+  }
+}

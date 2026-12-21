@@ -1,0 +1,7 @@
+{
+  "note": "CSRF/权限仅报告基线：不参与退出码，新增无守卫端点只点名",
+  "generatedAt": "2026-10-30T15:32:45.655Z",
+  "files": 134,
+  "writeEndpoints": 51,
+  "unguarded": []
+}

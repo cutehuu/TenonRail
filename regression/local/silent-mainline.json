@@ -1,0 +1,25 @@
+{
+  "note": "发版沉默抽查只认本清单。全目录仍用 query-silent-probes.cjs 不加 --mainline。禁止拿 373 条 --fail 当 ota-only 红灯。",
+  "probes": [
+    "tab.data-first",
+    "home.tab-load",
+    "home.catalog.load",
+    "moments.list.load",
+    "discover.open",
+    "discover.feed",
+    "library.playlist.open",
+    "messages.list.load",
+    "notify.list.load",
+    "search.run",
+    "login.submit",
+    "player.study.open",
+    "personal-home.open",
+    "profile.overlay.load",
+    "sync.pull",
+    "video.feed",
+    "native-ui.splash",
+    "ota.stay",
+    "crash.obs.desk",
+    "access.deny"
+  ]
+}

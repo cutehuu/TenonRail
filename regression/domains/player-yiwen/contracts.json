@@ -1,0 +1,9 @@
+{
+  "domain": "player-yiwen",
+  "empty": {
+    "yi.none": "暂无译文",
+    "yi.empty": "还没有译文",
+    "yi.unavailable": "译文暂不可用"
+  },
+  "claims": ["yi-click", "yi-vis", "yi-pref", "yi-style", "yi-btn-on", "py-yi-click"]
+}

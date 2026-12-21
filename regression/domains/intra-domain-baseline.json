@@ -1,0 +1,15 @@
+{
+  "measuredAt": "2026-11-07",
+  "tool": "scripts/tenonrail-dep-graph.cjs --json --max-cycle=100000",
+  "intraDomainSccCount": 2,
+  "intraDomainSccNodes": 6,
+  "intraDomainMaxScc": 4,
+  "members": [
+    "content/js/discoverSquareFill.js",
+    "content/js/discoverSquareLoad.js",
+    "content/js/discoverSquareMore.js",
+    "content/js/discoverSquareRow.js",
+    "content/js/divineModeEarlyInit/plugins/background/volumetricCloudBackgroundPlugin.js",
+    "content/js/divineModeEarlyInit/plugins/background/volumetricCloudDebugTool.js"
+  ]
+}

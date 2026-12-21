@@ -1,0 +1,7 @@
+{
+  "domain": "plan-true-evolve",
+  "empty": {
+    "evolve.none": "会话里还没有闸红行",
+    "evolve.unverified": "未回验"
+  }
+}

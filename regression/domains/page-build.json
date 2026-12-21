@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "build_id": "66f35c1fca4a473645d0ed49aef410081fd23322c0dcd880919784c8a5f3367e",
+  "source_commit": "1961ac12ba344886e810299d2bf98079da1ec94c",
+  "c_source": "canonical",
+  "dual_product_touched": false,
+  "rollback_ready": true,
+  "mirror": {
+    "a": 1037,
+    "b": 1061,
+    "c": 1061,
+    "ok": true
+  },
+  "note": "tenonrail-page-build --write 写入；build_id 为空视为未构建"
+}

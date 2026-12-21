@@ -1,0 +1,641 @@
+{
+  "generatedAt": "2026-10-30T12:33:41.481Z",
+  "totals": {
+    "jsonEncode": 348,
+    "okKey": 26,
+    "sessionUserId": 124,
+    "fail200": 31
+  },
+  "files": {
+    "api/app-users.php": {
+      "jsonEncode": 2,
+      "okKey": 0,
+      "sessionUserId": 2,
+      "fail200": 0
+    },
+    "api/app_bootstrap.php": {
+      "jsonEncode": 1,
+      "okKey": 0,
+      "sessionUserId": 2,
+      "fail200": 0
+    },
+    "api/asset-manifest.php": {
+      "jsonEncode": 1,
+      "okKey": 0,
+      "sessionUserId": 0,
+      "fail200": 0
+    },
+    "api/block-user.php": {
+      "jsonEncode": 6,
+      "okKey": 0,
+      "sessionUserId": 2,
+      "fail200": 1
+    },
+    "api/change-email.php": {
+      "jsonEncode": 12,
+      "okKey": 0,
+      "sessionUserId": 2,
+      "fail200": 1
+    },
+    "api/change-phone.php": {
+      "jsonEncode": 11,
+      "okKey": 0,
+      "sessionUserId": 2,
+      "fail200": 1
+    },
+    "api/change_password.php": {
+      "jsonEncode": 13,
+      "okKey": 0,
+      "sessionUserId": 2,
+      "fail200": 1
+    },
+    "api/check-username.php": {
+      "jsonEncode": 4,
+      "okKey": 0,
+      "sessionUserId": 0,
+      "fail200": 0
+    },
+    "api/content/search.php": {
+      "jsonEncode": 0,
+      "okKey": 0,
+      "sessionUserId": 1,
+      "fail200": 0
+    },
+    "api/content/works.php": {
+      "jsonEncode": 0,
+      "okKey": 0,
+      "sessionUserId": 1,
+      "fail200": 0
+    },
+    "api/cover-proxy.php": {
+      "jsonEncode": 2,
+      "okKey": 2,
+      "sessionUserId": 0,
+      "fail200": 0
+    },
+    "api/crash-log.php": {
+      "jsonEncode": 0,
+      "okKey": 0,
+      "sessionUserId": 2,
+      "fail200": 0
+    },
+    "api/delete-account.php": {
+      "jsonEncode": 7,
+      "okKey": 0,
+      "sessionUserId": 2,
+      "fail200": 1
+    },
+    "api/follow/counts.php": {
+      "jsonEncode": 0,
+      "okKey": 0,
+      "sessionUserId": 1,
+      "fail200": 0
+    },
+    "api/follow/toggle.php": {
+      "jsonEncode": 0,
+      "okKey": 0,
+      "sessionUserId": 1,
+      "fail200": 0
+    },
+    "api/follow-read/probe.php": {
+      "jsonEncode": 1,
+      "okKey": 1,
+      "sessionUserId": 0,
+      "fail200": 0
+    },
+    "api/get-comment-notifications.php": {
+      "jsonEncode": 3,
+      "okKey": 0,
+      "sessionUserId": 2,
+      "fail200": 1
+    },
+    "api/get-conversations.php": {
+      "jsonEncode": 4,
+      "okKey": 0,
+      "sessionUserId": 1,
+      "fail200": 0
+    },
+    "api/get-doc-export.php": {
+      "jsonEncode": 6,
+      "okKey": 0,
+      "sessionUserId": 2,
+      "fail200": 0
+    },
+    "api/get-like-notifications.php": {
+      "jsonEncode": 3,
+      "okKey": 0,
+      "sessionUserId": 2,
+      "fail200": 1
+    },
+    "api/get-messages.php": {
+      "jsonEncode": 9,
+      "okKey": 0,
+      "sessionUserId": 1,
+      "fail200": 0
+    },
+    "api/get-moment-detail.php": {
+      "jsonEncode": 4,
+      "okKey": 0,
+      "sessionUserId": 2,
+      "fail200": 1
+    },
+    "api/get-moment-likes.php": {
+      "jsonEncode": 3,
+      "okKey": 0,
+      "sessionUserId": 0,
+      "fail200": 1
+    },
+    "api/get-notification-counts.php": {
+      "jsonEncode": 3,
+      "okKey": 0,
+      "sessionUserId": 2,
+      "fail200": 1
+    },
+    "api/get-profile.php": {
+      "jsonEncode": 4,
+      "okKey": 0,
+      "sessionUserId": 2,
+      "fail200": 0
+    },
+    "api/get-target-user-info.php": {
+      "jsonEncode": 3,
+      "okKey": 3,
+      "sessionUserId": 2,
+      "fail200": 0
+    },
+    "api/get-title-suggestions.php": {
+      "jsonEncode": 3,
+      "okKey": 0,
+      "sessionUserId": 0,
+      "fail200": 0
+    },
+    "api/get-unread-messages.php": {
+      "jsonEncode": 3,
+      "okKey": 0,
+      "sessionUserId": 1,
+      "fail200": 0
+    },
+    "api/get-user-info.php": {
+      "jsonEncode": 2,
+      "okKey": 3,
+      "sessionUserId": 0,
+      "fail200": 0
+    },
+    "api/get-videos.php": {
+      "jsonEncode": 0,
+      "okKey": 0,
+      "sessionUserId": 1,
+      "fail200": 0
+    },
+    "api/hot-keywords.php": {
+      "jsonEncode": 2,
+      "okKey": 0,
+      "sessionUserId": 0,
+      "fail200": 0
+    },
+    "api/library/comments.php": {
+      "jsonEncode": 0,
+      "okKey": 0,
+      "sessionUserId": 2,
+      "fail200": 0
+    },
+    "api/library/favorites.php": {
+      "jsonEncode": 0,
+      "okKey": 0,
+      "sessionUserId": 2,
+      "fail200": 0
+    },
+    "api/library/history.php": {
+      "jsonEncode": 0,
+      "okKey": 0,
+      "sessionUserId": 2,
+      "fail200": 0
+    },
+    "api/library/home-author.php": {
+      "jsonEncode": 0,
+      "okKey": 0,
+      "sessionUserId": 1,
+      "fail200": 0
+    },
+    "api/library/home-foryou.php": {
+      "jsonEncode": 0,
+      "okKey": 0,
+      "sessionUserId": 2,
+      "fail200": 0
+    },
+    "api/library/home-guji.php": {
+      "jsonEncode": 0,
+      "okKey": 0,
+      "sessionUserId": 1,
+      "fail200": 0
+    },
+    "api/library/home-heji.php": {
+      "jsonEncode": 0,
+      "okKey": 0,
+      "sessionUserId": 1,
+      "fail200": 0
+    },
+    "api/library/home-ticai.php": {
+      "jsonEncode": 0,
+      "okKey": 0,
+      "sessionUserId": 1,
+      "fail200": 0
+    },
+    "api/library/home-tingdan.php": {
+      "jsonEncode": 0,
+      "okKey": 0,
+      "sessionUserId": 1,
+      "fail200": 0
+    },
+    "api/library/home-type.php": {
+      "jsonEncode": 0,
+      "okKey": 0,
+      "sessionUserId": 1,
+      "fail200": 0
+    },
+    "api/library/playlist.php": {
+      "jsonEncode": 0,
+      "okKey": 0,
+      "sessionUserId": 2,
+      "fail200": 0
+    },
+    "api/library/playlists.php": {
+      "jsonEncode": 0,
+      "okKey": 0,
+      "sessionUserId": 2,
+      "fail200": 0
+    },
+    "api/library/progress.php": {
+      "jsonEncode": 0,
+      "okKey": 0,
+      "sessionUserId": 2,
+      "fail200": 0
+    },
+    "api/list-invitees.php": {
+      "jsonEncode": 4,
+      "okKey": 0,
+      "sessionUserId": 2,
+      "fail200": 1
+    },
+    "api/list-my-redemption-codes.php": {
+      "jsonEncode": 4,
+      "okKey": 0,
+      "sessionUserId": 2,
+      "fail200": 1
+    },
+    "api/listen-pref.php": {
+      "jsonEncode": 1,
+      "okKey": 0,
+      "sessionUserId": 1,
+      "fail200": 0
+    },
+    "api/log-user-event.php": {
+      "jsonEncode": 6,
+      "okKey": 0,
+      "sessionUserId": 1,
+      "fail200": 1
+    },
+    "api/login.php": {
+      "jsonEncode": 11,
+      "okKey": 0,
+      "sessionUserId": 0,
+      "fail200": 1
+    },
+    "api/logout.php": {
+      "jsonEncode": 1,
+      "okKey": 0,
+      "sessionUserId": 0,
+      "fail200": 0
+    },
+    "api/lyric-split.php": {
+      "jsonEncode": 1,
+      "okKey": 0,
+      "sessionUserId": 2,
+      "fail200": 0
+    },
+    "api/mark-all-comment-notifications-read.php": {
+      "jsonEncode": 3,
+      "okKey": 0,
+      "sessionUserId": 2,
+      "fail200": 1
+    },
+    "api/mark-all-like-notifications-read.php": {
+      "jsonEncode": 3,
+      "okKey": 0,
+      "sessionUserId": 2,
+      "fail200": 1
+    },
+    "api/mark-messages-read.php": {
+      "jsonEncode": 4,
+      "okKey": 0,
+      "sessionUserId": 1,
+      "fail200": 0
+    },
+    "api/moment-replies.php": {
+      "jsonEncode": 2,
+      "okKey": 0,
+      "sessionUserId": 0,
+      "fail200": 1
+    },
+    "api/moments/actions/comment.php": {
+      "jsonEncode": 1,
+      "okKey": 0,
+      "sessionUserId": 0,
+      "fail200": 0
+    },
+    "api/moments/actions/delete.php": {
+      "jsonEncode": 1,
+      "okKey": 0,
+      "sessionUserId": 0,
+      "fail200": 0
+    },
+    "api/moments/actions/delete_comment.php": {
+      "jsonEncode": 1,
+      "okKey": 0,
+      "sessionUserId": 0,
+      "fail200": 0
+    },
+    "api/moments/actions/get_comments.php": {
+      "jsonEncode": 1,
+      "okKey": 0,
+      "sessionUserId": 0,
+      "fail200": 0
+    },
+    "api/moments/actions/get_users.php": {
+      "jsonEncode": 1,
+      "okKey": 0,
+      "sessionUserId": 0,
+      "fail200": 0
+    },
+    "api/moments/actions/like.php": {
+      "jsonEncode": 1,
+      "okKey": 0,
+      "sessionUserId": 0,
+      "fail200": 0
+    },
+    "api/moments/actions/list.php": {
+      "jsonEncode": 1,
+      "okKey": 0,
+      "sessionUserId": 0,
+      "fail200": 0
+    },
+    "api/moments/actions/publish.php": {
+      "jsonEncode": 1,
+      "okKey": 0,
+      "sessionUserId": 0,
+      "fail200": 0
+    },
+    "api/moments/actions/user_list.php": {
+      "jsonEncode": 1,
+      "okKey": 0,
+      "sessionUserId": 0,
+      "fail200": 0
+    },
+    "api/moments/helpers.php": {
+      "jsonEncode": 2,
+      "okKey": 0,
+      "sessionUserId": 4,
+      "fail200": 1
+    },
+    "api/moments.php": {
+      "jsonEncode": 2,
+      "okKey": 0,
+      "sessionUserId": 0,
+      "fail200": 0
+    },
+    "api/native-ota-manifest.php": {
+      "jsonEncode": 1,
+      "okKey": 0,
+      "sessionUserId": 0,
+      "fail200": 0
+    },
+    "api/promoter-applies.php": {
+      "jsonEncode": 4,
+      "okKey": 0,
+      "sessionUserId": 2,
+      "fail200": 1
+    },
+    "api/promoter-apply-approve.php": {
+      "jsonEncode": 6,
+      "okKey": 0,
+      "sessionUserId": 2,
+      "fail200": 1
+    },
+    "api/promoter-apply.php": {
+      "jsonEncode": 6,
+      "okKey": 0,
+      "sessionUserId": 2,
+      "fail200": 1
+    },
+    "api/promoter-list.php": {
+      "jsonEncode": 4,
+      "okKey": 0,
+      "sessionUserId": 2,
+      "fail200": 1
+    },
+    "api/promoter-mine.php": {
+      "jsonEncode": 4,
+      "okKey": 0,
+      "sessionUserId": 2,
+      "fail200": 1
+    },
+    "api/promoter-payout.php": {
+      "jsonEncode": 4,
+      "okKey": 0,
+      "sessionUserId": 2,
+      "fail200": 1
+    },
+    "api/promoter-set.php": {
+      "jsonEncode": 6,
+      "okKey": 0,
+      "sessionUserId": 2,
+      "fail200": 1
+    },
+    "api/query-conversation.php": {
+      "jsonEncode": 8,
+      "okKey": 0,
+      "sessionUserId": 1,
+      "fail200": 0
+    },
+    "api/random/pick.php": {
+      "jsonEncode": 0,
+      "okKey": 0,
+      "sessionUserId": 1,
+      "fail200": 0
+    },
+    "api/random/pool.php": {
+      "jsonEncode": 0,
+      "okKey": 0,
+      "sessionUserId": 1,
+      "fail200": 0
+    },
+    "api/redemption-code.php": {
+      "jsonEncode": 11,
+      "okKey": 2,
+      "sessionUserId": 2,
+      "fail200": 0
+    },
+    "api/register.php": {
+      "jsonEncode": 19,
+      "okKey": 0,
+      "sessionUserId": 1,
+      "fail200": 1
+    },
+    "api/release-promote-progress.php": {
+      "jsonEncode": 2,
+      "okKey": 0,
+      "sessionUserId": 0,
+      "fail200": 0
+    },
+    "api/release-promote.php": {
+      "jsonEncode": 3,
+      "okKey": 0,
+      "sessionUserId": 0,
+      "fail200": 0
+    },
+    "api/report_listen.php": {
+      "jsonEncode": 4,
+      "okKey": 0,
+      "sessionUserId": 0,
+      "fail200": 0
+    },
+    "api/reset-password.php": {
+      "jsonEncode": 11,
+      "okKey": 0,
+      "sessionUserId": 0,
+      "fail200": 1
+    },
+    "api/send-email-code.php": {
+      "jsonEncode": 7,
+      "okKey": 0,
+      "sessionUserId": 2,
+      "fail200": 1
+    },
+    "api/send-message.php": {
+      "jsonEncode": 9,
+      "okKey": 0,
+      "sessionUserId": 1,
+      "fail200": 0
+    },
+    "api/send-sms.php": {
+      "jsonEncode": 15,
+      "okKey": 0,
+      "sessionUserId": 6,
+      "fail200": 1
+    },
+    "api/skin-pack.php": {
+      "jsonEncode": 1,
+      "okKey": 1,
+      "sessionUserId": 0,
+      "fail200": 0
+    },
+    "api/tenonrail_site_auth.php": {
+      "jsonEncode": 0,
+      "okKey": 0,
+      "sessionUserId": 1,
+      "fail200": 0
+    },
+    "api/square/applies.php": {
+      "jsonEncode": 0,
+      "okKey": 0,
+      "sessionUserId": 1,
+      "fail200": 0
+    },
+    "api/square/apply.php": {
+      "jsonEncode": 0,
+      "okKey": 0,
+      "sessionUserId": 1,
+      "fail200": 0
+    },
+    "api/square/mine.php": {
+      "jsonEncode": 0,
+      "okKey": 0,
+      "sessionUserId": 1,
+      "fail200": 0
+    },
+    "api/square/review.php": {
+      "jsonEncode": 0,
+      "okKey": 0,
+      "sessionUserId": 1,
+      "fail200": 0
+    },
+    "api/update-privacy.php": {
+      "jsonEncode": 5,
+      "okKey": 0,
+      "sessionUserId": 2,
+      "fail200": 1
+    },
+    "api/update-profile.php": {
+      "jsonEncode": 10,
+      "okKey": 0,
+      "sessionUserId": 2,
+      "fail200": 0
+    },
+    "api/update-user-group.php": {
+      "jsonEncode": 5,
+      "okKey": 0,
+      "sessionUserId": 2,
+      "fail200": 1
+    },
+    "api/upload_avatar.php": {
+      "jsonEncode": 10,
+      "okKey": 0,
+      "sessionUserId": 2,
+      "fail200": 0
+    },
+    "api/upload_moment_image.php": {
+      "jsonEncode": 5,
+      "okKey": 0,
+      "sessionUserId": 2,
+      "fail200": 0
+    },
+    "api/user-behavior-dates.php": {
+      "jsonEncode": 4,
+      "okKey": 4,
+      "sessionUserId": 0,
+      "fail200": 0
+    },
+    "api/user-behavior-log.php": {
+      "jsonEncode": 4,
+      "okKey": 4,
+      "sessionUserId": 0,
+      "fail200": 0
+    },
+    "api/user-ranking.php": {
+      "jsonEncode": 4,
+      "okKey": 3,
+      "sessionUserId": 0,
+      "fail200": 0
+    },
+    "api/user-stats.php": {
+      "jsonEncode": 3,
+      "okKey": 3,
+      "sessionUserId": 1,
+      "fail200": 0
+    },
+    "api/vip-shelf.php": {
+      "jsonEncode": 4,
+      "okKey": 0,
+      "sessionUserId": 2,
+      "fail200": 0
+    },
+    "api/work-extras.php": {
+      "jsonEncode": 1,
+      "okKey": 0,
+      "sessionUserId": 2,
+      "fail200": 0
+    },
+    "api/work-statistics.php": {
+      "jsonEncode": 2,
+      "okKey": 0,
+      "sessionUserId": 0,
+      "fail200": 0
+    },
+    "api/_json.php": {
+      "jsonEncode": 1,
+      "okKey": 0,
+      "sessionUserId": 0,
+      "fail200": 0
+    }
+  }
+}

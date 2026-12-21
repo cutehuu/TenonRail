@@ -1,0 +1,248 @@
+{
+  "schema": 1,
+  "note": "反证册：active＝每轮真跑（要绿）；archived＝历史轮次的一次性反证，断言绑的是当时的仓面/线上状态，今天已不成立，故意不跑。新增反证必须登记进 active；--all 可把 archived 一起跑（排查用）。",
+  "generatedAt": "2026-11-18",
+  "active": [
+    {
+      "file": "_update-prompt-backdrop-counterproof.cjs",
+      "topic": "更新对话框外面底色透明（源码 + 四份产物）+ 预热层按 §4.2-745 新口径不铺灰不禁点（旧 .55/none 与删规则作反向夹具仍红）",
+      "ms": 3000,
+      "live": true
+    },
+    {
+      "file": "_profile-warm-counterproof.cjs",
+      "topic": "个人中心先揭面板（预热标记挂摘 / 包到了补刷 / 等待读数 / 中途切走不残留 / §4.2-745 新口径样式与反向验证）",
+      "ms": 4000,
+      "live": true
+    },
+    {
+      "file": "_profile-boot-counterproof.cjs",
+      "topic": "个人中心启动（init 时序 / 申请首屏 / 统计两段式 / inert 可见性）",
+      "ms": 5000,
+      "live": true
+    },
+    {
+      "file": "_git-hygiene-counterproof.cjs",
+      "topic": "GIT-HYGIENE（幻影脏件判定）",
+      "ms": 2000,
+      "live": true
+    },
+    {
+      "file": "_ota-keepset-refresh-counterproof.cjs",
+      "topic": "KEEPSET-DRIFT（引用集机器化/OSS 实测/剪枝前缀保护）",
+      "ms": 6000,
+      "live": true
+    },
+    {
+      "file": "_release-guard-counterproof.cjs",
+      "topic": "发版守卫（同 HEAD 熔断/僵锁自愈/并发互斥）",
+      "ms": 6000,
+      "live": false,
+      "live_why": "要连发 5 次 --enter、并篡改守卫状态来证明熔断/僵锁自愈；发版链正在同一个守卫上 enter/settle，并发跑必然打架（实测 qa_local 里必红一次，单跑全绿）。发版链用 --live-only 跳过它，独立跑仍跑。",
+      "why": "与生产并发时不进发版链（历史口径），保留登记供核对"
+    },
+    {
+      "file": "_review-chain-counterproof.cjs",
+      "topic": "审链（三审三核收敛）",
+      "ms": 4000,
+      "live": true
+    },
+    {
+      "file": "_sec-escape-counterproof.cjs",
+      "topic": "SEC-ESCAPE（转义面）",
+      "ms": 2000,
+      "live": true
+    },
+    {
+      "file": "_micro-down-counterproof.cjs",
+      "topic": "MICRO-DOWN（微信内微下载：兜底/不覆盖 href/企微与小程序不跳）",
+      "ms": 4000,
+      "live": true
+    },
+    {
+      "file": "_deep-link-counterproof.cjs",
+      "topic": "DEEP-LINK（网页 intent 与壳 manifest 的 scheme/host/package 一致性）",
+      "ms": 1000,
+      "live": true
+    },
+    {
+      "file": "_release-commit-counterproof.cjs",
+      "topic": "RELEASE-COMMIT（产品面单一来源/自动提交边界/挂载顺序）",
+      "ms": 3000,
+      "live": true
+    },
+    {
+      "file": "_quality-artifact-counterproof.cjs",
+      "topic": "QUALITY-ARTIFACT（产物豁免规则级/基线自动跟账边界/live 强制）",
+      "live": true,
+      "ms": 1500
+    },
+    {
+      "file": "_net-retry-counterproof.cjs",
+      "topic": "NET-RETRY（网络失败分型/IP变化甄别/确定性失败不重试/四处上传接线）",
+      "ms": 6000,
+      "live": true
+    },
+    {
+      "file": "_home-island-counterproof.cjs",
+      "topic": "HOME-ISLAND（首页网格接管/唯一 id/§3.9 骨架不动/v-for 运行时导出/挂载失败降级）",
+      "ms": 8000,
+      "live": true
+    },
+    {
+      "file": "_island-blank-guard-counterproof.cjs",
+      "topic": "ISLAND-BLANK（mount≠画出来／空渲染兜底恢复老面板／?vue=0 急救／运行时导出面）",
+      "ms": 4000,
+      "live": true
+    },
+    {
+      "file": "_zip-chain-counterproof.cjs",
+      "topic": "ZIP-CHAIN（纯Node打包/UTF-8条目/三重自检/坏包必红/历史OTA剔除/发版前收口接线）",
+      "ms": 9000,
+      "live": true
+    },
+    {
+      "file": "_discover-island-counterproof.cjs",
+      "topic": "DISCOVER-ISLAND（八页内容接管/track transform 归老JS/页数=tabs数/骨架不动/预取不丢/挂载失败不空白）",
+      "ms": 9000,
+      "live": true
+    },
+    {
+      "file": "_dev-debug-entry-counterproof.cjs",
+      "topic": "DEV-DEBUG-ENTRY（入口忽隐忽现：不拿别的页面的卡当门/注入成功才标记/两条触发路径/幂等/面板后到能补）",
+      "ms": 6000,
+      "live": true
+    },
+    {
+      "file": "_account-island-counterproof.cjs",
+      "topic": "ISLAND-ACCOUNT",
+      "ms": 8000,
+      "live": true
+    },
+    {
+      "file": "_player-island-counterproof.cjs",
+      "topic": "PLAYER-ISLAND（只画 playLabel／点击点旧钮／迷你条和字幕不接管／宿主不进首包）",
+      "ms": 4000,
+      "live": true
+    },
+    {
+      "file": "_notify-island-counterproof.cjs",
+      "topic": "ISLAND-NOTIFY",
+      "ms": 8000,
+      "live": true
+    },
+    {
+      "file": "_privacy-island-counterproof.cjs",
+      "topic": "ISLAND-PRIVACY",
+      "ms": 8000,
+      "live": true
+    },
+    {
+      "file": "_playback-island-counterproof.cjs",
+      "topic": "ISLAND-PLAYBACK",
+      "ms": 8000,
+      "live": true
+    },
+    {
+      "file": "_history-island-counterproof.cjs",
+      "topic": "ISLAND-HISTORY",
+      "ms": 8000,
+      "live": true
+    },
+    {
+      "file": "_favorites-island-counterproof.cjs",
+      "topic": "ISLAND-FAVORITES",
+      "ms": 8000,
+      "live": true
+    },
+    {
+      "file": "_library-island-counterproof.cjs",
+      "topic": "ISLAND-LIBRARY",
+      "ms": 8000,
+      "live": true
+    },
+    {
+      "file": "_login-pass-island-counterproof.cjs",
+      "topic": "ISLAND-LOGIN-PASS",
+      "ms": 8000,
+      "live": true
+    }
+  ],
+  "archived": [
+    {
+      "file": "_audit-mode-counterproof.cjs",
+      "since": "2026-11-11",
+      "why": "A22 体检读数绑当轮 red/warn/skip 快照，主窗改读数口径后不再成立"
+    },
+    {
+      "file": "_b2-counterproof.cjs",
+      "since": "2026-11-11",
+      "why": "B2 刀一次性反证，绑当轮 fixture"
+    },
+    {
+      "file": "_backstop3-counterproof.cjs",
+      "since": "2026-11-11",
+      "why": "兜底三形一次性反证，绑当轮 fixture"
+    },
+    {
+      "file": "_k37a1-counterproof.cjs",
+      "since": "2026-11-11",
+      "why": "K37a1 读数快照"
+    },
+    {
+      "file": "_k37b-counterproof.cjs",
+      "since": "2026-11-11",
+      "why": "K37b 读数快照"
+    },
+    {
+      "file": "_k38-counterproof.cjs",
+      "since": "2026-11-11",
+      "why": "K38 收口轮快照"
+    },
+    {
+      "file": "_keepereasure-counterproof.cjs",
+      "since": "2026-11-11",
+      "why": "断言 keepset probe_status 一律 unprobed（当时的诚实写法）；11-11 已升级为「写的值＝实测值」，该断言作废"
+    },
+    {
+      "file": "_knife2-counterproof.cjs",
+      "since": "2026-11-11",
+      "why": "knife 系列一次性反证，绑当轮仓面"
+    },
+    {
+      "file": "_knife3-counterproof.cjs",
+      "since": "2026-11-11",
+      "why": "同上"
+    },
+    {
+      "file": "_knife4-counterproof.cjs",
+      "since": "2026-11-11",
+      "why": "同上"
+    },
+    {
+      "file": "_knife5-counterproof.cjs",
+      "since": "2026-11-11",
+      "why": "同上（且单跑 60s 未收敛）"
+    },
+    {
+      "file": "_knife6-counterproof.cjs",
+      "since": "2026-11-11",
+      "why": "同上（require 期即抛）"
+    },
+    {
+      "file": "_knifecount-counterproof.cjs",
+      "since": "2026-11-11",
+      "why": "刀数读数绑当轮 clean 读数"
+    },
+    {
+      "file": "_reviewlane3-counterproof.cjs",
+      "since": "2026-11-11",
+      "why": "审链三车道轮快照（单跑 60s 未收敛）"
+    },
+    {
+      "file": "_s6-counterproof.cjs",
+      "since": "2026-11-11",
+      "why": "S6 轮分层挑法快照（单跑 60s 未收敛）"
+    }
+  ]
+}

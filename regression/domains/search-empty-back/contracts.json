@@ -1,0 +1,9 @@
+{
+  "domain": "search-empty-back",
+  "plan": "docs/鲁班锁-搜索空结果与返回实施方案.md",
+  "empty": {
+    "fail": "搜索失败：网络错误",
+    "browse": "没有作品",
+    "cat": "没有找到相关结果"
+  }
+}

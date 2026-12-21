@@ -1,0 +1,27 @@
+---
+description: 结束态必须过空字段；改完 JS/PHP 先语法检查再上线
+alwaysApply: true
+---
+
+# 鲁班锁 · 结束态要过空字段，改完先过语法（㉖）
+
+反例（2026-09-15）：人要失败行写原因，偶发出补传。Agent 理解了，却只画了「没同步，失败」；`ossError` 空、`ossRetryable` 因空原因被判 false，原因和按钮都没有。同日播放页 JS 没跑 `node --check` 就热更，控制台 SyntaxError。
+
+**空档**
+
+验收表有行、函数里也有文案，对照仍可勾「过」：勾的是「写进函数了」，不是「字段空时你看见什么」。语法错误 regression 绿也拦不住 gitignore / 乙项目仓 / 只 FTP 的文件。
+
+**挡住**
+
+1. 加功能/改交互：验收表每一行对照前，先写该行的 **空字段结束态**（上游没给 error / retryable / 文案时你看见什么）。写不出 → 这一行没过，不准发。你点了原因、按钮、失败，默认字段会空，空也要有你能看见的字和该不该出的钮。
+2. 分类失败（偶发可补 vs 配置不可补）必须在 **UI 结算函数**里对空/未知给出与验收表一致的枝，不能把「没有 error」当成「不可补」或「不用写原因」。
+3. 本轮 `Write`/`StrReplace` 过的每个 `.js`/`.cjs`/`.mjs`：上线或 FTP **之前** `node --check 该文件`。`.php`：有 `php` 则 `php -l`。gitignore、乙项目仓、`video_generator/` 一样要跑，把路径传给 `node scripts/assert-syntax-changed.cjs <文件…>`。红则停，不准 OTA / FTP / `deploy:fast`。
+4. `deploy:fast` / `ota-only` 开打前 `regression:local` 含 `local/syntax-changed`；脚本还会扫本仓 git 已改 JS/PHP。拦不住仓外文件 → 第 3 条仍要手跑。
+
+**禁止**
+
+- 用「写了失败文案」代替空字段枝
+- 改完直接发、用「真机第二轮」代替 `--check`
+- 只检查 git 跟踪文件、跳过 gitignore 里刚改的生成器
+
+详见手册最前 **㉖**、**「改一处要一次想完」**。

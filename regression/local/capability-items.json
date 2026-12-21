@@ -1,0 +1,656 @@
+{
+  "note": "项=点名的能力，不是 path-map 整域。改到该项先补 settlements，再改行为。covered=本仓已挂钩分层 extra。",
+  "items": [
+    {
+      "id": "cover.instant",
+      "label": "点作品封面秒出",
+      "domains": ["player-native"],
+      "probe": "native-cover.paint",
+      "settlements": [
+        { "id": "click", "see": "点格子进页", "via": "click", "covered": true },
+        { "id": "overlay", "see": "原生页已开再结", "via": "overlay", "covered": true },
+        { "id": "settle", "see": "缓存 miss 才 persist vis", "via": "js", "covered": true },
+        { "id": "empty-url", "see": "空 URL 留上一帧不 persist ok", "via": "js", "covered": true },
+        { "id": "hit", "see": "命中同步不上 miss", "via": "js", "covered": true }
+      ]
+    },
+    {
+      "id": "native.lock.lyrics",
+      "label": "云雾横屏锁屏字幕 vis",
+      "domains": ["player-native"],
+      "probe": "native-lock.lyrics",
+      "settlements": [
+        { "id": "click", "see": "点锁屏不同步入库", "via": "click", "covered": true },
+        { "id": "overlay", "see": "原生播放页已开再结", "via": "overlay", "covered": true },
+        { "id": "settle", "see": "3.2s 后 lyrics+layout scrollVis", "via": "js", "covered": true },
+        { "id": "no-vis", "see": "旧壳无 scrollVis 记 no-vis", "via": "js", "covered": true },
+        { "id": "lyric-gone", "see": "INVISIBLE/GONE persist lyric-gone", "via": "js", "covered": true }
+      ]
+    },
+    {
+      "id": "crash.obs.gate",
+      "label": "正式包观测开关",
+      "domains": ["crash-obs"],
+      "probe": "crash.obs.gate",
+      "settlements": [
+        { "id": "click", "see": "本项无页面点击站；失败才 persist", "via": "click", "covered": true },
+        { "id": "overlay", "see": "本项无浮层站", "via": "overlay", "covered": true },
+        { "id": "settle", "see": "GET obs_gate 或 persist 闸结束", "via": "js", "covered": true },
+        { "id": "fetch-http", "see": "读开关 HTTP 失败仍 persist（failOpen）", "via": "js", "covered": true },
+        { "id": "empty-enabled", "see": "enabled 空当开启", "covered": true },
+        { "id": "persist-off", "see": "关则 persist/flush 直接 return 不 throw", "covered": true },
+        { "id": "android-ungated", "see": "Java 闪退不经 persist", "covered": true },
+        { "id": "fail-only", "see": "ok/tick 不 persist，空 reason 仍 fail", "via": "js", "covered": true }
+      ]
+    },
+    {
+      "id": "study.extras",
+      "label": "相关资料",
+      "domains": ["user-works", "player-web"],
+      "probe": "study.extras",
+      "settlements": [
+        { "id": "click", "see": "点学习菜单相关资料立刻进库", "via": "click", "covered": true },
+        { "id": "overlay", "see": "资料浮层 hidden=false 立刻进库", "via": "overlay", "covered": true },
+        { "id": "settle", "see": "拉数或空态结束进库", "via": "js", "covered": true },
+        { "id": "open", "see": "点学习相关资料浮层出现", "covered": true },
+        { "id": "fetch-http", "see": "接口 success 不是 true", "covered": true },
+        { "id": "fetch-fail", "see": "fetch 抛错", "covered": true },
+        { "id": "empty-id", "see": "没有作品 id", "covered": true },
+        { "id": "row-miss", "see": "yp 没有这一行", "covered": true },
+        { "id": "strip", "see": "五列剥前剥后长度", "covered": true },
+        { "id": "paint-empty", "see": "剥完都空画出空态", "covered": true },
+        { "id": "paint-tab", "see": "有字的 tab 正文是该列 key", "covered": false },
+        { "id": "db-fail", "see": "连库失败仍能分层", "covered": false }
+      ]
+    },
+    {
+      "id": "mini-bar.expand",
+      "label": "迷你条唤起播放页",
+      "domains": ["player-web", "player-native"],
+      "probe": "mini-bar.expand",
+      "settlements": [
+        { "id": "click", "see": "点迷你条立刻进库", "via": "click", "covered": true },
+        { "id": "overlay", "see": "播放页/原生 overlay 打开结束进库", "via": "overlay", "covered": true },
+        { "id": "settle", "see": "命中层 settled/sheetOut 与原生 openMs 进库", "via": "js", "covered": true },
+        { "id": "hit", "see": "点在迷你条矩形上命中哪一层", "via": "click", "covered": true },
+        { "id": "open-ms", "see": "从点开到 overlay 的毫秒", "covered": true },
+        { "id": "cover-layer", "see": "盖住迷你条的是 MAIN/OTA/资料还是 settled/sheetOut", "covered": true }
+      ]
+    },
+    {
+      "id": "lyric.yinduiyi",
+      "label": "无字幕音对译",
+      "domains": ["player-web", "player-native"],
+      "probe": "lyric.yinduiyi",
+      "settlements": [
+        { "id": "click", "see": "点译文钮立刻进库", "via": "click", "covered": true },
+        { "id": "overlay", "see": "无字幕提示出现进库", "via": "overlay", "covered": true },
+        { "id": "settle", "see": "分句排行结束进库", "via": "js", "covered": true },
+        { "id": "window", "see": "先画屏内行再补屏外", "via": "js", "covered": true },
+        { "id": "color-hex", "see": "纯色取色不挡字幕推送", "via": "js", "covered": true },
+        { "id": "yi-inplace", "see": "译文钮切显隐不整表 bind", "via": "click", "covered": true },
+        { "id": "hydrate-fail", "see": "work.php include_lyrics 失败 get-fail", "via": "js", "covered": true }
+      ]
+    },
+    {
+      "id": "random.page",
+      "label": "底栏随机简页",
+      "domains": ["player-web", "player-native"],
+      "probe": "random.page",
+      "settlements": [
+        { "id": "click", "see": "点底栏随机立刻挂钩", "via": "click", "covered": true },
+        { "id": "overlay", "see": "setMode random 后全屏/原生层", "via": "overlay", "covered": true },
+        { "id": "settle", "see": "pool GET 结束有作品或空文案", "via": "js", "covered": true },
+        { "id": "unauth", "see": "未登录出登录框", "covered": true },
+        { "id": "pool-empty", "see": "空池 toast 还没有可播的随机作品", "covered": true },
+        { "id": "fetch-fail", "see": "接口抛错仍 toast", "covered": true },
+        { "id": "play-fail", "see": "池有歌 playAt 失败不进层", "covered": true },
+        { "id": "enter-fail", "see": "App setMode random 原生没挂上", "covered": true },
+        { "id": "php-pool", "see": "pool.php 空/未登录/抛错入库", "covered": true },
+        { "id": "no-persist-mode", "see": "random 不写 localStorage", "covered": true },
+        { "id": "fog-miss", "see": "网页云雾插件没挂上", "via": "js", "covered": true },
+        { "id": "fog-empty", "see": "宿主无 canvas 仍黑底", "via": "js", "covered": true },
+        { "id": "sheet-miss", "see": "网页全屏未 is-expanded 唱片在屏外", "via": "js", "covered": true },
+        { "id": "ui-miss", "see": "搜索显隐、心/进度/圈位置尺寸入库", "via": "js", "covered": true },
+        { "id": "play-x", "see": "App rPlayX/rHostW 网页 playL，错位 ui-miss", "via": "js", "covered": true },
+        { "id": "play-on", "see": "rPlayOn 与 playing，图标暂停层", "via": "js", "covered": true },
+        { "id": "cue-line", "see": "有 SRT 进度条上方正文；无字幕文件不占位", "via": "js", "covered": true },
+        { "id": "skip-mini", "see": "点随机不先出迷你条", "covered": true },
+        { "id": "mix-100", "see": "开页 n=100 喜欢不足种子补 exclude 窗口", "via": "js", "covered": true },
+        { "id": "resume-core", "see": "关随机后再点随机续当前 coreTid", "via": "click", "covered": true },
+        { "id": "reuse-core", "see": "开随机队首 id 与开页前 beforeId 相同", "via": "overlay", "covered": true }
+      ]
+    },
+    {
+      "id": "random.like",
+      "label": "播放页点赞",
+      "domains": ["player-web", "player-native"],
+      "probe": "player.like",
+      "settlements": [
+        { "id": "click", "see": "点赞钮立刻挂钩 vis/位置", "via": "click", "covered": true },
+        { "id": "overlay", "see": "播放页开着才显示赞钮", "via": "overlay", "covered": true },
+        { "id": "settle", "see": "work-like.php 结束 liked/like_count", "via": "js", "covered": true },
+        { "id": "no-track", "see": "没有作品 id 不请求", "via": "click", "covered": true },
+        { "id": "fail", "see": "接口失败 toast 赞失败", "via": "js", "covered": true },
+        { "id": "ui-miss", "see": "赞在收藏右边或叠住", "via": "click", "covered": true }
+      ]
+    },
+    {
+      "id": "random.queue",
+      "label": "随机连播历史与后三首",
+      "domains": ["player-web", "player-native"],
+      "probe": "random.queue",
+      "settlements": [
+        { "id": "click", "see": "点下一首走 core.next", "via": "click", "covered": true },
+        { "id": "overlay", "see": "简页仍开着才 refill", "via": "overlay", "covered": true },
+        { "id": "settle", "see": "pool n=3 结束拼进队尾", "via": "js", "covered": true },
+        { "id": "empty-id", "see": "即将播放的作品无 id 不打 history.php", "covered": true },
+        { "id": "refill-empty", "see": "再抽空则保持旧队尾", "covered": true },
+        { "id": "fetch-fail", "see": "refill 抛错保持旧队", "covered": true },
+        { "id": "skip-class", "see": "简页活着但 body 无 tenonrail-mode-random 不补队", "covered": true },
+        { "id": "refill-ahead", "see": "setQueue 后 fillNative 带 randomNextIndex 再 fillWeb", "via": "js", "covered": true },
+        { "id": "ahead-nodeps", "see": "无 RandomPage 仍给 sequential 邻下标并记 no-deps", "via": "js", "covered": true }
+      ]
+    },
+    {
+      "id": "settings.likes",
+      "label": "设置我的喜欢池",
+      "domains": ["profile"],
+      "probe": "settings.likes",
+      "settlements": [
+        { "id": "click", "see": "点我的喜欢立刻挂钩", "via": "click", "covered": true },
+        { "id": "overlay", "see": "喜欢层 hidden=false", "via": "overlay", "covered": true },
+        { "id": "settle", "see": "揭页后列表或空文案结束", "via": "js", "covered": true },
+        { "id": "unauth", "see": "未登录还没有喜欢数据", "covered": true },
+        { "id": "empty", "see": "登录无池还没有喜欢数据", "covered": true },
+        { "id": "fetch-fail", "see": "加载失败", "covered": true },
+        { "id": "ui-miss", "see": "最高柱未铺满轨宽", "via": "js", "covered": true },
+        { "id": "dup-name", "see": "同名两行 dupN>0 入库 ui-miss", "via": "js", "covered": true },
+        { "id": "php", "see": "listen-pref.php 未登录/空/抛错入库", "covered": true },
+        { "id": "forbidden", "see": "非站长管理员 API forbidden staff=0", "covered": true },
+        { "id": "type-dim", "see": "揭页后 extra.typeN=列表 dim=type 行数；REC 空不加类型", "via": "js", "covered": true }
+      ]
+    },
+    {
+      "id": "settings.progress-keep",
+      "label": "播放进度保留",
+      "domains": ["profile"],
+      "probe": "settings.progress-keep",
+      "settlements": [
+        { "id": "click", "see": "点期限立刻挂钩", "via": "click", "covered": true },
+        { "id": "overlay", "see": "进度选项页 hidden=false，无系统 select", "via": "overlay", "covered": true },
+        { "id": "settle", "see": "勾选写入 localStorage 并关选项页", "via": "js", "covered": true },
+        { "id": "miss", "see": "行或选项页缺失入库", "via": "js", "covered": true },
+        { "id": "ui-miss", "see": "选项页打不开 pickV=0", "via": "overlay", "covered": true }
+      ]
+    },
+    {
+      "id": "settings.playback",
+      "label": "设置播放入口",
+      "domains": ["profile"],
+      "probe": "settings.playback",
+      "settlements": [
+        { "id": "click", "see": "点播放立刻挂钩", "via": "click", "covered": true },
+        { "id": "overlay", "see": "播放层 hidden=false", "via": "overlay", "covered": true },
+        { "id": "settle", "see": "开层后可见播放页", "via": "js", "covered": true }
+      ]
+    },
+    {
+      "id": "lyric.split",
+      "label": "拆句云端缓存",
+      "domains": ["player-web", "player-native"],
+      "probe": "lyric.split",
+      "settlements": [
+        { "id": "click", "see": "迷你条当前作品预拉拆句", "via": "click", "covered": true },
+        { "id": "overlay", "see": "打开播放页用内存拆句或预拉", "via": "overlay", "covered": true },
+        { "id": "settle", "see": "GET 命中或 POST 首份写入结束", "via": "js", "covered": true },
+        { "id": "empty-id", "see": "作品 id 为 0 空态", "covered": true },
+        { "id": "miss", "see": "云端没有该哈希", "covered": true },
+        { "id": "miss-fill", "see": "miss 后 extra nCue 用本机 pack 并再推原生", "via": "js", "covered": true },
+        { "id": "hash", "see": "客户端哈希对不上 yp", "covered": true }
+      ]
+    },
+    {
+      "id": "play.native.parity",
+      "label": "原生播放对标",
+      "domains": ["player-native", "player-web"],
+      "probe": "native-play.list",
+      "settlements": [
+        { "id": "click", "see": "锁屏下一首点击", "via": "click", "covered": true },
+        { "id": "overlay", "see": "原生 overlay showing 后再结 list", "via": "overlay", "covered": true },
+        { "id": "settle", "see": "揭页后 itemN/curId/nextId/didPrepare", "via": "js", "covered": true },
+        { "id": "cache-miss", "see": "缓存键不是签名 URL：未命中仍走 get_audio 拉流", "covered": true },
+        { "id": "no-follow", "see": "跟读私有麦不进引擎播放列表邻居", "covered": true },
+        { "id": "no-crossfade", "see": "交叉淡化不对标：正文会被吃掉，仍 SPEECH 硬切", "covered": true }
+      ]
+    },
+    {
+      "id": "play.native.perf",
+      "label": "原生播放性能",
+      "domains": ["player-native", "player-web"],
+      "probe": "native-play.gap",
+      "settlements": [
+        { "id": "click", "see": "锁屏/通知下一首点击", "via": "click", "covered": true },
+        { "id": "overlay", "see": "原生 overlay showing 后再结 PCM", "via": "overlay", "covered": true },
+        { "id": "settle", "see": "揭页后 gap/buffer/skip 层字段", "via": "js", "covered": true },
+        { "id": "pcm-off", "see": "播放页未开时不上报 enginePcm", "covered": true },
+        { "id": "skip-dead", "see": "queueLive 假且无快照则锁屏切曲无反应，当前曲继续", "covered": true },
+        { "id": "prefetch-empty", "see": "签名地址空则本曲结束再签发，不造假 URL", "covered": true },
+        { "id": "id-mismatch", "see": "引擎 trackId 与 JS wantTid 不一致则不推时钟", "via": "js", "covered": true },
+        { "id": "overlay-mute-clock", "see": "原生 overlay 开着 JS 不 emit timeupdate", "via": "js", "covered": true },
+        { "id": "silent-bar-prepare", "see": "迷你条静装后按下有 playingId 只 addNext，失败 persist play.prefetch.ready standby-fail silentBar", "via": "js", "covered": true },
+        { "id": "idle-ahead-pump", "see": "静装 then 与推荐画完 SdyHomeIdleAhead.pump 按序 addNext 到 10，失败走 play.prefetch.ready sign-fail/standby-fail", "via": "js", "covered": true },
+        { "id": "cut-want-first", "see": "loadCut autoplay 先立 _wantPlaying；未在播 _cutWasOn 假则 loadMiss 跳过 pause", "via": "js", "covered": true },
+        { "id": "foryou-press", "see": "为你推荐 pointerdown armEngine 1，缺零件 persist play.prefetch.ready", "via": "click", "covered": true },
+        { "id": "want-silent-watch", "see": "playAt autoplay 后 500ms t≤0.05 则 persist player-start.work want-silent，token 变仍是这首不跳过", "via": "js", "covered": true },
+        { "id": "time-stale-watch", "see": "tenonrailCutTimeStale.js：换曲后 nowT 仍等于 prevT 且 nowT>0.05 persist time-stale；plugTid≠jsTid persist tid-mis，带 prevT/nowT/dt/plugT/cutP", "via": "js", "covered": true },
+        { "id": "cut-miss-wait-hit", "see": "loadCut seek 未中且按下预取还在飞则等 HIT 再 finishSeekHit，不重 prepare", "via": "js", "covered": true },
+        { "id": "prepare-now-resolve", "see": "App plug.prepare SdyEnginePrepareNow.dispatch 后立刻 resolve，不等 STATE_READY；pendingPlay 后立刻 play；静条不传 play 不 armPlay", "via": "js", "covered": true }
+      ]
+    },
+    {
+      "id": "random.skip.mix",
+      "label": "随机早切换人错落",
+      "domains": ["random-page"],
+      "probe": "random.skip",
+      "settlements": [
+        { "id": "click", "see": "点下一首立刻 extra.early/playedSec", "via": "click", "covered": true },
+        { "id": "overlay", "see": "随机页已展开后才结算", "via": "overlay", "covered": true },
+        { "id": "settle", "see": "拉池 prefN/seedN/cidCap 结束", "via": "js", "covered": true },
+        { "id": "empty-pool", "see": "无作品看见还没有可播的随机作品", "covered": true },
+        { "id": "authors-exhausted", "see": "十人尽仍播一首", "covered": true },
+        { "id": "lock-skip", "see": "锁屏下一首进 JS next 不走顺序格", "covered": true }
+      ]
+    },
+    {
+      "id": "play.lock.end",
+      "label": "灭屏连播收尾",
+      "domains": ["player-native", "player-web", "random-page"],
+      "probe": "play.lock.end",
+      "settlements": [
+        { "id": "click", "see": "锁屏下一首仍走 native-play.skip", "via": "click", "covered": true },
+        { "id": "overlay", "see": "通知 startForeground 或 overlay showing 后再结", "via": "overlay", "covered": true },
+        { "id": "settle", "see": "曲终 last/javaNext/itemN/queueLive", "via": "js", "covered": true },
+        { "id": "dead", "see": "锁屏没有下一首可播，当前曲结束", "covered": true },
+        { "id": "stale", "see": "下一首地址过期了，先重签再播", "covered": true },
+        { "id": "sign-empty", "see": "签名地址空则本曲结束再签发，不造假 URL", "covered": true }
+      ]
+    },
+    {
+      "id": "native-fog.jank",
+      "label": "云雾闪烁层",
+      "domains": ["player-native"],
+      "probe": "native-fog.jank",
+      "settlements": [
+        { "id": "click", "see": "点开云雾模式立刻挂钩", "via": "click", "covered": true },
+        { "id": "overlay", "see": "原生 overlay showing 后再结雾", "via": "overlay", "covered": true },
+        { "id": "settle", "see": "jank 揭页后 fogCover/gap/glReady/webAbove", "via": "js", "covered": true },
+        { "id": "fog-gap-raw", "see": "fogGapRaw 钳位前间隔，50 不是空窗", "covered": true },
+        { "id": "cover-slot", "see": "fogCover=slot 是槽盖住雾，不是未知名 opaque", "covered": true },
+        { "id": "cover-opaque", "see": "opaque:view:color 才是实心兄弟层", "covered": true }
+      ]
+    },
+    {
+      "id": "play.open.cues",
+      "label": "开页字幕跟进度",
+      "domains": ["player-native", "player-web"],
+      "probe": "play.open.cues",
+      "settlements": [
+        { "id": "click", "see": "点开作品进页 extra.lite/openMs", "via": "click", "covered": true },
+        { "id": "overlay", "see": "tenonrail-native-player-ui 或 panel 展开后再结", "via": "overlay", "covered": true },
+        { "id": "settle", "see": "有 SRT 时 nCue≥1 timed=1", "via": "js", "covered": true },
+        { "id": "empty-srt", "see": "开页字幕行还是空的，先听这一首", "covered": true },
+        { "id": "cue0", "see": "jsCue0/natCue0 各 12 字对 engTid", "covered": true },
+        { "id": "paint-cue", "see": "paintCue0 画出来的字；paint-empty 表有画无", "covered": true },
+        { "id": "cut-cue0", "see": "native-play.cut 带 jsCue0/natCue0/paintCue0", "covered": true },
+        { "id": "paint-repush", "see": "paint-empty 且 js 有句再 updateNativePlayerUi", "via": "js", "covered": true },
+        { "id": "fetch-empty", "see": "歌词包空则本曲先听，字后补", "covered": true },
+        { "id": "follow-skip", "see": "跟读录音不进原生邻居列表", "covered": true }
+      ]
+    },
+    {
+      "id": "splash-boot",
+      "label": "冷启动开屏揭页",
+      "domains": ["splash-boot"],
+      "probe": "ota.boot.reveal",
+      "settlements": [
+        { "id": "click", "see": "冷启无页面点击站", "via": "click", "covered": true },
+        { "id": "overlay", "see": "壳开屏层在 hide 前一直盖着", "via": "overlay", "covered": true },
+        { "id": "settle", "see": "hideFrom=reveal 或满 120 tick timeout", "via": "js", "covered": true },
+        { "id": "timeout-cap", "see": "tries>=120 必须 hide，不被 loadOn 延期", "covered": true },
+        { "id": "loadOn", "see": "gate extra.loadOn recSettled itemN", "covered": true },
+        { "id": "pdf-not-cold", "see": "html2canvas/jspdf 不进冷启 jsFiles", "covered": true }
+      ]
+    },
+    {
+      "id": "lyric.clock",
+      "label": "字幕跟播放进度",
+      "domains": ["player-web", "player-native"],
+      "probe": "lyric.clock",
+      "settlements": [
+        { "id": "click", "see": "时钟无点击站；失败才 persist", "via": "click", "covered": true },
+        { "id": "overlay", "see": "全屏 isOpen 或原生 overlay isShowing 后才结算", "via": "overlay", "covered": true },
+        { "id": "settle", "see": "timeupdate/pulseClock 结束；ok 不入库", "via": "js", "covered": true },
+        { "id": "cues-empty", "see": "timed=1 且 nCue=0 不得 reason=ok", "covered": true },
+        { "id": "stick-miss", "see": "timed=1 nCue>1 t>=3 idx<0 不得 reason=ok", "covered": true },
+        { "id": "randomSkip", "see": "随机 chrome 走 paintCue，randomSkip=1", "covered": true },
+        { "id": "web-isOpen", "see": "网页仅 isOpen 才 updateTime", "covered": true }
+      ]
+    },
+    {
+      "id": "listing.skin.oss",
+      "label": "商店 zip 走 OSS",
+      "domains": ["skin-theme"],
+      "probe": "player-skin.pack",
+      "settlements": [
+        { "id": "click", "see": "预览使用钮 click 后才拉包", "via": "click", "covered": true },
+        { "id": "overlay", "see": "预览层已开才进度条", "via": "overlay", "covered": true },
+        { "id": "settle", "see": "ensurePackFetch 完整 URL；ok 不入库", "via": "js", "covered": true },
+        { "id": "timing", "see": "拉包成功入库 signMs fetchMs shaMs unzipMs applyMs writeMs persistMs totalMs", "via": "js", "covered": true },
+        { "id": "oss-miss", "see": "PHP 空 url / no-oss / sign-fail 不得当成功", "covered": true },
+        { "id": "reject-pack-url", "see": "路径必须 /skins/packs/<id>.zip", "covered": true },
+        { "id": "progress-bytes", "see": "钮进度用 xhr.loaded / catalog size 或 Content-Length，不是 loaded/(loaded+600000) 假曲线", "covered": true },
+        { "id": "via-native", "see": "App 新壳 via=native hasPlugin=1；网页/旧壳 via=xhr", "covered": true }
+      ]
+    },
+    {
+      "id": "listing.legal.mic",
+      "label": "法务写清跟读麦克风",
+      "domains": ["legal-web"],
+      "probe": "listing-health.A",
+      "settlements": [
+        { "id": "click", "see": "个人中心打开隐私/清单/协议（静态页；成功无行）", "via": "click", "covered": true },
+        { "id": "overlay", "see": "profile-legal-overlay 打开后 iframe 加载站点 HTML", "via": "overlay", "covered": true },
+        { "id": "settle", "see": "三页有跟读/麦克风；隐私有 RECORD_AUDIO；无「不使用麦克风」", "via": "js", "covered": true },
+        { "id": "knife1-negation", "see": "privacy 写不使用麦克风则 knife1 fail", "covered": true },
+        { "id": "empty-policy", "see": "漏跟读则 listing-health A fail", "covered": true }
+      ]
+    },
+    {
+      "id": "listing.store.mic-feature",
+      "label": "商店麦非必选",
+      "domains": ["legal-web"],
+      "probe": "listing-health.B",
+      "settlements": [
+        { "id": "click", "see": "静态 Manifest/材料；成功无行", "via": "click", "covered": true },
+        { "id": "overlay", "see": "系统权限框是枝特性，本刀不改 requestMic", "via": "overlay", "covered": true },
+        { "id": "settle", "see": "uses-feature microphone required=false；sdy_perm_mic；RECORD_AUDIO 仍在", "via": "js", "covered": true },
+        { "id": "required-true", "see": "microphone required=true 则 listing-health B fail", "covered": true },
+        { "id": "apkGate", "see": "resolveApkRequired 仍在，不改跳商店", "covered": true }
+      ]
+    },
+    {
+      "id": "listing.pay.check",
+      "label": "查单进发版白名单",
+      "domains": ["legal-web"],
+      "probe": "listing-health.D",
+      "settlements": [
+        { "id": "click", "see": "会员页查单 POST pay/check.php", "via": "click", "covered": true },
+        { "id": "overlay", "see": "VIP 层已开才查单", "via": "overlay", "covered": true },
+        { "id": "settle", "see": "线上不是 HTML 404；未登录 JSON paid=false", "via": "api", "covered": true },
+        { "id": "empty-login", "see": "无 user_id 仍 {paid:false}，不改公式", "covered": true },
+        { "id": "whitelist", "see": "DEPLOY_FILES + web-hotfiles 含 pay/check.php", "covered": true }
+      ]
+    },
+    {
+      "id": "listing.legal.beian",
+      "label": "备案号上页",
+      "domains": ["legal-web"],
+      "probe": "listing-health.E",
+      "settlements": [
+        { "id": "click", "see": "打开隐私/协议/下载页", "via": "click", "covered": true },
+        { "id": "overlay", "see": "法务层或下载页可见备案号", "via": "overlay", "covered": true },
+        { "id": "settle", "see": "三页冀ICP备2025133062；debt 必须出现该号", "via": "js", "covered": true },
+        { "id": "empty-beian", "see": "漏号则 listing-health E fail", "covered": true }
+      ]
+    },
+    {
+      "id": "listing.store.paste",
+      "label": "商店粘贴稿",
+      "domains": ["legal-web"],
+      "probe": "listing-health.F",
+      "settlements": [
+        { "id": "click", "see": "静态材料；成功无行", "via": "click", "covered": true },
+        { "id": "overlay", "see": "无产品浮层", "via": "overlay", "covered": true },
+        { "id": "settle", "see": "听读/14+/注销/无商店内购/仅跟读", "via": "js", "covered": true },
+        { "id": "soft-copyright", "see": "粘贴稿软著认 000556723；认证号 2026SA0148951 另栏", "covered": true }
+      ]
+    },
+    {
+      "id": "listing.apk.required",
+      "label": "上架首包同号",
+      "domains": ["legal-web"],
+      "probe": "listing-health.G",
+      "settlements": [
+        { "id": "click", "see": "重装对话框读 required_code", "via": "click", "covered": true },
+        { "id": "overlay", "see": "apkGate 层；不改跳商店", "via": "overlay", "covered": true },
+        { "id": "settle", "see": "required_code=version_code；sdy_remote_url 客厅", "via": "js", "covered": true },
+        { "id": "index-php", "see": "sdy_remote_url 含 index.php 则 G fail", "covered": true }
+      ]
+    },
+    {
+      "id": "listing.mode.see",
+      "label": "去看看切到该皮肤",
+      "domains": ["player-native", "player-web"],
+      "probe": "mode-sheet.surface",
+      "settlements": [
+        { "id": "click", "see": "使用中去看看 click", "via": "click", "covered": true },
+        { "id": "overlay", "see": "原生 overlay isShowing 后结算", "via": "overlay", "covered": true },
+        { "id": "settle", "see": "javaMode===want 才 painted；否则 java-miss", "via": "js", "covered": true },
+        { "id": "skip-closed", "see": "native-skip-closed 不得当切换成功", "covered": true },
+        { "id": "force", "see": "setMode(id, false, true)", "covered": true },
+        { "id": "gif-reenter", "see": "层已开再切 gif 商店皮必须 applyNativeVisual，不得 holdGif", "covered": true }
+      ]
+    },
+    {
+      "id": "app-users.list",
+      "label": "站长查看用户",
+      "domains": ["platform-infra"],
+      "probe": "app-users.list",
+      "settlements": [
+        { "id": "click", "see": "点查看用户", "via": "click", "covered": true },
+        { "id": "overlay", "see": "浮层 hidden=false", "via": "overlay", "covered": true },
+        { "id": "settle", "see": "api/app-users.php 列崩溃日志或验收事件有 user_id 的人", "via": "api", "covered": true },
+        { "id": "refresh", "see": "标题旁刷新钮重拉当前页", "via": "click", "covered": true },
+        { "id": "no-chazuo-login", "see": "客栈/乙项目仅登录、两表都无上报不进查看用户", "covered": true },
+        { "id": "last-active-log", "see": "最近活跃取最后一条崩溃或验收时间", "covered": true },
+        { "id": "device-own", "see": "手机型号只取该 user_id 自己的 device，对不上别人 id", "covered": true },
+        { "id": "device-login-or-accept", "see": "登录行写入 UA 机型；名单 COALESCE 崩溃与验收本用户非空 device", "covered": true },
+        { "id": "presence-boot-resume-ota", "see": "App 冷启动/回前台/OTA 变号写入 sdy_app_presence；不进 sdy_crash_logs；成功验收仍不入库", "covered": true },
+        { "id": "empty-apk", "see": "无上报时壳号 OTA 机型空", "covered": true },
+        { "id": "unauth", "see": "非站长 403", "covered": true }
+      ]
+    },
+    {
+      "id": "profile.stats.rank",
+      "label": "个人中心在线收听名次",
+      "domains": ["profile"],
+      "probe": "profile.stats.daily",
+      "settlements": [
+        { "id": "click", "see": "切今日七日三十日累计", "via": "click", "covered": true },
+        { "id": "overlay", "see": "本项无新浮层", "via": "overlay", "covered": true },
+        { "id": "settle", "see": "user-stats 返回 rank 与 online_rank", "via": "api", "covered": true },
+        { "id": "window-detail", "see": "非累计名次走明细 pack", "covered": true },
+        { "id": "all-daily", "see": "累计名次走日表 pack", "covered": true },
+        { "id": "empty-rank", "see": "该窗无时长 rank 空显示横线", "covered": true }
+      ]
+    },
+    {
+      "id": "repair.dan.20260923",
+      "label": "维修单20260923 关页分类条/字幕/雾/补探针",
+      "domains": ["player-native", "player-web"],
+      "probe": "home-chrome.close",
+      "settlements": [
+        { "id": "click", "see": "关原生页", "via": "click", "covered": true },
+        { "id": "overlay", "see": "overlay 卸后测 catH", "via": "overlay", "covered": true },
+        { "id": "settle", "see": "catH>=8 或 catnav-short；id 对齐后 natEmpty 才 push；fog-hollow 须 fogCloudN", "via": "js", "covered": true },
+        { "id": "java-miss", "see": "mode-sheet.surface overlayLive/holdGif/showing", "covered": true }
+      ]
+    },
+    {
+      "id": "native-play.cut-ahead",
+      "label": "切曲前方缓冲层字段",
+      "domains": ["player-native"],
+      "probe": "native-play.cut",
+      "settlements": [
+        { "id": "click", "see": "点下一首走 loadCut", "via": "click", "covered": true },
+        { "id": "overlay", "see": "播放页已开或迷你条可见后结", "via": "overlay", "covered": true },
+        { "id": "settle", "see": "cut 带 aheadHit/itemN/ready/seekHit/gapMs", "via": "js", "covered": true },
+        { "id": "prefetch-eng", "see": "prefetch added 带 engHas，否则 eng-lag", "covered": true },
+        { "id": "ahead-fail", "see": "ahead sign-fail/empty-idx/ok+aheadN", "covered": true },
+        { "id": "yp-direct", "see": "attachOne 裸 yp 记 yp-direct 不 addNext", "covered": true },
+        { "id": "cut-layers", "see": "cut extra 带 qN/itemN/ypDirect/refillDid/engHas", "covered": true },
+        { "id": "bind-stamp", "see": "cut extra 带 wantId/heardId/urlWorkId/bindOk", "covered": true }
+      ]
+    },
+    {
+      "id": "catalog.index",
+      "label": "分类体裁作者古籍合集清单本地增量",
+      "domains": ["bind-catalog-index"],
+      "probe": "catalog.index",
+      "settlements": [
+        { "id": "click", "see": "点播放列表开层；成功 click 不入库", "via": "click", "covered": true },
+        { "id": "overlay", "see": "队列层 is-open 后读本地或 around", "via": "overlay", "covered": true },
+        { "id": "settle", "see": "catalog-index / ids_only 失败 persist get-fail", "via": "js", "covered": true },
+        { "id": "sheet-keep", "see": "开着层换曲 playlist.sheet keep wipe=0；整表清空才 playlist.window ui-miss curV=0", "via": "js", "covered": true },
+        { "id": "pick-cut", "see": "点列表另一首 playAt 前队长度>1 先 setQueue", "via": "js", "covered": true },
+        { "id": "tab-inview", "see": "左右滑页签只 scrollLeft 留在视口", "via": "js", "covered": true },
+        { "id": "pick-center", "see": "点行已在视口不强制居中；打开时中间足够才居中，顶/底 edge 只要 curV", "via": "js", "covered": true },
+        { "id": "open-pin", "see": "打开时当前曲不在本页则切体裁邻窗再高亮居中", "via": "js", "covered": true },
+        { "id": "pin-layers", "see": "切邻窗 persist playlist.window busy/pin/no-act 带 tab/kind/winN/has/actN/curId", "via": "js", "covered": true }
+      ]
+    },
+    {
+      "id": "play.bind",
+      "label": "声音标题字幕同一作品 id",
+      "domains": ["play-first-global", "player-native"],
+      "probe": "play.bind",
+      "settlements": [
+        { "id": "click", "see": "点卡走 playWork；成功 click 不入库，失败 url-mismatch/heard-alien 才 persist", "via": "click", "covered": true },
+        { "id": "overlay", "see": "迷你条或播放页已开再结 cut", "via": "overlay", "covered": true },
+        { "id": "settle", "see": "get_audio.work_id 对不上 persist url-mismatch 且不写 playback_url", "via": "js", "covered": true },
+        { "id": "heard-alien", "see": "loadMiss 时 native/html tid 不是 want 则 pause 并 persist heard-alien", "covered": true },
+        { "id": "url-id-empty", "see": "回包无 work_id persist url-id-empty 仍可播", "covered": true },
+        { "id": "around-win", "see": "playlist.window around-miss 带 kind/url/http/msg/curId", "covered": true },
+        { "id": "sheet-keep", "see": "开着层换曲 playlist.sheet keep wipe=0 listN>0；整表清空才 playlist.window ui-miss curV=0", "covered": true },
+        { "id": "signed-fresh", "see": "signedUrlStillFresh 地址新鲜但 _audioWorkId 对不上则 false 并 persist url-mismatch", "covered": true },
+        { "id": "do-prepare", "see": "doPrepare wantId 与 track.id/_audioWorkId 对不上拒 prepare", "covered": true }
+      ]
+    },
+    {
+      "id": "record.loop",
+      "label": "播录音切播完停止",
+      "domains": ["player-web", "follow-read"],
+      "probe": "record.loop",
+      "settlements": [
+        { "id": "click", "see": "本项无独立点击；切源时结算", "via": "click", "covered": true },
+        { "id": "overlay", "see": "原生页若开则 setLoop 刷新钮文案", "via": "overlay", "covered": true },
+        { "id": "settle", "see": "myRead/square 后 mode=once；回 work 还原", "via": "js", "covered": true },
+        { "id": "no-core", "see": "没有 PlayerCore 记 no-core", "via": "js", "covered": true },
+        { "id": "miss", "see": "强制后仍不是 once 记 miss", "via": "js", "covered": true }
+      ]
+    },
+    {
+      "id": "square.more",
+      "label": "发现会员投稿更多分页",
+      "domains": ["discover", "square"],
+      "probe": "square.more",
+      "settlements": [
+        { "id": "click", "see": "点更多立刻结算 click", "via": "click", "covered": true },
+        { "id": "overlay", "see": "全屏页 hidden=false", "via": "overlay", "covered": true },
+        { "id": "settle", "see": "feed page/per/total；≤20 隐藏页码", "via": "js", "covered": true },
+        { "id": "http", "see": "拉页失败 reason=http 仍见空文案", "via": "js", "covered": true },
+        { "id": "empty", "see": "total=0 文案还没有会员投稿", "via": "js", "covered": true }
+      ]
+    },
+    {
+      "id": "discover.rank.catalog",
+      "label": "发现三榜点行走 catalog",
+      "domains": ["discover", "random-pick"],
+      "probe": "discover.rank",
+      "settlements": [
+        { "id": "click", "see": "点作者/体裁/类型/古籍行立刻 click", "via": "click", "covered": true },
+        { "id": "overlay", "see": "catalog 页出现不进 discover-list-wrap", "via": "overlay", "covered": true },
+        { "id": "settle", "see": "openCatalog kind+id；no-catalog 入库", "via": "js", "covered": true },
+        { "id": "empty", "see": "三榜空文案还没有热门体裁/类型/古籍", "via": "js", "covered": true },
+        { "id": "guji-cover", "see": "古籍榜行封面为占位图 40×60", "via": "js", "covered": true }
+      ]
+    },
+    {
+      "id": "random.pick",
+      "label": "随机自选勾选与等权池",
+      "domains": ["random-pick"],
+      "probe": "random.pick",
+      "settlements": [
+        { "id": "click", "see": "点自选钮立刻 click", "via": "click", "covered": true },
+        { "id": "overlay", "see": "全屏 profile-overlay is-open", "via": "overlay", "covered": true },
+        { "id": "settle", "see": "有 tags 等权；空 tags 回种子", "via": "js", "covered": true },
+        { "id": "empty", "see": "某标签无作品 toast 还没有可播的随机作品", "via": "js", "covered": true },
+        { "id": "close", "see": "关自选 hidden 后卸 native sheet，点不了则 no-release", "via": "js", "covered": true },
+        { "id": "close-same", "see": "未改标签 takeChanged 假不 playRandom，字声仍是正在播的那首", "via": "js", "covered": true }
+      ]
+    },
+    {
+      "id": "discover.list.play-all",
+      "label": "发现列表返回上移与播放全部",
+      "domains": ["discover"],
+      "probe": "discover.list.play-all",
+      "settlements": [
+        { "id": "click", "see": "点播放全部立刻结算 click", "via": "click", "covered": true },
+        { "id": "overlay", "see": "列表页已开无新浮层", "via": "overlay", "covered": true },
+        { "id": "settle", "see": "playQueue playAll 听单循环；empty/fetch 入库", "via": "js", "covered": true }
+      ]
+    },
+    {
+      "id": "catalog.works.page",
+      "label": "目录听单作品列表分段加载",
+      "domains": ["home", "library"],
+      "probe": "catalog.works.page",
+      "settlements": [
+        { "id": "click", "see": "首包 fetch 失败 persist 非 click", "via": "click", "covered": true },
+        { "id": "overlay", "see": "目录页已开无新浮层", "via": "overlay", "covered": true },
+        { "id": "settle", "see": "catalog/playlist fetch 失败 persist catalog.works.page extra offset limit idle", "via": "api", "covered": true }
+      ]
+    },
+    {
+      "id": "like.pool",
+      "label": "喜欢池与推荐构成",
+      "domains": ["home", "random-page"],
+      "probe": "like.foryou",
+      "settlements": [
+        { "id": "click", "see": "本项无独立点击站；首页横条仍 home.foryou", "via": "click", "covered": true },
+        { "id": "overlay", "see": "无新浮层", "via": "overlay", "covered": true },
+        { "id": "settle", "see": "home-foryou 空或 get-fail persist like.foryou", "via": "api", "covered": true },
+        { "id": "random-fail", "see": "pool throw get-fail like.random", "via": "api", "covered": true },
+        { "id": "empty", "see": "无池空文案 还没有喜欢词可组成喜欢池 like.pool", "via": "api", "covered": true },
+        { "id": "home-empty", "see": "首页半池空 like.home", "via": "api", "covered": true },
+        { "id": "pick-empty", "see": "自选空 like.pick", "via": "api", "covered": true }
+      ]
+    },
+    {
+      "id": "lyric-cut-regress",
+      "label": "连点后半段字幕",
+      "domains": ["player-web", "player-native"],
+      "probe": "native-play.cut",
+      "settlements": [
+        { "id": "click", "see": "点下一首 onNext 后补拉当前和下一首", "via": "click", "covered": true },
+        { "id": "overlay", "see": "原生槽揭页后结算 packLanded/javaCueN", "via": "overlay", "covered": true },
+        { "id": "settle", "see": "still-prev/engine-other 再推；表句数验槽", "via": "js", "covered": true },
+        { "id": "empty-yuanwen", "see": "work.php 失败屏空白不借上一首 wait-yuanwen", "covered": true },
+        { "id": "java-cue", "see": "旧壳无 javaCueN 记 -1 仍可等一帧", "covered": true }
+      ]
+    },
+    {
+      "id": "play.direct.lane",
+      "label": "点播直取不进车道",
+      "domains": ["play-first-global", "lane-play-direct"],
+      "probe": "net.sched",
+      "settlements": [
+        { "id": "click", "see": "点作品不经本探针点击站；失败才 persist", "via": "click", "covered": true },
+        { "id": "overlay", "see": "本刀不揭播放页", "via": "overlay", "covered": true },
+        { "id": "settle", "see": "直取失败 net.sched reason=play-direct", "via": "js", "covered": true },
+        { "id": "get-fail", "see": "get_audio 无 url 记 get-fail", "via": "js", "covered": true }
+      ]
+    }
+  ]
+}

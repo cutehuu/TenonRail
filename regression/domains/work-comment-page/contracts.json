@@ -1,0 +1,58 @@
+{
+  "domain": "work-comment-page",
+  "schema": "tenonrail-contract-v1",
+  "plan": "docs/鲁班锁-全屏评论页共用实施方案.md",
+  "empty": {
+    "comment.empty": "暂无评论，快来抢沙发~",
+    "comment.need-login": "请先登录",
+    "comment.no-work": "暂无作品",
+    "comment.load-fail": "加载失败"
+  },
+  "probes": [
+    "work-comment.open",
+    "work-comment.send",
+    "work-comment.close"
+  ],
+  "inbound": [
+    {
+      "symbol": "SdyShellDoor",
+      "writer": "content/js/tenonrailCycleTable.js",
+      "reader": "content/js/tenonrailWorkCommentLift.js"
+    },
+    {
+      "symbol": "SdyStateWrite",
+      "writer": "content/js/tenonrailStateWrite.js",
+      "reader": "content/js/tenonrailWorkCommentThread.js"
+    },
+    {
+      "symbol": "SdyVideoPager",
+      "writer": "content/js/tenonrailVideoPager.js",
+      "reader": "content/js/tenonrailWorkCommentPage.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/js/tenonrailWorkCommentLift.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/js/tenonrailWorkCommentPage.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/js/tenonrailWorkCommentThread.js"
+    },
+    {
+      "symbol": "TenonRailNativeApp",
+      "writer": "content/js/tenonrailNativeApp.js",
+      "reader": "content/js/tenonrailWorkCommentPage.js"
+    },
+    {
+      "symbol": "TenonRailNativeApp",
+      "writer": "content/js/tenonrailNativeApp.js",
+      "reader": "content/js/tenonrailWorkCommentThread.js"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "known-red": [
+    {
+      "check": "release-version",
+      "evidence": "2.0.4/683",
+      "expires": "2026-12-31"
+    }
+  ]
+}

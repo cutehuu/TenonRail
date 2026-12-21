@@ -1,0 +1,27 @@
+{
+  "domain": "obs-desk",
+  "plan": "docs/鲁班锁-质检排障观测实施方案.md",
+  "empty": {
+    "desk.probes.empty": "近7日没有验收探针",
+    "desk.faults.empty": "近7日没有待处理故障",
+    "desk.users.empty": "还没有登录用户",
+    "desk.user.empty": "这个人还没有上报。",
+    "desk.notify.no-staff": "没有可通知的站长或管理员",
+    "desk.notify.fail": "严重故障未写出站私信",
+    "desk.retain.empty": "没有超过保留期的日志",
+    "desk.retain.fail": "清理超过保留期的日志失败",
+    "extra.empty": "空",
+    "desk.user.ota.empty": "OTA 空",
+    "desk.user.open.empty": "打开号空",
+    "desk.user.session.empty": "这个会话没有行。",
+    "query.window.empty": "这个时间窗没有崩溃日志",
+    "query.silent.empty": "本窗没有静默登记探针",
+    "query.silent.hit": "登记探针近窗无行",
+    "prompt.web": "网页没有安装包对话框"
+  },
+  "probes": [
+    "profile.stats.daily",
+    "apk-gate.prompt",
+    "profile.ota-refresh"
+  ]
+}

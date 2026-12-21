@@ -1,0 +1,522 @@
+{
+  "version": 1,
+  "updated": "2026-12-13T01:01:36.437Z",
+  "note": "防红口径（2026-11-24 主人令）：『有修红方法』不算解决；只有让**产生条件**消失、这类红永不复现，才算真解决。本册逐类记『怎么让它不产生』（prevent）与『还没消除的残余』（residual）。",
+  "levels": {
+    "eliminated": "产生条件已消除：不变式在触发点就成立，红不会再出现（例如产品提交当笔带戳）。",
+    "mitigated": "仍可能产生，但有判据+自动修，且已量化残余原因（写进 residual）。",
+    "unguarded": "只有人肉，不算防红。",
+    "eliminated-structural": "产生条件从结构里消失、无需自动修（须写 prevent.noMutatorWhy；审计豁免能力调用/改世界两项）"
+  },
+  "classes": {
+    "virus-clock-lag": {
+      "level": "eliminated",
+      "invariant": "病毒库戳 >= 最近一次产品提交时间",
+      "prevent": {
+        "where": "commit",
+        "entry": "scripts/tenonrail-single-writer.cjs",
+        "how": "pre-commit 见暂存面含产品件 ⇒ 先 --bump 再把 regression/local/virus-stamp.txt 加进本次提交，使不变式在提交那一刻成立。",
+        "verify": "git show --stat 同一提交同时含产品件与 virus-stamp.txt",
+        "since": "2026-11-24",
+        "by": "00d724ba2"
+      },
+      "residual": "仅一种：产品件提交不进去（未跟踪/被 ignore/被闸拒）——那时不是时钟问题，是提交问题，应如实红。"
+    },
+    "heart-drift": {
+      "level": "eliminated",
+      "invariant": "成功提交不得新生本笔产品字面移除引起的心脏锁漂移",
+      "prevent": {
+        "where": "commit",
+        "entry": "scripts/tenonrail-single-writer.cjs",
+        "how": "点名暂存同笔自动生成锁，手写或删档涉及的原文锁由本刀同时更新，否则在提交前报告具体断言。Git 回读重新计算产生物。",
+        "verify": "产品提交后再跑 local/heart-drift 应为 0 漂移",
+        "since": "2026-11-24",
+        "by": "pending"
+      },
+      "residual": "原有漂移与未进入本次 Git 提交的改动仍由原产生端处理；本轮出现冲突时保留双方现场。",
+      "why": "对齐真实 Git 钩子的生成锁处理、手写断言同刀交付及错范围拒绝"
+    },
+    "commit-kernel-bypass": {
+      "level": "eliminated",
+      "invariant": "裸 tenonrail-commit --apply 不能提交非 auto 桶路径",
+      "prevent": {
+        "where": "release",
+        "entry": "scripts/lib/tenonrail-commit-kernel-gate.cjs",
+        "how": "apply 前 checkKernelApply；落刀/交付走 plan 权威；发版/锁件/listing 走特权 env。",
+        "verify": "regression/local/seal-machine-plan 内核拒产品/允 plan",
+        "since": "2026-11-24",
+        "by": "pending"
+      },
+      "residual": "特权入口仍须各自守门（plan 稿允许集、lock 正则、listing 单件）。"
+    },
+    "seal-skip-verify-bare": {
+      "level": "eliminated",
+      "invariant": "无 TENONRAIL_SEAL_SKIP_VERIFY=1 时 --skip-verify 必拒",
+      "prevent": {
+        "where": "release",
+        "entry": "scripts/lib/tenonrail-seal-verify-gate.cjs",
+        "how": "resolveSkipVerify：仅 env+CLI 双钥匙才 skip；apply/explicit 先过闸再 doc/verify/ledger。",
+        "verify": "regression/local/seal-machine-plan 裸 flag 与 ledger 坏 json 断言",
+        "since": "2026-11-24",
+        "by": "pending"
+      },
+      "residual": "主人双钥匙仍须明确承担跳过施工口风险。"
+    },
+    "artifact-anchor-rot": {
+      "level": "mitigated",
+      "invariant": "套件里引用的代码字面必须仍在产品文件里",
+      "prevent": {
+        "where": "release",
+        "entry": "regression/local/artifact-hash.cjs",
+        "how": "发版 qa_local 跑套件，锚腐即红；修法是人按新实现改锚。",
+        "since": "2026-11-24",
+        "by": "046038f95"
+      },
+      "residual": "没有自动重钉：字面一改就要人改套件。要消除需让套件锚由生成器按现网重钉（类似 heart-anchor-fresh）。"
+    },
+    "counterproof-callsite-drift": {
+      "level": "eliminated",
+      "invariant": "A9 须在编排器+preflight 合并源码里找到 quality-scan 一次调用且同时带 --write-baseline-if-better 与 --strict",
+      "prevent": {
+        "where": "release",
+        "entry": "scripts/tenonrail-counterproof-all.cjs",
+        "how": "qa_local 必经 counterproof-all 跑 _quality-artifact-counterproof；oneQualityScanCall 合并读 orchestrator+preflight 且覆盖 node([...]) 实参。",
+        "verify": "node docs/wip/_int/_quality-artifact-counterproof.cjs",
+        "since": "2026-11-24"
+      },
+      "residual": "无；再搬迁调用点时须同笔改 gateSrc 或 oneQualityScanCall。"
+    },
+    "suite-assertion-drift": {
+      "level": "eliminated-structural",
+      "invariant": "套件断言的包名/文案口径必须只来自产品单一来源，套件不硬编码",
+      "prevent": {
+        "where": "release",
+        "entry": "regression/local/two-artifacts.cjs",
+        "how": "two-artifacts 不再硬编码包名，按 ship 的单一来源推导（鲁班锁- 前缀 + .apk 组装）；改名不会让断言变红，只在真不一致时红。",
+        "verify": "改上传/发货命名后 two-artifacts 仍绿",
+        "since": "2026-11-24",
+        "by": "pending",
+        "noMutatorWhy": "套件不再把产品口径写死，改由 ship 单一来源推导；改名字不会产生该红，因此不需要自动修能力。"
+      },
+      "residual": "仅当两处真的不同源时才红（那时是真问题）。"
+    },
+    "sweep-host-table-drift": {
+      "level": "eliminated-structural",
+      "invariant": "attach 宿主集合 ≡ 派生表 regression/manifests/sweep-hosts.json（由 attach 点扫描生成，不手写）",
+      "prevent": {
+        "where": "regression",
+        "entry": "scripts/tenonrail-sweep-hosts.cjs",
+        "how": "宿主表改成派生件：scripts/tenonrail-sweep-hosts.cjs --write 扫 attach('x') 生成 sweep-hosts.json，tenonrail-sweep.HOSTS 读它；sweep-machine 判「派生件新鲜」并要求 --check 绿（不新鲜＝红，修法一条 --write）。attach() 仍对未登记宿主跳过并留痕。",
+        "verify": "node scripts/tenonrail-sweep-hosts.cjs --check && node regression/run.cjs local --only=sweep-machine",
+        "since": "2026-11-24",
+        "by": "faa13b373",
+        "noMutatorWhy": "没有「自动修」的判断对象：生成表是机械动作（--write），机器在告警时就给出这条命令；运行时不登记宿主直接跳过并留痕，不会带病清扫。"
+      },
+      "residual": "无：手写表已删除，「表和实现两处写」这个产生条件从结构上消失——加新宿主只写 attach，表由生成器产出；忘了生成则 sweep-machine 当场红并给出唯一修法（--write）。"
+    },
+    "ledger-doc-gate": {
+      "level": "eliminated-structural",
+      "invariant": "机器账（edit-guard owner=ledger，含 _delivered / evidence / 发布记录等）不是「稿」，提交不需要 --allow-doc",
+      "prevent": {
+        "where": "scripts/tenonrail-commit.cjs",
+        "entry": "scripts/lib/tenonrail-edit-guard.cjs isMachineLedgerPath",
+        "how": "isDoc() 调用 isMachineLedgerPath（与 ROUTES ledger 同源）",
+        "noMutatorWhy": "产生条件是「把账当稿」这一分类错误；分类改正后不再产生，没有可自动修的对象"
+      },
+      "residual": "无",
+      "match": [
+        "须显式 --allow-doc|文档件须显式"
+      ]
+    },
+    "suite-register-gap": {
+      "level": "mitigated",
+      "invariant": "regression/local 下每件要么注册进 run.cjs/ci-subset，要么在例外表里带 owner+due（due 未过期才豁免）",
+      "prevent": {
+        "where": "release",
+        "entry": "regression/local/unregistered-suite-gate.cjs",
+        "how": "qa_local 跑 unregistered-suite-gate：差集>0 且无有效例外即红；新套件由 tenonrail-suite-count --add 当笔登记。",
+        "since": "2026-11-25",
+        "by": "8b7b1be51"
+      },
+      "residual": "14 件存量套件仍未注册进 run.cjs；例外 due 续到 2026-12-02，到期仍会红（记欠账，不算已消除）"
+    },
+    "probe-env-gate-false-red": {
+      "level": "eliminated-structural",
+      "invariant": "负向锁探路（故意传被拒旗标并断言拒收/退非零）不得被探路净环境闸判成探路红",
+      "prevent": {
+        "where": "release",
+        "entry": "scripts/tenonrail-probe-env-gate.cjs",
+        "how": "scan() 同处见「status === 非零」且「拒收/必退/exit 5」即认合法；selfCheck 增正反两例（负向锁不误伤／旧旗标探路仍红）。",
+        "verify": "node scripts/tenonrail-probe-env-gate.cjs --self-check 八项全绿",
+        "since": "2026-11-25",
+        "by": "pending"
+      },
+      "noMutatorWhy": "判据本身改成认负向锁形态，产生误判的条件从结构里消失，不需要自动修能力。",
+      "residual": "只有真拿被删旗标探路（同处没有拒收断言）才会红，那时是真问题。"
+    },
+    "machine-gate-ratchet-drift": {
+      "level": "eliminated-structural",
+      "invariant": "机器判据的文案断言必须跟当前入口口径（--ask 单入口）；S6 地板棘轮的基准必须能按实测反算，不许钉死一个会漂的常数",
+      "prevent": {
+        "where": "release",
+        "entry": "scripts/tenonrail-self-heal.cjs#s6-floor-recalibrate",
+        "how": "self-heal 每轮被 deploy-orchestrator／release-auto 调用：红里带 floor=/cap= 时按「floor − 新增件数」反算基准并写回 s6-impact，再复跑该套件；machine-road 只断单入口口径。",
+        "verify": "node regression/run.cjs local --only=s6-impact,machine-road",
+        "since": "2026-11-25",
+        "by": "aed03e494",
+        "noMutatorWhy": "漂移由 self-heal 的 s6-floor-recalibrate 每轮自动反算基准（链子都调），断言与口径同处一份件；产生条件被结构移除，不需要人再手改常数。"
+      },
+      "noMutatorWhy": "漂移由 self-heal 的 s6-floor-recalibrate 每轮自动反算基准（链子都调），断言与口径同处一份件；产生条件被结构移除，不需要人再手改常数。"
+    },
+    "counterproof-env-precondition": {
+      "level": "eliminated-structural",
+      "invariant": "反证的「前置条件」（沙箱能造出 git 基线）不成立时必须显式跳过并写明，不许读成被反证对象失效",
+      "prevent": {
+        "where": "release",
+        "entry": "scripts/tenonrail-counterproof-all.cjs",
+        "how": "syntax-changed 的反向验证先验 git init/add/commit/rev-parse HEAD 四步，任一不成立就 [WARN] 跳过；基线在而扫=1 仍判红。反证总闸每轮链子都跑这一族。",
+        "verify": "node regression/run.cjs local --only=syntax-changed",
+        "since": "2026-11-25",
+        "by": "5214b31e3",
+        "noMutatorWhy": "反证自己验前置：前置缺失走跳过分支、永远到不了「判被反证对象红」那一行，产生条件被结构移除，不需要自动修。"
+      },
+      "noMutatorWhy": "反证自己验前置：前置缺失走跳过分支，产生条件被结构移除。",
+      "residual": "只有「基线在而扫=1」才红——那时是真问题。"
+    },
+    "red-cause-opaque": {
+      "level": "eliminated-structural",
+      "invariant": "发版任何门失败，红因必须逐条结构化进账，不许只剩 node exited with code 1 / 红因不明",
+      "prevent": {
+        "where": "release",
+        "entry": "scripts/lib/tenonrail-red-causes.cjs",
+        "how": "红因提取器认 clean-smoke 三形态（判据未过/diagnose exit≠0/LIST-FAIL）+ deploy-orchestrator expandSuiteFails 逐条展开；chain-red-record 配变异自证。红因不再泛化，修红器 blob 能匹配、ack 能取到套件名。",
+        "verify": "node scripts/lib/tenonrail-red-causes.cjs（18项自检含clean三形态）+ chain-red-record 的逐条展开变异自证",
+        "since": "2026-11-26",
+        "by": "main",
+        "noMutatorWhy": "红因在产生时就被结构化（提取器内化于发版链），不会再产生红因不明的泛化文本；没有需要事后自动修的对象。"
+      },
+      "residual": "仅当出现全新输出形态且提取器未覆盖时才红——那时是真实的取数缺口，应补形态而非涂绿。"
+    },
+    "fix-exhausted": {
+      "level": "eliminated-structural",
+      "invariant": "修红器机器步法已尽（fix-exhausted）时，必须有判据钉住「修红器→进化机」接缝，且该类红由监督方补能力+登记后下次机器自动，不许永久停在人工工单",
+      "prevent": {
+        "where": "release",
+        "entry": "regression/local/machine-interlock.cjs",
+        "how": "machine-interlock 的「修红器→进化机」接缝断言（/CLASS_FIX|fix-exhausted/）每次发版都跑；CLASS_FIX 表给该类登记能力入口（tenonrail-evolution-machine.cjs），监督方补能力后下次同类红机器自动处理。工单 ack 须 --class=fix-exhausted --guard=machine-interlock.cjs，两类齐备才销账。",
+        "verify": "node scripts/tenonrail-suite-stats.cjs --only=machine-interlock；audit ②判据提到该类/④链子调用",
+        "since": "2026-11-26",
+        "by": "main",
+        "noMutatorWhy": "产生条件是「机器步法已尽又没判据钉接缝」；接缝判据+CLASS_FIX 能力登记把这类红从「只能留人工工单」变成「有机器路径」，不再产生无人接的 fix-exhausted 工单。"
+      },
+      "residual": "确属产品决定/线上不可逆的红仍按边界停手交主人（不属本类）；新出现的无判据机器类须先补判据再 ack。"
+    },
+    "red-prevention-coverage-selfdebt": {
+      "level": "eliminated-structural",
+      "invariant": "防红覆盖判据自身若软轨红记债,该债必须挂类自洽,不许自锁循环(债未挂类⇒判据红⇒又记债)",
+      "prevent": {
+        "where": "debt",
+        "entry": "scripts/tenonrail-ship-rail.cjs --set-class",
+        "how": "软轨债入账时按套件身份自动挂到对应防红类;防红覆盖判据自身挂 red-prevention-coverage-selfdebt，自洽闭环",
+        "verify": "node regression/local/ship-rail.cjs 无未挂类红",
+        "since": "2026-11-29",
+        "by": "主会话"
+      },
+      "residual": "无（挂类即自洽）；若出现新类未登记则单写者补册"
+    },
+    "audit-machine-selfdebt": {
+      "level": "eliminated-structural",
+      "invariant": "审查机软轨红记债必须挂类自洽,不许债未挂类导致防红覆盖判据自锁",
+      "prevent": {
+        "where": "debt",
+        "entry": "scripts/tenonrail-ship-rail.cjs --set-class",
+        "how": "审查机软轨红入账时挂 audit-machine-selfdebt,自洽闭环",
+        "verify": "node regression/local/ship-rail.cjs 无未挂类红",
+        "since": "2026-11-29",
+        "by": "主会话"
+      },
+      "residual": "无（挂类即自洽）"
+    },
+    "chunk-relocation-stale-order-assert": {
+      "level": "eliminated-structural",
+      "invariant": "判据不钉文件在哪个 version-list 包及其相对顺序——文件搬家（如放弃懒加载把 homeShell 提首包）不应让守域归属的判据假红。",
+      "prevent": {
+        "where": "判据编写/翻向",
+        "entry": "regression/local/ship-spec-lock.cjs, domain-deps-home.cjs, page-live-direct.cjs, voice-lyric-lift.cjs, home-recommend-moments.cjs",
+        "how": "凡验\"文件在版本清单\"的断言，只认\"在任一同步清单在册\"，不钉具体包与相对顺序（顺序属加载策略，不属域归属）。代码搬家用 tenonrail-suite-brush 的 strategy 型翻向，同笔改全部同类断言。",
+        "verify": "node regression/run.cjs local --only=ship-spec-lock 与 domain-deps-home 等全绿；再把任一套件清单文件在清单内换位，判据仍绿（不钉位置）。",
+        "since": "2026-11-29",
+        "by": "57860b9b3",
+        "noMutatorWhy": "判据结构上不再读具体version-list包与相对顺序——文件在任一同步清单在册即可。代码搬家(homeShell提首包等)在结构上不可能再触发顺序断言假红，没有可自动修的东西；真正缺件(allOrder.indexOf<0)仍如实红。"
+      },
+      "residual": "仅一种：文件彻底不在任何同步清单——那是真缺件，应如实红（allOrder.indexOf<0）。"
+    },
+    "reader-baseline-drift": {
+      "level": "eliminated-structural",
+      "invariant": "判读方排除注释;契约漂移判红、读方是参考信息自动跟账",
+      "prevent": {
+        "where": "产出端",
+        "entry": "scripts/tenonrail-api-success-keys.cjs",
+        "how": "readersFor判读方前stripComments,注释从结构上不再算读方;judge契约与读方分层",
+        "noMutatorWhy": "产生条件已结构消除:注释不再被当成读方,新增文件写注释从根上不会漂移;读方变化走--rebase-readers自动跟账(契约变化仍判红走正路),没有需要自动修的红",
+        "verify": "node scripts/tenonrail-api-success-keys.cjs 与 n2-route-batch4-2 判据绿",
+        "since": "2026-11-29",
+        "by": "4ef3ba6b1"
+      },
+      "residual": "仅真改接口契约(端点/键/目标/数量)时判红,那是真变化应走正路"
+    },
+    "snapshot-tree": {
+      "level": "eliminated-structural",
+      "invariant": "判据读不到不入git的运行时产物/账本时不判红（发版快照树天然没有）",
+      "prevent": {
+        "where": "判据运行时",
+        "entry": "regression/local/tenonrail-no-handwrite.cjs",
+        "how": "判据检测账本/产物文件不存在时识别为快照态跳过检查（主树有则严查）",
+        "verify": "node regression/run.cjs local --only=tenonrail-no-handwrite",
+        "since": "2026-11-30",
+        "noMutatorWhy": "发版隔离快照从HEAD checkout天然不含不入git的产物/账本——产生条件(判据把快照缺文件当手写红)已从判据结构上消除:判据认快照态跳过,没有可自动修的东西。判据代码即结构消除点,不需额外mutator。"
+      }
+    },
+    "snapshot-ledger-asset-stale": {
+      "level": "eliminated-structural",
+      "invariant": "快照树跑audit-machine/cover-instant时账本总账与APK资源在快照检出不全，属snapshot-tree同族假红；主树实跑全绿（audit-machine 61项/cover-instant 41项）",
+      "prevent": {
+        "where": "regression",
+        "entry": "regression/local/audit-machine.cjs",
+        "how": "判据认快照态：账件/APK资源在快照不全时不判红，主树实跑为准；红文本由本类正则精确覆盖",
+        "verify": "node scripts/tenonrail-prevention-audit.cjs --verify --class=snapshot-ledger-asset-stale",
+        "since": "2026-12-02",
+        "guard": "regression/local/audit-machine.cjs",
+        "sample": "[FAIL] 账本馆：总账无孤儿行（每条都能在物理册找到）"
+      },
+      "residual": "主树实跑仍红则必须修产生端，不许靠本类掩盖",
+      "registeredBy": "red-class-register",
+      "why": "12-02卫生账red-prevention-coverage最后一条：旧clean报告在临时worktree跑出账本孤儿行与封面资源缺失两条假红，主树复跑全绿；归snapshot-tree族，用受控登记机登类，不手改账件"
+    },
+    "package-install-dependency-gap": {
+      "level": "mitigated",
+      "invariant": "签名包必须自带安装后接管/造影路径所需的全部依赖（tenonrail-project-capture、tenonrail-machine-books 等）；缺任一个，装完走 --takeover / --project-profile 就崩。",
+      "prevent": {
+        "where": "判据（发版前 qa_local）",
+        "entry": "regression/local/tenonrail-package.cjs",
+        "how": "套件造签名包→安装→走 --takeover / --project-profile 全链；包内缺任一接管造影依赖立即红，不等到线上。修法侧在 scripts/tenonrail-package.cjs 的包清单（v6 起带齐 tenonrail-project-capture 与 tenonrail-machine-books）。",
+        "verify": "node regression/run.cjs local --only=tenonrail-package 全绿；从签名包清单里去掉 tenonrail-project-capture 重新打包，该套件必红。",
+        "since": "2026-12-05",
+        "by": "d09179f39"
+      },
+      "residual": "包内依赖清单是手工维护的：镜像机若新增造影依赖而不同笔补进签名包清单，红会重现——但 tenonrail-package 在发版前 qa_local 就会红，不会漏到线上。"
+    },
+    "home-domain-declaration-drift": {
+      "level": "mitigated",
+      "invariant": "首页依赖声明与冻结产品的现扫结果一致",
+      "prevent": {
+        "where": "release",
+        "entry": "scripts/tenonrail-domain-deps.cjs",
+        "how": "进化机从冻结产品重新生成声明并复跑原判据，错产品与错候选留红",
+        "verify": "node scripts/tenonrail-prevention-audit.cjs --verify --class=home-domain-declaration-drift",
+        "since": "2026-12-11",
+        "guard": "regression/local/domain-deps-home.cjs",
+        "sample": "[FAIL] H6 声明与现扫一致"
+      },
+      "residual": "新增共享写者或域归属变化仍需修正源声明，禁止直接增大基线",
+      "registeredBy": "red-class-register",
+      "why": "鲁班锁首页原轮实际复现，按源域及真实依赖修正，登记复现条件与剩余边界"
+    },
+    "dependency-domain-attribution-drift": {
+      "level": "mitigated",
+      "invariant": "跨域边按实际所有者计数并满足原棘轮预算",
+      "prevent": {
+        "where": "release",
+        "entry": "scripts/tenonrail-dep-graph.cjs",
+        "how": "归属错误修正到 path-map 和两域契约，再按冻结源重算跨域边，原阈值保留",
+        "verify": "node scripts/tenonrail-prevention-audit.cjs --verify --class=dependency-domain-attribution-drift",
+        "since": "2026-12-11",
+        "guard": "regression/local/dep-graph.cjs",
+        "sample": "[FAIL] 棘轮：五格读数不超基线（crossDomainEdges=1486 vs 基线 1481：超过基线"
+      },
+      "residual": "未来新增真实跨域耦合或未归属文件仍可能报红，须定位实际读写关系",
+      "registeredBy": "red-class-register",
+      "why": "鲁班锁首页原轮实际复现，按源域及真实依赖修正，登记复现条件与剩余边界"
+    },
+    "frozen-shell-preflight": {
+      "level": "mitigated",
+      "invariant": "预检只核原轮冻结的机器与产品提交，禁止重复升级版本号，不漏产品身份",
+      "prevent": {
+        "where": "release",
+        "entry": "regression/local/shell-fingerprint-gate.cjs",
+        "how": "执行预检分支，传入原双提交。交换参数、漏掉产品、再次升号三例均须拒绝。",
+        "verify": "node scripts/tenonrail-prevention-audit.cjs --verify --class=frozen-shell-preflight",
+        "since": "2026-12-12"
+      },
+      "residual": "隔离分支复验已通过，尚缺修后同版本的整轮实发记录。",
+      "registeredBy": "red-class-register",
+      "why": "原轮 55840 漏接产品参数的旧正则假红，改用执行实证与三条反向用例"
+    },
+    "dependency-cycle-growth": {
+      "level": "mitigated",
+      "invariant": "产品换文在写盘前按整刀关系图核对强连通分量和原依赖预算",
+      "prevent": {
+        "where": "release",
+        "entry": "regression/local/dep-graph.cjs",
+        "how": "落刀前预演全部改件，复验一步成环和双步消环，发版冻结时另算同一张图",
+        "verify": "node scripts/tenonrail-prevention-audit.cjs --verify --class=dependency-cycle-growth",
+        "since": "2026-12-12"
+      },
+      "residual": "新增真实耦合须通过新产品稿消除，不能修改判据和基线来放行",
+      "registeredBy": "red-class-register",
+      "why": "58192 封面读配置和应用反向调用形成跨文件循环。原判据必须继续报红。"
+    },
+    "dependency-approval-isolation": {
+      "level": "mitigated",
+      "invariant": "单格申报夹具独立于现网读数，真实整图和其他超标项仍独立阻断",
+      "prevent": {
+        "where": "release",
+        "entry": "regression/local/dep-graph.cjs",
+        "how": "正例的其余四格取同一基准，另造真实超标的反例，申报不能带过其他红",
+        "verify": "node scripts/tenonrail-prevention-audit.cjs --verify --class=dependency-approval-isolation",
+        "since": "2026-12-12"
+      },
+      "residual": "申报样例失败仍须定位实际规则和样例，不能通过注册本类略过任何失败",
+      "registeredBy": "red-class-register",
+      "why": "58192 的申报样例误把现场循环带入正例，分开验证样例和真实超标。"
+    },
+    "startup-list-ownership": {
+      "level": "mitigated",
+      "invariant": "首包有且只有明确的加载归属，退出首包的兼容件须能核对原件和接替路径。",
+      "prevent": {
+        "where": "release",
+        "entry": "regression/local/version-lists-recursion.cjs",
+        "how": "整刀写出前按脚本归属、字节摘要、加载顺序及实际消费核对，冻结后在原树复验。",
+        "verify": "node scripts/tenonrail-prevention-audit.cjs --verify --class=startup-list-ownership",
+        "since": "2026-12-13",
+        "guard": "regression/local/version-lists-recursion.cjs",
+        "sample": "[FAIL] [suite version-lists-recursion] 现网基线闸为绿（修法：node scripts/tenonrail-island-onboard.cjs --write；或把新件登记进某张 js 清单）"
+      },
+      "residual": "全新的兼容策略需要明确登记，不能凭文件存在自动接纳，也不为未知类型自动修改产品。",
+      "registeredBy": "red-class-register",
+      "why": "根据 56120 复现未登记兼容件和岛接入误指路，按原套件与断言具名分诊，不改预算阈值。"
+    }
+  },
+  "knownReds": [
+    {
+      "text": "L2 不许把红清单读空当通过",
+      "why": "2026-11-25 一次性：coverage 自指的旧文本（来自已修好的旧报告），新报告不再产生；挂账防复现由 coverage 自身的 L2 断言守"
+    },
+    {
+      "text": "N3 pre-commit 调了 nearGate.judge",
+      "why": "2026-11-25 一次性：near-gate-precommit 旧 pin 的文本（pin 已按新结构重钉），新报告不再产生"
+    },
+    {
+      "text": "A5 clean 失败红",
+      "why": "历史报告条目：A5 资产判据已改（拆 A5a/b/c 并按源码读），旧条残留"
+    },
+    {
+      "text": "R13 fresh 缺字段＝红",
+      "why": "历史报告条目：fresh 字段口径已在 ship-ready 改造中更新"
+    },
+    {
+      "text": "R14 head 相等但 fresh=false 仍红",
+      "why": "历史报告条目：同一轮 ship-ready 口径改造，旧条残留"
+    },
+    {
+      "text": "A2 计数不符红",
+      "why": "历史报告条目：计数口径已随 CI 收口改造更新"
+    },
+    {
+      "text": "A4 clean HEAD 过期红",
+      "why": "历史报告条目：clean 报告 head 已刷新，旧条残留"
+    },
+    {
+      "text": "主树里存在的根级 assets 都被 seed 覆盖",
+      "why": "历史报告条目：seed 覆盖判据已改，报告未重跑"
+    },
+    {
+      "text": "assets 都能取到",
+      "why": "历史报告条目：资产对等判据已并入 android-asset-parity，旧条残留"
+    },
+    {
+      "text": "主树里存在的根级 assets 都被 seed 覆盖",
+      "why": "历史报告条目：seed 覆盖判据已改，报告未重跑"
+    },
+    {
+      "text": "⑤ 现有红类全部 machine-level",
+      "why": "历史报告条目：我误把 asset-missing 登记成 mitigated 触发的红；已删该类，此红不再产生（另由 prevention-audit ⑤ 常驻覆盖）"
+    },
+    {
+      "text": "基线里没有条目高过天花板",
+      "why": "待落刀：拆分超顶（tenonrailHomeLaneHold / tenonrail_app_version）本轮落刀拆函数；消除机制=quality-fn-inventory 棘轮+split-decision 双向，但不许抬基线"
+    },
+    {
+      "text": "[FAIL] L2 不许把红清单读空当通过",
+      "why": "自指红：本套件读 clean 报告时把自己上一轮的失败行当未映射红，报告一绿即自消；不是未做防红的新红"
+    },
+    {
+      "text": "文档件须显式 --allow-doc",
+      "why": "2026-11-25 一次性：tenonrail-commit 的 isDoc() 把机器账（docs/wip/_*.jsonl、docs/plan-exec/发布记录/**）当稿，preflight 收口被拦；分类已改，账不再要 --allow-doc"
+    },
+    {
+      "text": "裸 --apply 在 git 忙/发版时拒或预检",
+      "why": "2026-11-25 一次性：seal-machine-plan 的三条断言在旧快照（84c34599，临窗 seal 改造中间态）上红；同 HEAD 工作树复跑全绿，报告不再产生"
+    },
+    {
+      "text": "手册无参不写成召唤",
+      "why": "2026-11-25 一次性：同上，旧快照中间态产生，工作树复跑绿"
+    },
+    {
+      "text": "手册 6e 审计节",
+      "why": "2026-11-25 一次性：同上，旧快照中间态产生，工作树复跑绿"
+    },
+    {
+      "text": "账本馆：旧账稳定历史全量在册",
+      "why": "机器账本馆（docs/_机器账本）旧账投影不全，属另一窗 2026-11-25 在改的账本统一工作；该面已申报 machine 轨（不挡发版），本条作一次性旧红登记，不冒充已消除。"
+    },
+    {
+      "text": "册内无重复 id，manifest 计数与实际一致",
+      "why": "同上：机器账本馆册内 id/计数不一致，属另一窗在建的机器账本统一写入（3b58c677e 起）；已申报 machine 轨，本条作一次性旧红登记。"
+    },
+    {
+      "text": "regression-local qa_local node exited with code 1",
+      "why": "2026-11-26 一次性：三层断链①修好前的泛化红（红因提取器不认clean-smoke形态，causes恒空）。修好后红因逐条进账，新账不再产生此泛化文本；挂账防复现由 chain-red-record 的 clean三形态变异自证守。"
+    },
+    {
+      "text": "readings-shape：条数、来源、时间窗、activeMin、倒序全合法",
+      "why": "2026-12-02 一次性旧红登记：来自12-01T18:05 ci-clean-smoke旧报告(head 719e7157f临时worktree快照)，产生端已修本轮主树实跑绿(knife-cost OK/red-prevention-standard 12项OK)，报告未重跑残留；挂账防复现由产生套件常驻断言守，不冒充新红已消除。"
+    },
+    {
+      "text": "① 撤单强制 `--class=`（红类指纹）",
+      "why": "2026-12-02 一次性旧红登记：来自12-01T18:05 ci-clean-smoke旧报告(head 719e7157f临时worktree快照)，产生端已修本轮主树实跑绿(knife-cost OK/red-prevention-standard 12项OK)，报告未重跑残留；挂账防复现由产生套件常驻断言守，不冒充新红已消除。"
+    },
+    {
+      "text": "② 撤单强制可执行判据（报告/账不算）",
+      "why": "2026-12-02 一次性旧红登记：来自12-01T18:05 ci-clean-smoke旧报告(head 719e7157f临时worktree快照)，产生端已修本轮主树实跑绿(audit-machine 61项/cover-instant 41项/knife-cost/prevention-audit/red-prevention-standard全OK)，报告未重跑残留；挂账防复现由产生套件常驻断言守。"
+    },
+    {
+      "text": "③ 类→判据 落账（classGuards）　schema,updatedAt,byType,classGuards",
+      "why": "2026-12-02 一次性旧红登记：来自12-01T18:05 ci-clean-smoke旧报告(head 719e7157f临时worktree快照)，产生端已修本轮主树实跑绿(audit-machine 61项/cover-instant 41项/knife-cost/prevention-audit/red-prevention-standard全OK)，报告未重跑残留；挂账防复现由产生套件常驻断言守。"
+    },
+    {
+      "text": "⑤ 快照豁免表每条带理由　豁免 0 条",
+      "why": "2026-12-02 一次性旧红登记：来自12-01T18:05 ci-clean-smoke旧报告(head 719e7157f临时worktree快照)，产生端已修本轮主树实跑绿(audit-machine 61项/cover-instant 41项/knife-cost/prevention-audit/red-prevention-standard全OK)，报告未重跑残留；挂账防复现由产生套件常驻断言守。"
+    },
+    {
+      "text": "⑫ 真实提交点只剩内核 tenonrail-commit（夹具除外）　直连：scripts/lib/tenonrail-machine-edit.cjs",
+      "why": "2026-12-02 一次性旧红登记：来自12-01T18:05 ci-clean-smoke旧报告(head 719e7157f临时worktree快照)，产生端已修本轮主树实跑绿(audit-machine 61项/cover-instant 41项/knife-cost/prevention-audit/red-prevention-standard全OK)，报告未重跑残留；挂账防复现由产生套件常驻断言守。"
+    },
+    {
+      "text": "⑤ 红类严格审计：旧债登记在册，新增类不许糊弄　新生糊弄类：heart-drift=mitigated,virus-clock-lag=mitigated",
+      "why": "2026-12-02 一次性旧红登记：来自12-01T18:05 ci-clean-smoke旧报告(head 719e7157f临时worktree快照)，产生端已修本轮主树实跑绿(audit-machine 61项/cover-instant 41项/knife-cost/prevention-audit/red-prevention-standard全OK)，报告未重跑残留；挂账防复现由产生套件常驻断言守。"
+    },
+    {
+      "text": "② 报告里每条红都映射到某个防红类或已登记的 knownReds（都没 ⇒ 修完没做防红）　[FAIL] 账本馆：总账无孤儿行（每条都能在物理册找到） | [FAIL] 账本馆：总账无孤儿行（每条都能在物理册找到） | [FAIL] 随机封面本地资源 260 张齐（APK assets）",
+      "why": "自动映射 2026-12-02T12:36:29.683Z：红文本命中防红类[snapshot-ledger-asset-stale]正则；来源 ci-clean-smoke 报告 head=4c735d0d5ebd8ebe12ba4c8a870ca9c021689a86；机器自动登记，类已定义故非新类型红，可追溯。"
+    },
+    {
+      "text": "无账件 1：regression/manifests/knife-cost-readings.json",
+      "why": "2026-12-02 一次性旧红登记：来自12-01T18:05 ci-clean-smoke旧报告，产生端已修本轮主树实跑绿(tenonrail-no-handwrite OK/ship-machine OK)，报告未重跑残留；suite-labels已由suite-count --write收口提交a925af0a5、F29判据已改行为锚ce05f2102。挂账防复现由产生套件常驻断言守，不冒充新红已消除。"
+    },
+    {
+      "text": "F29 发版收尾把起跑时刻当 --since 传下去（runT0）",
+      "why": "2026-12-02 一次性旧红登记：来自12-01T18:05 ci-clean-smoke旧报告，产生端已修本轮主树实跑绿(tenonrail-no-handwrite OK/ship-machine OK)，报告未重跑残留；suite-labels已由suite-count --write收口提交a925af0a5、F29判据已改行为锚ce05f2102。挂账防复现由产生套件常驻断言守，不冒充新红已消除。"
+    }
+  ]
+}

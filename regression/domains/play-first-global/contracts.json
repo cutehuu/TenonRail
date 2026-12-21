@@ -1,0 +1,136 @@
+{
+  "domain": "play-first-global",
+  "schema": "tenonrail-contract-v1",
+  "empty": [
+    "第7篇字幕出不来",
+    "第9篇呈现出第7篇字幕",
+    "音频也开始缓出"
+  ],
+  "inbound": [
+    {
+      "symbol": "SdyContentApp",
+      "writer": "content/js/content-app.js",
+      "reader": "content/js/tenonrailCutAlign.js"
+    },
+    {
+      "symbol": "SdyRandomRoomDoor",
+      "writer": "content/js/nativePlayResume.js",
+      "reader": "content/js/tenonrailAheadWant.js"
+    },
+    {
+      "symbol": "SdyAbortFetch",
+      "writer": "content/js/tenonrailAbortFetch.js",
+      "reader": "content/js/tenonrailPlayAuthFetch.js"
+    },
+    {
+      "symbol": "SdyAheadBatch",
+      "writer": "content/js/tenonrailAheadBatch.js",
+      "reader": "content/js/tenonrailAheadWant.js"
+    },
+    {
+      "symbol": "SdyAheadFillDeps",
+      "writer": "content/js/tenonrailAheadFillDeps.js",
+      "reader": "content/js/tenonrailAheadWant.js"
+    },
+    {
+      "symbol": "SdyPlayerWebDoor",
+      "writer": "content/js/tenonrailHtmlPlayError.js",
+      "reader": "content/js/tenonrailCutAlign.js"
+    },
+    {
+      "symbol": "SdyLyricRetry",
+      "writer": "content/js/tenonrailLyricRetry.js",
+      "reader": "content/js/tenonrailAheadStage.js"
+    },
+    {
+      "symbol": "SdyLyricRetry",
+      "writer": "content/js/tenonrailLyricRetry.js",
+      "reader": "content/js/tenonrailCutAlign.js"
+    },
+    {
+      "symbol": "SdyMiniPaintNow",
+      "writer": "content/js/tenonrailMiniPaintNow.js",
+      "reader": "content/js/tenonrailAheadWant.js"
+    },
+    {
+      "symbol": "SdyNextLane",
+      "writer": "content/js/tenonrailNextLane.js",
+      "reader": "content/js/tenonrailCutAlign.js"
+    },
+    {
+      "symbol": "SdyPageDirectFetch",
+      "writer": "content/js/tenonrailPageDirectFetch.js",
+      "reader": "content/js/tenonrailFetchLaneReserve.js"
+    },
+    {
+      "symbol": "SdyPlayFirstLane",
+      "writer": "content/js/tenonrailPlayFirstLane.js",
+      "reader": "content/js/nativePlayerTrack.js"
+    },
+    {
+      "symbol": "SdyQueueActivate",
+      "writer": "content/js/tenonrailQueueActivate.js",
+      "reader": "content/js/tenonrailCutAlign.js"
+    },
+    {
+      "symbol": "SdyStateWrite",
+      "writer": "content/js/tenonrailStateWrite.js",
+      "reader": "content/js/tenonrailCutAlign.js"
+    },
+    {
+      "symbol": "TenonRailAudioAccess",
+      "writer": "content/js/tenonrailAudioAccess.js",
+      "reader": "content/js/tenonrailPlayWorkSettle.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/js/tenonrailAheadStage.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/js/tenonrailCutAlign.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/js/tenonrailFetchLaneReserve.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/js/tenonrailPlayWorkSettle.js"
+    },
+    {
+      "symbol": "TenonRailNativeApp",
+      "writer": "content/js/tenonrailNativeApp.js",
+      "reader": "content/js/nativePlayerTrack.js"
+    },
+    {
+      "symbol": "TenonRailNativeApp",
+      "writer": "content/js/tenonrailNativeApp.js",
+      "reader": "content/js/tenonrailCutAlign.js"
+    },
+    {
+      "symbol": "SdyFullPlayerView",
+      "writer": "content/player-shell/fullPlayerView.js",
+      "reader": "content/js/tenonrailCutAlign.js"
+    },
+    {
+      "symbol": "SdyLyricsPanel",
+      "writer": "content/player-shell/lyricsPanel.js",
+      "reader": "content/js/tenonrailCutAlign.js"
+    },
+    {
+      "symbol": "SdyPlayerModeRegistry",
+      "writer": "content/player-shell/mode/playerModeRegistry.js",
+      "reader": "content/js/nativePlayerTrack.js"
+    },
+    {
+      "symbol": "SdyPlayerCore",
+      "writer": "content/player-shell/playerCore.js",
+      "reader": "content/js/nativePlayerTrack.js"
+    }
+  ]
+}

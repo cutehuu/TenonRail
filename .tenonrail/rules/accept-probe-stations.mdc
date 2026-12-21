@@ -1,0 +1,25 @@
+---
+description: 交互探针必须挂点击和开层；心跳才允许跳过；点名探针 0 行不准拿邻居行结案。
+alwaysApply: true
+---
+
+# 鲁班锁 · 探针三站与跳过
+
+人走的是 **点击 → 浮层出现 → 拉数/绘制**。挂钩必须能对上这三站，不准只挂在 `then` / 两帧 `rAF` 结束。
+
+| 站 | `via` | 何时 `accept` |
+|---|---|---|
+| 点击 | `click` | 按钮 `click` 同步，菜单项 `data-act` 同步 |
+| 开层 | `overlay` | `hidden=false` / 原生 sheet 回调里层已显示 |
+| 结算 | `js` / `api` | fetch 结束、paint、失败 |
+
+**跳过**
+
+- **默认失败才入库。** ok / 噪声 / `tick` 不 persist。`reason` 空仍 `'fail'`。
+- 成功 click/overlay 无行 = 刀 C 预期。失败 click 无行才是挂钩没挂上。
+
+**查库**
+
+- 点名哪条能力就 `--probe=` 那条。禁止用窗内最新邻居（跟读 glyph、底栏 close）当相关资料的铁证。
+- 点名探针 0 行且人已走路径 → 当轮查三站有没有挂钩，不准写成「已加足请再走」。
+- 版本：每行写 `apk_raw`/`ota_raw` 和 `apk_asof`/`ota_asof`。`asof` 只说明该用户此前带过号，**不准**用来否定「已热更」，也**不准**单独证明本页 JS 已是该 revision。

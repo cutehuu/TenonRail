@@ -1,0 +1,132 @@
+{
+  "domain": "player-shared",
+  "schema": "tenonrail-contract-v1",
+  "plan": "docs/wip/高耦合域架构说明与组合测试豁免登记-2026-11-10.md",
+  "empty": {
+    "player.none": "播放器公共件取数未就绪",
+    "player.shared.miss": "公共件被业务域抢回，本域取数落空",
+    "player.readers.thin": "读者域不足两个，公共件不成立"
+  },
+  "inbound": [
+    {
+      "symbol": "SdyNativePlayDiag",
+      "writer": "content/js/nativePlayDiagProbe.js",
+      "reader": "content/player-shell/tenonrailPlayerNative.js"
+    },
+    {
+      "symbol": "SdyAheadBuffer",
+      "writer": "content/js/tenonrailAheadBuffer.js",
+      "reader": "content/player-shell/nativePlaylistSeek.js"
+    },
+    {
+      "symbol": "SdyAheadWant",
+      "writer": "content/js/tenonrailAheadWant.js",
+      "reader": "content/player-shell/nativePlaylistSeek.js"
+    },
+    {
+      "symbol": "SdyAheadWant",
+      "writer": "content/js/tenonrailAheadWant.js",
+      "reader": "content/player-shell/tenonrailPlayerNative.js"
+    },
+    {
+      "symbol": "SdyAudioBuffered",
+      "writer": "content/js/tenonrailAudioBuffered.js",
+      "reader": "content/player-shell/tenonrailPlayerNative.js"
+    },
+    {
+      "symbol": "SdyAudioStandby",
+      "writer": "content/js/tenonrailAudioStandby.js",
+      "reader": "content/player-shell/tenonrailPlayerNative.js"
+    },
+    {
+      "symbol": "__tenonrailStandbyHandoff",
+      "writer": "content/js/tenonrailAudioStandby.js",
+      "reader": "content/player-shell/tenonrailPlayerNative.js"
+    },
+    {
+      "symbol": "SdyCutAlign",
+      "writer": "content/js/tenonrailCutAlign.js",
+      "reader": "content/player-shell/tenonrailPlayerNative.js"
+    },
+    {
+      "symbol": "SdyLoadCut",
+      "writer": "content/js/tenonrailLoadCut.js",
+      "reader": "content/player-shell/nativePlaylistSeek.js"
+    },
+    {
+      "symbol": "SdyLyricRetry",
+      "writer": "content/js/tenonrailLyricRetry.js",
+      "reader": "content/player-shell/tenonrailPlayerNative.js"
+    },
+    {
+      "symbol": "SdyMiniPaintNow",
+      "writer": "content/js/tenonrailMiniPaintNow.js",
+      "reader": "content/player-shell/nativePlaylistSeek.js"
+    },
+    {
+      "symbol": "SdyPrefetchArm",
+      "writer": "content/js/tenonrailPrefetchArm.js",
+      "reader": "content/player-shell/tenonrailPlayerNative.js"
+    },
+    {
+      "symbol": "SdyRandomSkip",
+      "writer": "content/js/tenonrailRandomSkip.js",
+      "reader": "content/player-shell/nativePlaylistSeek.js"
+    },
+    {
+      "symbol": "SdyStateWrite",
+      "writer": "content/js/tenonrailStateWrite.js",
+      "reader": "content/player-shell/nativePlaylistSeek.js"
+    },
+    {
+      "symbol": "SdyStateWrite",
+      "writer": "content/js/tenonrailStateWrite.js",
+      "reader": "content/player-shell/tenonrailPlayerNative.js"
+    },
+    {
+      "symbol": "TenonRailAudioAccess",
+      "writer": "content/js/tenonrailAudioAccess.js",
+      "reader": "content/player-shell/tenonrailPlayerNative.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/player-shell/nativePlaylistSeek.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/player-shell/tenonrailPlayerNative.js"
+    },
+    {
+      "symbol": "SdyNativeLockEnd",
+      "writer": "content/player-shell/nativeLockEnd.js",
+      "reader": "content/player-shell/tenonrailPlayerNative.js"
+    },
+    {
+      "symbol": "SdyNativePlayStale",
+      "writer": "content/player-shell/nativePlayStale.js",
+      "reader": "content/player-shell/tenonrailPlayerNative.js"
+    },
+    {
+      "symbol": "SdyNativePlaylist",
+      "writer": "content/player-shell/nativePlaylist.js",
+      "reader": "content/player-shell/tenonrailPlayerNative.js"
+    },
+    {
+      "symbol": "SdyNativePlaylistSeekHit",
+      "writer": "content/player-shell/nativePlaylistSeekHit.js",
+      "reader": "content/player-shell/nativePlaylistSeek.js"
+    },
+    {
+      "symbol": "SdyPlayerCoreNext",
+      "writer": "content/player-shell/tenonrailPlayerCoreNext.js",
+      "reader": "content/player-shell/tenonrailPlayerNative.js"
+    },
+    {
+      "symbol": "SdyPlayerUtils",
+      "writer": "content/player-shell/tenonrailPlayerUtils.js",
+      "reader": "content/player-shell/tenonrailPlayerNative.js"
+    }
+  ]
+}

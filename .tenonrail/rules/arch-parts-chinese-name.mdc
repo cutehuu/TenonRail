@@ -1,0 +1,19 @@
+# 鲁班锁 · 架构零件展示名必须全中文
+
+主人读手册、零件总册、写稿 §已拍板 时，看见的是**展示名**，不是脚本文件名。
+
+## 必须
+
+1. **`regression/manifests/arch-parts.json` 每件必有 `name`**：全中文、顾名思义；可含数字、括号、`—`、`·`；**禁止**拉丁字母（技术 **id** 如 `evolution-intake` 仍用 ASCII，给人看的 `name` 不许掺英文单词）。
+2. **手册 1b.2 / 零件总册表**：第一列写 **`name`（全中文）**，同一格或下一格反引号挂 **`id`**（机读）。禁止「进化 intake」这类中英半拼展示名。
+3. **新零件同笔**：改 `arch-parts.json` 的 `name` + 手册一行 + `node regression/run.cjs local --only=arch-parts-sync` 绿。
+
+## 示例
+
+| name（展示） | id（机读） | 含义 |
+|---|---|---|
+| 进化收工接入 | `evolution-intake` | 进化机收工去重、写稿 `--resume --follow` 接盘、发版窗推迟脏树 |
+
+## 闸
+
+`regression/local/arch-parts-sync.cjs` ⑦：`name` 存在且不含 `[a-zA-Z]`。

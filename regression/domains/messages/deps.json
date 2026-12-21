@@ -1,0 +1,250 @@
+{
+  "version": 1,
+  "domain": "messages",
+  "slice": "message-detail",
+  "versionList": "content/version-lists/js-04-messages.php",
+  "platform": [
+    "AvatarHelper",
+    "Capacitor",
+    "MessageCacheManager",
+    "MessageListModule",
+    "SdyMessageBlock",
+    "SdyMessageCacheResolve",
+    "SdyMessageComposer",
+    "SdyMessagePoll",
+    "SdySocialAvatar",
+    "SdySocialDoor",
+    "SdySocialSpa",
+    "SdyStateWrite",
+    "SdyStatusBar",
+    "TenonRailCrashLog",
+    "UserBehaviorLogger",
+    "UserHeader",
+    "UserInfo",
+    "ViewerInfo",
+    "_sseNewMessageHandler",
+    "_sseRecipientReadStatusHandler",
+    "addEventListener",
+    "innerHeight",
+    "location",
+    "miniPlayerInstance",
+    "removeEventListener",
+    "visualViewport"
+  ],
+  "sharedWriters": {
+    "autoSendErrorReport": [
+      "content/js/message-detail/message-init.js",
+      "content/js/message-detail/message-load.js"
+    ],
+    "conversationId": [
+      "content/js/message-detail/message-init.js",
+      "content/js/message-detail/message-load.js",
+      "content/js/message-detail/message-send.js"
+    ],
+    "errorReportTrackId": [
+      "content/js/message-detail/message-init.js",
+      "content/js/message-detail/message-load.js"
+    ],
+    "errorReportZongmc": [
+      "content/js/message-detail/message-init.js",
+      "content/js/message-detail/message-load.js"
+    ],
+    "targetUserId": [
+      "content/js/message-detail/message-init.js",
+      "content/js/message-detail/message-load.js"
+    ]
+  },
+  "orderDebt": [
+    {
+      "file": "content/js/message-detail/message-load.js",
+      "after": "content/js/message-detail/message-read.js",
+      "reason": "call-time"
+    }
+  ],
+  "files": [
+    {
+      "file": "content/js/message-detail/message-utils.js",
+      "provides": [
+        "SdyMessageUtils"
+      ],
+      "requires": [],
+      "loadAfter": []
+    },
+    {
+      "file": "content/js/tenonrailMessageBubble.js",
+      "provides": [
+        "SdyMessageBubble"
+      ],
+      "requires": [],
+      "loadAfter": []
+    },
+    {
+      "file": "content/js/tenonrailMessagePaint.js",
+      "provides": [
+        "SdyMessagePaint"
+      ],
+      "requires": [
+        "SdyMessageBubble"
+      ],
+      "loadAfter": [
+        "content/js/tenonrailMessageBubble.js"
+      ]
+    },
+    {
+      "file": "content/js/message-detail/message-render.js",
+      "provides": [
+        "SdyMessageRender"
+      ],
+      "requires": [
+        "SdyMessagePaint",
+        "SdyMessageUtils"
+      ],
+      "loadAfter": [
+        "content/js/message-detail/message-utils.js",
+        "content/js/tenonrailMessagePaint.js"
+      ]
+    },
+    {
+      "file": "content/js/message-detail/message-url.js",
+      "provides": [
+        "SdyMessageUrl"
+      ],
+      "requires": [],
+      "loadAfter": []
+    },
+    {
+      "file": "content/js/message-detail/message-block.js",
+      "provides": [
+        "SdyMessageBlockShell"
+      ],
+      "requires": [
+        "SdyMessageUtils"
+      ],
+      "loadAfter": [
+        "content/js/message-detail/message-utils.js"
+      ]
+    },
+    {
+      "file": "content/js/message-detail/message-composer.js",
+      "provides": [
+        "SdyMessageComposerShell",
+        "__tenonrailApplyComposerLift",
+        "__tenonrailMsgVvBound"
+      ],
+      "requires": [
+        "SdyMessageUtils",
+        "SdyShellDoor"
+      ],
+      "loadAfter": [
+        "content/js/message-detail/message-utils.js"
+      ]
+    },
+    {
+      "file": "content/js/message-detail/message-load.js",
+      "provides": [
+        "SdyMessageLoad",
+        "autoSendErrorReport",
+        "conversationId",
+        "errorReportTrackId",
+        "errorReportZongmc",
+        "targetUserId"
+      ],
+      "requires": [
+        "SdyMessageRead",
+        "SdyMessageUrl",
+        "SdyMessageUtils"
+      ],
+      "loadAfter": [
+        "content/js/message-detail/message-utils.js",
+        "content/js/message-detail/message-url.js",
+        "content/js/message-detail/message-read.js"
+      ]
+    },
+    {
+      "file": "content/js/message-detail/message-send.js",
+      "provides": [
+        "SdyMessageSend",
+        "conversationId"
+      ],
+      "requires": [
+        "SdyMessageUrl",
+        "SdyMessageUtils"
+      ],
+      "loadAfter": [
+        "content/js/message-detail/message-utils.js",
+        "content/js/message-detail/message-url.js",
+        "content/js/message-detail/message-load.js"
+      ]
+    },
+    {
+      "file": "content/js/message-detail/message-read.js",
+      "provides": [
+        "SdyMessageRead"
+      ],
+      "requires": [
+        "SdyMessageUtils"
+      ],
+      "loadAfter": [
+        "content/js/message-detail/message-utils.js"
+      ]
+    },
+    {
+      "file": "content/js/message-detail/message-poll.js",
+      "provides": [
+        "SdyMessagePollShell",
+        "readStatusCheckInterval"
+      ],
+      "requires": [
+        "SdyMessageRead",
+        "SdyMessageUtils"
+      ],
+      "loadAfter": [
+        "content/js/message-detail/message-utils.js",
+        "content/js/message-detail/message-read.js"
+      ]
+    },
+    {
+      "file": "content/js/message-detail/message-init.js",
+      "provides": [
+        "SdyMessageInit",
+        "autoSendErrorReport",
+        "conversationId",
+        "errorReportTrackId",
+        "errorReportZongmc",
+        "goBack",
+        "switchToMessageListPage",
+        "targetUserId"
+      ],
+      "requires": [
+        "SdyMessageBlockShell",
+        "SdyMessageRead",
+        "SdyMessageUtils"
+      ],
+      "loadAfter": [
+        "content/js/message-detail/message-utils.js",
+        "content/js/message-detail/message-block.js",
+        "content/js/message-detail/message-load.js",
+        "content/js/message-detail/message-read.js"
+      ]
+    },
+    {
+      "file": "content/js/messageDetailModule.js",
+      "provides": [
+        "MessageDetailModule",
+        "messageDetailModuleLoadStartTime"
+      ],
+      "requires": [
+        "SdyMessageBlockShell",
+        "SdyMessageRead",
+        "SdyMessageUrl",
+        "SdyMessageUtils"
+      ],
+      "loadAfter": [
+        "content/js/message-detail/message-utils.js",
+        "content/js/message-detail/message-url.js",
+        "content/js/message-detail/message-block.js",
+        "content/js/message-detail/message-read.js"
+      ]
+    }
+  ]
+}

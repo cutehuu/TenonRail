@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "known-red": [
+    {
+      "check": "cold-srt-timeout",
+      "evidence": "srt-timeout",
+      "expires": "2026-12-31"
+    },
+    {
+      "check": "warm-over-fast",
+      "evidence": "warm-over-fast",
+      "expires": "2026-12-31"
+    },
+    {
+      "check": "next-no-sample",
+      "evidence": "next n=0",
+      "expires": "2026-12-31"
+    }
+  ]
+}

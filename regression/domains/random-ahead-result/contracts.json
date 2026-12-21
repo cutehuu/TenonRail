@@ -1,0 +1,14 @@
+{
+  "domain": "random-ahead-result",
+  "plan": "docs/鲁班锁-随机预拉结果实施方案.md",
+  "empty": {
+    "standby-not-ready": "第二只还没备好",
+    "queue-no-next": "队列里没有下一首",
+    "prior-gone": "打开前那首已经不在"
+  },
+  "emptyCopy": [
+    "第二只还没备好",
+    "队列里没有下一首",
+    "打开前那首已经不在"
+  ]
+}

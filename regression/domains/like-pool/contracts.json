@@ -1,0 +1,13 @@
+{
+  "domain": "like-pool",
+  "plan": "docs/鲁班锁-喜欢池与推荐构成实施方案.md",
+  "empty": {
+    "like.pool": "还没有喜欢词可组成喜欢池",
+    "like.foryou": "为你推荐还没有带字幕的喜欢池作品",
+    "like.home": "首页这一半还没有喜欢池作品",
+    "like.pick": "自选词还没有带字幕的作品",
+    "random.pool": "还没有可播的随机作品",
+    "like.seed": "种子榜还没有带字幕的作品"
+  },
+  "probes": ["like.pool", "like.foryou", "like.home", "like.random", "like.pick"]
+}

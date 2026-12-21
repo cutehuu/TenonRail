@@ -1,0 +1,17 @@
+{
+  "domain": "crash-log-infra",
+  "schema": "tenonrail-contract-v1",
+  "plan": "docs/鲁班锁-日志其余故障修复实施方案.md",
+  "empty": {
+    "crash-log.empty": "崩溃日志取数还没就绪",
+    "cfg-boot.missing": "启动配置源未加载",
+    "readers.zero": "该域还没有读者"
+  },
+  "inbound": [
+    {
+      "symbol": "TENONRAIL_CFG_BOOT",
+      "writer": "content/js/cfg-boot.js",
+      "reader": "content/js/tenonrailCrashLog.js"
+    }
+  ]
+}

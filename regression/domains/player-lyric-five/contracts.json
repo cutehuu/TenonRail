@@ -1,0 +1,9 @@
+{
+  "domain": "player-lyric-five",
+  "plan": "docs/鲁班锁-播放页字幕五象维修实施方案.md",
+  "empty": {
+    "toast": "这首暂时播不了",
+    "hint": "无字幕，请手动滚屏",
+    "auth": "无法获取音频"
+  }
+}

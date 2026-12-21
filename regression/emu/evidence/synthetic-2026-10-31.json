@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "at": "2026-10-31T12:12:08.145Z",
+  "checks": [
+    {
+      "check": "version-status",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "check": "version-shape",
+      "ok": true,
+      "detail": "2.0.4/683"
+    },
+    {
+      "check": "manifest-status",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "check": "manifest-shape",
+      "ok": true,
+      "detail": "1793421058"
+    },
+    {
+      "check": "revision-match",
+      "ok": true,
+      "detail": "1793421058/1793421058"
+    },
+    {
+      "check": "release-version",
+      "ok": false,
+      "detail": "2.0.4/683"
+    },
+    {
+      "check": "failure-shape",
+      "ok": true,
+      "detail": "401/false"
+    },
+    {
+      "check": "version-anchor",
+      "ok": true,
+      "detail": "deploy-native-app-server.cjs"
+    },
+    {
+      "check": "failure-anchor",
+      "ok": true,
+      "detail": "api/get-unread-messages.php"
+    }
+  ]
+}

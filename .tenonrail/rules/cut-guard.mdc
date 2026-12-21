@@ -1,0 +1,38 @@
+---
+description: 已开刀后 commit/ota 前必须跑开刀守卫
+alwaysApply: true
+---
+
+# 鲁班锁 · 开刀守卫
+
+未开刀过闸前：产品刀须先真演回滚（`--check` / `--ready`，规范 §4.2-692）。本命令在已开刀之后跑，不代替真演。
+
+实施方案 **状态：已开刀**、产品码已改、准备 `git commit` 或 `deploy:ota-only` / `deploy:fast` 之前：
+
+```bash
+node scripts/tenonrail-plan-gate.cjs --cut-guard docs/…实施方案.md
+```
+
+红则停，不准 commit / 发版。
+
+**三核（规范 §4.2-575）**
+
+1. 本轮 git 改动的 `content|api|includes|mobile` 产品路径 ⊆ 方案「本刀产品文件清单」
+2. 「精确实现」目标字面已在文件；「不得再有」字面不在（Pick 等按函数体）
+3. 本轮改到的 `api|includes` PHP 同时在 `DEPLOY_FILES` 与 `web-hotfiles`
+
+未开刀：命令跳过绿。闸不理解赋值语义（§4.3）。
+
+**待核夹（规范 §4.2-617，文档≥2026-10-15p）**
+
+写完方案即建 `docs/{方案文件名}-待核文件/`：`改前/` 放尚未改动的涉及文件；落刀后 `改后/` 放改过的同批文件。方案 md 只放夹根文件名，禁止再套 `docs/` 子目录。`--cut-guard` / `--check` / `--draft` 自动拷。也可：
+
+```bash
+node scripts/tenonrail-plan-gate.cjs --review-copy docs/…实施方案.md
+```
+
+拷本不入库（gitignore `docs/*-待核文件/`）。开刀后禁止用新产品覆盖 `改前/`。缺改前（已写完）或缺改后（已开刀）→ 红。
+
+最后一刀同时核发版时钟：产品提交不得晚于病毒库。红则 `node scripts/tenonrail-virus-clock.cjs --bump` 入库，禁止带红时钟启动 ota（§4.2-64 / §4.2-618）。
+
+完结且非日常：方案 md 进 `docs/历史方案/`（§4.2-619）。

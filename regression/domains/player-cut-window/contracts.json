@@ -1,0 +1,11 @@
+{
+  "domain": "player-cut-window",
+  "empty": {
+    "cut-no-prefetch": "邻居未预签仍整首 prepare",
+    "cut-random-prefetch-fail": "随机连播预签失败仍可下一首",
+    "cut-gap-ms": "切曲出声空档已写入 gapMs",
+    "playlist-win-empty": "列表邻窗为空仍显示加载或暂无内容",
+    "playlist-expand": "当前曲不在邻窗已回退扩窗",
+    "playlist-old-api": "旧接口无 around 回退首包"
+  }
+}

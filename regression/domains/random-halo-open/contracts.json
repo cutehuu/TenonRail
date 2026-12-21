@@ -1,0 +1,8 @@
+{
+  "domain": "random-halo-open",
+  "empty": {
+    "pool": "还没有可播的随机作品",
+    "play": "随机失败",
+    "rec": "推荐加载失败"
+  }
+}

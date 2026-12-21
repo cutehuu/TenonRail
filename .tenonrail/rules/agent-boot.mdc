@@ -1,0 +1,12 @@
+---
+description: 新对话开机索引；用户点名开机时跑短脚本，禁止当第二本手册
+alwaysApply: true
+---
+
+# 鲁班锁 · 新对话开机
+
+门禁已经在本目录其它 `alwaysApply` 规则里。新对话第一句直接写需求。
+
+**禁止**为了「先了解规则」去 `Read` 运维手册全文，也禁止把「看手册 / 防掉坑」当开机口令（那只会再灌最前 200 行）。
+
+你写「开机」「agent-boot」或 `@scripts/tenonrail-agent-boot.cjs`：当轮跑 `node scripts/tenonrail-agent-boot.cjs`，把输出当索引，然后做本轮需求。脚本不是规格，替代不了打开会走到的函数。

@@ -1,0 +1,16 @@
+{
+  "name": "discover",
+  "source": "content/partials/panel-discover.php",
+  "rank": {
+    "tabs": [
+      { "id": "works", "label": "热门榜", "empty": "还没有热门作品" },
+      { "id": "authors", "label": "作者榜", "empty": "还没有热门作者" },
+      { "id": "likes", "label": "点赞榜", "empty": "还没有点赞榜" },
+      { "id": "favs", "label": "收藏榜", "empty": "还没有收藏榜" },
+      { "id": "genres", "label": "体裁榜", "empty": "还没有热门体裁" },
+      { "id": "types", "label": "类型榜", "empty": "还没有热门类型" },
+      { "id": "guji", "label": "古籍榜", "empty": "还没有热门古籍" },
+      { "id": "heji", "label": "合集榜", "empty": "还没有热门合集" }
+    ]
+  }
+}

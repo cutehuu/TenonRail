@@ -1,0 +1,26 @@
+# Machine-local credentials and generated evidence only. Keep drafts and sources visible.
+AccessKey.csv
+docs/wip/_机器续跑.state.json
+**/*.local.php
+**/*.local.env
+scripts/deploy.local.env
+docs/alerts/.slo-alert-state.json
+/docs/wip/_int/
+/docs/wip/_delivered/
+/docs/wip/_evidence-attempts/
+/docs/wip/_knife-test/
+
+# Runtime ledgers and caches belong to this installation.
+/docs/_机器账本/
+/docs/wip/_改件待收口.jsonl
+/docs/wip/_机器写账.jsonl
+/docs/wip/_机器收工账.jsonl
+/docs/wip/_审查报告账.jsonl
+/docs/wip/_审查续跑.state.json
+/.tmp-door1-cache.json
+/.tmp/
+# Local diagnostic history and product-specific release snapshots.
+/regression/manifests/red-lab.jsonl
+/regression/manifests/red-repair-capability.json
+/regression/manifests/ota-oss-keepset.json
+/regression/oss/evidence/ota-mirror-readable-2026-11-02.json

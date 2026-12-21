@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "note": "断言与现网的契约：断言里硬写了某段产品字面时，逐条登记在此。产品侧字面不见了 ⇒ 红（产品改了，须同笔改断言或更新本表）；断言侧不再引用 ⇒ 僵尸，也红。制度说明见 docs/03-参考-鲁班锁-断言与现网同步制度-2026-11-20.md assertHint＝断言里实际写的片段（断言多用正则，不能要求整串字面出现）。",
+  "measuredAt": "2026-11-20",
+  "contracts": [
+    {
+      "assertFile": "regression/locks/ota-hotupdate-debt.cjs",
+      "productPath": "content/js/tenonrailAppBuildInfo.js",
+      "literal": "var pageRev = bundledRev;",
+      "why": "壳内跑号只认本页 bundled（11-19 拍板：meta 是盘上应用过的号，不是正在跑的树）",
+      "since": "2026-11-20",
+      "assertHint": "var pageRev = bundledRev;"
+    },
+    {
+      "assertFile": "regression/local/parity-checker.cjs",
+      "productPath": "content/partials/profile-overlays/settings.php",
+      "literal": "class=\"tenonrail-switch\" id=\"btn-auto-apk\" role=\"switch\"",
+      "why": "主人裁定：开关用胶囊，点击只落在胶囊上（11-19 纠正「整行可点」）",
+      "since": "2026-11-20",
+      "assertHint": "id=\"btn-auto-apk\""
+    },
+    {
+      "assertFile": "regression/local/seven-platform-channel-heart.cjs",
+      "productPath": "content/partials/profile-overlays/admin.php",
+      "literal": "class=\"tenonrail-switch\" id=\"btn-listing-free\" role=\"switch\"",
+      "why": "统一胶囊拍板：付费开关也是胶囊本体，当前态走 aria-checked",
+      "since": "2026-11-20",
+      "assertHint": "id=\"btn-listing-free\""
+    },
+    {
+      "assertFile": "regression/local/iron-rules.cjs",
+      "productPath": "mobile/android/app/src/main/res/values-v31/styles.xml",
+      "literal": "android:windowSplashScreenAnimatedIcon\">@drawable/sdy_splash_mark",
+      "why": "204808295：壳号 698 起 API31 开屏属性迁到 values-v31，断言硬写了这段 drawable 字面；产品挪走或改名须同笔改断言",
+      "since": "2026-11-20",
+      "assertHint": "android:windowSplashScreenAnimatedIcon"
+    },
+    {
+      "assertFile": "regression/local/iron-rules.cjs",
+      "productPath": "mobile/android/app/src/main/res/values/styles.xml",
+      "literal": "name=\"windowSplashScreenAnimatedIcon\">@drawable/sdy_splash_mark",
+      "why": "204808295：基础 values 仍须命名同一 splash mark（迁移别把旧路径丢成空），断言硬写了这段字面",
+      "since": "2026-11-20",
+      "assertHint": "name=\"windowSplashScreenAnimatedIcon"
+    }
+  ]
+}

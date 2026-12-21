@@ -1,0 +1,14 @@
+{
+  "domain": "player-ahead-buffer",
+  "plan": "docs/鲁班锁-切曲前方缓冲实施方案.md",
+  "emptyCopy": [
+    "没有可预取的下一首",
+    "下一首还没准备好",
+    "前方缓冲失败，点下一首可能要等"
+  ],
+  "forbid": [
+    "只改 depth 不改 addNext 清队",
+    "预取走 pri2 或 scope=play",
+    "听书第二 Exo 当前方窗"
+  ]
+}

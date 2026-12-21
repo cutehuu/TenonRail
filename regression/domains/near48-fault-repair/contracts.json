@@ -1,0 +1,10 @@
+{
+  "domain": "near48-fault-repair",
+  "plan": "docs/鲁班锁-近窗48小时现网故障维修实施方案.md",
+  "empty": {
+    "catalog.index": "无字幕，请手动滚屏",
+    "home.ticai-rec": "无法获取音频",
+    "listing.knifeD": "pay/check.php"
+  },
+  "probes": ["catalog.index", "home.ticai-rec"]
+}

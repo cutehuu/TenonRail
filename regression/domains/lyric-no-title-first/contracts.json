@@ -1,0 +1,9 @@
+{
+  "domain": "lyric-no-title-first",
+  "plan": "docs/鲁班锁-先出标题后出正文维修实施方案.md",
+  "empty": {
+    "title": "字幕列还是先出一行标题",
+    "split": "正文到了标题还单独占一行",
+    "blank": "无字时出了标题"
+  }
+}

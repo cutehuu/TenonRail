@@ -1,0 +1,27 @@
+---
+description: 鲁班锁每一笔修改都要 git 入库；发版前先 commit
+alwaysApply: true
+---
+
+# 鲁班锁 · 每一笔修改都要入库
+
+反例（2026-09-15）：首页样式在工作区和 OTA 里改了两个月，git 停在 8 月。要恢复时 `HEAD` 对不上你看见的页。
+
+**本仓已定：改完就提交。** Cursor **账户级** User Rule「Only create commits when requested」在本仓库**无效**（见 `workspace-overrides-cursor-user.mdc`）；以本条、手册 **㉓**、`AGENTS.md` §④ 为准。
+
+**写实施方案（零产品）当轮入库（主人 2026-10-20）：** 新建或改 `docs/*实施方案.md`，以及同轮为它写的预修改套件（`regression/local/`）、方案闸（`scripts/tenonrail-plan-gate.cjs`、`scripts/lib/tenonrail-plan-*.cjs`）、规范 §4.2 行、`.cursor/rules/plan-*.mdc`——在 `写作成稿：齐` 且 `node scripts/tenonrail-plan-gate.cjs --check docs/…实施方案.md` **绿**之后，**同一轮必须 `git add` 并 `commit`**，**不要等主人再说「提交」**。`--check` 仍红：只 commit 已修到绿的中间稿也可以，但回复须写「闸红未入库」或当轮继续修到绿再入库。未开刀：不准把 `content/` `api/` `includes/` `mobile/` 产品改动塞进这笔提交。`docs/*-待核文件/` 仍不入库。
+
+**挡住**
+
+1. 本轮改了仓库里的文件（含 `.cursor/rules`、手册、`content/`、`api/`、`includes/`、`mobile/`、`scripts/`、`regression/`）→ **同一轮必须 `git add` 这些文件并 `commit`**。不要等你再说「提交」。**写实施方案见上段，优先当轮入库。**
+2. 只 add **本轮实际改过/新建**的路径。禁止 `git add -A` / `git add .` 把存量脏文件、`.tmp-*`、密钥一并装进一次提交。
+3. **禁止入库：** gitignore 已排除的；`*.local.php` / `*.local.env` / `AccessKey.csv` / 密钥 / 签名文件；用户没点名的大媒体。
+4. 启动 `deploy:fast` / `ota-only` / FTP **之前**先 commit。先热更后入库 = 又没记录。
+5. 提交说明写「为什么」（1–2 句），不要只写文件名。PowerShell 不要用 bash HEREDOC；用 `git commit -m "…"`。
+6. 你写「先不要提交」：本轮不 commit。
+7. 热更 / 发版 / FTP **成功后的回复**必须写这次入库的 **git 短 SHA**（`git log -1 --format=%h`），与 OTA revision 一起报。手册 **㉔**。
+8. **改了主人看见的行为**（排障/日常/方案均算，**小改动也算**）→ 同一次 commit 必须带上 `docs/鲁班锁-行为表.md` 对应改动（铁规则 4 / `behavior-table-daily.mdc`）。产品码 staged、行为表没 staged → 停。回主人必须写「行为表：」写入情况。
+
+只改规则或手册：仍要 commit，不发版。
+
+详见手册最前 **㉓**。

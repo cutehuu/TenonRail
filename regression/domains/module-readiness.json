@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "note": "W19 显式模块机制：49 个质检域的波次；本刀只声明/判活，不迁移代码。",
+  "declared": ["messages", "home", "player"],
+  "required": ["messages", "home", "player"],
+  "batches": [
+    ["messages", "home", "player-web"],
+    ["legal-web", "vip-pay", "notifications", "search", "library", "skin-theme", "splash-boot", "qa-process", "platform-infra", "version-lists-single-source", "bind-catalog-index", "screen-one-id"],
+    ["load-alloc-repair", "site-speed-opt", "auth-login", "profile", "personal-home", "user-works", "work-comment-page", "moments", "discover", "square", "follow-read", "home-click-owner"],
+    ["random-pick", "random-page", "video", "growth", "sync-offline", "ota-hotupdate", "crash-obs", "lane-play-direct", "play-first-global", "native-queue-fresh", "lyric-display-slim", "lyric-next-warm"],
+    ["lyric-release-flush", "divine-peel", "personal-home-peel", "message-peel", "profile-peel", "app-shell", "player-native", "five-tweaks", "site-speed-supplement", "social-follow"]
+  ],
+  "staged": [],
+  "readiness": {},
+  "allowedMultiWriters": 32,
+  "allowedCrossDomainEdges": 1430,
+  "sccException": "regression/domains/scc-baseline-exception.json",
+  "socialNavDI": false
+}

@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "at": "2026-10-31T13:59:40.569Z",
+  "builtin": [
+    "color",
+    "minimal",
+    "image",
+    "cloud",
+    "starfield",
+    "wave",
+    "random"
+  ],
+  "catalog": [
+    "yuetan",
+    "jiangnan",
+    "hehua",
+    "zhuying",
+    "yangliu",
+    "shuzhai",
+    "fenglin",
+    "fireplace",
+    "pond",
+    "shuiche",
+    "jiudian",
+    "yezhu",
+    "yedu",
+    "bajiao"
+  ],
+  "covered": [
+    "bajiao",
+    "color",
+    "image",
+    "minimal",
+    "starfield",
+    "fireplace",
+    "pond",
+    "cloud",
+    "wave",
+    "yuetan",
+    "jiangnan",
+    "hehua",
+    "zhuying",
+    "yangliu",
+    "shuzhai",
+    "fenglin",
+    "shuiche",
+    "jiudian",
+    "yezhu",
+    "yedu"
+  ],
+  "excluded": [
+    {
+      "id": "random",
+      "reason": "随机不是可视预览样式，无固定封面"
+    }
+  ]
+}

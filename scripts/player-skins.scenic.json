@@ -1,0 +1,16 @@
+{
+  "cat": "immersive",
+  "skins": [
+    { "id": "jiangnan", "label": "江南水乡", "mp4": "assets/stage1.mp4", "desc": "水巷白墙 · 拱桥", "poem1": "日出江花红胜火", "poem2": "春来江水绿如蓝" },
+    { "id": "hehua", "label": "映日荷花", "mp4": "assets/stage2.mp4", "desc": "朝日白荷", "poem1": "接天莲叶无穷碧", "poem2": "映日荷花别样红" },
+    { "id": "zhuying", "label": "竹影摇曳", "mp4": "assets/stage3.mp4", "desc": "青竹", "poem1": "独坐幽篁里", "poem2": "弹琴复长啸" },
+    { "id": "yangliu", "label": "杨柳岸边", "mp4": "assets/stage4.mp4", "desc": "柳岸小船", "poem1": "今宵酒醒何处", "poem2": "杨柳岸晓风残月" },
+    { "id": "shuzhai", "label": "书斋夕照", "mp4": "assets/stage5.mp4", "desc": "书案夕光", "poem1": "万卷古今消永日", "poem2": "一窗昏晓送流年" },
+    { "id": "fenglin", "label": "枫林晚秋", "mp4": "assets/stage6.mp4", "desc": "枫林秋水", "poem1": "停车坐爱枫林晚", "poem2": "霜叶红于二月花" },
+    { "id": "shuiche", "label": "田园水车", "mp4": "assets/stage8.mp4", "desc": "茅屋水车 · 稻田", "poem1": "稻花香里说丰年", "poem2": "听取蛙声一片" },
+    { "id": "jiudian", "label": "野店酒旗", "mp4": "assets/stage9.mp4", "desc": "酒旗小路", "poem1": "千里莺啼绿映红", "poem2": "水村山郭酒旗风" },
+    { "id": "yezhu", "label": "夜烛书案", "mp4": "assets/stage10.mp4", "desc": "烛下笔墨", "poem1": "三更灯火五更鸡", "poem2": "正是男儿读书时" },
+    { "id": "yedu", "label": "梅窗夜读", "mp4": "assets/stage11.mp4", "desc": "月下窗影", "poem1": "疏影横斜水清浅", "poem2": "暗香浮动月黄昏" },
+    { "id": "bajiao", "label": "雨打芭蕉", "mp4": "assets/stage12.mp4", "desc": "蕉叶夜雨", "poem1": "何当共剪西窗烛", "poem2": "却话巴山夜雨时" }
+  ]
+}

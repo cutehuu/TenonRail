@@ -1,0 +1,20 @@
+{
+  "empty": {
+    "banner_check_fail": "检查更新失败，下次启动会再试",
+    "zip_fail": "更新未完成，可稍后再试",
+    "need_refresh": "已更新，点击刷新后生效"
+  },
+  "probes": [
+    "ota.oss.put",
+    "ota.oss.dir",
+    "ota.oss.zip",
+    "ota.oss.seed",
+    "ota.pack.dl",
+    "ota.pack.unzip",
+    "ota.pack.promote",
+    "ota.pack.seed",
+    "ota.boot.reveal",
+    "ota.install.kind",
+    "ota.stay"
+  ]
+}

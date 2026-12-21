@@ -1,0 +1,10 @@
+{
+  "domain": "mini-paint-now",
+  "plan": "docs/鲁班锁-迷你条先画钮实施方案.md",
+  "empty": {
+    "url": "音频地址无效",
+    "noTrack": "不画条",
+    "pool": "还没有可播的随机作品",
+    "fail": "随机失败"
+  }
+}

@@ -1,0 +1,102 @@
+{
+  "startedAt": "2026-10-31T11:21:43.401Z",
+  "durationMs": 51767,
+  "total": 2,
+  "ok": 0,
+  "fail": 2,
+  "skip": 0,
+  "slow": 0,
+  "bySuite": {
+    "golden": {
+      "ok": 0,
+      "fail": 2,
+      "skip": 0,
+      "slow": 0
+    }
+  },
+  "sound": {
+    "n": 0,
+    "min": 0,
+    "p50": 0,
+    "p90": 0,
+    "max": 0
+  },
+  "open": {
+    "n": 0,
+    "min": 0,
+    "p50": 0,
+    "p90": 0,
+    "max": 0
+  },
+  "lyric": {
+    "n": 0,
+    "min": 0,
+    "p50": 0,
+    "p90": 0,
+    "max": 0
+  },
+  "next": {
+    "n": 0,
+    "min": 0,
+    "p50": 0,
+    "p90": 0,
+    "max": 0
+  },
+  "rows": [
+    {
+      "suite": "golden",
+      "case": "cold",
+      "ok": false,
+      "skip": false,
+      "level": "fail",
+      "reason": "srt-timeout",
+      "detail": {
+        "from": "6502",
+        "to": "7562",
+        "srtMs": -1,
+        "cueN": 0
+      }
+    },
+    {
+      "suite": "golden",
+      "case": "warm",
+      "ok": false,
+      "skip": false,
+      "level": "fail",
+      "reason": "warm-over-fast",
+      "detail": {
+        "ok": true,
+        "ms": 6469,
+        "id": "6502",
+        "title": "北征赋",
+        "playing": true,
+        "t": 0.123,
+        "mark": {
+          "t0": 1793445752582,
+          "auth": 324,
+          "prep": 54,
+          "wait": 435,
+          "play": 18,
+          "native": 1,
+          "authBag": {
+            "offlineTimedOut": 1,
+            "offlineMs": 302
+          }
+        },
+        "maxGap": 162,
+        "via": "tap",
+        "want": "6502",
+        "sameCurrent": false,
+        "elapsedMs": 6526,
+        "at": 1793445748341,
+        "endAt": 1793445754867,
+        "engineMs": 831,
+        "freezeMs": 162,
+        "markToken": 4,
+        "markTrackId": "6502",
+        "markFresh": true,
+        "level": "slow"
+      }
+    }
+  ]
+}

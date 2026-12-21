@@ -1,0 +1,10 @@
+{
+  "domain": "lyric-next-warm",
+  "schema": "tenonrail-contract-v1",
+  "empty": {
+    "no-lyrics": "无字幕，请手动滚屏",
+    "auth": "音频需鉴权，请再点一次",
+    "unavailable": "这首暂时播不了"
+  },
+  "inbound": []
+}

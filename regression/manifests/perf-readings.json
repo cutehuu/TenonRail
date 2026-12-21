@@ -1,0 +1,56 @@
+{
+  "readings": [
+    {
+      "class": "avd-cold",
+      "firstSoundMs": 4159,
+      "date": "2026-10-30",
+      "source": "docs/参考/03-参考-鲁班锁-A-4-3成对读数-2026-10-30.md",
+      "build": "APK 682/2.0.3 + OTA 1793290207"
+    },
+    {
+      "class": "avd-warm",
+      "firstSoundMs": 4373,
+      "date": "2026-10-30",
+      "source": "docs/参考/03-参考-鲁班锁-A-4-3成对读数-2026-10-30.md",
+      "build": "APK 682/2.0.3 + OTA 1793290207"
+    },
+    {
+      "class": "device",
+      "firstSoundMs": 356,
+      "date": "2026-10-27",
+      "source": "docs/记录/04-记录-鲁班锁-阶段0收口单-2026-10-27.md",
+      "build": "阶段 0 收口真机手测"
+    },
+    {
+      "class": "device",
+      "firstSoundMs": 241,
+      "date": "2026-11-30",
+      "source": "docs/记录/04-记录-鲁班锁-原生开播取样-2026-12-12.md",
+      "build": "OTA 1795946187",
+      "event": "player-start.work #309397",
+      "clickMs": 14,
+      "totalMs": 227,
+      "sampleCount": 25,
+      "overBudget": 8,
+      "maxMs": 6840
+    },
+    {
+      "class": "avd-cold",
+      "firstSoundMs": 2063,
+      "date": "2026-12-16",
+      "source": "docs/记录/04-记录-鲁班锁-799修复候选原生开播-2026-12-16.md",
+      "build": "Android 799/2.0.119 隔离调试，候选 4190752062783e42a69950cdbd906eee457a9e40",
+      "work": "11382",
+      "event": "首页点击至原生 startedAt"
+    },
+    {
+      "class": "avd-warm",
+      "firstSoundMs": 2413,
+      "date": "2026-12-16",
+      "source": "docs/记录/04-记录-鲁班锁-799修复候选原生开播-2026-12-16.md",
+      "build": "Android 799/2.0.119 隔离调试，候选 4190752062783e42a69950cdbd906eee457a9e40",
+      "work": "6165",
+      "event": "首页点击至原生 startedAt"
+    }
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "schema": 1,
+  "plan": "docs/历史方案/02-在途-鲁班锁-Vue皮骨绞杀总规划图纸-2026-11-17.md",
+  "note": "由 `--roadmap` 从总图纸 `## 分格表` 派生（2026-11-16v）。2026-11-17 图纸归档，只改了 plan 路径，格未改。下一张特区图纸另写格位表，不覆盖本文件。",
+  "cells": [
+    {
+      "id": "B-01",
+      "kind": "evidence",
+      "draft": "docs/wip/_drafts/B-01-皮骨现状三本账取证件-2026-11-17.md",
+      "pointer": "left"
+    },
+    {
+      "id": "B-02",
+      "kind": "knife",
+      "draft": "docs/wip/_drafts/B-02-首包字节账复位-2026-11-17.md",
+      "suite": "perf-budget",
+      "pointer": "left"
+    },
+    {
+      "id": "B-03",
+      "kind": "knife",
+      "draft": "docs/wip/_drafts/B-03-反证四档与默认档对齐-2026-11-17.md",
+      "suite": "vue-page-gate",
+      "pointer": "left"
+    },
+    {
+      "id": "B-04",
+      "kind": "knife",
+      "draft": "docs/wip/_drafts/B-04-联系我们同屏与白名单-2026-11-17.md",
+      "suite": "vue-page-gate",
+      "pointer": "left"
+    },
+    {
+      "id": "B-05",
+      "kind": "evidence",
+      "draft": "docs/wip/_drafts/B-05-骨线口径转正与手册指针-2026-11-17.md",
+      "pointer": "left"
+    },
+    {
+      "id": "B-06",
+      "kind": "evidence",
+      "draft": "docs/wip/_drafts/B-06-收藏骨坯与接缝取证件-2026-11-17.md",
+      "pointer": "left"
+    },
+    {
+      "id": "B-07",
+      "kind": "knife",
+      "draft": "docs/wip/_drafts/B-07-收藏纯函数抽出第一刀-2026-11-17.md",
+      "suite": "srt-pure-extract",
+      "pointer": "left"
+    },
+    {
+      "id": "B-08",
+      "kind": "knife",
+      "draft": "docs/wip/_drafts/B-08-影响面死键与标签补齐-2026-11-17.md",
+      "suite": "s6-impact",
+      "pointer": "left"
+    },
+    {
+      "id": "B-09",
+      "kind": "knife",
+      "draft": "docs/wip/_drafts/B-09-按需加载边入图与同族件-2026-11-17.md",
+      "suite": "dep-graph",
+      "pointer": "left"
+    },
+    {
+      "id": "B-10",
+      "kind": "knife",
+      "draft": "docs/wip/_drafts/B-10-收藏桥下沉与老页转调-2026-11-17.md",
+      "suite": "vue-page-gate",
+      "pointer": "left"
+    },
+    {
+      "id": "B-11",
+      "kind": "evidence",
+      "draft": "docs/wip/_drafts/B-11-骨成层皮可换验收-2026-11-17.md",
+      "pointer": "left"
+    },
+    {
+      "id": "B-12",
+      "kind": "hold",
+      "draft": "docs/wip/_drafts/B-12-删老实现签收-2026-11-17.md",
+      "pointer": null
+    }
+  ]
+}

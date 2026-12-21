@@ -1,0 +1,10 @@
+{
+  "cat": "immersive",
+  "skins": [
+    { "id": "shuiche", "label": "田园水车", "mp4": "assets/stage8.mp4", "desc": "茅屋水车 · 稻田", "poem1": "稻花香里说丰年", "poem2": "听取蛙声一片" },
+    { "id": "jiudian", "label": "野店酒旗", "mp4": "assets/stage9.mp4", "desc": "酒旗小路", "poem1": "千里莺啼绿映红", "poem2": "水村山郭酒旗风" },
+    { "id": "yezhu", "label": "夜烛书案", "mp4": "assets/stage10.mp4", "desc": "烛下笔墨", "poem1": "三更灯火五更鸡", "poem2": "正是男儿读书时" },
+    { "id": "yedu", "label": "梅窗夜读", "mp4": "assets/stage11.mp4", "desc": "月下窗影", "poem1": "疏影横斜水清浅", "poem2": "暗香浮动月黄昏" },
+    { "id": "bajiao", "label": "雨打芭蕉", "mp4": "assets/stage12.mp4", "desc": "蕉叶夜雨", "poem1": "何当共剪西窗烛", "poem2": "却话巴山夜雨时" }
+  ]
+}

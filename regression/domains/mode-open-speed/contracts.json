@@ -1,0 +1,9 @@
+{
+  "domain": "mode-open-speed",
+  "empty": {
+    "black": "不先出黑屏",
+    "color-wait": "不挡开页",
+    "hold": "沿用到底不闪",
+    "same": "同一作品不再拉取"
+  }
+}

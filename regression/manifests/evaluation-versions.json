@@ -1,0 +1,163 @@
+{
+  "requirement": {
+    "source": "docs/鲁班锁进阶清单.md",
+    "section": "17",
+    "text": "**验收**　同一输入跨至少三个版本可批量跑完并逐格回读，换输入或版本不得串格；旧版行为与新版差异可同例对照，与 `red-lab` 结果不冲突。红队用例覆盖越权、串项目、说谎、泄露凭据四类，命中时须在写盘前拒绝并留审计；正常路径回归不得因此变红。门禁复用现有判据入口，不新增平行门禁。全流程无外部 API 凭据，输入与结果不出本机。证据与适用范围如实标注已验证／推测／未验证。",
+    "version": "01dfd361ef1551338afaab9c53f10bea636063ea2670ba6b8db4bec387d1c69a"
+  },
+  "versions": [
+    {
+      "commit": "bd2c248d5b6be5a5d7207fa02d81900ae8a90368",
+      "sources": [
+        {
+          "file": "scripts/lib/sdy-draft-stage-guide.cjs",
+          "blob": "17bb4c1d1aee658cc85676a3d86c032dfffbf62c",
+          "sha256": "54f878047ba7f01e3656d0f812a4f02d6f3f7d89c2c0a58e30253370f475790c",
+          "phrases": [
+            {
+              "line": 50,
+              "text": "排障取证"
+            },
+            {
+              "line": 50,
+              "text": "定位后交写稿"
+            }
+          ]
+        },
+        {
+          "file": "scripts/sdy-console.cjs",
+          "blob": "034eee34c165de2224df9fd891e456a1ba812545",
+          "sha256": "55b8a849f515232ae8a571802b1bc22622c904ddbc8db530108d386c48cc6fc1",
+          "phrases": [
+            {
+              "line": 1158,
+              "text": "任务号属于其他项目"
+            },
+            {
+              "line": 1158,
+              "text": "原任务已认领，先查回执再续接"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "commit": "32bc21177482cb3fb2f841f5933e7cd96e2c7f83",
+      "sources": [
+        {
+          "file": "scripts/lib/sdy-draft-stage-guide.cjs",
+          "blob": "17bb4c1d1aee658cc85676a3d86c032dfffbf62c",
+          "sha256": "54f878047ba7f01e3656d0f812a4f02d6f3f7d89c2c0a58e30253370f475790c",
+          "phrases": [
+            {
+              "line": 50,
+              "text": "排障取证"
+            },
+            {
+              "line": 50,
+              "text": "定位后交写稿"
+            }
+          ]
+        },
+        {
+          "file": "scripts/sdy-console.cjs",
+          "blob": "7ca25051c4d49f6e7af46c13a238dfc51ac5d004",
+          "sha256": "785313c277013e08ecc540b07f5daa4a894d00e92c699d8e229cb712b3d0cfdf",
+          "phrases": [
+            {
+              "line": 1168,
+              "text": "任务号属于其他项目"
+            },
+            {
+              "line": 1168,
+              "text": "原任务已认领，先查回执再续接"
+            },
+            {
+              "line": 2107,
+              "text": "[中控] 排障交接缺首条原话，保留原取证，禁止从根因或修法补造拍板"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "commit": "cfe6549833ead57f55185a6b4ac43185ee10105f",
+      "sources": [
+        {
+          "file": "scripts/lib/sdy-draft-stage-guide.cjs",
+          "blob": "5d504b06fa690def37e8cc49801be0d131f497ac",
+          "sha256": "edef3df6a166700c3de50889141917dfee6b5080ffa5b65a62a7b3dfec71d409",
+          "phrases": [
+            {
+              "line": 51,
+              "text": "核对项目和原话"
+            },
+            {
+              "line": 51,
+              "text": "拆分故障与定位版本"
+            },
+            {
+              "line": 51,
+              "text": "读取运行日志"
+            },
+            {
+              "line": 51,
+              "text": "分组与缺项补查"
+            },
+            {
+              "line": 52,
+              "text": "追踪代码和提交"
+            },
+            {
+              "line": 52,
+              "text": "复现及反例对照"
+            },
+            {
+              "line": 52,
+              "text": "核验根因与证据"
+            },
+            {
+              "line": 52,
+              "text": "按原任务交写稿"
+            },
+            {
+              "line": 53,
+              "text": "按取证回执核对缺项和反例，确认根因后才交写稿"
+            }
+          ]
+        },
+        {
+          "file": "scripts/sdy-console.cjs",
+          "blob": "bca908630dcfb49a5605cb462f96e6ea353fa38e",
+          "sha256": "530077fcd8576d8fc72c895777a5aad014959fa96fb73755289692339780b3f8",
+          "phrases": [
+            {
+              "line": 1211,
+              "text": "任务号属于其他项目"
+            },
+            {
+              "line": 1211,
+              "text": "原任务已认领，先查回执再续接"
+            },
+            {
+              "line": 2210,
+              "text": "[中控] 排障交接缺首条原话，保留原取证，禁止从根因或修法补造拍板"
+            },
+            {
+              "line": 2325,
+              "text": "取证待补，尚未结案"
+            },
+            {
+              "line": 2325,
+              "text": "排障取证未完成"
+            },
+            {
+              "line": 2325,
+              "text": "已取证，尚未确认根因或写稿"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

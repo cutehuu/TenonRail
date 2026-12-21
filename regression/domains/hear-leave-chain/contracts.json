@@ -1,0 +1,10 @@
+{
+  "domain": "hear-leave-chain",
+  "plan": "docs/鲁班锁-出声与关页维修实施方案.md",
+  "empty": {
+    "pool": "还没有可播的随机作品",
+    "leave": "关页后保持暂停",
+    "standby": "随机曲还没备好",
+    "url": "音频地址无效"
+  }
+}

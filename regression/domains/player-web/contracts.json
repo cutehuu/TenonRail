@@ -1,0 +1,1354 @@
+{
+  "domain": "player-web",
+  "schema": "tenonrail-contract-v1",
+  "empty": {
+    "fill.probe.none": "本域还没有结算探针",
+    "fill.passport": "护照不算填满",
+    "scan.files.empty": "本域没有源文件",
+    "lyric.split.miss": "云端没有该哈希时本机拆完再传",
+    "lyric.split.empty-id": "作品 id 为 0 返回 hit 0",
+    "lyric.split.hash-mismatch": "客户端哈希对不上 yp 不写入"
+  },
+  "inbound": [
+    {
+      "symbol": "TENONRAIL_CONTENT_CONFIG",
+      "writer": "content/js/config.js",
+      "reader": "content/js/tenonrailLyricNextPrefetch.js"
+    },
+    {
+      "symbol": "TENONRAIL_CONTENT_CONFIG",
+      "writer": "content/js/config.js",
+      "reader": "content/js/vue-islands/player-host.js"
+    },
+    {
+      "symbol": "TENONRAIL_CONTENT_CONFIG",
+      "writer": "content/js/config.js",
+      "reader": "content/player-shell/fullPlayerStudyExtras.js"
+    },
+    {
+      "symbol": "TENONRAIL_CONTENT_CONFIG",
+      "writer": "content/js/config.js",
+      "reader": "content/player-shell/mode/chazuoDivineLoader.js"
+    },
+    {
+      "symbol": "TENONRAIL_CONTENT_CONFIG",
+      "writer": "content/js/config.js",
+      "reader": "content/player-shell/mode/coverColorExtractor.js"
+    },
+    {
+      "symbol": "TENONRAIL_CONTENT_CONFIG",
+      "writer": "content/js/config.js",
+      "reader": "content/player-shell/tenonrailMiniSyncTrack.js"
+    },
+    {
+      "symbol": "TENONRAIL_CONTENT_CONFIG",
+      "writer": "content/js/config.js",
+      "reader": "content/player-shell/tenonrailPlayerFollowSaveSheet.js"
+    },
+    {
+      "symbol": "TENONRAIL_CONTENT_CONFIG",
+      "writer": "content/js/config.js",
+      "reader": "content/player-shell/tenonrailPlayerSyncUi.js"
+    },
+    {
+      "symbol": "TENONRAIL_CONTENT_CONFIG",
+      "writer": "content/js/config.js",
+      "reader": "content/player-shell/shareSquarePost.js"
+    },
+    {
+      "symbol": "TENONRAIL_CONTENT_CONFIG",
+      "writer": "content/js/config.js",
+      "reader": "content/player-shell/vinylStage.js"
+    },
+    {
+      "symbol": "SdyContentApp",
+      "writer": "content/js/content-app.js",
+      "reader": "content/js/divineModeEarlyInit/mixins/apply-mode.js"
+    },
+    {
+      "symbol": "SdyContentApp",
+      "writer": "content/js/content-app.js",
+      "reader": "content/js/divineModeEarlyInit/pluginSelectorUI.js"
+    },
+    {
+      "symbol": "SdyContentApp",
+      "writer": "content/js/content-app.js",
+      "reader": "content/js/divineModeEarlyInit/plugins/background/starfield/mixins/glow.js"
+    },
+    {
+      "symbol": "SdyContentApp",
+      "writer": "content/js/content-app.js",
+      "reader": "content/js/divineModeEarlyInit/screenRotationManager.js"
+    },
+    {
+      "symbol": "SdyContentApp",
+      "writer": "content/js/content-app.js",
+      "reader": "content/js/playerDocExport.js"
+    },
+    {
+      "symbol": "SdyContentApp",
+      "writer": "content/js/content-app.js",
+      "reader": "content/player-shell/tenonrailPlayerBindExtras.js"
+    },
+    {
+      "symbol": "SdyContentApp",
+      "writer": "content/js/content-app.js",
+      "reader": "content/player-shell/shareSquarePost.js"
+    },
+    {
+      "symbol": "SdyDivineApply",
+      "writer": "content/js/divineModeEarlyInit/tenonrailDivineApply.js",
+      "reader": "content/js/divineModeEarlyInit/mixins/apply-mode.js"
+    },
+    {
+      "symbol": "SdyPluginCharColor",
+      "writer": "content/js/divineModeEarlyInit/tenonrailPluginCharColor.js",
+      "reader": "content/js/divineModeEarlyInit/pluginSelectorUI.js"
+    },
+    {
+      "symbol": "SdyScreenUnlock",
+      "writer": "content/js/divineModeEarlyInit/tenonrailScreenUnlock.js",
+      "reader": "content/js/divineModeEarlyInit/screenRotationManager.js"
+    },
+    {
+      "symbol": "SdyStarfieldGlow",
+      "writer": "content/js/divineModeEarlyInit/tenonrailStarfieldGlow.js",
+      "reader": "content/js/divineModeEarlyInit/plugins/background/starfield/mixins/glow.js"
+    },
+    {
+      "symbol": "syncTenonRailModalLayerInert",
+      "writer": "content/js/loginModalFocusTrap.js",
+      "reader": "content/player-shell/mode/playerModeSheet.js"
+    },
+    {
+      "symbol": "syncTenonRailModalLayerInert",
+      "writer": "content/js/loginModalFocusTrap.js",
+      "reader": "content/player-shell/sleepTimer.js"
+    },
+    {
+      "symbol": "TENONRAIL_BOOTSTRAP",
+      "writer": "content/js/native/native-accounts.js",
+      "reader": "content/js/playerDocExport.js"
+    },
+    {
+      "symbol": "TENONRAIL_SERVER_BOOT",
+      "writer": "content/js/native/native-accounts.js",
+      "reader": "content/js/playerDocExport.js"
+    },
+    {
+      "symbol": "TENONRAIL_BOOTSTRAP",
+      "writer": "content/js/native/native-accounts.js",
+      "reader": "content/player-shell/tenonrailPlayerStudyGate.js"
+    },
+    {
+      "symbol": "TENONRAIL_SERVER_BOOT",
+      "writer": "content/js/native/native-accounts.js",
+      "reader": "content/player-shell/tenonrailPlayerStudyGate.js"
+    },
+    {
+      "symbol": "TENONRAIL_BOOTSTRAP",
+      "writer": "content/js/native/native-auth.js",
+      "reader": "content/js/playerDocExport.js"
+    },
+    {
+      "symbol": "TENONRAIL_BOOTSTRAP",
+      "writer": "content/js/native/native-auth.js",
+      "reader": "content/player-shell/tenonrailPlayerStudyGate.js"
+    },
+    {
+      "symbol": "TENONRAIL_BOOTSTRAP",
+      "writer": "content/js/native/native-bootstrap.js",
+      "reader": "content/js/playerDocExport.js"
+    },
+    {
+      "symbol": "TENONRAIL_SERVER_BOOT",
+      "writer": "content/js/native/native-bootstrap.js",
+      "reader": "content/js/playerDocExport.js"
+    },
+    {
+      "symbol": "TENONRAIL_BOOTSTRAP",
+      "writer": "content/js/native/native-bootstrap.js",
+      "reader": "content/player-shell/tenonrailPlayerStudyGate.js"
+    },
+    {
+      "symbol": "TENONRAIL_SERVER_BOOT",
+      "writer": "content/js/native/native-bootstrap.js",
+      "reader": "content/player-shell/tenonrailPlayerStudyGate.js"
+    },
+    {
+      "symbol": "TENONRAIL_APP_CONFIG",
+      "writer": "content/js/native/native-ota.js",
+      "reader": "content/js/playerDocExport.js"
+    },
+    {
+      "symbol": "TENONRAIL_APP_CONFIG",
+      "writer": "content/js/native/native-ota.js",
+      "reader": "content/player-shell/fullPlayerStudyExtras.js"
+    },
+    {
+      "symbol": "TENONRAIL_APP_CONFIG",
+      "writer": "content/js/native/native-ota.js",
+      "reader": "content/player-shell/mode/coverColorExtractor.js"
+    },
+    {
+      "symbol": "TENONRAIL_APP_CONFIG",
+      "writer": "content/js/native/native-ota.js",
+      "reader": "content/player-shell/shareSquarePost.js"
+    },
+    {
+      "symbol": "TENONRAIL_APP_CONFIG",
+      "writer": "content/js/native/native-ota.js",
+      "reader": "content/player-shell/vinylStage.js"
+    },
+    {
+      "symbol": "SdyPlayCuePack",
+      "writer": "content/js/nativePlayCuePack.js",
+      "reader": "content/js/tenonrailLyricPaintAfter.js"
+    },
+    {
+      "symbol": "SdyOverlayStack",
+      "writer": "content/js/overlayStack.js",
+      "reader": "content/js/playerDocExport.js"
+    },
+    {
+      "symbol": "SdyOverlayStack",
+      "writer": "content/js/overlayStack.js",
+      "reader": "content/player-shell/full/full-player-open-close.js"
+    },
+    {
+      "symbol": "SdyOverlayStack",
+      "writer": "content/js/overlayStack.js",
+      "reader": "content/player-shell/mode/playerModeSheet.js"
+    },
+    {
+      "symbol": "SdyAudioStandby",
+      "writer": "content/js/tenonrailAudioStandby.js",
+      "reader": "content/player-shell/tenonrailPlayerOpenClose.js"
+    },
+    {
+      "symbol": "SdyCatalogIndex",
+      "writer": "content/js/tenonrailCatalogIndex.js",
+      "reader": "content/player-shell/miniPlaylistLoad.js"
+    },
+    {
+      "symbol": "resolveChazuoAsset",
+      "writer": "content/js/tenonrailChazuoAssetBase.js",
+      "reader": "content/js/divineModeEarlyInit/plugins/background/fireplaceBackgroundPlugin.js"
+    },
+    {
+      "symbol": "resolveChazuoAsset",
+      "writer": "content/js/tenonrailChazuoAssetBase.js",
+      "reader": "content/js/divineModeEarlyInit/plugins/background/pondBackgroundPlugin.js"
+    },
+    {
+      "symbol": "resolveChazuoAsset",
+      "writer": "content/js/tenonrailChazuoAssetBase.js",
+      "reader": "content/js/divineModeEarlyInit/plugins/background/starfield/mixins/starfield-layer.js"
+    },
+    {
+      "symbol": "resolveChazuoAsset",
+      "writer": "content/js/tenonrailChazuoAssetBase.js",
+      "reader": "content/js/divineModeEarlyInit/plugins/background/starfield/starfield-deps.js"
+    },
+    {
+      "symbol": "resolveChazuoAsset",
+      "writer": "content/js/tenonrailChazuoAssetBase.js",
+      "reader": "content/js/playerDocExport.js"
+    },
+    {
+      "symbol": "SdyChazuoAssetBase",
+      "writer": "content/js/tenonrailChazuoAssetBase.js",
+      "reader": "content/player-shell/mode/chazuoDivineLoader.js"
+    },
+    {
+      "symbol": "SdyChazuoAssetBase",
+      "writer": "content/js/tenonrailChazuoAssetBase.js",
+      "reader": "content/player-shell/mode/playerModeSheet.js"
+    },
+    {
+      "symbol": "SdyShellDoor",
+      "writer": "content/js/tenonrailCycleTable.js",
+      "reader": "content/js/tenonrailLyricPaintAfter.js"
+    },
+    {
+      "symbol": "SdyShellDoor",
+      "writer": "content/js/tenonrailCycleTable.js",
+      "reader": "content/js/tenonrailLyricPaintRepush.js"
+    },
+    {
+      "symbol": "SdyShellDoor",
+      "writer": "content/js/tenonrailCycleTable.js",
+      "reader": "content/js/tenonrailLyricPaintSettleCut.js"
+    },
+    {
+      "symbol": "SdyDurableCache",
+      "writer": "content/js/tenonrailDurableCache.js",
+      "reader": "content/js/playerDocExport.js"
+    },
+    {
+      "symbol": "SdyDurableCache",
+      "writer": "content/js/tenonrailDurableCache.js",
+      "reader": "content/player-shell/mode/playerModeRegistry.js"
+    },
+    {
+      "symbol": "SdyDurableCache",
+      "writer": "content/js/tenonrailDurableCache.js",
+      "reader": "content/player-shell/mode/playerModeSheet.js"
+    },
+    {
+      "symbol": "SdyFillTrackLyrics",
+      "writer": "content/js/tenonrailFillTrackLyrics.js",
+      "reader": "content/js/tenonrailLyricNextPrefetch.js"
+    },
+    {
+      "symbol": "SdyFogHex",
+      "writer": "content/js/tenonrailFogHex.js",
+      "reader": "content/player-shell/mode/coverColorExtractor.js"
+    },
+    {
+      "symbol": "SdyHomeLaneHold",
+      "writer": "content/js/tenonrailHomeLaneHold.js",
+      "reader": "content/player-shell/miniPlaylistLoad.js"
+    },
+    {
+      "symbol": "TENONRAIL_SERVER_BOOT",
+      "writer": "content/js/tenonrailListingFreePaint.js",
+      "reader": "content/js/playerDocExport.js"
+    },
+    {
+      "symbol": "TENONRAIL_SERVER_BOOT",
+      "writer": "content/js/tenonrailListingFreePaint.js",
+      "reader": "content/player-shell/tenonrailPlayerStudyGate.js"
+    },
+    {
+      "symbol": "SdyLyricPaintWait",
+      "writer": "content/js/tenonrailLyricPaintWait.js",
+      "reader": "content/js/tenonrailLyricPaintAfter.js"
+    },
+    {
+      "symbol": "SdyNextLane",
+      "writer": "content/js/tenonrailNextLane.js",
+      "reader": "content/js/tenonrailLyricPaintAfter.js"
+    },
+    {
+      "symbol": "SdyNextLane",
+      "writer": "content/js/tenonrailNextLane.js",
+      "reader": "content/player-shell/tenonrailPlayerBind.js"
+    },
+    {
+      "symbol": "SdyNextLane",
+      "writer": "content/js/tenonrailNextLane.js",
+      "reader": "content/player-shell/tenonrailPlayerSyncLyrics.js"
+    },
+    {
+      "symbol": "SdyOpenSheetDefer",
+      "writer": "content/js/tenonrailOpenSheetDefer.js",
+      "reader": "content/player-shell/tenonrailPlayerOpenClose.js"
+    },
+    {
+      "symbol": "SdyPlayFirstLane",
+      "writer": "content/js/tenonrailPlayFirstLane.js",
+      "reader": "content/js/tenonrailLyricNextPrefetch.js"
+    },
+    {
+      "symbol": "SdyPlaySlots",
+      "writer": "content/js/tenonrailPlaySlots.js",
+      "reader": "content/player-shell/tenonrailPlayerOpenClose.js"
+    },
+    {
+      "symbol": "SdyPlaySlots",
+      "writer": "content/js/tenonrailPlaySlots.js",
+      "reader": "content/player-shell/tenonrailPlayerSyncUi.js"
+    },
+    {
+      "symbol": "SdyPrefetchArmSync",
+      "writer": "content/js/tenonrailPrefetchArmSync.js",
+      "reader": "content/player-shell/tenonrailPlayerFollowArm.js"
+    },
+    {
+      "symbol": "SdyRandomWebFog",
+      "writer": "content/js/tenonrailRandomWebFog.js",
+      "reader": "content/player-shell/mode/playerModeRegistry.js"
+    },
+    {
+      "symbol": "SdyRepairDanRound",
+      "writer": "content/js/tenonrailRepairDanRound.js",
+      "reader": "content/player-shell/tenonrailMyReadFabSync.js"
+    },
+    {
+      "symbol": "SdyRepairDanRound",
+      "writer": "content/js/tenonrailRepairDanRound.js",
+      "reader": "content/player-shell/tenonrailPlayerFollowChrome.js"
+    },
+    {
+      "symbol": "SdyRestoreMiniTitle",
+      "writer": "content/js/tenonrailRestoreMiniTitle.js",
+      "reader": "content/player-shell/tenonrailPlayerOpenClose.js"
+    },
+    {
+      "symbol": "SdyScrollHold",
+      "writer": "content/js/tenonrailScrollHold.js",
+      "reader": "content/player-shell/tenonrailPlayerOpenClose.js"
+    },
+    {
+      "symbol": "UserHeader",
+      "writer": "content/js/tenonrailSocialUser.js",
+      "reader": "content/player-shell/shareSquarePost.js"
+    },
+    {
+      "symbol": "ViewerInfo",
+      "writer": "content/js/tenonrailSocialUser.js",
+      "reader": "content/player-shell/shareSquarePost.js"
+    },
+    {
+      "symbol": "SdyStateWrite",
+      "writer": "content/js/tenonrailStateWrite.js",
+      "reader": "content/js/playerDocExport.js"
+    },
+    {
+      "symbol": "SdyStateWrite",
+      "writer": "content/js/tenonrailStateWrite.js",
+      "reader": "content/player-shell/fullPlayerStudyExtras.js"
+    },
+    {
+      "symbol": "SdyStateWrite",
+      "writer": "content/js/tenonrailStateWrite.js",
+      "reader": "content/player-shell/lyrics-panel/lyrics-scroll.js"
+    },
+    {
+      "symbol": "SdyStateWrite",
+      "writer": "content/js/tenonrailStateWrite.js",
+      "reader": "content/player-shell/mode/chazuoPluginRunner.js"
+    },
+    {
+      "symbol": "SdyStateWrite",
+      "writer": "content/js/tenonrailStateWrite.js",
+      "reader": "content/player-shell/mode/immersiveChrome.js"
+    },
+    {
+      "symbol": "SdyStateWrite",
+      "writer": "content/js/tenonrailStateWrite.js",
+      "reader": "content/player-shell/mode/playerModeRegistry.js"
+    },
+    {
+      "symbol": "SdyStateWrite",
+      "writer": "content/js/tenonrailStateWrite.js",
+      "reader": "content/player-shell/mode/playerModeSheet.js"
+    },
+    {
+      "symbol": "SdyStateWrite",
+      "writer": "content/js/tenonrailStateWrite.js",
+      "reader": "content/player-shell/tenonrailMiniSyncTrack.js"
+    },
+    {
+      "symbol": "SdyStateWrite",
+      "writer": "content/js/tenonrailStateWrite.js",
+      "reader": "content/player-shell/tenonrailPlayerFollowChrome.js"
+    },
+    {
+      "symbol": "SdyStateWrite",
+      "writer": "content/js/tenonrailStateWrite.js",
+      "reader": "content/player-shell/tenonrailPlayerFollowRecSheet.js"
+    },
+    {
+      "symbol": "SdyStateWrite",
+      "writer": "content/js/tenonrailStateWrite.js",
+      "reader": "content/player-shell/tenonrailPlayerFollowSaveSheet.js"
+    },
+    {
+      "symbol": "SdyStateWrite",
+      "writer": "content/js/tenonrailStateWrite.js",
+      "reader": "content/player-shell/tenonrailPlayerHeroExpand.js"
+    },
+    {
+      "symbol": "SdyStateWrite",
+      "writer": "content/js/tenonrailStateWrite.js",
+      "reader": "content/player-shell/tenonrailPlayerMainPlay.js"
+    },
+    {
+      "symbol": "SdyStateWrite",
+      "writer": "content/js/tenonrailStateWrite.js",
+      "reader": "content/player-shell/tenonrailPlayerOpenClose.js"
+    },
+    {
+      "symbol": "SdyStateWrite",
+      "writer": "content/js/tenonrailStateWrite.js",
+      "reader": "content/player-shell/tenonrailPlayerShareSheet.js"
+    },
+    {
+      "symbol": "SdyStateWrite",
+      "writer": "content/js/tenonrailStateWrite.js",
+      "reader": "content/player-shell/tenonrailPlayerStudySheet.js"
+    },
+    {
+      "symbol": "SdyStateWrite",
+      "writer": "content/js/tenonrailStateWrite.js",
+      "reader": "content/player-shell/sleepTimer.js"
+    },
+    {
+      "symbol": "SdyStatusBar",
+      "writer": "content/js/tenonrailStatusBar.js",
+      "reader": "content/js/divineModeEarlyInit/screenRotationManager.js"
+    },
+    {
+      "symbol": "SdyStatusBar",
+      "writer": "content/js/tenonrailStatusBar.js",
+      "reader": "content/player-shell/mode/playerModeRegistry.js"
+    },
+    {
+      "symbol": "SdyStatusBar",
+      "writer": "content/js/tenonrailStatusBar.js",
+      "reader": "content/player-shell/mode/playerModeSheet.js"
+    },
+    {
+      "symbol": "SdyStudyPin",
+      "writer": "content/js/tenonrailStudyPin.js",
+      "reader": "content/player-shell/tenonrailPlayerStudyGate.js"
+    },
+    {
+      "symbol": "SdyThemeEngine",
+      "writer": "content/js/tenonrailThemeEngine.js",
+      "reader": "content/js/playerDocExport.js"
+    },
+    {
+      "symbol": "SdyThemeEngine",
+      "writer": "content/js/tenonrailThemeEngine.js",
+      "reader": "content/player-shell/mode/chazuoPluginRunner.js"
+    },
+    {
+      "symbol": "SdyThemeEngine",
+      "writer": "content/js/tenonrailThemeEngine.js",
+      "reader": "content/player-shell/mode/playerModePreviewHit.js"
+    },
+    {
+      "symbol": "SdyThemeEngine",
+      "writer": "content/js/tenonrailThemeEngine.js",
+      "reader": "content/player-shell/mode/playerModeRegistry.js"
+    },
+    {
+      "symbol": "SdyThemeEngine",
+      "writer": "content/js/tenonrailThemeEngine.js",
+      "reader": "content/player-shell/mode/playerModeSheet.js"
+    },
+    {
+      "symbol": "SdyVipGate",
+      "writer": "content/js/tenonrailVipGate.js",
+      "reader": "content/js/playerDocExport.js"
+    },
+    {
+      "symbol": "SdyVipGate",
+      "writer": "content/js/tenonrailVipGate.js",
+      "reader": "content/player-shell/tenonrailPlayerAudioExport.js"
+    },
+    {
+      "symbol": "SdyWorkCommentPage",
+      "writer": "content/js/tenonrailWorkCommentPage.js",
+      "reader": "content/player-shell/tenonrailPlayerWorkComments.js"
+    },
+    {
+      "symbol": "TenonRailAudioAccess",
+      "writer": "content/js/tenonrailAudioAccess.js",
+      "reader": "content/js/tenonrailCutTimeStale.js"
+    },
+    {
+      "symbol": "TenonRailAudioAccess",
+      "writer": "content/js/tenonrailAudioAccess.js",
+      "reader": "content/player-shell/tenonrailPlayStartAccept.js"
+    },
+    {
+      "symbol": "TenonRailAudioAccess",
+      "writer": "content/js/tenonrailAudioAccess.js",
+      "reader": "content/player-shell/tenonrailPlayerAudioExport.js"
+    },
+    {
+      "symbol": "TenonRailAudioAccess",
+      "writer": "content/js/tenonrailAudioAccess.js",
+      "reader": "content/player-shell/tenonrailPlayerFollowArm.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/js/divineModeEarlyInit/mixins/char-wrapping.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/js/divineModeEarlyInit/pluginSelectorUI.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/js/divineModeEarlyInit/plugins/background/volumetricCloudWebGLPlugin.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/js/divineModeEarlyInit/screenRotationManager.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/js/playerDocExport.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/js/tenonrailCutTimeStale.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/js/tenonrailCutWantWatch.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/js/tenonrailLyricNextPrefetch.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/js/tenonrailLyricPaintAfter.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/player-shell/full/full-player-api.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/player-shell/full/full-player-init.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/player-shell/fullPlayerStudyExtras.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/player-shell/index.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/player-shell/lyricClockPulse.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/player-shell/lyricSplitPrefetch.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/player-shell/lyrics-panel/lyrics-toolbar.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/player-shell/lyricsPinyinApply.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/player-shell/miniPlaylistWarmAccept.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/player-shell/mode/chazuoPluginRunner.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/player-shell/mode/immersiveModeBase.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/player-shell/mode/playerModePreviewHit.js"
+    },
+    {
+      "symbol": "TENONRAIL_IMG_PIXEL",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/player-shell/mode/playerModeRegistry.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/player-shell/mode/playerModeRegistry.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/player-shell/mode/playerModeSheet.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/player-shell/nativePlaylistPrepare.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/player-shell/nativePlaylistTimeout.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/player-shell/tenonrailLyricsYiwen.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/player-shell/tenonrailMiniSyncTrack.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/player-shell/tenonrailMyReadFabSync.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/player-shell/tenonrailPlayStartAccept.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/player-shell/tenonrailPlayerAudioExport.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/player-shell/tenonrailPlayerBind.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/player-shell/tenonrailPlayerBindExtras.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/player-shell/tenonrailPlayerDim.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/player-shell/tenonrailPlayerFakeLand.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/player-shell/tenonrailPlayerFollowArm.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/player-shell/tenonrailPlayerFollowChrome.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/player-shell/tenonrailPlayerFollowMode.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/player-shell/tenonrailPlayerFollowProbe.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/player-shell/tenonrailPlayerFollowRearm.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/player-shell/tenonrailPlayerFollowRecSheet.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/player-shell/tenonrailPlayerFollowSaveProbe.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/player-shell/tenonrailPlayerFollowSaveResult.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/player-shell/tenonrailPlayerFollowSaveSheet.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/player-shell/tenonrailPlayerFollowTimed.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/player-shell/tenonrailPlayerHeroExpand.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/player-shell/tenonrailPlayerImmersive.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/player-shell/tenonrailPlayerKeepPlay.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/player-shell/tenonrailPlayerLyricPref.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/player-shell/tenonrailPlayerMainPlay.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/player-shell/tenonrailPlayerMyRead.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/player-shell/tenonrailPlayerMyReadFab.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/player-shell/tenonrailPlayerNoSrtHint.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/player-shell/tenonrailPlayerOpenClose.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/player-shell/tenonrailPlayerOpenStudy.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/player-shell/tenonrailPlayerOverlaySettle.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/player-shell/tenonrailPlayerPlaylistSheet.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/player-shell/tenonrailPlayerReadAloud.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/player-shell/tenonrailPlayerSearchDrop.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/player-shell/tenonrailPlayerSeekLyric.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/player-shell/tenonrailPlayerStudyGate.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/player-shell/tenonrailPlayerStudySheet.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/player-shell/tenonrailPlayerSyncCover.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/player-shell/tenonrailPlayerSyncLyrics.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/player-shell/tenonrailPlayerSyncUi.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/player-shell/tenonrailPlayerTrackFetch.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/player-shell/tenonrailPlayerViewport.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/player-shell/tenonrailPlayerWorkComments.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/player-shell/tenonrailPlaylistSheetKeep.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/player-shell/shareSquarePost.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/player-shell/sleepTimer.js"
+    },
+    {
+      "symbol": "TenonRailNativeApp",
+      "writer": "content/js/tenonrailNativeApp.js",
+      "reader": "content/js/divineModeEarlyInit/mixins/early-fade-out.js"
+    },
+    {
+      "symbol": "TENONRAIL_BOOTSTRAP",
+      "writer": "content/js/tenonrailNativeApp.js",
+      "reader": "content/js/playerDocExport.js"
+    },
+    {
+      "symbol": "TenonRailNativeApp",
+      "writer": "content/js/tenonrailNativeApp.js",
+      "reader": "content/js/playerDocExport.js"
+    },
+    {
+      "symbol": "TenonRailNativeApp",
+      "writer": "content/js/tenonrailNativeApp.js",
+      "reader": "content/player-shell/fullPlayerStudyExtras.js"
+    },
+    {
+      "symbol": "TenonRailNativeApp",
+      "writer": "content/js/tenonrailNativeApp.js",
+      "reader": "content/player-shell/mode/chazuoPluginRunner.js"
+    },
+    {
+      "symbol": "TenonRailNativeApp",
+      "writer": "content/js/tenonrailNativeApp.js",
+      "reader": "content/player-shell/mode/immersiveModeBase.js"
+    },
+    {
+      "symbol": "TenonRailNativeApp",
+      "writer": "content/js/tenonrailNativeApp.js",
+      "reader": "content/player-shell/mode/playerModeRegistry.js"
+    },
+    {
+      "symbol": "TenonRailNativeApp",
+      "writer": "content/js/tenonrailNativeApp.js",
+      "reader": "content/player-shell/mode/playerModeSheet.js"
+    },
+    {
+      "symbol": "TenonRailNativeApp",
+      "writer": "content/js/tenonrailNativeApp.js",
+      "reader": "content/player-shell/tenonrailMyReadFabSync.js"
+    },
+    {
+      "symbol": "TenonRailNativeApp",
+      "writer": "content/js/tenonrailNativeApp.js",
+      "reader": "content/player-shell/tenonrailPlayerAudioExport.js"
+    },
+    {
+      "symbol": "TenonRailNativeApp",
+      "writer": "content/js/tenonrailNativeApp.js",
+      "reader": "content/player-shell/tenonrailPlayerBindExtras.js"
+    },
+    {
+      "symbol": "TenonRailNativeApp",
+      "writer": "content/js/tenonrailNativeApp.js",
+      "reader": "content/player-shell/tenonrailPlayerFollowChrome.js"
+    },
+    {
+      "symbol": "TenonRailNativeApp",
+      "writer": "content/js/tenonrailNativeApp.js",
+      "reader": "content/player-shell/tenonrailPlayerFollowMode.js"
+    },
+    {
+      "symbol": "TenonRailNativeApp",
+      "writer": "content/js/tenonrailNativeApp.js",
+      "reader": "content/player-shell/tenonrailPlayerFollowProbe.js"
+    },
+    {
+      "symbol": "TenonRailNativeApp",
+      "writer": "content/js/tenonrailNativeApp.js",
+      "reader": "content/player-shell/tenonrailPlayerFollowRecSheet.js"
+    },
+    {
+      "symbol": "TenonRailNativeApp",
+      "writer": "content/js/tenonrailNativeApp.js",
+      "reader": "content/player-shell/tenonrailPlayerFollowSaveSheet.js"
+    },
+    {
+      "symbol": "TenonRailNativeApp",
+      "writer": "content/js/tenonrailNativeApp.js",
+      "reader": "content/player-shell/tenonrailPlayerHeroExpand.js"
+    },
+    {
+      "symbol": "TenonRailNativeApp",
+      "writer": "content/js/tenonrailNativeApp.js",
+      "reader": "content/player-shell/tenonrailPlayerMyRead.js"
+    },
+    {
+      "symbol": "TenonRailNativeApp",
+      "writer": "content/js/tenonrailNativeApp.js",
+      "reader": "content/player-shell/tenonrailPlayerOpenClose.js"
+    },
+    {
+      "symbol": "TenonRailNativeApp",
+      "writer": "content/js/tenonrailNativeApp.js",
+      "reader": "content/player-shell/tenonrailPlayerPlaylistSheet.js"
+    },
+    {
+      "symbol": "TenonRailNativeApp",
+      "writer": "content/js/tenonrailNativeApp.js",
+      "reader": "content/player-shell/tenonrailPlayerReadAloud.js"
+    },
+    {
+      "symbol": "TenonRailNativeApp",
+      "writer": "content/js/tenonrailNativeApp.js",
+      "reader": "content/player-shell/tenonrailPlayerSearchDrop.js"
+    },
+    {
+      "symbol": "TenonRailNativeApp",
+      "writer": "content/js/tenonrailNativeApp.js",
+      "reader": "content/player-shell/tenonrailPlayerShareAct.js"
+    },
+    {
+      "symbol": "TenonRailNativeApp",
+      "writer": "content/js/tenonrailNativeApp.js",
+      "reader": "content/player-shell/tenonrailPlayerShareSheet.js"
+    },
+    {
+      "symbol": "TENONRAIL_BOOTSTRAP",
+      "writer": "content/js/tenonrailNativeApp.js",
+      "reader": "content/player-shell/tenonrailPlayerStudyGate.js"
+    },
+    {
+      "symbol": "TenonRailNativeApp",
+      "writer": "content/js/tenonrailNativeApp.js",
+      "reader": "content/player-shell/tenonrailPlayerStudyGate.js"
+    },
+    {
+      "symbol": "TenonRailNativeApp",
+      "writer": "content/js/tenonrailNativeApp.js",
+      "reader": "content/player-shell/tenonrailPlayerStudySheet.js"
+    },
+    {
+      "symbol": "TenonRailNativeApp",
+      "writer": "content/js/tenonrailNativeApp.js",
+      "reader": "content/player-shell/tenonrailPlayerSyncUi.js"
+    },
+    {
+      "symbol": "TenonRailNativeApp",
+      "writer": "content/js/tenonrailNativeApp.js",
+      "reader": "content/player-shell/shareSquarePost.js"
+    },
+    {
+      "symbol": "TenonRailNativeApp",
+      "writer": "content/js/tenonrailNativeApp.js",
+      "reader": "content/player-shell/sleepTimer.js"
+    },
+    {
+      "symbol": "TenonRailNativePlayer",
+      "writer": "content/js/tenonrailNativePlayer.js",
+      "reader": "content/player-shell/tenonrailPlayerOpenClose.js"
+    },
+    {
+      "symbol": "TenonRailUserWorks",
+      "writer": "content/js/tenonrailUserWorks.js",
+      "reader": "content/player-shell/miniPlaylistLoad.js"
+    },
+    {
+      "symbol": "TenonRailUserWorks",
+      "writer": "content/js/tenonrailUserWorks.js",
+      "reader": "content/player-shell/tenonrailPlayerFollowSaveSheet.js"
+    },
+    {
+      "symbol": "SdyVueActBridge",
+      "writer": "content/js/vue-islands/player-act-bridge.js",
+      "reader": "content/player-shell/tenonrailPlayerSyncUi.js"
+    },
+    {
+      "symbol": "SdyVueActHost",
+      "writer": "content/js/vue-islands/player-act-host.js",
+      "reader": "content/player-shell/tenonrailPlayerSyncUi.js"
+    },
+    {
+      "symbol": "SdyVueCommentBridge",
+      "writer": "content/js/vue-islands/player-comment-bridge.js",
+      "reader": "content/player-shell/tenonrailPlayerSyncUi.js"
+    },
+    {
+      "symbol": "SdyVueCommentHost",
+      "writer": "content/js/vue-islands/player-comment-host.js",
+      "reader": "content/player-shell/tenonrailPlayerSyncUi.js"
+    },
+    {
+      "symbol": "SdyVueCoverBridge",
+      "writer": "content/js/vue-islands/player-cover-bridge.js",
+      "reader": "content/player-shell/tenonrailPlayerSyncUi.js"
+    },
+    {
+      "symbol": "SdyVueCoverHost",
+      "writer": "content/js/vue-islands/player-cover-host.js",
+      "reader": "content/player-shell/tenonrailPlayerSyncUi.js"
+    },
+    {
+      "symbol": "SdyVueDurationBridge",
+      "writer": "content/js/vue-islands/player-duration-bridge.js",
+      "reader": "content/player-shell/tenonrailPlayerSyncUi.js"
+    },
+    {
+      "symbol": "SdyVueDurationHost",
+      "writer": "content/js/vue-islands/player-duration-host.js",
+      "reader": "content/player-shell/tenonrailPlayerSyncUi.js"
+    },
+    {
+      "symbol": "SdyVueLoopBridge",
+      "writer": "content/js/vue-islands/player-loop-bridge.js",
+      "reader": "content/player-shell/tenonrailPlayerSyncUi.js"
+    },
+    {
+      "symbol": "SdyVueLoopHost",
+      "writer": "content/js/vue-islands/player-loop-host.js",
+      "reader": "content/player-shell/tenonrailPlayerSyncUi.js"
+    },
+    {
+      "symbol": "SdyVueMiniBridge",
+      "writer": "content/js/vue-islands/player-mini-bridge.js",
+      "reader": "content/player-shell/tenonrailMiniSyncTrack.js"
+    },
+    {
+      "symbol": "SdyVueMiniHost",
+      "writer": "content/js/vue-islands/player-mini-host.js",
+      "reader": "content/player-shell/tenonrailMiniSyncTrack.js"
+    },
+    {
+      "symbol": "SdyVueProgressBridge",
+      "writer": "content/js/vue-islands/player-progress-bridge.js",
+      "reader": "content/player-shell/tenonrailPlayerSyncUi.js"
+    },
+    {
+      "symbol": "SdyVueProgressHost",
+      "writer": "content/js/vue-islands/player-progress-host.js",
+      "reader": "content/player-shell/tenonrailPlayerSyncUi.js"
+    },
+    {
+      "symbol": "SdyVueTitleBridge",
+      "writer": "content/js/vue-islands/player-title-bridge.js",
+      "reader": "content/player-shell/tenonrailPlayerSyncUi.js"
+    },
+    {
+      "symbol": "SdyVueTitleHost",
+      "writer": "content/js/vue-islands/player-title-host.js",
+      "reader": "content/player-shell/tenonrailPlayerSyncUi.js"
+    },
+    {
+      "symbol": "SdyVueTransportBridge",
+      "writer": "content/js/vue-islands/player-transport-bridge.js",
+      "reader": "content/player-shell/tenonrailPlayerSyncUi.js"
+    },
+    {
+      "symbol": "SdyVueTransportHost",
+      "writer": "content/js/vue-islands/player-transport-host.js",
+      "reader": "content/player-shell/tenonrailPlayerSyncUi.js"
+    },
+    {
+      "symbol": "Vue",
+      "writer": "content/js/vue-islands/vue-runtime.js",
+      "reader": "content/js/vue-islands/player-host.js"
+    },
+    {
+      "symbol": "Vue",
+      "writer": "content/js/vue-islands/vue-runtime.js",
+      "reader": "content/js/vue-islands/player-island.js"
+    },
+    {
+      "symbol": "SdyFollowRead",
+      "writer": "content/player-shell/followRead.js",
+      "reader": "content/player-shell/full/full-player-init.js"
+    },
+    {
+      "symbol": "SdyFollowReadWebMic",
+      "writer": "content/player-shell/followReadWebMic.js",
+      "reader": "content/player-shell/tenonrailPlayerFollowProbe.js"
+    },
+    {
+      "symbol": "SdyFullPlayerView",
+      "writer": "content/player-shell/fullPlayerView.js",
+      "reader": "content/player-shell/index.js"
+    },
+    {
+      "symbol": "SdyFullPlayerView",
+      "writer": "content/player-shell/fullPlayerView.js",
+      "reader": "content/player-shell/lyrics-panel/lyrics-mode.js"
+    },
+    {
+      "symbol": "SdyLyricSplitMiss",
+      "writer": "content/player-shell/lyricSplitMiss.js",
+      "reader": "content/player-shell/lyricSplitIdle.js"
+    },
+    {
+      "symbol": "SdyLyricSplitMiss",
+      "writer": "content/player-shell/lyricSplitMiss.js",
+      "reader": "content/player-shell/lyricSplitPrefetch.js"
+    },
+    {
+      "symbol": "SdyLyricsRender",
+      "writer": "content/player-shell/lyrics-panel/lyrics-render.js",
+      "reader": "content/player-shell/lyricsPanel.js"
+    },
+    {
+      "symbol": "SdyLyricsSplit",
+      "writer": "content/player-shell/lyrics-panel/lyrics-split.js",
+      "reader": "content/player-shell/lyricSplitPrefetch.js"
+    },
+    {
+      "symbol": "SdyLyricsSplit",
+      "writer": "content/player-shell/lyrics-panel/lyrics-split.js",
+      "reader": "content/player-shell/lyrics-panel/lyrics-cues.js"
+    },
+    {
+      "symbol": "SdyLyricsSplit",
+      "writer": "content/player-shell/lyrics-panel/lyrics-split.js",
+      "reader": "content/player-shell/lyricsPanel.js"
+    },
+    {
+      "symbol": "SdyLyricsSrtPure",
+      "writer": "content/player-shell/lyrics-panel/lyrics-srt-pure.js",
+      "reader": "content/player-shell/lyrics-panel/lyrics-cues.js"
+    },
+    {
+      "symbol": "SdyLyricsSrtPure",
+      "writer": "content/player-shell/lyrics-panel/lyrics-srt-pure.js",
+      "reader": "content/player-shell/lyricsPanel.js"
+    },
+    {
+      "symbol": "SdyMiniPlayerBar",
+      "writer": "content/player-shell/miniPlayerBar.js",
+      "reader": "content/player-shell/index.js"
+    },
+    {
+      "symbol": "SdyMiniPlaylistWindow",
+      "writer": "content/player-shell/miniPlaylistWindow.js",
+      "reader": "content/player-shell/miniPlaylistLoad.js"
+    },
+    {
+      "symbol": "SdyMiniPlaylistWindow",
+      "writer": "content/player-shell/miniPlaylistWindow.js",
+      "reader": "content/player-shell/tenonrailPlaylistPickCenter.js"
+    },
+    {
+      "symbol": "SdyNativePlaylistSeek",
+      "writer": "content/player-shell/nativePlaylistSeek.js",
+      "reader": "content/player-shell/nativePlaylistPrepare.js"
+    },
+    {
+      "symbol": "SdyPlayerCore",
+      "writer": "content/player-shell/playerCore.js",
+      "reader": "content/js/audio-player.js"
+    },
+    {
+      "symbol": "SdyPlayerCore",
+      "writer": "content/player-shell/playerCore.js",
+      "reader": "content/js/divineModeEarlyInit/divineModeAnimations.js"
+    },
+    {
+      "symbol": "SdyPlayerCore",
+      "writer": "content/player-shell/playerCore.js",
+      "reader": "content/js/divineModeEarlyInit/mixins/early-fade-out.js"
+    },
+    {
+      "symbol": "SdyPlayerCore",
+      "writer": "content/player-shell/playerCore.js",
+      "reader": "content/js/divineModeEarlyInit/plugins/background/fireplaceBackgroundPlugin.js"
+    },
+    {
+      "symbol": "SdyPlayerCore",
+      "writer": "content/player-shell/playerCore.js",
+      "reader": "content/js/divineModeEarlyInit/plugins/background/floatingLightPointsPlugin.js"
+    },
+    {
+      "symbol": "SdyPlayerCore",
+      "writer": "content/player-shell/playerCore.js",
+      "reader": "content/js/divineModeEarlyInit/plugins/background/pondBackgroundPlugin.js"
+    },
+    {
+      "symbol": "SdyPlayerCore",
+      "writer": "content/player-shell/playerCore.js",
+      "reader": "content/js/divineModeEarlyInit/plugins/background/starfield/mixins/audio.js"
+    },
+    {
+      "symbol": "SdyPlayerCore",
+      "writer": "content/player-shell/playerCore.js",
+      "reader": "content/js/tenonrailCutTimeStale.js"
+    },
+    {
+      "symbol": "SdyPlayerCore",
+      "writer": "content/player-shell/playerCore.js",
+      "reader": "content/js/tenonrailCutWantWatch.js"
+    },
+    {
+      "symbol": "SdyPlayerCore",
+      "writer": "content/player-shell/playerCore.js",
+      "reader": "content/player-shell/index.js"
+    },
+    {
+      "symbol": "SdyPlayerCore",
+      "writer": "content/player-shell/playerCore.js",
+      "reader": "content/player-shell/mode/immersiveModeBase.js"
+    },
+    {
+      "symbol": "SdyPlayerCore",
+      "writer": "content/player-shell/playerCore.js",
+      "reader": "content/player-shell/mode/playerModeRegistry.js"
+    },
+    {
+      "symbol": "SdyPlayerCore",
+      "writer": "content/player-shell/playerCore.js",
+      "reader": "content/player-shell/tenonrailPlayerBind.js"
+    },
+    {
+      "symbol": "SdyPlayerCore",
+      "writer": "content/player-shell/playerCore.js",
+      "reader": "content/player-shell/tenonrailPlayerKeepPlay.js"
+    },
+    {
+      "symbol": "SdyPlayerCore",
+      "writer": "content/player-shell/playerCore.js",
+      "reader": "content/player-shell/tenonrailPlayerSyncLyrics.js"
+    },
+    {
+      "symbol": "SdyPlayerCore",
+      "writer": "content/player-shell/playerCore.js",
+      "reader": "content/player-shell/tenonrailPlayerSyncUi.js"
+    },
+    {
+      "symbol": "SdyPlayerUtils",
+      "writer": "content/player-shell/tenonrailPlayerUtils.js",
+      "reader": "content/player-shell/nativePlaylistPrepare.js"
+    }
+  ]
+}

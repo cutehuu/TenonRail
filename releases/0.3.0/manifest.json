@@ -1,0 +1,16 @@
+{
+  "schema": "tenonrail-package.v3",
+  "files": {
+    "tenonrail-draft.cjs": "c4361944fc8aac95e948340f763c0d2d84b53a0bbb02931bd4aa9a74b8c2e809",
+    "tenonrail-readiness.cjs": "80c563d3879cb1bd011fe855e4acf42553ac36398a5eb618b84f7b58fec63bad",
+    "tenonrail-deliver-receipt.cjs": "3e741c3b9b27774df3899ed5823b69eeee995e184ec21f2ab97b086c67c4aacd",
+    "tenonrail-draft-freeze-state.cjs": "cbea09c0168c9649f898afce3a49d8543b0a3e636d6424250412c6323e950a73",
+    "tenonrail-project-git.cjs": "5788dafc83df00fe680ddff39e2a7934e7565af9e16cbc6d0f739f129aceabc8",
+    "tenonrail-ship-frozen-source.cjs": "f363d9c3f046f584f6c03c970b067711e873166f3c35b95d074a31bafc384188"
+  },
+  "workflow": "takeover-status",
+  "version": "0.3.0",
+  "entry": "tenonrail-takeover.cjs",
+  "minimumNodeMajor": 18,
+  "sha256": "6eafe3cad53e0a6eede4f40bbf10d15fc239045cb5a9a3da83dbdfcab95156f6"
+}

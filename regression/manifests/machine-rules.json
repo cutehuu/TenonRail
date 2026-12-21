@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "updated": "2026-11-24",
+  "note": "机器记忆：主人明确过的技术口径。每条都要有判据件（guard）在跑，没有判据的条目不在这里——这里不是文档，是机器要执行的规矩。",
+  "rules": [
+    {
+      "id": "quality-fn-over-ceiling",
+      "said": "函数超过（maxFn 超天花板）只有一条路：拆分；不许改基线、不许抽几行凑数。",
+      "action": "split",
+      "means": "把超长函数按职责拆成 2～4 个有名字的小函数（resolve/build/run/dispose 这类语义边界），主函数回到能保持的长度；不许把不完整的逻辑块挪出去制造新耦合。",
+      "forbid": [
+        "改 quality-baseline.json / ceiling 抬高 maxFn",
+        "抽 2～5 行凑到线以下（指标驱动，不是结构驱动）",
+        "用 // eslint-disable 或删注释降低行数"
+      ],
+      "guard": "regression/local/quality-split-only.cjs",
+      "since": "2026-11-24"
+    },
+    {
+      "id": "quality-split-decision",
+      "said": "函数超长先判『该不该拆』，判完就按判定的做，不许每次临时分析：有覆盖＋有接缝＋非热路径 ⇒ 必须拆；热路径或无覆盖 ⇒ 先补一条行为判据再拆，若拆了会坏（每帧多调用/闭包状态必须共享/`this` 语义）才允许登记豁免；生成件/打包产物直接豁免。",
+      "action": "decide",
+      "verdicts": {
+        "must-split": "有覆盖 + 有接缝 + 非热路径 ⇒ 必须拆，同一轮拆完",
+        "split-first": "无覆盖 或 热路径 ⇒ 先补一条行为判据（heart）再拆；补不出来才可登记豁免",
+        "exempt": "生成件（vendor/min/island）或拆了必坏（this/arguments/闭包状态必须独占）⇒ 登记豁免册"
+      },
+      "means": "三问定值：① 覆盖（该文件有 heart 或域套件）② 接缝（顺序阶段／纯计算／事件绑定 ≥2 处）③ 热路径（是否被 rAF／scroll／input 每次触发链调到）。拆法固定：阶段或纯计算提成具名函数、共享状态收进显式对象（如 w={c,d,…}）、严禁复制实现、拆完跑该域 heart。",
+      "forbid": [
+        "以『这次先抽几行』绕过拆分（指标驱动）",
+        "改 quality-baseline 抬高 maxFn",
+        "拆完不跑该域 heart 就宣布完成",
+        "把同一个状态拆成两份（两份会漂）",
+        "豁免册里写『没人用／以后再说』这种没有机制的理由"
+      ],
+      "guard": "regression/local/quality-split-decision.cjs",
+      "since": "2026-11-24"
+    },
+    {
+      "id": "tech-self-decide",
+      "said": "技术类事项自己判、自己做，不许列选项请主人拍板；只有三条真停点才停下来问人（不可逆破坏／改变对外承诺／产品功能定位）。",
+      "action": "act",
+      "means": "取证 → 按行业最优解判 → 写依据（控制文件或稿的 §已拍板）→ 同轮做完；判完就落，落不完就交「已落部分 + 卡点红条」。",
+      "forbid": [
+        "以『你同意吗／要不要我做／给你三条路拍板』收尾",
+        "用『等你一句话』『请点头』把技术判断推给主人",
+        "把『并窗』『不确定』当不做事的理由（并窗须给 mtime 热窗证据）"
+      ],
+      "guard": "regression/local/tech-self-decide.cjs",
+      "since": "2026-11-24"
+    },
+    {
+      "id": "concurrent-window-by-mtime",
+      "said": "判断是不是别的窗在写，看最后编辑时间；不是临窗正在改的，就不算并窗。",
+      "action": "check",
+      "means": "node scripts/lib/tenonrail-file-mtime.cjs <路径...>；默认热窗 10 分钟。冷件＝可改；说「并窗」必须附该命令输出。",
+      "forbid": ["凭印象说『另一窗在写』", "用并窗当不改文件的理由（拿不出 mtime 证据时）"],
+      "guard": "scripts/lib/tenonrail-file-mtime.cjs",
+      "since": "2026-11-24"
+    }
+  ]
+}

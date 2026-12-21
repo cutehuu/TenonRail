@@ -1,0 +1,155 @@
+{
+  "startedAt": "2026-11-15T19:39:21.499Z",
+  "durationMs": 74294,
+  "total": 3,
+  "ok": 2,
+  "fail": 1,
+  "skip": 0,
+  "slow": 0,
+  "bySuite": {
+    "playlist": {
+      "ok": 2,
+      "fail": 1,
+      "skip": 0,
+      "slow": 0
+    }
+  },
+  "sound": {
+    "n": 0,
+    "min": 0,
+    "p50": 0,
+    "p90": 0,
+    "max": 0
+  },
+  "open": {
+    "n": 0,
+    "min": 0,
+    "p50": 0,
+    "p90": 0,
+    "max": 0
+  },
+  "lyric": {
+    "n": 0,
+    "min": 0,
+    "p50": 0,
+    "p90": 0,
+    "max": 0
+  },
+  "next": {
+    "n": 0,
+    "min": 0,
+    "p50": 0,
+    "p90": 0,
+    "max": 0
+  },
+  "rows": [
+    {
+      "suite": "playlist",
+      "case": "open-pick",
+      "ok": false,
+      "skip": false,
+      "level": "fail",
+      "reason": "pick-no-play",
+      "detail": {
+        "from": "1256",
+        "to": "53",
+        "tabs": [
+          "history",
+          "favorite",
+          "myread",
+          "genre",
+          "author",
+          "collection",
+          "book"
+        ],
+        "activeTab": "genre",
+        "queueTab": "work"
+      }
+    },
+    {
+      "suite": "playlist",
+      "case": "tabs",
+      "ok": true,
+      "skip": false,
+      "level": "ok",
+      "reason": "",
+      "detail": {
+        "rows": 45,
+        "activeTab": "genre",
+        "tabs": [
+          "history",
+          "favorite",
+          "myread",
+          "genre",
+          "author",
+          "book"
+        ],
+        "ids": [
+          "53",
+          "49",
+          "47",
+          "7441",
+          "7442",
+          "7446",
+          "7461",
+          "7464",
+          "7490",
+          "7493",
+          "7505",
+          "7506",
+          "7507",
+          "7525",
+          "7526",
+          "7535",
+          "7537",
+          "7549",
+          "7551",
+          "7554",
+          "7564",
+          "7567",
+          "7631",
+          "7632",
+          "7003",
+          "7004",
+          "7005",
+          "7006",
+          "7007",
+          "7008",
+          "7009",
+          "7010",
+          "7011",
+          "7401",
+          "7525",
+          "7818",
+          "7819",
+          "7820",
+          "7821",
+          "7822",
+          "7823",
+          "7824",
+          "7825",
+          "7826",
+          "7827"
+        ]
+      }
+    },
+    {
+      "suite": "playlist",
+      "case": "genre",
+      "ok": true,
+      "skip": false,
+      "level": "ok",
+      "reason": "",
+      "detail": {
+        "queueTab": "genre",
+        "activeTab": "genre",
+        "tabs": [
+          "history",
+          "favorite",
+          "myread",
+          "genre"
+        ]
+      }
+    }
+  ]
+}

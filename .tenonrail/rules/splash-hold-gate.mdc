@@ -1,0 +1,35 @@
+---
+description: 开屏只走正门；已同意时壳第一次打开客厅，禁止把页面涂成开屏色
+alwaysApply: true
+---
+
+# 鲁班锁 · 开屏只走这一条
+
+冷启动开屏已经有正门。闪一下几乎都是后半段被绕开，或把页面涂成开屏色再揭开。手册最前 **「写在最前 · 开屏只走这一条」**、§5.1、§7.1 第 14 条。
+
+**正门（按顺序，不许另开）**
+
+1. 壳 `launchAutoHide: false`，`launchShowDuration` 大于 0（`mobile/capacitor.config.ts`）。系统开屏挂到 `hide`。
+2. **开屏层**底色 `#8EE0CF` + 透明云朵。系统开屏标只许 `@drawable/sdy_splash_mark`，源图是仓库 `assets/tenonrail-splash-mark.png`（ARGB 透明，只有云朵，和底色融）。用 `mobile/scripts/sync-splash-mark.ps1` 原样拷进 drawable，不许自算尺寸。桌面图标仍是 `@mipmap/ic_launcher`（`generate-app-icons.ps1`，yun-i）。禁止用桌面标当开屏标，禁止另造 `splash_icon`，禁止拿 `yun-i.png` 当系统开屏标。**页面层 / WebView / 窗体**是首页色 `#EEF2F7`。两层不许涂成同一色再揭开。
+3. 已同意隐私：`MainActivity.load()` → `SdyBootEntry.livingRoomServerPath` → `setServerPath`，第一次打开客厅。未同意：门房协议，同意后 `TenonRailBoot.openLivingRoom`。冷启动不要 `goLocalApp` / `location.replace`。
+4. 内容页 `content/index.php` 的 `tryShow`：**禁止**再 `SplashScreen.show`。禁止给 html/body 涂 `#8EE0CF`。
+5. `content/js/tenonrailNativeApp.js`：`scheduleHideSplashWhenHomeReady` 只在海报没挂上时才 `show`；`isHomeChromeReady` 之后 `revealHomeAfterPaint` → `hideNativeSplash`（只卸插件，不再先 show）
+6. 失败探针：`native-ui.splash`（`entry` / `source` / `docN` / `skipShow` / `pluginN` / `hideFrom`）
+
+**改功能时怎么加东西**
+
+- 热更、登录、进首页、改 html/body 底色、改 WebView `backgroundColor`、改启动：先打开上面 3–5 那几个函数，看会不会提前 `hide`、冷启动又走门房 `replace`，或又把页面涂成开屏色。
+- 要加启动画面 / 遮罩 / boot 文案：挂进现有插件 `show`/`hide`，不要新写 `SplashScreen.hide` 或第二套绿底。
+- 个人中心热更只落盘，不要自动 `location.replace`。人手点版本区「刷新」才裸跳，开屏走正门。壳底色、`splash.png`、系统开屏：热更换不了，改了必须 `deploy:fast` 并升号。
+
+**禁止**
+
+- 已同意后还先开门房再 `replace`
+- 给热更 `replace` 加 `?query` / `#hash`，或从内容页相对跳 `app/your-project/index.html`（绿屏 `#BAD66F`）
+- 把 html / body / WebView 涂成开屏色 `#8EE0CF` 冒充开屏，揭开后再清成 `#eef2f7`
+- 把 `SplashScreen.backgroundColor` 改成首页色，或把 `android.backgroundColor` 改回开屏色
+- `launchAutoHide: true`，或再写一套 `holdSplash` / `ViaSplash`
+
+**自查**
+
+回读：`launchShowDuration` 大于 0；`MainActivity` 已同意走 `setServerPath`；`tryShow` 不再 show；`revealHomeAfterPaint` 只 hide；只有 `isHomeChromeReady` 为真才 `hide`；系统开屏标是 `@drawable/sdy_splash_mark` 且 `assets/tenonrail-splash-mark.png` 在仓库。缺一句就停，不要发版。

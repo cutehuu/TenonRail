@@ -1,0 +1,20 @@
+{
+  "name": "tenonrail-local",
+  "description": "鲁班锁（TenonRail）本地市场（位于 scripts/workbuddy-market）：提供 WorkBuddy 宿主 hook 注入插件。",
+  "owner": {
+    "name": "TenonRail"
+  },
+  "metadata": {
+    "version": "1.0.1",
+    "phase": "host-hook-injection"
+  },
+  "plugins": [
+    {
+      "name": "tenonrail",
+      "description": "鲁班锁开工前第一念与能力册入口注入：SessionStart/UserPromptSubmit/Stop 等事件从机器仓唯一单源生成，装后每轮开场自动灌正路。",
+      "source": "./tenonrail",
+      "category": "productivity",
+      "version": "0.1.4"
+    }
+  ]
+}

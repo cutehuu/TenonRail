@@ -1,0 +1,65 @@
+{
+  "at": "2026-10-31T11:19:00.725Z",
+  "steps": {
+    "a_screenOn_before": {
+      "ui": {
+        "id": 6073,
+        "title": "霜天晓角·梅",
+        "artist": "范成大"
+      },
+      "session": {
+        "found": true,
+        "state": "state=PlaybackState {state=PLAYING(3), position=3922, buffered position=49731, speed=1.0, updated=31610045, actions=7340031, custom actions=[], active item id=0, error=null}",
+        "metadata": "metadata: size=10, description=霜天晓角·梅, 范成大 · 宋词, 鲁班锁",
+        "queue": "queueTitle=null, size=3"
+      },
+      "notif": "android.title=String (霜天晓角·梅)"
+    },
+    "b_screenOn_afterDispatchNext": {
+      "ui": {
+        "id": 7700,
+        "title": "声声慢·寻寻觅觅",
+        "artist": "李清照"
+      },
+      "session": {
+        "found": true,
+        "state": "state=PlaybackState {state=PLAYING(3), position=0, buffered position=1320, speed=1.0, updated=31616324, actions=7340031, custom actions=[], active item id=1, error=null}",
+        "metadata": "metadata: size=10, description=声声慢·寻寻觅觅, 李清照 · 宋词, 鲁班锁",
+        "queue": "queueTitle=null, size=4"
+      },
+      "notif": "android.title=String (声声慢·寻寻觅觅)"
+    },
+    "c_locked": {
+      "session": {
+        "found": true,
+        "state": "state=PlaybackState {state=PLAYING(3), position=2981, buffered position=52272, speed=1.0, updated=31619517, actions=7340031, custom actions=[], active item id=1, error=null}",
+        "metadata": "metadata: size=10, description=声声慢·寻寻觅觅, 李清照 · 宋词, 鲁班锁",
+        "queue": "queueTitle=null, size=4"
+      },
+      "power": "  mWakefulness=Asleep"
+    },
+    "d_locked_afterDispatchNext": {
+      "session": {
+        "found": true,
+        "state": "state=PlaybackState {state=PLAYING(3), position=3006, buffered position=57672, speed=1.0, updated=31624940, actions=7340031, custom actions=[], active item id=0, error=null}",
+        "metadata": "metadata: size=10, description=南乡子·重九涵辉楼呈徐君猷, 苏轼 · 宋词, 鲁班锁",
+        "queue": "queueTitle=null, size=3"
+      },
+      "notif": "android.title=String (南乡子·重九涵辉楼呈徐君猷)"
+    },
+    "e_unlocked": {
+      "ui": {
+        "id": 7142,
+        "title": "南乡子·重九涵辉楼呈徐君猷",
+        "artist": "苏轼"
+      },
+      "session": {
+        "found": true,
+        "state": "state=PlaybackState {state=PLAYING(3), position=6008, buffered position=57672, speed=1.0, updated=31627944, actions=7340031, custom actions=[], active item id=0, error=null}",
+        "metadata": "metadata: size=10, description=南乡子·重九涵辉楼呈徐君猷, 苏轼 · 宋词, 鲁班锁",
+        "queue": "queueTitle=null, size=3"
+      },
+      "notif": "android.title=String (南乡子·重九涵辉楼呈徐君猷)"
+    }
+  }
+}

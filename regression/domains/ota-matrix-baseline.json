@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "known-red": [
+    {
+      "check": "min-shell-pending",
+      "evidence": "683",
+      "expires": "2026-12-31"
+    },
+    {
+      "check": "stable-moved",
+      "evidence": "1793421058/1793421058",
+      "expires": "2026-12-31"
+    }
+  ],
+  "known-gap": [
+    {
+      "gap": "js-leg-no-contract-gate",
+      "found": "2026-11-02",
+      "owner": "开刀轮（与 N3 旧壳契约拒绝同窗口）",
+      "expires": "2026-12-31",
+      "reading": "SdyBootEntry.java:210 有 shellAllows 门；mobile/www/tenonrailNativeOta.js 全文 grep min_shell 零命中，resolveEntry 只比 otaRev>=bundledRev",
+      "undo_when": "JS 腿也按清单 min_shell_code 拒绝，或 native 第一腿之外不再有入口切换路径",
+      "anchor": "mobile/android/app/src/main/java/com/your-project/app/SdyBootEntry.java:210（shellAllows 门）｜mobile/www/tenonrailNativeOta.js:1799（useOta 只比 otaRev>=bundledRev，全文 min_shell 零命中）｜判定见 docs/wip/_drafts/热更三缺口性质与留底中止-2026-11-02.md §已拍板 1"
+    },
+    {
+      "gap": "zip-leg-no-http-fallthrough",
+      "found": "2026-11-02",
+      "owner": "开刀轮",
+      "expires": "2026-12-31",
+      "reading": "mapUnzipReject(\"Response status code: 404\")＝unzip（不换 zip 腿）；含 http 的文案＝http（换腿）；两形都落 dir 分支逐文件双腿兜底",
+      "undo_when": "tryUrl 的换腿条件从 reason===http 放宽到任何取不到对象",
+      "anchor": "mobile/www/tenonrailNativeOta.js:1063（全仓唯一一处换腿枝 if (reason === 'http' && i + 1 < urls.length)）｜:959-971（mapUnzipReject：404 文案不含 http ⇒ 归 unzip ⇒ 不换腿）｜本刀不动实物，判定与先后见 docs/wip/_drafts/热更三缺口性质与留底中止-2026-11-02.md §已拍板 2；套件 M25 钉住现形，下一把必须先改那条锁"
+    },
+    {
+      "gap": "previous-rename-catch-swallow",
+      "found": "2026-11-02",
+      "owner": "开刀轮",
+      "expires": "2026-12-31",
+      "reading": "promoteStaging 第一步 CURRENT→PREVIOUS 带 .catch(function(){})；临时树注入该步失败实测 EPERM 文本，第二步仍执行＝上一版可能没留进 PREVIOUS（POSIX 上直接覆盖成 current）",
+      "undo_when": "第一步失败即中止整次切包，或旧版留底改为复制后再覆盖",
+      "anchor": "mobile/www/tenonrailNativeOta.js:1760（promoteStaging 定义）｜:2133（唯一调用点＝finishOk 成功链，链断即不 setAppliedRevision）｜判定与修法形状见 docs/wip/_drafts/热更三缺口性质与留底中止-2026-11-02.md §已拍板 3；套件 M21 跑真函数体、M22 反锁吞失败形"
+    }
+  ]
+}

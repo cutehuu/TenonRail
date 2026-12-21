@@ -1,0 +1,81 @@
+{
+  "domain": "user-works",
+  "schema": "tenonrail-contract-v1",
+  "empty": {
+    "fill.probe.none": "本域还没有结算探针",
+    "fill.passport": "护照不算填满",
+    "scan.files.empty": "本域没有源文件"
+  },
+  "inbound": [
+    {
+      "symbol": "TENONRAIL_CONTENT_CONFIG",
+      "writer": "content/js/config.js",
+      "reader": "content/js/tenonrailUserWorks.js"
+    },
+    {
+      "symbol": "TENONRAIL_SERVER_BOOT",
+      "writer": "content/js/native/native-accounts.js",
+      "reader": "content/js/tenonrailUserWorks.js"
+    },
+    {
+      "symbol": "TENONRAIL_SERVER_BOOT",
+      "writer": "content/js/native/native-bootstrap.js",
+      "reader": "content/js/tenonrailUserWorks.js"
+    },
+    {
+      "symbol": "SdyNativeFollowRead",
+      "writer": "content/js/native/native-follow-read.js",
+      "reader": "content/js/tenonrailUserWorks.js"
+    },
+    {
+      "symbol": "SdyAsyncFail",
+      "writer": "content/js/tenonrailAsyncFail.js",
+      "reader": "content/js/tenonrailUserWorks.js"
+    },
+    {
+      "symbol": "TENONRAIL_SERVER_BOOT",
+      "writer": "content/js/tenonrailListingFreePaint.js",
+      "reader": "content/js/tenonrailUserWorks.js"
+    },
+    {
+      "symbol": "SdyVipGate",
+      "writer": "content/js/tenonrailVipGate.js",
+      "reader": "content/js/tenonrailUserWorks.js"
+    },
+    {
+      "symbol": "TenonRailCrashLog",
+      "writer": "content/js/tenonrailCrashLog.js",
+      "reader": "content/js/tenonrailUserWorks.js"
+    },
+    {
+      "symbol": "TenonRailNativeApp",
+      "writer": "content/js/tenonrailNativeApp.js",
+      "reader": "content/js/tenonrailUserWorks.js"
+    },
+    {
+      "symbol": "SdyVueFavoritesBridge",
+      "writer": "content/js/vue-islands/favorites-bridge.js",
+      "reader": "content/js/tenonrailUserWorks.js"
+    },
+    {
+      "symbol": "SdyVueFavoritesHost",
+      "writer": "content/js/vue-islands/favorites-host.js",
+      "reader": "content/js/tenonrailUserWorks.js"
+    },
+    {
+      "symbol": "SdyVueHistoryBridge",
+      "writer": "content/js/vue-islands/history-bridge.js",
+      "reader": "content/js/tenonrailUserWorks.js"
+    },
+    {
+      "symbol": "SdyVueHistoryHost",
+      "writer": "content/js/vue-islands/history-host.js",
+      "reader": "content/js/tenonrailUserWorks.js"
+    },
+    {
+      "symbol": "SdyUserWorksPure",
+      "writer": "content/sync/userWorksPure.js",
+      "reader": "content/js/tenonrailUserWorks.js"
+    }
+  ]
+}

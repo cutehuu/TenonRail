@@ -1,0 +1,13 @@
+{
+  "domain": "player-lyric-stuck",
+  "plan": "docs/鲁班锁-播放页字幕卡住维修实施方案.md",
+  "emptyCopy": [
+    "无法获取音频"
+  ],
+  "forbid": [
+    "return nativeCuesFromTrack(track);",
+    "nCue: j && Array.isArray(j.cues) ? j.cues.length : 0,",
+    "if (extra.paintEmpty === 1 && extra.jsEmpty === 0) return 'paint-empty';",
+    "signal: options.signal,"
+  ]
+}

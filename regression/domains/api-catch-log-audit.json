@@ -1,0 +1,429 @@
+{
+  "version": 2,
+  "counts": {
+    "fail": 0,
+    "ignore": 22
+  },
+  "ignoreCeiling": 22,
+  "ceilingSchedule": [
+    {
+      "tier": 1,
+      "anchor": "DEBT-TEETH 收口笔",
+      "event": "knife",
+      "appliesFromShellCode": 686,
+      "ceiling": 22
+    },
+    {
+      "tier": 2,
+      "anchor": "下一次内测发布",
+      "event": "beta-release",
+      "appliesFromShellCode": 687,
+      "ceiling": 16
+    },
+    {
+      "tier": 3,
+      "anchor": "再下一次内测发布",
+      "event": "beta-release",
+      "appliesFromShellCode": 688,
+      "ceiling": 8
+    },
+    {
+      "tier": 4,
+      "anchor": "债清零",
+      "event": "debt-zero",
+      "appliesFromShellCode": null,
+      "ceiling": 0
+    }
+  ],
+  "kindCounts": {
+    "debt": 0,
+    "design": 22
+  },
+  "dueLog": [
+    {
+      "key": "api/app-users.php:61",
+      "to": "2026-12-30",
+      "reason": "11-30到期复核:设计内降级不影响主响应,续期30天并登记dueLog",
+      "granted_by": "tenonrail-knownred-govern"
+    },
+    {
+      "key": "api/content/feed.php:85",
+      "to": "2026-12-30",
+      "reason": "11-30到期复核:设计内降级不影响主响应,续期30天并登记dueLog",
+      "granted_by": "tenonrail-knownred-govern"
+    },
+    {
+      "key": "api/content/health.php:44",
+      "to": "2026-12-30",
+      "reason": "11-30到期复核:设计内降级不影响主响应,续期30天并登记dueLog",
+      "granted_by": "tenonrail-knownred-govern"
+    },
+    {
+      "key": "api/content/search.php:101",
+      "to": "2026-12-30",
+      "reason": "11-30到期复核:设计内降级不影响主响应,续期30天并登记dueLog",
+      "granted_by": "tenonrail-knownred-govern"
+    },
+    {
+      "key": "api/content/search.php:195",
+      "to": "2026-12-30",
+      "reason": "11-30到期复核:设计内降级不影响主响应,续期30天并登记dueLog",
+      "granted_by": "tenonrail-knownred-govern"
+    },
+    {
+      "key": "api/content/search.php:202",
+      "to": "2026-12-30",
+      "reason": "11-30到期复核:设计内降级不影响主响应,续期30天并登记dueLog",
+      "granted_by": "tenonrail-knownred-govern"
+    },
+    {
+      "key": "api/crash-log.php:266",
+      "to": "2026-12-30",
+      "reason": "11-30到期复核:设计内降级不影响主响应,续期30天并登记dueLog",
+      "granted_by": "tenonrail-knownred-govern"
+    },
+    {
+      "key": "api/follow-read/probe.php:102",
+      "to": "2026-12-30",
+      "reason": "11-30到期复核:设计内降级不影响主响应,续期30天并登记dueLog",
+      "granted_by": "tenonrail-knownred-govern"
+    },
+    {
+      "key": "api/get-messages.php:193",
+      "to": "2026-12-30",
+      "reason": "11-30到期复核:设计内降级不影响主响应,续期30天并登记dueLog",
+      "granted_by": "tenonrail-knownred-govern"
+    },
+    {
+      "key": "api/get-target-user-info.php:59",
+      "to": "2026-12-30",
+      "reason": "11-30到期复核:设计内降级不影响主响应,续期30天并登记dueLog",
+      "granted_by": "tenonrail-knownred-govern"
+    },
+    {
+      "key": "api/listen-pref.php:35",
+      "to": "2026-12-30",
+      "reason": "11-30到期复核:设计内降级不影响主响应,续期30天并登记dueLog",
+      "granted_by": "tenonrail-knownred-govern"
+    },
+    {
+      "key": "api/log-user-event.php:139",
+      "to": "2026-12-30",
+      "reason": "11-30到期复核:设计内降级不影响主响应,续期30天并登记dueLog",
+      "granted_by": "tenonrail-knownred-govern"
+    },
+    {
+      "key": "api/lyric-split.php:53",
+      "to": "2026-12-30",
+      "reason": "11-30到期复核:设计内降级不影响主响应,续期30天并登记dueLog",
+      "granted_by": "tenonrail-knownred-govern"
+    },
+    {
+      "key": "api/moments/helpers.php:126",
+      "to": "2026-12-30",
+      "reason": "11-30到期复核:设计内降级不影响主响应,续期30天并登记dueLog",
+      "granted_by": "tenonrail-knownred-govern"
+    },
+    {
+      "key": "api/moments/helpers.php:128",
+      "to": "2026-12-30",
+      "reason": "11-30到期复核:设计内降级不影响主响应,续期30天并登记dueLog",
+      "granted_by": "tenonrail-knownred-govern"
+    },
+    {
+      "key": "api/moments/helpers.php:156",
+      "to": "2026-12-30",
+      "reason": "11-30到期复核:设计内降级不影响主响应,续期30天并登记dueLog",
+      "granted_by": "tenonrail-knownred-govern"
+    },
+    {
+      "key": "api/moments/helpers.php:158",
+      "to": "2026-12-30",
+      "reason": "11-30到期复核:设计内降级不影响主响应,续期30天并登记dueLog",
+      "granted_by": "tenonrail-knownred-govern"
+    },
+    {
+      "key": "api/redemption-code.php:89",
+      "to": "2026-12-30",
+      "reason": "11-30到期复核:设计内降级不影响主响应,续期30天并登记dueLog",
+      "granted_by": "tenonrail-knownred-govern"
+    },
+    {
+      "key": "api/register.php:182",
+      "to": "2026-12-30",
+      "reason": "11-30到期复核:设计内降级不影响主响应,续期30天并登记dueLog",
+      "granted_by": "tenonrail-knownred-govern"
+    },
+    {
+      "key": "api/report_listen.php:50",
+      "to": "2026-12-30",
+      "reason": "11-30到期复核:设计内降级不影响主响应,续期30天并登记dueLog",
+      "granted_by": "tenonrail-knownred-govern"
+    },
+    {
+      "key": "api/work-extras.php:91",
+      "to": "2026-12-30",
+      "reason": "11-30到期复核:设计内降级不影响主响应,续期30天并登记dueLog",
+      "granted_by": "tenonrail-knownred-govern"
+    },
+    {
+      "key": "api/work-extras.php:130",
+      "to": "2026-12-30",
+      "reason": "11-30到期复核:设计内降级不影响主响应,续期30天并登记dueLog",
+      "granted_by": "tenonrail-knownred-govern"
+    }
+  ],
+  "raiseLog": [],
+  "dueFloor": "2026-11-30",
+  "rows": [
+    {
+      "file": "api/app-users.php",
+      "line": 61,
+      "decision": "ignore",
+      "why": "accept 记录失败，不影响主响应。",
+      "kind": "design",
+      "q2": "否",
+      "owner": "站长",
+      "due": "2026-12-30",
+      "undo_when": "accept 埋点改可靠队列投递、或列表响应开始依赖该写入时撤销"
+    },
+    {
+      "file": "api/content/feed.php",
+      "line": 85,
+      "decision": "ignore",
+      "why": "歌单区块可选：失败已在响应里带 playlists_degraded，取失败与没有歌单分得开（仍不阻断 banner/列表主响应）。",
+      "kind": "design",
+      "q2": "是",
+      "owner": "站长",
+      "due": "2026-12-30",
+      "undo_when": "响应不再带 playlists_degraded、或前端不读该位仍出「暂无歌单」空态时，撤回设计降级并恢复成债。",
+      "discloses_via": "response.playlists_degraded"
+    },
+    {
+      "file": "api/content/health.php",
+      "line": 44,
+      "decision": "ignore",
+      "why": "数据库失败已由外层 success=false 表达，不是吞掉。",
+      "kind": "design",
+      "q2": "否",
+      "owner": "站长",
+      "due": "2026-12-30",
+      "undo_when": "健康端点改由外层 error handler 统一报 5xx 即撤"
+    },
+    {
+      "file": "api/content/search.php",
+      "line": 101,
+      "decision": "ignore",
+      "why": "落地页 browse 可选：失败已在 sdy_api_ok 载荷里带 browse_degraded，空态与降级是两个形状。",
+      "kind": "design",
+      "q2": "是",
+      "owner": "站长",
+      "due": "2026-12-30",
+      "undo_when": "载荷不再带 browse_degraded、或该位被写成常量 false（失败又读成空）时，撤回设计降级并恢复成债。",
+      "discloses_via": "response.browse_degraded"
+    },
+    {
+      "file": "api/content/search.php",
+      "line": 195,
+      "decision": "ignore",
+      "why": "分组可选：失败已在 sdy_api_ok 载荷里带 groups_degraded，取失败与真的没分组是两个形状（仍回落 emptyGroups，不阻断主响应）。",
+      "kind": "design",
+      "q2": "是",
+      "owner": "站长",
+      "due": "2026-12-30",
+      "undo_when": "载荷不再带 groups_degraded、或该位被写成常量 false（失败又读成空）时，撤回设计降级并恢复成债。",
+      "discloses_via": "response.groups_degraded"
+    },
+    {
+      "file": "api/content/search.php",
+      "line": 202,
+      "decision": "ignore",
+      "why": "原文命中可选：$yuanwenHits 在 try 之前初始化成空数组（不把失败写成空态那一形，另有锁拦），catch 里置 yuanwen_degraded，未定义变量出口消掉，失败与「没命中」分得开。",
+      "kind": "design",
+      "q2": "是",
+      "owner": "站长",
+      "due": "2026-12-30",
+      "undo_when": "载荷不再带 yuanwen_degraded、或该位被写成常量 false（失败又读成空）时，撤回设计降级并恢复成债。",
+      "discloses_via": "response.yuanwen_degraded"
+    },
+    {
+      "file": "api/crash-log.php",
+      "line": 266,
+      "decision": "ignore",
+      "why": "单条写入失败累计，全部失败时外层 500。",
+      "kind": "design",
+      "q2": "否",
+      "owner": "站长",
+      "due": "2026-12-30",
+      "undo_when": "saved/sampled 不再是逐条真计数（改批量提交）时撤销"
+    },
+    {
+      "file": "api/follow-read/probe.php",
+      "line": 102,
+      "decision": "ignore",
+      "why": "探针写入是埋点，不影响返回。",
+      "kind": "design",
+      "q2": "否",
+      "owner": "站长",
+      "due": "2026-12-30",
+      "undo_when": "探针写入成为返回结果的前置条件时撤销"
+    },
+    {
+      "file": "api/get-messages.php",
+      "line": 193,
+      "decision": "ignore",
+      "why": "已读标记是旁路：失败先 error_log 再把 unread_mark_failed 随响应回给客户端，不再静默吞掉。",
+      "kind": "design",
+      "q2": "是",
+      "owner": "站长",
+      "due": "2026-12-30",
+      "undo_when": "catch 体重新变空／不再回 unread_mark_failed，或该位被写死 false 时，撤回设计降级并恢复成债。",
+      "discloses_via": "response.unread_mark_failed"
+    },
+    {
+      "file": "api/get-target-user-info.php",
+      "line": 59,
+      "decision": "ignore",
+      "why": "拉黑标记可选：读失败已在载荷里把 isBlockedByViewer 出成 null（未知），取失败与「没拉黑」分得开；未登录与看自己仍是 false（那是真否定）。",
+      "kind": "design",
+      "q2": "是",
+      "owner": "站长",
+      "due": "2026-12-30",
+      "undo_when": "失败枝又回写成 false／0（未知被当成否定）时，撤回设计降级并恢复成债。",
+      "discloses_via": "response.isBlockedByViewer"
+    },
+    {
+      "file": "api/listen-pref.php",
+      "line": 35,
+      "decision": "ignore",
+      "why": "偏好写入旁路，失败不影响返回。",
+      "kind": "design",
+      "q2": "否",
+      "owner": "站长",
+      "due": "2026-12-30",
+      "undo_when": "偏好埋点写入影响返回配额读数时撤销"
+    },
+    {
+      "file": "api/log-user-event.php",
+      "line": 139,
+      "decision": "ignore",
+      "why": "after 埋点失败；主链失败外层 500。",
+      "kind": "design",
+      "q2": "否",
+      "owner": "站长",
+      "due": "2026-12-30",
+      "undo_when": "after 行为统计成为发现页排序硬依赖且需回执时撤销"
+    },
+    {
+      "file": "api/lyric-split.php",
+      "line": 53,
+      "decision": "ignore",
+      "why": "accept 记录旁路。",
+      "kind": "design",
+      "q2": "否",
+      "owner": "站长",
+      "due": "2026-12-30",
+      "undo_when": "accept 埋点改可靠队列投递即撤"
+    },
+    {
+      "file": "api/moments/helpers.php",
+      "line": 126,
+      "decision": "ignore",
+      "why": "点赞通知写入失败不影响点赞主响应。",
+      "kind": "design",
+      "q2": "否",
+      "owner": "站长",
+      "due": "2026-12-30",
+      "undo_when": "点赞通知改队列可靠投递、或通知失败须回执给点赞方时撤销"
+    },
+    {
+      "file": "api/moments/helpers.php",
+      "line": 128,
+      "decision": "ignore",
+      "why": "点赞通知写入失败不影响点赞主响应（Exception 分支）。",
+      "kind": "design",
+      "q2": "否",
+      "owner": "站长",
+      "due": "2026-12-30",
+      "undo_when": "同 126：Exception 分支随通知投递改造一并撤销"
+    },
+    {
+      "file": "api/moments/helpers.php",
+      "line": 156,
+      "decision": "ignore",
+      "why": "评论通知写入失败不影响评论主响应。",
+      "kind": "design",
+      "q2": "否",
+      "owner": "站长",
+      "due": "2026-12-30",
+      "undo_when": "评论通知改队列可靠投递、或失败须回执给评论方时撤销"
+    },
+    {
+      "file": "api/moments/helpers.php",
+      "line": 158,
+      "decision": "ignore",
+      "why": "评论通知写入失败不影响评论主响应（Exception 分支）。",
+      "kind": "design",
+      "q2": "否",
+      "owner": "站长",
+      "due": "2026-12-30",
+      "undo_when": "同 156：Exception 分支随通知投递改造一并撤销"
+    },
+    {
+      "file": "api/redemption-code.php",
+      "line": 89,
+      "decision": "ignore",
+      "why": "等级读取失败回落空等级，权限更严（安全默认）。",
+      "kind": "design",
+      "q2": "否",
+      "owner": "站长",
+      "due": "2026-12-30",
+      "undo_when": "等级读取失败改报 5xx（不再回落空等级）即撤"
+    },
+    {
+      "file": "api/register.php",
+      "line": 182,
+      "decision": "ignore",
+      "why": "欢迎私信失败不影响注册成功。",
+      "kind": "design",
+      "q2": "否",
+      "owner": "站长",
+      "due": "2026-12-30",
+      "undo_when": "欢迎私信成为注册回执的一部分（响应需报告是否已发）时撤销"
+    },
+    {
+      "file": "api/report_listen.php",
+      "line": 50,
+      "decision": "ignore",
+      "why": "听歌偏好写入旁路，失败不影响主响应。",
+      "kind": "design",
+      "q2": "否",
+      "owner": "站长",
+      "due": "2026-12-30",
+      "undo_when": "听歌偏好写入成为配额读数的来源时撤销"
+    },
+    {
+      "file": "api/work-extras.php",
+      "line": 91,
+      "decision": "ignore",
+      "why": "accept 记录旁路。",
+      "kind": "design",
+      "q2": "否",
+      "owner": "站长",
+      "due": "2026-12-30",
+      "undo_when": "accept 埋点改可靠队列投递即撤"
+    },
+    {
+      "file": "api/work-extras.php",
+      "line": 130,
+      "decision": "ignore",
+      "why": "sdkshuo 可选列：二次查询失败时响应带 sdkshuo_degraded，取失败与「诵读客说待更新」分得开。",
+      "kind": "design",
+      "q2": "是",
+      "owner": "站长",
+      "due": "2026-12-30",
+      "undo_when": "响应不再带 sdkshuo_degraded，或该列并入主查询后此 catch 已不存在时退出行。",
+      "discloses_via": "plain.sdkshuo_degraded"
+    }
+  ]
+}

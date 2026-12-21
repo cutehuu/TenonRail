@@ -1,0 +1,24 @@
+{
+  "skins": [
+    {
+      "id": "fireplace",
+      "label": "温暖壁炉",
+      "desc": "壁炉背景 · 火焰粒子 · 柴火声",
+      "bg": "gl",
+      "bgAsset": "/images/bilu.jpg",
+      "audio": "/sound/fireplace-loop-original-noise.mp3",
+      "cat": "sleep",
+      "thumb": "content/chazuo-assets/images/skin-thumbs/fireplace.png"
+    },
+    {
+      "id": "pond",
+      "label": "夏日荷塘",
+      "desc": "荷塘景色 · 蝉鸣氛围",
+      "bg": "gif",
+      "bgAsset": "/images/hetang.gif",
+      "audio": "/sound/chanming.mp3",
+      "cat": "sleep",
+      "thumb": "content/chazuo-assets/images/skin-thumbs/pond.png"
+    }
+  ]
+}

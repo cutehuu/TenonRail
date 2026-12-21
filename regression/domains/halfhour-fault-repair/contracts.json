@@ -1,0 +1,12 @@
+{
+  "domain": "halfhour-fault-repair",
+  "emptyCopy": ["请先登录后再播放", "无法获取音频"],
+  "probes": [
+    "native-play.cut",
+    "player-start.work",
+    "native-play.buffer",
+    "home.type-rec",
+    "native-skin.bg",
+    "net.sched"
+  ]
+}
