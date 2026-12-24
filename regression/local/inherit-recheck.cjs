@@ -74,8 +74,8 @@ const FILES = [
   'content/js/tenonrailContentPlayer.js', 'content/js/nativePlayerAcceptLyrics.js',
   'content/js/nativePlayerCues.js', 'content/js/vipIntroModule.js',
   'content/js/tenonrailLyricRetry.js', 'content/js/nativePlayCuePack.js',
-  'mobile/android/app/src/main/java/com/your-project/app/SdyPluginReady.java',
-  'mobile/android/app/src/main/java/com/your-project/app/PlayerUiPlugin.java',
+  'mobile/android/app/src/main/java/com/tenonrail/app/SdyPluginReady.java',
+  'mobile/android/app/src/main/java/com/tenonrail/app/PlayerUiPlugin.java',
 ];
 
 function read(rel) {
@@ -96,7 +96,7 @@ const FIXTURES = [
   { 刀: 'B', 病: '656', 读: 'content/player-shell/tenonrailPlayerNative.js', 写先: 'this._nativeReady = false', 读点: 'list.prepareOrSkip(self' },
   { 刀: 'D', 病: '656', 读: 'content/player-shell/lyricSplitMiss.js', 写先: 'if (core && tid && sid === tid) {', 读点: 'if (sid && tid && sid !== tid) {' },
   { 刀: 'G', 病: '656', 读: 'content/js/tenonrailCutTimeStale.js', 写先: 'if (core._cutPending) return;', 读点: "reason: tidMis ? 'tid-mis' : 'time-stale'," },
-  { 刀: 'C', 病: '657', 读: 'content/js/tenonrailLyricRetry.js', 写先: 'afterNatEmpty: pack.natEmpty != null ? pack.natEmpty : -1,', 供方缺: 'mobile/android/app/src/main/java/com/your-project/app/SdyPluginReady.java' },
+  { 刀: 'C', 病: '657', 读: 'content/js/tenonrailLyricRetry.js', 写先: 'afterNatEmpty: pack.natEmpty != null ? pack.natEmpty : -1,', 供方缺: 'mobile/android/app/src/main/java/com/tenonrail/app/SdyPluginReady.java' },
   { 刀: 'O', 病: '658', 读: 'content/js/nativePlayerAcceptLyrics.js', 写先: 'hasPinyinOR: content/js/nativePlayerCues.js', 读点: 'if (wantPy && extra.packPy === 0) {' },
   { 刀: 'K', 病: '658', 读: 'content/js/tenonrailNativeEnterColor.js', 写先: "reason = 'vinyl-over-title';", 读点: 'docs/plan-exec/正确性缺口台账.md' },
   { 刀: 'M', 病: '659', 读: 'content/js/tenonrailContentPlayer.js', 写先: "classList.add('is-cut-loading')", 读点: "extra.reason = 'no-show'" },
@@ -202,8 +202,8 @@ function run() {
         && t.indexOf('if (core._cutPending) return;') < t.indexOf("reason: tidMis ? 'tid-mis' : 'time-stale',");
     })());
   pass('撤据C（反例）：供方插件根本不回 cue0（判据读的是没有的那一半）',
-    !/cue0/.test(src['mobile/android/app/src/main/java/com/your-project/app/SdyPluginReady.java'])
-      && /out\.put\("count"/.test(src['mobile/android/app/src/main/java/com/your-project/app/PlayerUiPlugin.java']));
+    !/cue0/.test(src['mobile/android/app/src/main/java/com/tenonrail/app/SdyPluginReady.java'])
+      && /out\.put\("count"/.test(src['mobile/android/app/src/main/java/com/tenonrail/app/PlayerUiPlugin.java']));
   pass('撤据O（反例）：hasPinyin 已 OR 进 trackHasPinyin ⇒ 该枝永不成立（死枝）',
     /hasPinyin: !!\(pack\.hasPinyin \|\| env\.trackHasPinyin\(track\)\)/.test(src['content/js/nativePlayerCues.js'])
       && /if \(wantPy && extra\.packPy === 0\) \{/.test(src['content/js/nativePlayerAcceptLyrics.js']));
