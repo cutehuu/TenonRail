@@ -1,5 +1,11 @@
 'use strict';
-/**
+/** 写稿分析器。提取目标与约束，给出定位、改法、步骤或缺口。
+ * @partWhen 写稿机受理原话、复查旧任务或分析拟改目标时
+ * @partCaller scripts/lib/tenonrail-draft-ask.cjs#analyze
+ * @partIR 原话与任务依据 → 定位、取舍、步骤、首件引用或缺口
+ * @partRead factsOf 只读取材，不生成正式首件
+ * @partWrite analyze 仅正式派发经首件生成端按运行号封存，查询不落稿
+ *
  * 写稿分析器 · 2026-11-20（刀心研判 2026-11-21）
  *
  * 接在分诊台和 --seed 前面：先研判主人原句（含刀心思考路径），再分流，再起稿。
@@ -21,6 +27,7 @@
  */
 const fs = require('fs');
 const path = require('path');
+const edits = require('./tenonrail-draft-edit.cjs');
 const { explicitLandEdits, landText } = require('./tenonrail-draft.cjs');
 const T = require('./tenonrail-draft-triage.cjs');
 const orderHintLib = require('./tenonrail-draft-order-hint.cjs');
@@ -243,25 +250,9 @@ function targetLiteralOf(anchorText, ask, file) {
     if (!file || !b.file) return true;
     return b.file === file || b.file.indexOf(file) >= 0 || file.indexOf(b.file) >= 0;
   };
-  /* 2026-12-05 主人令「严谨写稿、快准狠」：需求用自然语言「把 `旧` 换成 `新`」
-     是最常见的表达，旧版只认「原文：```围栏``` 换成：```围栏```」的机器格式，
-     于是目标字面恒推不出、稿卡在占位。这里直接取「换成 `新`」的反引号内容作目标字面：
-     不编造——必须有换成动词 + 反引号内容，且内容不是占位；单块时天然对上，多块靠
-     锚旧句就近校验（新字面或旧句在同一句里）才用，防串味。 */
   if (!allBlocks.length) {
-    const inlineRe = /换成[：:]?\s*`([^`\n]{4,})`/g;
-    let im;
-    const inlineHits = [];
-    while ((im = inlineRe.exec(a))) {
-      const val = im[1].trim();
-      if (!/待人确认|目标字面|待补|占位|TODO|FIXME/.test(val)) inlineHits.push({ at: im.index, to: val });
-    }
-    const inlinePicked = inlineHits.filter(function (h) {
-      /* 就近窗口里有锚旧句（说明这条换成就是针对本块），取最近的一条 */
-      const near = a.slice(Math.max(0, h.at - 300), h.at + 60);
-      return anchorLine && (near.indexOf(anchorLine) >= 0 || near.indexOf(src.trim().slice(0, 40)) >= 0);
-    }).pop() || (inlineHits.length === 1 ? inlineHits[0] : null);
-    if (inlinePicked) return inlinePicked.to;
+    const value=edits.inlineTarget(src,a);
+    if (value!==null) return value;
   }
   const candidates = allBlocks.filter(sameFile);
   const picked = candidates.filter(function (b) {
@@ -678,13 +669,67 @@ function argumentOf(ctx) {
  * @param {number} n 块号/拍板号
  * @returns {string} 完整"块 N：原文/换成"文本
  */
-function landCore(ask, file, anchorText, verifiedAnchor) {
+function requestedAndroidEdits(ask,files) {
+  const read=rel=>require('./tenonrail-draft-anchor-scope.cjs').projectReader(_productRoot() || ROOT)(rel);
+  const changes=edits.themeEdits(ask,files,read);
+  const java=files.filter(f=>f.endsWith('.java'));
+  if(java.length && /对话框[^。；\n]*透明状态栏/.test(ask)){
+    if(!fs.existsSync(path.join(__dirname,'tenonrail-dialog-status.cjs'))){
+      for(const file of java)changes.set(file,edits.gap(file,'ambiguous-source','对话框状态栏取舍缺失，保留原任务'));
+      return changes;
+    }
+    const windows=require('./tenonrail-dialog-status.cjs').dialogStatus(ask,files,read);
+    for(const [file,action] of windows)changes.set(file,action);
+  }
+  return changes;
+}
+
+// 先把同版原话与候选范围对应，再生成步骤和正文。实际选择兼容写法后也必须遵守保护项。
+function respectRequirements(ask,action,read) {
+  if(!action || action.gap)return action;
+  const policy=require('./tenonrail-intent-policy.cjs');
+  const requirements=policy.literalRequirements(ask);
+  if(!requirements)return action;
+  const assessment=policy.assessLiterals(requirements,action,read);
+  if(assessment.state==='satisfied')return {...action,assessment};
+  const kind=assessment.state==='conflict'?'not-instruction':'incomplete-request';
+  return {...edits.gap(action.file,kind,assessment.reason),assessment};
+}
+
+function landCore(ask,file,anchorText,verifiedAnchor,androidEdits) {
+  let snapshot;
+  const read=rel=>snapshot??=require('./tenonrail-draft-anchor-scope.cjs')
+    .projectReader(_productRoot() || ROOT)(rel).replace(/\r\n/g,'\n');
+  const action=proposeChange(ask,file,anchorText,verifiedAnchor,androidEdits,read);
+  return respectRequirements(String(ask || ''),action,read);
+}
+
+function proposeChange(ask, file, anchorText, verifiedAnchor, androidEdits,read) {
   const text = String(anchorText || '');
   const exact = explicitLandEdits(ask);
   const normalizedFile = String(file || '').replace(/\\/g, '/').replace(/^\.\//, '');
   const edit = exact.find(function (e) { return e.file === normalizedFile; });
-  if (edit) return { op: 'replace', file: file, oldText: edit.before, newText: edit.after, delete: false };
-  if (exact.length) return { op: 'replace', file: file, oldText: text, newText: '', delete: false };
+  if (edit) return edits.replace(file,edit.before,edit.after);
+  if (exact.length) return edits.replace(file,text,'');
+  const androidEdit=(androidEdits || requestedAndroidEdits(ask,[normalizedFile])).get(normalizedFile);
+  if(androidEdit)return androidEdit;
+  const requested=edits.explicit(String(ask || ''),normalizedFile,read);
+  if (requested) {
+    if (T.mentionedProducts(ask).some(p=>p!==normalizedFile))
+      return edits.gap(file,'ambiguous-source','需将点名改动绑定到唯一产品件');
+    if(!requested.gap && /^content\/.*\.m?js$/i.test(normalizedFile)){
+      let impact;
+      try {impact=require('./tenonrail-module-impact.cjs').inspectCallers(_productRoot() || ROOT,requested,read(normalizedFile),ask);}
+      catch {impact={file,state:'unknown',reason:'模块调用影响检查不可用'};}
+      if(impact){
+        if(impact.state==='linked' && impact.choice)
+          return {...requested,newText:impact.choice.replacement,impact};
+        const kind=impact.state==='conflict'?'caller-conflict':'link-unverified';
+        return {...(impact.state==='linked'?requested:edits.gap(file,kind,impact.reason)),impact};
+      }
+    }
+    return requested;
+  }
   /* 2026-11-28：锚行若是注释/空行**或根因点名了别的赋值字面**（伪锚／描述行号），
      都按根因点名的字面重新定位现网唯一行，不手持伪锚当原文——
      否则需求四件里两件定位到相邻守卫行、推不出目标字面，又成"一块坏全段废"。 */
@@ -700,11 +745,6 @@ function landCore(ask, file, anchorText, verifiedAnchor) {
   /* 2026-11-28 主人令：分析器是大脑——先由根修推导器从根因赋值链自己定修法
      （并自动检测/抛弃补丁写法），推不出才退机械替换/语义迁移/占位。 */
   const argued = rootFix.argueOf(ask, oldLine, file);
-  /* 2026-11-28 缺口：需求"删掉 X 函数/整段"是可机械执行的明确意图，
-     落刀机支持「换成：（整段删除）」动作，但分析器只会产原文→换成 ⇒ 这类需求恒卡"落刀正文"。
-     正路：认删除动词 + 点名符号，直接产删除块（不编造新代码，只调落刀机已有的动作）。 */
-  /* 符号后可能是"函数/方法/那段"或空格；且需求里常先写产品路径再写"里的 <符号>"——
-     先取反引号里的符号，再取"里的/中的 X"或"X 函数/方法"，不把路径当符号。 */
   /* 2026-12-06 主人令：增加元素正形——「增加 X 的 tag 声明（attr=value…）」读现文件，产整段换成（原文=现文件，换成=现文件+元素）。
      盘上已有原文可整段锚，不再要人喂显式原文/换成。 */
   const addAsk2 = String(ask || '');
@@ -724,47 +764,21 @@ function landCore(ask, file, anchorText, verifiedAnchor) {
       if (wholeNew !== whole) return { op: 'replace', file: normalizedFile, oldText: whole, newText: wholeNew, delete: false };
     } catch (eAdd) { /* 读不到就不编 */ }
   }
-  const delAsk = String(ask || '');
-  const delBacktick = delAsk.match(/(?:删掉|删除|移除|去掉)[^`]{0,160}`([^`\n]{3,160})`/);
-  const delPhrase = delAsk.match(/(?:里的|中的|内的)\s*[`]?([\w$]{3,})[`]?\s*(?:函数|方法|过程|段)?/);
-  const delName = delBacktick ? delBacktick[1] : (delPhrase ? delPhrase[1] : '');
-  const delM = delName ? [delAsk, delName] : null;
-  const isDelete = !!delM && /删掉|删除|移除/.test(delAsk);
-  let finalOld = oldLine;
-  if (isDelete && delM && file) {
-    /* 2026-12-05 主人令「先把写稿机修通」：删除目标不只认函数名，也认反引号里的整行语句
-       （如 `if (x) y = true;`）。落刀机「整段删除」的旧块本就支持任意多行（tenonrail-knife-machine
-       parseLand 第344行 tok.body），分析器旧版只收 [\w$]{3,} 函数名是自我设限——
-       需求说"删除某行"时永远推不出目标字面、稿恒卡落刀正文。"从现网逐字取原文，不编造。 */
-    try {
-      const src = fs.readFileSync(absOf(String(file).replace(/\//g, path.sep)), 'utf8').replace(/\r\n/g, '\n');
-      const literal = src.split('\n').filter(function (l) { return l.trim() === delM[1].trim(); })[0];
-      if (literal && literal.trim()) finalOld = literal.trim().slice(0, 160);
-      else {
-        const def = src.split('\n').filter(function (l) {
-          return new RegExp('(?:function|var|const|let)\\s+' + delM[1].replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b').test(l);
-        })[0];
-        if (def && def.trim()) finalOld = def.trim().slice(0, 160);
-      }
-    } catch (e) { /* 读不到就用原锚，不编造 */ }
-  }
-  const newText = isDelete ? '' : (argued.target || targetLiteralOf(finalOld, ask, file) || semanticTargetOf(ask, file));
-  return { op: 'replace', file: file, oldText: finalOld, newText: newText, delete: !!isDelete };
+  return edits.replace(file,oldLine,argued.target || targetLiteralOf(oldLine,ask,file) || semanticTargetOf(ask,file));
 }
 
 /* 阶段2：draftLandBlock 仍是文本投影（兼容 rootcause/selfCheck 旧调用），
    draftLandStep 是同一逻辑的 Step IR 产出。两者共用 landCore，不复制逻辑。 */
-function draftLandBlock(ask, file, anchorText, n, verifiedAnchor, bound) {
+function draftLandBlock(ask, file, anchorText, n, verifiedAnchor, bound, group) {
   if (bound) return renderLandBlock(file, anchorText, '', n);
-  const c = landCore(ask, file, anchorText, verifiedAnchor);
-  if (!c) return '';
+  const c = landCore(ask, file, anchorText, verifiedAnchor, group);
+  if (!c || ((c.impact || c.assessment) && c.gap)) return '';
   const target = c.delete ? '（整段删除）' : c.newText;
   return renderLandBlock(c.file, c.oldText, target, Math.max(1, Number(n) || 1));
 }
 function draftLandStep(ask, file, anchorText) {
   const c = landCore(ask, file, anchorText);
-  if (!c) return null;
-  return require('./tenonrail-step-ir.cjs').normalize({ op: c.op, file: c.file, oldText: c.oldText, newText: c.newText });
+  return edits.stepOf(c);
 }
 
 function renderLandBlock(file, finalOld, target, idx) {
@@ -851,6 +865,25 @@ function newFileSources(ask) {
     return { file: f, body: body };
   });
 }
+/* 2026-12-23：修改件正形——「修改 X、Y，内容按 Z 下同名文件全文替换」。
+   从 Z 读改后整份内容，并与现网整份内容配对产 replace 块，不要求把大段原文塞进 ask。 */
+function replaceFileSources(ask) {
+  const a = String(ask || '');
+  const m = /(?:修改|替换)\s+([\w./-]+(?:\s*(?:与|和|、|,)\s*[\w./-]+)*)\s*[，,；;]?\s*(?:内容)?(?:按|取自|原样取自)\s+([\w./-]+)(?:\s*下同名文件)?\s*全文(?:替换|覆盖)/.exec(a);
+  if (!m) return null;
+  const files = m[1].split(/\s*(?:与|和|、|,)\s*|\s+/).filter(Boolean);
+  const srcDir = m[2].replace(/\/$/, '');
+  return files.map(function (f) {
+    try {
+      const base = f.split('/').pop();
+      let hit = absOf((srcDir + '/' + f).replace(/\//g, path.sep));
+      if (!fs.existsSync(hit)) hit = absOf((srcDir + '/' + base).replace(/\//g, path.sep));
+      const after = fs.readFileSync(hit, 'utf8').replace(/\r\n/g, '\n');
+      const before = fs.readFileSync(absOf(f.replace(/\//g, path.sep)), 'utf8').replace(/\r\n/g, '\n');
+      return { file: f, ok: true, before: before, after: after };
+    } catch (e) { return { file: f, ok: false }; }
+  });
+}
 function orchestrate(ctx) {
   ctx = ctx || {};
   const ask = String(ctx.ask || '');
@@ -897,6 +930,9 @@ function orchestrate(ctx) {
       anchors.push(a);
     }
   });
+  const reader=ctx.reader;
+  const bound=reader && edits.readerEdit(reader.source,reader.decision,reader.compose,reader.observe);
+  if(bound?.anchor)anchors.splice(0,anchors.length,bound.anchor);
   /* 落刀 diff 草稿：原文=锚到的现网行，换成=目标字面占位（人填），格式按 landSyntax 正形。
      2026-11-26：块引导行必须带「拍板 N」——selfcheck claimcover 按这个认每条拍板被覆盖，
      只写「块 N」会被判"拍板未对账"（本次实测 draft-selfcheck=1 的真因）。 */
@@ -907,17 +943,28 @@ function orchestrate(ctx) {
      三件只出一块、b.js/c.php 永远没有施工语言。
      正路：按**产品件全集**产块——点名 N 件就出 N 块，每块认自己的锚/自己的首行。 */
   const blockFiles = files.length ? files : (anchors.length ? anchors.map(function (a) { return a.file; }) : []);
-  const exact = explicitLandEdits(ask).filter(function (e) { return blockFiles.includes(e.file); });
+  const replaced = (replaceFileSources(ask) || []).filter(function (x) { return x.ok; }).map(function (x) { return { file: x.file, before: x.before, after: x.after }; });
+  const exact = explicitLandEdits(ask).filter(function (e) { return blockFiles.includes(e.file); }).concat(replaced);
+  const androidEdits = bound || exact.length ? new Map() : requestedAndroidEdits(ask,blockFiles);
+  for(const action of androidEdits.values())for(const verified of action.anchors || []){
+    const same=anchors.findIndex(a=>a.file===verified.file && a.line===verified.line);
+    if(same<0)anchors.push(verified);
+    else anchors[same]=verified;
+  }
   const explicitFiles = new Set(exact.map(function (e) { return e.file; }));
   const landDraft = exact.map(function (e, i) { return renderLandBlock(e.file, e.before, e.after, i + 1); });
   /* 阶段2：steps = 单一 Step IR（与 landDraft 同源、同一次 landCore 产出，不再复制逻辑） */
   const stepIr = require('./tenonrail-step-ir.cjs');
+  const gaps = [],callerImpact = [],assessments=[];
   const steps = exact.map(function (e) { return stepIr.normalize({ op: 'replace', file: e.file, oldText: e.before, newText: e.after }); });
   /* 2026-12-06 主人令：新建件正形——产「全文」write-new 块，blockFiles 循环里跳过它们。 */
   const newFiles = newFileSources(ask) || [];
   const newFileSet = new Set(newFiles.filter(function (x) { return x.body != null; }).map(function (x) { return x.file; }));
   newFiles.forEach(function (nf) {
     if (nf.body == null) return;
+    const candidate=respectRequirements(ask,{op:'write-new',file:nf.file,body:nf.body});
+    if(candidate.assessment)assessments.push(candidate.assessment);
+    if(candidate.gap){gaps.push(candidate.gap);return;}
     landDraft.push('全文 `' + nf.file + '`\n\n```\n' + nf.body + '\n```');
     steps.push(stepIr.normalize({ op: 'write-new', file: nf.file, body: nf.body }));
   });
@@ -939,11 +986,23 @@ function orchestrate(ctx) {
        现在草稿自带拍板号，claimcover 直接绿。 */
     /* 落刀正文由单点函数 draftLandBlock 生成（原文定位+换成+拼块一处定义），
        转换器走同一函数——不再两处各拼一份。 */
-    const core = landCore(ask, file, text);
+    const core = bound ? respectRequirements(ask,bound.action,()=>reader.source)
+      : landCore(ask, file, text, false, androidEdits);
+    if(core?.assessment){
+      assessments.push(core.assessment);
+      if(core.gap){gaps.push(core.gap);return;}
+    }
     if (core) {
+      if(core.impact){
+        callerImpact.push(core.impact);
+        if(core.gap){gaps.push(core.gap);return;}
+      }
       const target = core.delete ? '（整段删除）' : core.newText;
-      landDraft.push(renderLandBlock(core.file, core.oldText, target, landDraft.length + 1));
-      steps.push(stepIr.normalize({ op: core.op, file: core.file, oldText: core.oldText, newText: core.newText }));
+      if(bound){
+        if(!core.gap)landDraft.push(landText(core.file,core.oldText,target,1));
+      }else if(!androidEdits.has(file) || !core.gap)landDraft.push(renderLandBlock(core.file, core.oldText, target, landDraft.length + 1));
+      if (core.gap) gaps.push(core.gap);
+      else steps.push(edits.stepOf(core));
     }
   });
   /* 拍板草稿行：每条带唯一锚的现网原文；没锚的标"待补锚" */
@@ -978,7 +1037,10 @@ function orchestrate(ctx) {
   }
   /* ③ 行业最优解：ask 明说"不选行业最优解"就用它，不再 push 通用议程条 */
   const noIndustry = ask.match(/不选行业最优解[：:]([^。；;]{6,160})/);
-  if (noIndustry) {
+  const exportChoice=callerImpact.find(x=>x.choice)?.choice;
+  if(exportChoice) {
+    claimDraft.push(metaClaim('行业最优解：'+exportChoice.why+'。'));
+  } else if (noIndustry) {
     claimDraft.push(metaClaim('不选行业最优解：' + noIndustry[1].trim() + '。'));
   } else {
     claimDraft.push(metaClaim('行业最优解：对照主流音频APP同类做法，本刀选用见 §修法对照；待人确认后再采用（分析器 fit.industry 已备议程）。'));
@@ -998,19 +1060,29 @@ function orchestrate(ctx) {
     claimDraft.push(n + '. ' + split.claim + '。锚 `' + split.file + ':1` `' + (metaAnchor ? metaAnchor.text : '（现网首行）') + '`。');
     landDraft.push('块 ' + n + '（拍板 ' + n + '）：' + split.block);
   }
+  const windowChoices=[...androidEdits.values()].flatMap(a=>a.choice || []);
+  const anchorsComplete=claims.length>0 && anchors.length>0;
+  const stepsReady=!gaps.length && steps.length>0;
   return {
     claims: claimDraft,            /* 拍板草稿行（带锚） */
     argument: argument,            /* 分析器对喂来根因/修法的复核论证 */
     anchors: anchors,              /* 现网锚 path:line+原文 */
-    landDraft: landDraft,          /* 落刀 diff 草稿（原文已填、换成待人确认） */
-    steps: steps,                  /* 阶段2：单一 Step IR（与 landDraft 同源） */
+    landDraft: assessments.length && gaps.length ? [] : landDraft,          /* 落刀 diff 草稿（原文已填、换成待人确认） */
+    // 定位、产生可执行步骤、后续行为验证分别报告。缺任一改法时不交部分指令。
+    steps: gaps.length ? [] : steps,
+    anchorsComplete, stepsReady,
+    ...(callerImpact.length?{callerImpact}:{}),
+    ...(assessments.length?{assessments}:{}),
+    ...(windowChoices.length ? {windowChoices} : {}),
+    gaps,
     selfTestDraft: anchors.map(function (a, i) {
       return '| ' + (i + 1) + ' | 拍板' + (i + 1) + ' | `' + a.text.slice(0, 40) + '` | 防：!/不把 '
         + a.text.slice(0, 40) + ' 留给邻居/ | 待生成套件 |';
     }),
     ledgerDraft: [],               /* 申报行：实测红来自 selfcheck，由 fill 侧 renderLedger 补 */
-    complete: claims.length > 0 && anchors.length > 0,
-    note: '机器已产出：编号拍板/现网锚/落刀原文/自测回归草稿；仅"换成"的目标字面待人确认。'
+    complete: anchorsComplete && stepsReady,
+    note: gaps.length ? gaps.map(g=>g.file+' '+g.reason).join('，') :
+      (stepsReady ? '已生成待复验的步骤，目标字面待人确认（含删除范围）。' : '未生成可执行步骤。')
   };
 }
 
@@ -1090,12 +1162,100 @@ function decideDraftTreatment(planRel, opts) {
   return r;
 }
 
-function analyze(ctx) {
+function reviewChange(ask,target,files) {
+  const request=require('./tenonrail-change-analysis.cjs').forDraft(ask,target,files,{routeMachine:true,routeDraft:true});
+  if(!request)return {};
+  let changeAnalysis=request.analysis||request,changeDecision=request.current,draft;
+  if(changeDecision){
+    const d=changeDecision.decision;
+    draft={formal:false,key:{project:d?.project,taskId:d?.taskId,runId:d?.runId},file:files[0]};
+  }
+  if(request.status==='review-machine' || request.status==='review-draft'){
+    if(request.status==='review-draft') {
+      const {taskId:task}=JSON.parse(process.env.TENONRAIL_DISPATCH_ACTION);
+      draft={formal:true,key:{project:process.env.TENONRAIL_PROJECT,taskId:task,runId:request.runId},file:request.file};
+    }
+    const {analysis,...decision}=require('./tenonrail-console-bus.cjs').recordDecision(request);
+    changeAnalysis=analysis || {status:'unknown',write:false,code:decision.code};
+    changeDecision=decision;
+  }
+  const producer=changeAnalysis.scope?.owner==='machine'?'machine':'draft';
+  const generationInput=require('./tenonrail-change-order.cjs').preview(
+    changeAnalysis,changeAnalysis.proposal,producer);
+  const ready=generationInput.state==='needs-decision' && generationInput.basis.intentVersion;
+  if(changeDecision){
+    if(changeDecision.state==='current' && !ready)
+      changeDecision={state:'unavailable',write:false,code:'unverified-order'};
+  } else if(ready)changeDecision=require('./tenonrail-console-bus.cjs').recordDecision(changeAnalysis.proposal);
+  else if(changeAnalysis.status==='unknown' && changeAnalysis.inputsDigest &&
+      changeAnalysis.requirements?.source?.kind==='intent-source')
+    changeDecision=require('./tenonrail-console-bus.cjs').recordDecision(null);
+  return {changeAnalysis,generationInput,changeDecision,draft};
+}
+
+// 一旦进入配置读取试点，只有决定可以提供改法。没有决定时不再把行号和字面换法交给局部替换。
+function pendingDraft(analysis,file) {
+  const needs=analysis.requirements;
+  const incomplete=analysis.code==='unsupported-request' && needs?.needsEvidence;
+  const kind=incomplete?'incomplete-request':'not-instruction';
+  const reason=incomplete?'缺少可核对的原话要求 '+needs.missing.join('、'):
+    '显示配置改法缺少已核实的决定 '+(analysis.code||analysis.status);
+  return {steps:[],landDraft:[],anchors:[],claims:[],complete:false,stepsReady:false,
+    anchorsComplete:false,gaps:[{file,kind,reason}]};
+}
+
+function analyze(ctx={}) {
+  const facts=factsOf(ctx);
+  const {ask,target,files}=facts;
+  const bound=ctx.taskId!==undefined;
+  if(facts.mixed && !bound) {
+    // 两类改件不能共用一份产品稿。只读产品也不能进入替换或填槽。
+    const kind=facts.mixed.product.length?'incomplete-request':'machine-target';
+    return {...facts,orchestration:{steps:[],landDraft:[],anchors:[],claims:[],
+      complete:false,pending:true,stepsReady:false,anchorsComplete:false,
+      gaps:[{kind,reason:facts.mixed.reason}]}};
+  }
+  const project=ctx.forDraft && !bound && require('./tenonrail-paths.cjs').currentProject()?.project;
+  const preservation=ctx.forDraft && !bound && require('../../regression/lib/probe-behavior.cjs')
+    .planDraft(project,[process.env.TENONRAIL_ASK_TARGET,...files]);
+  const checkWindow=project==='tenonrail' && files.some(f=>f.endsWith('/styles.xml')) &&
+    require('../../regression/lib/android-status-review.cjs').planDraft(ask,_productRoot() || ROOT);
+  const generate=reader=>{
+    const result=orchestrate({ask,files,reader});
+    const checked=preservation?preservation.check(result):result;
+    return checkWindow?checkWindow(checked):checked;
+  };
+  // 点名旧任务须由原决定核对目标。另传脚本保留目标冲突回执，原话内并列改件按完整范围核对。
+  const reviewFiles=facts.mixed && !facts.mixed.machine.includes(target)?facts.mustOpen:files;
+  const {changeAnalysis,generationInput,changeDecision,draft}=bound?{}:reviewChange(ask,target,files);
+  // 查旧任务走原决定。新任务若缺必需分析，不能把普通定位结果当成改法继续起稿。
+  if(!bound && !changeAnalysis && require('./tenonrail-change-analysis.cjs').requiresDraftReview(ask))
+    throw Error('显示配置写稿缺少变更前分析，未生成步骤，请恢复分析调用');
+  const options=bound?{query:{ask,target,files:reviewFiles,taskId:ctx.taskId}}:draft && {...draft,changeDecision,generationInput};
+  const trial=changeAnalysis && (ctx.forDraft || process.env.TENONRAIL_DISPATCH_ACTION) &&
+    changeAnalysis.scope?.owner!=='machine';
+  const generated=options?require('./tenonrail-first-body.cjs').draftSteps(options,generate):
+    {orchestration:trial?pendingDraft(changeAnalysis,files[0]||target):generate()};
+  return {...facts,...generated,
+    ...(preservation?{behaviors:preservation.behaviors}:{}),
+    ...(changeAnalysis ? {changeAnalysis,generationInput} : {}),
+    ...(changeDecision ? {changeDecision} : {})};
+}
+
+function factsOf(ctx) {
   ctx = ctx || {};
   const ask = String(ctx.ask || '');
   const target = String(ctx.target || '').replace(/\\/g, '/').replace(/^\.\//, '');
   const files = T.mentionedProducts(ask + ' ' + target);
   if (require('./tenonrail-product-surface.cjs').isDraftProductPath(target) && files.indexOf(target) < 0) files.unshift(target);
+  const mixed = T.mixedTargets(ask,target,files);
+  if (mixed) {
+    const changes=[...mixed.product,...mixed.machine];
+    const mustOpen=changes.concat(mixed.readOnly || []);
+    return {command:'--analyze',isArtifact:false,ask,target,files:mixed.product,fileCount:mixed.product.length,mixed,mustOpen,
+      blast:{files:changes,suspects:[],note:mixed.reason},recommend:{kind:'',tier:'',why:mixed.reason},
+      guide:[mixed.reason],next:!mixed.product.length && mixed.machine.length===1?'direct':'hold'};
+  }
   const weigh = T.weighProduct(ask, files);
   const nouns = nounsOf(ask);
   const job = jobOf(ask, files, weigh);
@@ -1121,10 +1281,7 @@ function analyze(ctx) {
   const branches = branchesOf(files);
   const knifeCard = knifeCardOf({ job: job, mustOpen: mustOpen });
   const glossary = domain ? { id: domain.id, hint: domain.note, suspects: suspects } : null;
-  /* 全程统筹产物：一次分析就产出稿子需要的全部草稿，下游 reuse，不再各自重算 */
-  const orchestration = orchestrate({ ask: ask, files: files });
   return {
-    orchestration: orchestration,
     command: '--analyze',
     isArtifact: false,
     ask: ask,
@@ -1183,6 +1340,12 @@ function selfCheck() {
     lines.push((cond ? '[OK] ' : '[FAIL] ') + name);
     if (!cond) ok = false;
   }
+  const guardSource='const limit = 3;\nrun();';
+  const guardEdit=edits.replace('content/example.js','const limit = 3;','const limit = 4;');
+  const underGuard=text=>respectRequirements(text,guardEdit,()=>guardSource);
+  const blocked=underGuard('必须保留原文 \x60limit = 3;\x60');
+  ck('保护冲突不产步骤',blocked.gap?.kind==='not-instruction' && !edits.stepOf(blocked));
+  ck('保留相邻原文仍能改动',underGuard('保留 \x60run();\x60').assessment?.state==='satisfied');
   const quoted='修复 content/a.js：为什么白屏，先复盘。深层根因=旧逻辑。；现网锚 content/a.js:12 `hide()`。修法：快稿小改。去掉多余隐藏。';
   const fixed=analyze({ask:quoted});
   ck('分析沿排障修法选工种，原话里有为什么也不切回取证',
@@ -1240,6 +1403,8 @@ function selfCheck() {
     anchorAt > 0 && withBt.anchors.length === 1 && withBt.anchors[0].file === anchorFile
     && withBt.anchors[0].line === anchorAt && withBt.landDraft.length >= 1);
   ck('总统筹标明边界：仅目标字面待人确认', /目标字面待人确认/.test(withBt.note));
+  ck('点名删除的原文和操作必须相符', withBt.stepsReady && withBt.steps.length===1
+    && withBt.steps[0].oldText.trim()===anchorLine && withBt.steps[0].delete===true);
   /* 2026-11-27 补缺口：机器自己产的草稿必须自带合规格式，不让人肉翻译契约。
      ① 落刀块引导行带「拍板 N」——tenonrail-draft-selfcheck.cjs:265 的 claimcover 认这个；
      ② 行业最优解拍板也带锚——anchored 面要求每条拍板指到盘上一行。 */
@@ -1270,13 +1435,26 @@ function selfCheck() {
   const rwAsk = "根因：pending.reason 被改写成 'closed'，应该是 'click'。";
   const rwHit = locateOldLine(rwAsk, 'content/player-shell/tenonrailPlayerOpenClose.js', '/**');
   /* 2026-11-28 自查：分析器要理解"删掉 X 函数"这种明确需求，产落刀机已有的整段删除动作 */
-  const delAsk = '删掉 content/player-shell/tenonrailPlayerSyncUi.js 里的 pushVuePlaylist 函数。';
-  const delR = analyze({ ask: delAsk, target: 'content/player-shell/tenonrailPlayerSyncUi.js',
-    files: ['content/player-shell/tenonrailPlayerSyncUi.js'] });
+  const called='content/player-shell/tenonrailPlayerSyncUi.js';
+  const retained=analyze({ask:'删掉 '+called+' 里的 pushVuePlaylist 函数。',target:called,files:[called]}).orchestration;
+  ck('仍被调用的函数不可删除',retained.steps.length===0 && retained.landDraft.length===0 &&
+    retained.callerImpact?.some(x=>x.symbol==='pushVuePlaylist' && ['conflict','unknown'].includes(x.state)));
+  if(require('./tenonrail-paths.cjs').currentProject()?.project==='tenonrail'){
+    const call='global.TenonRailCrashLog.accept(probe, extra);';
+    const request=after=>analyze({forDraft:true,
+      ask:'将 content/js/tenonrailAudioStandby.js 中的 \x60'+call+'\x60 替换为 \x60'+after+'\x60。'});
+    const bad=request('void 0;'),good=request(call.replace(', ',','));
+    ck('原有上报行为须在生成步骤前确定，删报不出正文，等价替换可交接',
+      bad.behaviors?.[0]?.cases?.some(c=>c.ok) && bad.orchestration.gaps[0]?.kind==='behavior-regression' &&
+      !bad.orchestration.steps.length && !bad.orchestration.landDraft.length &&
+      good.orchestration.preservation?.verified && good.orchestration.steps.length===1);
+  }
+  const unused='content/js/tenonrailCatalogIndex.js';
+  const delR=analyze({ask:'删掉 '+unused+' 里的 writeBag 函数。',target:unused,files:[unused]}).orchestration;
   ck('分析器理解删除需求：产整段删除块、原文钉到函数定义行',
-    delR.orchestration.landDraft.length > 0
-    && /（整段删除）/.test(delR.orchestration.landDraft[0])
-    && /function pushVuePlaylist\(\)/.test(delR.orchestration.landDraft[0]));
+    delR.steps.length===1 && delR.steps[0].delete===true && delR.landDraft.length===1
+    && /（整段删除）/.test(delR.landDraft[0])
+    && /function writeBag\(\)/.test(delR.landDraft[0]));
   /* 多产品件需求：点名 N 件就产 N 块，不许只第一件 */
   const multifileAsk = '给 content/player-shell/tenonrailPlayerSyncUi.js、content/player-shell/tenonrailPlayerOpenClose.js、'
     + 'content/js/vue-islands/player-host.js 三个文件补日志。';
@@ -1442,19 +1620,26 @@ function selfCheck() {
 }
 
 module.exports = {
-  analyze: analyze,
+  analyze,
+  factsOf,
   decideDraftTreatment: decideDraftTreatment,
   classifyDraftTreatment: classifyDraftTreatment,
   targetLiteralOf: targetLiteralOf,
   semanticTargetOf: semanticTargetOf,
   locateOldLine: locateOldLine,
   codeQualityOf: codeQualityOf,
+  requestedAndroidEdits,
   draftLandBlock: draftLandBlock,
   draftLandStep: draftLandStep,
   newFileSources: newFileSources,
-  selfCheck: selfCheck,
+  selfCheck,
   nounsOf: nounsOf,
   jobOf: jobOf,
   knifeCardOf: knifeCardOf,
   DOMAINS: DOMAINS
 };
+
+if(require.main===module){
+  if(!process.argv.includes('--self-check'))console.log('用法：--self-check');
+  else {const r=selfCheck();console.log(JSON.stringify(r));if(!r.ok)process.exitCode=1;}
+}
