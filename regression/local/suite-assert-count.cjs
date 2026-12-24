@@ -2,7 +2,7 @@
 /**
  * 套件断言计数（B2 前置）· 预写锁（docs/鲁班锁-套件断言计数实施方案-2026-10-29.md）
  *
- * 守一件事：runner 为每个套件数出本次执行了几条断言（[OK]/[PASS]/[FAIL] 行），
+ * 同时核对本轮实际比较和兼容显示计数（[OK]/[PASS]/[FAIL] 行），
  * 逐套件打印 `suite asserts=<n>`，并写进 allLines。
  * 本锁不判零断言红（那是 B2），只钉「数得对、看得见、进得袋」。
  *
@@ -57,6 +57,31 @@ async function run() {
     else { ok = false; lines.push('[FAIL] ' + name); }
   }
 
+  // 执行登记由运行器掌握。覆盖真实成功、压掉成功输出、仅复制文字和跨轮挪用。
+  const freeze=require('./crash-log-accept-freeze.cjs');
+  const legacy=require('./crash-log-accept.cjs');
+  const result=async suites=>(await withLog(()=>runSuites(suites,{}))).r.allLines;
+  const [notice,checked]=await result([legacy,freeze]);
+  const details=require('../lib/suite-runner.cjs').suiteDetails('current',[notice,checked]).suites;
+  const proof=details[1].evidence;
+  pass('迁移声明只留兼容计数，实测为零',details[0].evidence?.source==='legacy-lines' &&
+    details[0].evidence.executed===0 && details[0].evidence.passed===0);
+  pass('冻结检查回查本轮预期、实际、结论和执行位置',checked.ok && proof?.source==='executed' &&
+    proof.required===4 && proof.executed===4 && proof.passed===4 &&
+    proof.records.map(r=>r.id).join(',')==='calls,directory,header,options' &&
+    proof.records.every(r=>r.ok && r.actual===r.expected &&
+      /^regression\/local\/crash-log-accept-freeze\.cjs:\d+:\d+$/.test(r.location)));
+  const [silent,old,spoof,restored]=await result([
+    {name:freeze.name,run:async ctx=>({ok:(await freeze.run(ctx)).ok})},
+    {name:freeze.name,run:()=>checked},
+    {name:freeze.name,run:()=>({ok:true,lines:['[OK] fixed'],evidence:proof})},
+    freeze
+  ]);
+  pass('去掉成功文字仍有实测，照抄上轮回执或成功文字不能签过',silent.ok &&
+    silent.evidence?.executed===4 && [old,spoof].every(s=>!s.ok && s.status==='missing' &&
+      s.asserts===0 && s.evidence?.executed===0 && s.failures.some(f=>f.includes('缺少实测断言'))) &&
+    restored.ok && restored.evidence?.executed===4);
+
   const three = ['[OK] a', '[PASS] b', '[FAIL] c', '[BOARD] 不算'];
   const cap1 = await withLog(function () {
     return runSuites([{ name: 'local/fix-three', run: function () { return { ok: true, lines: three }; } }], { timeoutMs: 4000 });
@@ -87,7 +112,9 @@ async function run() {
 
   pass('L6 新锁已注册', read(RUN_REL).indexOf("require('./local/suite-assert-count.cjs'),") >= 0);
 
-  pass('L7 禁按行数冒充断言', !/lines\.length/.test(runnerSrc));
+  /* 2026-12-20 收窄：原来全仓禁 lines.length，误伤 suite-runner 合法的 if (lines.length) 打印判断。
+     真正要禁的是"直接拿行数当断言数"，只钉 asserts 的赋值/字面。 */
+  pass('L7 禁按行数冒充断言', !/asserts\s*[:=]\s*lines\.length/.test(runnerSrc));
 
   pass('L8 禁把 BOARD 算作断言', !/\[BOARD\]/.test(runnerSrc));
 
