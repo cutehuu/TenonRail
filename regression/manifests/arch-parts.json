@@ -3670,6 +3670,20 @@
         "scripts/lib/tenonrail-plan-cut-guard.cjs"
       ],
       "name": "开刀守卫"
+    },
+    {
+      "id": "plan-exec-readback",
+      "kind": "part",
+      "machine": "all",
+      "provides": "落刀 apply 后自动回写 §执行记录 / §实现审计 ，供 cut-guard 过闸。（入口见 scripts/lib/tenonrail-plan-exec-readback.cjs）",
+      "entry": "scripts/lib/tenonrail-plan-exec-readback.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-plan-exec-readback.cjs"
+      ],
+      "name": "落刀后自动回写执行记录实"
     }
   ]
 }

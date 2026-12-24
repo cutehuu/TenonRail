@@ -77,6 +77,18 @@ function buildAuditBody(files) {
   ].join('\n');
 }
 
+function previewExecReadback(md) {
+  if (!/状态：\s*已开刀/.test(md)) return { ok: false, why: '未开刀，不回写执行记录' };
+  const files = parseProductList(md);
+  if (!files.length) return { ok: false, why: '无产品清单' };
+  let execBody;
+  try { execBody = buildExecBody(files,md); }
+  catch (error) { return {ok:false,why:'执行回读未完成：'+error.message}; }
+  const auditBody = buildAuditBody(files);
+  const next = replaceSection(replaceSection(md, '执行记录', execBody), '实现审计', auditBody);
+  return {ok:true,next,execBody};
+}
+
 /**
  * @param {string} planRel
  * @param {{ dryRun?: boolean }} opts
@@ -86,15 +98,10 @@ function syncExecReadback(planRel, opts) {
   const rel = String(planRel || '').replace(/\\/g, '/');
   const abs = path.join(ROOT, rel.split('/').join(path.sep));
   if (!fs.existsSync(abs)) return { ok: false, why: '稿读不到' };
-  let md = fs.readFileSync(abs, 'utf8');
-  if (!/状态：\s*已开刀/.test(md)) return { ok: false, why: '未开刀，不回写执行记录' };
-  const files = parseProductList(md);
-  if (!files.length) return { ok: false, why: '无产品清单' };
-  let execBody;
-  try { execBody = buildExecBody(files,md); }
-  catch (error) { return {ok:false,why:'执行回读未完成：'+error.message}; }
-  const auditBody = buildAuditBody(files);
-  const next = replaceSection(replaceSection(md, '执行记录', execBody), '实现审计', auditBody);
+  const md = fs.readFileSync(abs, 'utf8');
+  const result = previewExecReadback(md);
+  if (!result.ok) return result;
+  const {next,execBody} = result;
   if (next === md) return { ok: true, changed: false, note: '节已齐' };
   if (opts.dryRun) return { ok: true, changed: true, dryRun: true, execBody: execBody };
   fs.writeFileSync(abs, next, 'utf8');
@@ -105,7 +112,7 @@ function syncExecReadback(planRel, opts) {
   return { ok: true, changed: true };
 }
 
-module.exports = { syncExecReadback: syncExecReadback, parseProductList: parseProductList };
+module.exports = { previewExecReadback, syncExecReadback: syncExecReadback, parseProductList: parseProductList };
 
 if (require.main === module) {
   const rel = process.argv.find(function (a) { return a.indexOf('--plan=') === 0; });
