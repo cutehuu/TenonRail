@@ -10,6 +10,9 @@
  *
  * 用法（全部 UTF-8，不经过 shell 转码）：
  *   node tenonrail-text.cjs read  <file>                        输出全文
+ *   node tenonrail-text.cjs read <file> --lines=12-20,44 [--known=上次view]
+ *   node tenonrail-text.cjs read <file> --find=关键词 [--around=2] [--known=上次view]
+ *   node tenonrail-text.cjs read <file> --lines=2-5 --find=词一 --find=词二 --with-hash
  *   node tenonrail-text.cjs count <file> <词> [词2 ...]          各词出现次数（子串，区分大小写）
  *   node tenonrail-text.cjs grep  <file|dir> <正则> [--ext=.md]  逐行匹配，输出 file:line: 内容
  *   node tenonrail-text.cjs json  <file> [点路径]                解析 JSON，可取值 a.b[0].c
@@ -91,6 +94,28 @@ function selfCheck() {
     ck('JSON 中文键可读', j['名称'] === '鲁班锁', j['名称']);
     ck('点路径取值（含数组）', pickPath(j, '项[0].值') === 1);
     writeText(path.join(tmp, 'c.txt'), '第一行\n第二行含欠账\n第三行\n');
+    const piece=path.join(tmp,'c.txt');
+    const config=['--find=欠账','--around=0'],v=viewText(piece,config),known='--known='+v.view;
+    const repeat=viewText(piece,[...config,known]);
+    ck('原视图复读不返正文，换位置、文件或范围必须重读',
+      v.blocks[0].start===2 && repeat.unchanged && !repeat.blocks &&
+      !viewText(piece,['--lines=2',known]).unchanged && !viewText(path.join(tmp,'a.txt'),[known]).unchanged);
+    const joined=viewText(piece,['--lines=2-3,1-2,2']).blocks;
+    ck('重叠区间不重复，首尾和中文完整',joined.length===1 && joined[0].text===readText(piece).trimEnd());
+    const combined=viewText(piece,['--lines=1','--find=欠账','--find=第三','--around=0','--with-hash']);
+    ck('行号和多个关键词合并，重叠只出一次，原件摘要与所读字节一致',combined.blocks.length===1 &&
+      combined.blocks[0].text===joined[0].text && combined.sha256===
+        require('node:crypto').createHash('sha256').update(fs.readFileSync(piece)).digest('hex') &&
+      viewText(piece,['--find=欠账','--find=第三','--around=0','--known='+combined.view]).unchanged===false);
+    writeText(piece,'第一行\n第二行含新账\n第三行\n');
+    const rejects=opts=>{try{viewText(piece,opts);return false;}catch{return true;}};
+    ck('同长度改字、未命中、越界和错摘要都不能静默复用',rejects([...config,known]) &&
+      rejects(['--lines=0']) && rejects(['--lines=1-99']) && rejects(['--known=a']) &&
+      viewText(piece,['--lines=2',known]).blocks[0].text==='第二行含新账');
+    ck('多词有一项未命中也不交付残片，重复参数和混合越界同样拒绝',
+      rejects(['--find=新账','--find=欠账','--known='+combined.view]) && rejects(['--lines=1','--lines=2']) &&
+      rejects(['--lines=1-99','--find=新账']) && rejects(['--with-hash','--with-hash']));
+    writeText(piece,'第一行\n第二行含欠账\n第三行\n');
     const lines = readText(path.join(tmp, 'c.txt')).split(/\r?\n/).filter(function (l) { return l.indexOf('欠账') >= 0; });
     ck('八进制转义解码（git 路径）', decodeQuoted('"docs/\\346\\234\\272\\345\\231\\250"') === 'docs/机器', decodeQuoted('"docs/\\346\\234\\272\\345\\231\\250"'));
     ck('grep 语义（中文匹配）', lines.length === 1, lines[0]);
@@ -141,6 +166,55 @@ function gitStatus(repo) {
   }
   return { ok: true, counts: { M: groups.M.length, A: groups.A.length, D: groups.D.length, Q: groups.Q.length, R: groups.R.length }, groups: groups };
 }
+// 仅读取者明确带回上次的视图摘要时省略正文。仍从磁盘读字节，不能用时间或大小猜测。
+function viewText(file,args) {
+  const options=new Map(),terms=new Set();
+  for(const arg of args) {
+    if(arg==='--with-hash' && !options.has('hash')){options.set('hash',true);continue;}
+    const m=/^--(known|lines|find|around)=(.+)$/.exec(arg);
+    if(!m || options.has(m[1]))throw Error('参数缺失或重复，仅 --find 可按不同关键词重复');
+    if(m[1]==='find'){
+      if(terms.has(m[2]))throw Error('关键词重复');
+      terms.add(m[2]);
+    } else options.set(m[1],m[2]);
+  }
+  const known=options.get('known'),range=options.get('lines'),radius=options.get('around')??'2';
+  if(known && !/^[0-9a-f]{64}$/.test(known))throw Error('视图摘要不完整');
+  if((options.has('around') && !terms.size) || !/^\d{1,5}$/.test(radius))throw Error('扩展行数仅用于关键词');
+  const bytes=fs.readFileSync(file);
+  const sum=data=>require('node:crypto').createHash('sha256').update(data).digest('hex');
+  const sha256=sum(bytes),find=terms.size>1?[...terms]:[...terms][0];
+  const view=sum(JSON.stringify([1,path.resolve(file),sha256,range,find,Number(radius)]));
+  const result=options.has('hash')?{view,sha256}:{view};
+  const source=bytes.toString('utf8').replace(/^\uFEFF/,'');
+  const lines=source.split(/\r?\n/);
+  const spans=[];
+  if(range){
+    for(const part of range.split(',')){
+      const match=/^([1-9]\d*)(?:-([1-9]\d*))?$/.exec(part);
+      const a=Number(match?.[1]),b=Number(match?.[2]??a);
+      if(!match || b<a || b>lines.length)throw Error('行号不存在或顺序错误');
+      spans.push([a,b]);
+    }
+  }
+  for(const term of terms){
+    const before=spans.length;
+    for(let i=0;i<lines.length;i++)if(lines[i].includes(term))
+      spans.push([Math.max(1,i+1-Number(radius)),Math.min(lines.length,i+1+Number(radius))]);
+    if(spans.length===before)throw Error('关键词未命中：'+term);
+  }
+  if(view===known)return {...result,unchanged:true};
+  if(!spans.length)return {...result,unchanged:false,text:source};
+  spans.sort((a,b)=>a[0]-b[0]);
+  const merged=[];
+  for(const [a,b] of spans){
+    const prev=merged.at(-1);
+    if(prev && a<=prev[1]+1)prev[1]=Math.max(prev[1],b);
+    else merged.push([a,b]);
+  }
+  return {...result,unchanged:false,blocks:merged.map(([start,end])=>({start,end,text:lines.slice(start-1,end).join('\n')}))};
+}
+
 function main(argv) {
   const cmd = argv[0] || '';
   if (cmd === '--self-check') {
@@ -151,6 +225,10 @@ function main(argv) {
   }
   if (cmd === 'read') {
     if (!argv[1]) { console.error('用法：read <file>'); return 2; }
+    if(argv.length>2 && argv.slice(2).some(x=>/^--(?:lines|find|around|known|with-hash)(?:=|$)/.test(x))) {
+      try { console.log(JSON.stringify(viewText(argv[1],argv.slice(2))));return 0; }
+      catch(error) {console.error('[文本工具] '+error.message);return 2;}
+    }
     process.stdout.write(readText(argv[1]));
     return 0;
   }
