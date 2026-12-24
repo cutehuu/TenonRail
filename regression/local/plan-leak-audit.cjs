@@ -30,6 +30,9 @@ async function run() {
   const leak = require('../../scripts/lib/tenonrail-plan-leak.cjs');
   const tests = leak.selfCheck();
   pass('查漏规则正反例已执行', tests.ok && tests.lines.length>0);
+  pass('写方案时译查漏：漏写整节必须指出具体缺口，旧稿口径保留',
+    leak.checkLeakTranslate('文档版本：2026-10-03f\n## 分刀\n').some(line=>line.includes('查漏补缺译闸'))
+      && leak.checkLeakTranslate('文档版本：2026-10-03e\n## 分刀\n').length===0);
   pass('方案检查接入实际查漏逻辑',typeof leak.checkLeakTranslate==='function'
     && read('scripts/tenonrail-plan-gate.cjs').includes('checkLeakTranslate'));
   if (!require('../lib/project-cases.cjs').productCases('plan-leak-audit')) {
