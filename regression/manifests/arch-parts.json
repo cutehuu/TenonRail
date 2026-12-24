@@ -3558,6 +3558,20 @@
         "scripts/lib/tenonrail-first-body.cjs"
       ],
       "name": "保存首次原件"
+    },
+    {
+      "id": "first-evidence",
+      "kind": "part",
+      "machine": "all",
+      "provides": "首件采用核对。按原任务和运行定位封存件，从首次正文反解实际读取口并核对选口来源和直写预演实收。（入口见 scripts/lib/tenonrail-first-evidence.cjs）",
+      "entry": "scripts/lib/tenonrail-first-evidence.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-first-evidence.cjs"
+      ],
+      "name": "首件采用核对按原任务和运"
     }
   ]
 }
