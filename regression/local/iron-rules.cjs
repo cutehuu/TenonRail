@@ -24,9 +24,9 @@ function readRel(root, rel) {
   if (!fs.existsSync(abs)) return null;
   let src = fs.readFileSync(abs, 'utf8');
   if (/SdyNativePlayerSession.current\(\).java$/.test(rel.replace(/\\/g, '/'))) {
-    const session = path.join(baseFor(root, 'mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerSession.java'), 'mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerSession.java');
+    const session = path.join(baseFor(root, 'mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerSession.java'), 'mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerSession.java');
     if (fs.existsSync(session)) src += '\n' + fs.readFileSync(session, 'utf8');
-    const action = path.join(baseFor(root, 'mobile/android/app/src/main/java/com/your-project/app/SdyActionChrome.java'), 'mobile/android/app/src/main/java/com/your-project/app/SdyActionChrome.java');
+    const action = path.join(baseFor(root, 'mobile/android/app/src/main/java/com/tenonrail/app/SdyActionChrome.java'), 'mobile/android/app/src/main/java/com/tenonrail/app/SdyActionChrome.java');
     if (fs.existsSync(action)) src += '\n' + fs.readFileSync(action, 'utf8');
   }
   return src;
@@ -149,10 +149,10 @@ async function run() {
   );
   pass(
     'tryShow must not call plugin show on the first living-room document',
-    !!tryShowBody && !/tenonrailSp\.show\s*\(/.test(tryShowBody) && /__tenonrailSplashSkipShow/.test(tryShowBody)
+    !!tryShowBody && !/tenonrailSp\.show\s*\(/.test(tryShowBody) && /__sdySplashSkipShow/.test(tryShowBody)
   );
   check(
-    'mobile/android/app/src/main/java/com/your-project/app/MainActivity.java',
+    'mobile/android/app/src/main/java/com/tenonrail/app/MainActivity.java',
     'accepted cold start opens living room via setServerPath',
     /SdyBootEntry\.livingRoomServerPath/
   );
@@ -177,12 +177,12 @@ async function run() {
        否则读到的是 vitals 那份「有这项但不是 android: 前缀」，恒红。 */
     'mobile/android/app/src/main/res/values-v31/styles.xml',
     'Android 12 splash icon is the transparent cloud mark, not the launcher plate',
-    /android:windowSplashScreenAnimatedIcon">@drawable\/sdy_splash_mark</
+    /android:windowSplashScreenAnimatedIcon">@drawable\/tenonrail_splash_mark</
   );
   check(
     'mobile/android/app/src/main/res/values/styles.xml',
     'base values still names the same splash mark（迁移别把旧路径丢成空）',
-    /name="windowSplashScreenAnimatedIcon">@drawable\/sdy_splash_mark</
+    /name="windowSplashScreenAnimatedIcon">@drawable\/tenonrail_splash_mark</
   );
   pass(
     'must not invent splash_icon.png beside the mark',
@@ -195,7 +195,7 @@ async function run() {
   );
   pass(
     'Android splash drawable is the synced transparent mark',
-    fs.existsSync(path.join(require('../lib/product-root.cjs').productRoot(root), 'mobile', 'android', 'app', 'src', 'main', 'res', 'drawable', 'sdy_splash_mark.png'))
+    fs.existsSync(path.join(require('../lib/product-root.cjs').productRoot(root), 'mobile', 'android', 'app', 'src', 'main', 'res', 'drawable', 'tenonrail_splash_mark.png'))
   );
   check(
     'mobile/capacitor.config.ts',
@@ -237,22 +237,22 @@ async function run() {
     /appearOffset = Math\.random\(\) > 0\.5 \? '-10px' : '10px'/
   );
   check(
-    'mobile/android/app/src/main/java/com/your-project/app/SdyDivineCharAnim.java',
+    'mobile/android/app/src/main/java/com/tenonrail/app/SdyDivineCharAnim.java',
     'native wrap keeps the same appear-then-float as web createCharSpan',
     /appearPx = \(\(Math\.random\(\) > 0\.5\) \? -10f : 10f\)/
   );
   check(
-    'mobile/android/app/src/main/java/com/your-project/app/SdyZhuokaiFont.java',
+    'mobile/android/app/src/main/java/com/tenonrail/app/SdyZhuokaiFont.java',
     'rare-glyph drop is 15 percent of glyph height',
     /int drop = Math\.round\(h \* 0\.15f\)/
   );
   check(
-    'mobile/android/app/src/main/java/com/your-project/app/SdyZhuokaiFont.java',
+    'mobile/android/app/src/main/java/com/tenonrail/app/SdyZhuokaiFont.java',
     'miss glyphs use Songti like web, not HarmonyOS Sans',
     /systemCjk[\s\S]*Songti SC[\s\S]*STSong[\s\S]*serif/
   );
   checkNot(
-    'mobile/android/app/src/main/java/com/your-project/app/SdyZhuokaiFont.java',
+    'mobile/android/app/src/main/java/com/tenonrail/app/SdyZhuokaiFont.java',
     'miss glyphs must not use HarmonyOS Sans as the Songti fallback',
     /function systemCjk|static Typeface systemCjk[\s\S]*HarmonyOS Sans SC/
   );
@@ -266,77 +266,77 @@ async function run() {
     && !immersivePond([cloud, { ...pond, theme: { ...pond.theme, chrome: 'classic' } }])
     && !immersivePond([{ ...pond, spec: { chrome: 'classic' } }]));
   check(
-    'mobile/android/app/src/main/java/com/your-project/app/SdyAppJunk.java',
+    'mobile/android/app/src/main/java/com/tenonrail/app/SdyAppJunk.java',
     'junk sweep prunes OTA current against ota-manifest and drops previous',
     /tenonrail-ota\/previous[\s\S]*pruneCurrent\([\s\S]*ota-manifest\.json/
   );
   checkNot(
-    'mobile/android/app/src/main/java/com/your-project/app/SdyAppJunk.java',
+    'mobile/android/app/src/main/java/com/tenonrail/app/SdyAppJunk.java',
     'junk sweep must not delete store skins or OTA staging',
     /deleteTree\([^\)]*staging|new File\([^\)]*skins/
   );
   check(
-    'mobile/android/app/src/main/java/com/your-project/app/SdyAmbientAudio.java',
+    'mobile/android/app/src/main/java/com/tenonrail/app/SdyAmbientAudio.java',
     'skin ambient must not take AUDIOFOCUS_GAIN',
     /setAudioAttributes\(attrs, false\)/
   );
   check(
-    'mobile/android/app/src/main/java/com/your-project/app/SdyCloudIcons.java',
+    'mobile/android/app/src/main/java/com/tenonrail/app/SdyCloudIcons.java',
     'audio toggle paints volume-up and volume-off',
     /paintCloudAudioIcon\(\)[\s\S]*VOLUME : SdyFaIcons\.VOLUME_OFF/
   );
   check(
-    'mobile/android/app/src/main/java/com/your-project/app/SdyOverlayMetrics.java',
+    'mobile/android/app/src/main/java/com/tenonrail/app/SdyOverlayMetrics.java',
     'seek colors come from the mode table, not a hardcoded white branch',
     /int seekBarFillInt\(\) \{[\s\S]*seekFill[\s\S]*int seekBarTrackInt\(\) \{[\s\S]*seekTrack/
   );
   check(
-    'mobile/android/app/src/main/java/com/your-project/app/SdyActionChrome.java',
+    'mobile/android/app/src/main/java/com/tenonrail/app/SdyActionChrome.java',
     'land audio sits below lock; long audio stays at 110/10',
     /void pinCloudAudio\([\s\S]*topMargin = dp\(ctx, 112\)[\s\S]*setMarginStart\(dp\(ctx, 110\)/
   );
   check(
-    'mobile/android/app/src/main/java/com/your-project/app/SdyFxChrome.java',
+    'mobile/android/app/src/main/java/com/tenonrail/app/SdyFxChrome.java',
     'short immersive audio sits under loop on the sleep row',
-    /void pinShortFxRow\([\s\S]*sdy_native_player_loop[\s\S]*sdy_native_cloud_sleep[\s\S]*placeShortFx/
+    /void pinShortFxRow\([\s\S]*tenonrail_native_player_loop[\s\S]*tenonrail_native_cloud_sleep[\s\S]*placeShortFx/
   );
   checkNot(
-    'mobile/android/app/src/main/java/com/your-project/app/SdyPlayerChrome.java',
+    'mobile/android/app/src/main/java/com/tenonrail/app/SdyPlayerChrome.java',
     'audio toggle must not sit in JIAOHU_IDS',
-    /JIAOHU_IDS = \{[^}]*sdy_native_cloud_audio/
+    /JIAOHU_IDS = \{[^}]*tenonrail_native_cloud_audio/
   );
   check(
-    'mobile/android/app/src/main/java/com/your-project/app/SdyStudyChromePart.java',
+    'mobile/android/app/src/main/java/com/tenonrail/app/SdyStudyChromePart.java',
     'study fab only on short chrome',
     /void apply\([\s\S]*SdyPlayerState\.studyAllowed[\s\S]*"short"\.equals\(SdyOverlayMetrics\.chromeLayout\(\)\)[\s\S]*pin\(/
   );
   check(
-    'mobile/android/app/src/main/java/com/your-project/app/SdyMyReadChromePart.java',
+    'mobile/android/app/src/main/java/com/tenonrail/app/SdyMyReadChromePart.java',
     'my-read fab copies study short chrome',
     /void apply\([\s\S]*SdyPlayerState\.myReadAllowed[\s\S]*"short"\.equals\(SdyOverlayMetrics\.chromeLayout\(\)\)[\s\S]*pin\(/
   );
   check(
-    'mobile/android/app/src/main/java/com/your-project/app/SdyStudyQueuePin.java',
+    'mobile/android/app/src/main/java/com/tenonrail/app/SdyStudyQueuePin.java',
     'study fab pins under transport_queue center on short chrome',
-    /static void pin\([\s\S]*sdy_native_transport_queue[\s\S]*queueCenter[\s\S]*Gravity\.BOTTOM \| Gravity\.END/
+    /static void pin\([\s\S]*tenonrail_native_transport_queue[\s\S]*queueCenter[\s\S]*Gravity\.BOTTOM \| Gravity\.END/
   );
   check(
-    'mobile/android/app/src/main/java/com/your-project/app/SdyCockpitChromePart.java',
+    'mobile/android/app/src/main/java/com/tenonrail/app/SdyCockpitChromePart.java',
     'short transport play is larger than skip and has room in the row',
     /int play = SdyOverlayMetrics.cssClampPx\(ctx, screenH, 64, 10\.5f, 86\);[\s\S]*transportH = Math\.max/
   );
   check(
-    'mobile/android/app/src/main/java/com/your-project/app/SdyPlayerFabs.java',
+    'mobile/android/app/src/main/java/com/tenonrail/app/SdyPlayerFabs.java',
     'land and long play fabs are 56dp inset from the corner',
-    /sdy_native_cloud_play, Gravity\.START \| Gravity\.BOTTOM, 56[\s\S]*sdy_native_long_play, Gravity\.BOTTOM \| Gravity\.END, 56/
+    /tenonrail_native_cloud_play, Gravity\.START \| Gravity\.BOTTOM, 56[\s\S]*tenonrail_native_long_play, Gravity\.BOTTOM \| Gravity\.END, 56/
   );
   checkNot(
-    'mobile/android/app/src/main/java/com/your-project/app/SdyGlBgHost.java',
+    'mobile/android/app/src/main/java/com/tenonrail/app/SdyGlBgHost.java',
     'sheet suspend must not hide the fog surface',
     /void pauseFogSurface\(\)[\s\S]{0,280}setVisibility\(View\.GONE\)/
   );
   check(
-    'mobile/android/app/src/main/java/com/your-project/app/SdyCloudIcons.java',
+    'mobile/android/app/src/main/java/com/tenonrail/app/SdyCloudIcons.java',
     'immersive sleep off uses the web 0.22 fill',
     /pill\.setColor\(0x38FFFFFF\)/
   );
@@ -395,7 +395,7 @@ async function run() {
     /https:\/\/songdu\.yun\//
   );
   check(
-    'includes/sdy_app_state.php',
+    'includes/tenonrail_app_state.php',
     'bootstrap legal docs use canonical site',
     /'privacy' => 'https:\/\/songduke\.com\/tenonrail\/legal\/privacy\.html'[\s\S]*'terms' => 'https:\/\/songduke\.com\/tenonrail\/legal\/terms\.html'/
   );
@@ -519,13 +519,13 @@ async function run() {
   );
   check(
     'mobile/android/app/build.gradle',
-    'APK versionName is 2.0.120 and versionCode is 800',
-    /versionCode\s+800[\s\S]{0,40}versionName "2\.0\.120"/
+    'APK versionName is 2.0.123 and versionCode is 803',
+    /versionCode\s+803[\s\S]{0,40}versionName "2\.0\.123"/
   );
   check(
     'includes/tenonrail_app_version.php',
     'PHP version_name and version_code must equal the shell number',
-    /'version_name'\s*=>\s*'2\.0\.120'[\s\S]{0,80}'version_code'\s*=>\s*800/
+    /'version_name'\s*=>\s*'2\.0\.123'[\s\S]{0,80}'version_code'\s*=>\s*803/
   );
 
   return { ok, lines };
