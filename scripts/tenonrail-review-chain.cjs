@@ -512,6 +512,25 @@ function selfTest() {
   const intentCases=[
     ...require('./lib/tenonrail-review-findings.cjs').selfCheck(),
     ...require('./lib/tenonrail-intent-policy.cjs').selfCheck().checks.map(c=>[c.name,c.ok]),
+    ['启动兼容性只核确切接线，否定、跨件、高风险和附加操作保留人工复审',(()=>{
+      const api=require('../regression/lib/android-launch-review.cjs');
+      const b={...basis,project:'tenonrail',effective:'修复安卓11开屏超时'};
+      const before='super.onCreate(savedInstanceState);';
+      const c={file:'mobile/android/app/src/main/java/com/tenonrail/app/MainActivity.java',before,after:before+' SdyLaunchFrame.arm(this);'};
+      return api.scope(b,[c])==='entry' && !api.scope({...b,risk:'high'},[c]) && !api.scope(b,[c,c]) &&
+        !api.scope({...b,effective:'不要修复安卓11开屏'},[c]) && !api.scope(b,[{...c,after:c.after+' finish();'}]) &&
+        !api.scope({...b,project:'other'},[c]) && !api.restricted('class Arbitrary {}');
+    })()],
+    ['保护判断来自实际块，不能被声明或其他同名行抵消',(()=>{
+      const policy=require('./lib/tenonrail-intent-policy.cjs');
+      const rules=policy.literalRequirements('保留原文 \x60a();\x60。禁止新增 \x60c();\x60。');
+      const read=()=> 'a();\nb();\n// a();';
+      const review=(before,after)=>reviewLiteralBlock(policy,rules,
+        {file:'content/app.js',before,after,assessment:{state:'satisfied'}},read);
+      return review('a();\nb();','d();\nb();').state==='conflict' &&
+        review('b();','c();').state==='conflict' && review('b();','d();').state==='satisfied' &&
+        review('z();','d();').state==='unknown';
+    })()],
     ['原话只读或要求保护的文件不得转待审',[
       ['只读核对，不要修改','content/page.js'],['只改网页端','mobile/android/app/src/A.java'],
       ['只改 content/page.js','content/other.js'],['调整页面，文案不动','content/copy.js']
@@ -533,6 +552,16 @@ function selfTest() {
     ['否定和附带任务不截句签收或自动改写', ['不要每页显示12条','每页显示12条，另改颜色','每页显示12条？'].every(effective=>
       ['12','21'].every(n=>{const r=reviewIntent({...count,effective},[{file:'content/feed.js',before:'const pageSize = 8;',after:'const pageSize = '+n+';'}]);
         return !r.ok && !r.rewrite;}))],
+    ['新建必须带完整后像、空缺前像并取得复审，不能走文本快捷签收', (()=>{
+      const task={...basis,effective:'新增产品入口'};
+      const added={op:'write-new',file:'content/first.js',before:null,after:'run();\n'};
+      const valid=reviewIntent(task,[added]);
+      return !valid.ok && valid.needsReview && valid.identity!==reviewIntent(task,[{...added,after:'other();\n'}]).identity &&
+        [[added,added],[{...added,before:'old'}],[{...added,after:' '}],[{...added,op:'replace'}]].every(items=>{
+          const result=reviewIntent(task,items);
+          return !result.ok && !result.needsReview;
+        }) && !reviewIntent(basis,[{...added,file:'content/player.css',after:css}]).ok;
+    })()],
     ['错误测试不能替自己签字',!reviewIntent(basis,[product(css),{file:'regression/local/player.cjs',before:'assert(rise)',after:'assert(按钮固定)'}]).ok],
     ['分页数值唯一时撤回候选并复核重写结果',!badCount.ok && !!badCount.rewrite && reviewIntent(count,badCount.rewrite).ok],
     ['同一画面读取两个区域且同步',measure(frames).ok && !measure(frames.map(f=>({...f,pixels:null}))).ok &&
@@ -893,8 +922,17 @@ function reviewedChange(basis,items,identity) {
   const read=(hash,f)=>cp.execFileSync('git',['--no-replace-objects','show',hash+':'+f],
     {cwd:root,env:require('./lib/tenonrail-project-git.cjs').gitTargetEnv(),encoding:'utf8',stdio:'pipe'}).replace(/\r\n/g,'\n');
   for (const f of files) {
+    const changes=items.filter(x=>x.file===f);
+    if(changes.some(x=>x.op==='write-new')) {
+      if(changes.length!==1 || changes[0].before!==null) return null;
+      const entry=head=>revision(root,['--no-replace-objects','ls-tree','-z',head,'--',f]);
+      const row=entry(result.head);
+      if(entry(result.base)!=='' || !/^100644 blob [a-f0-9]{40}\t/.test(row) ||
+          row.slice(row.indexOf('\t')+1)!==f+'\0' || read(result.head,f)!==changes[0].after) return null;
+      continue;
+    }
     let source=read(result.base,f);
-    for(const c of items.filter(x=>x.file===f)){
+    for(const c of changes){
       if (!c.before || source.split(c.before).length!==2) return null;
       source=source.replace(c.before,()=>c.after);
     }
@@ -912,11 +950,101 @@ function reconcileIntent(basis,changes) {
   return {review:verified,changes:rejected.rewrite,rejected:{identity:rejected.identity,findings:rejected.findings}};
 }
 
+// 只接受有独立行为判据、修改范围可枚举的单件。复审包存在时仍由原复审链裁决。
+function checkedBehavior(basis,items,identity,draft) {
+  if (basis.risk==='high' || !basis.messageId ||
+      fs.existsSync(path.join(ROOT,'docs','wip','_reviews',identity+'.json'))) return null;
+  const root=require('./lib/tenonrail-paths.cjs');
+  if (root.currentProject()?.project!==basis.project) return null;
+  if(items.length!==1){
+    if(!process.env.TENONRAIL_CONSOLE_RUNID || !items.some(c=>c.file.endsWith('/styles.xml')) ||
+       !items.some(c=>c.file.endsWith('.java')))return null;
+    try{
+      const map=require('./tenonrail-intent-map.cjs');
+      const current=map.revisions({project:basis.project,taskId:basis.taskId}).at(-1);
+      if(!current || current.version!==basis.version || current.messageId!==basis.messageId ||
+         current.original!==basis.effective || current.effective!==basis.effective)return null;
+      const proof=require('../regression/lib/android-status-review.cjs').verify(current,items,root.projectHome());
+      return proof ? {...proof,method:'behavior',version:current.version,identity} : null;
+    }catch{return null;}
+  }
+  if(/^legal\/(?:paid\/)?privacy\.html$/.test(items[0].file)){
+    try{
+      // 本轮实际派发仍走原路。宿主仅可同步复读已经完成且逐项相符的原交付。
+      if(!process.env.TENONRAIL_CONSOLE_RUNID &&
+         !require('./lib/tenonrail-kickoff-cut.cjs').hostDeliveryMatches(basis,identity))return null;
+      const latest=require('./tenonrail-intent-map.cjs').revisions({project:basis.project,taskId:basis.taskId}).at(-1);
+      if(!latest || latest.version!==basis.version || latest.messageId!==basis.messageId ||
+         latest.original!==basis.original || latest.effective!==basis.effective)return null;
+      const proof=require('../regression/lib/privacy-contact-review.cjs').verify(latest,items[0],root.projectHome());
+      return proof ? {...proof,version:latest.version,identity} : null;
+    }catch{return null;}
+  }
+  if(items[0].file.endsWith('.js') && draft?.plan) {
+    // 收工只能重读原稿的正式交付，不能将旧派发号用作本次填槽身份。
+    try{
+      const saved=require('./lib/tenonrail-kickoff-cut.cjs').deliveredStep(basis,draft,items[0]);
+      if(saved)return {method:'first-replay',version:basis.version,identity,...saved};
+    }catch{return null;}
+  }
+  if(items[0].file.endsWith('.js') && process.env.TENONRAIL_CONSOLE_RUNID){
+    // 只为当前受理的单块配置步骤认领本机回放，不能凭稿面声明、旧任务或相似字面过审。
+    try{
+      const map=require('./tenonrail-intent-map.cjs');
+      const original=map.revisions({project:basis.project,taskId:basis.taskId}).at(-1);
+      if(original?.version!==basis.version || original.effective!==basis.effective)return null;
+      if(original.messageId===basis.messageId && /导出/.test(original.effective)){
+        const proof=require('../regression/lib/module-export-review.cjs').verify(original,items[0],root.projectHome());
+        if(proof)return {...proof,version:original.version,identity};
+      }
+      const bus=require('./lib/tenonrail-console-bus.cjs');
+      const {d,first,orchestration}=require('./lib/tenonrail-first-evidence.cjs').activeSteps(bus,original,require('./lib/tenonrail-change-decision.cjs').review);
+      const step=orchestration.steps[0],change=items[0];
+      if(step.file!==change.file || step.oldText!==change.before || step.newText!==change.after)return null;
+      return {method:'first-replay',version:basis.version,identity,decisionDigest:d.decisionDigest,
+        runId:first.runId,archive:first.archive,replay:first.replay.sha256};
+    }catch{return null;}
+  }
+  if(!items[0].file.endsWith('.java'))return null;
+  const launch=require('../regression/lib/android-launch-review.cjs');
+  if (!launch.scope(basis,items)) return null;
+  let result;
+  try { result=launch.verify(basis,items,root.projectHome()); }
+  catch { return null; } // 依赖、编译或回放缺证时保持待审。
+  return result ? {...result,identity,version:basis.version,method:'behavior'} : null;
+}
+
+// 只从受理原话和这次解析出的实物块重算。文字保护通过不能代替行为复验。
+function reviewLiteralBlock(policy,requirements,change,read) {
+  const {file,before,after,op}=change;
+  const action=op==='write-new'?{op,file,body:after}:{op:'replace',file,oldText:before,newText:after};
+  return policy.assessLiterals(requirements,action,read);
+}
+
+function reviewProtection(basis,change,verified) {
+  const policy=require('./lib/tenonrail-intent-policy.cjs');
+  const requirements=policy.literalRequirements(basis.effective);
+  if(!requirements)return;
+  const root=require('./lib/tenonrail-paths.cjs');
+  const missing=reason=>({file:change.file,state:'unknown',reason});
+  if(root.currentProject()?.project!==basis.project)return missing('保护要求缺少当前项目依据');
+  const map=require('./tenonrail-intent-map.cjs');
+  const original=map.revisions({project:basis.project,taskId:basis.taskId}).at(-1);
+  if(!original || original.version!==basis.version || original.messageId!==basis.messageId ||
+     original.effective!==basis.effective)return missing('原话保护要求与当前受理版本不符');
+  const home=root.projectHome();
+  const read=verified?.base && verified?.head
+    ? file=>revision(home,['--no-replace-objects','show',verified.base+':'+file])
+    : require('./lib/tenonrail-draft-anchor-scope.cjs').projectReader(home);
+  return reviewLiteralBlock(policy,requirements,change,read);
+}
+
 // 此处只读中控原句和实际块。稿面译文、技术理由和新测试都不能给自己签字。
-function reviewIntent(basis,changes) {
+function reviewIntent(basis,changes,draft) {
   const map=require('./tenonrail-intent-map.cjs');
   const text=basis.effective, a=map.constraints(text);
-  const items=changes.map(({file,before,after})=>({file,before,after}));
+  const items=changes.map(({file,before,after,op})=>op==='write-new'
+    ?{file,before,after,op}:{file,before,after});
   const identity=map.digest([basis.project,basis.taskId,basis.version,items]);
   const findings=[], facts=[];
   const fail=why=>findings.push(why);
@@ -940,9 +1068,11 @@ function reviewIntent(basis,changes) {
         !/(?:assert|expect|check)\s*[.(]/.test(c.after)) fail(c.file+' 断言改变，缺同版独立反例或与原话冲突');
     else if (!reviewedChange(basis,items,identity)) fail(c.file+' 断言变更须独立复审并重放修前反例');
   }
-  if (!products.length || products.some(c=>!c.before || !c.after || c.before===c.after || /【待填】/.test(c.after)))
+  const creating=products.some(c=>c.op==='write-new');
+  if (!products.length || products.some(c=>typeof c.after!=='string' || !c.after.trim() || c.before===c.after || /【待填】/.test(c.after) ||
+      (c.op==='write-new' ? c.before!==null || products.filter(x=>x.file===c.file).length!==1 : !c.before)))
     fail('缺可比较的修改前后实物');
-  if (instruction?.kind==='count' && products.length===1) {
+  if (!creating && instruction?.kind==='count' && products.length===1) {
     const n=instruction.value, c=products[0];
     const pattern=/^(\s*(?:(?:let|const|var)\s+)?(?:pageSize|page_size|perPage|per_page|PAGE_SIZE)\s*[:=]\s*)(\d+)(\s*[,;]?\s*)$/;
     const prev=pattern.exec(c.before), now=pattern.exec(c.after);
@@ -957,7 +1087,7 @@ function reviewIntent(basis,changes) {
           rewrite=[{...c,after:prev[1]+n+prev[3]}];
       }
     }
-  } else if (instruction?.kind==='rise') {
+  } else if (!creating && instruction?.kind==='rise') {
     const fraction=a.distances[0].value;
     const css=products.map(x=>x.after).join('\n').replace(/\/\*[\s\S]*?\*\//g,'');
     if (products.some(x=>!x.file.endsWith('.css'))) fail('跨语言展开效果须独立复审');
@@ -986,7 +1116,58 @@ function reviewIntent(basis,changes) {
         /^(?:none|initial|unset|inherit|revert|ease|linear|reverse|alternate|forwards|backwards|both|infinite|paused)$/i.test(rule[2]))
       fail('只能自动核实原整页选择器上的正向单次动画，其他写法须独立复审');
   } else if (!findings.length) {
-    const verified=reviewedChange(basis,items,identity);
+    const copy = (function () {
+      const m = /内容原样取自\s*([A-Za-z0-9_.\/-]+)\s*下同名文件/.exec(String(a.text || ''));
+      if (!m || !products.length || products.some(x => x.op !== 'write-new')) return null;
+      const dir = path.resolve(ROOT, m[1]);
+      const rel = path.relative(ROOT, dir);
+      if (!rel || rel.startsWith('..') || path.isAbsolute(rel)) return null;
+      const files = [];
+      for (const x of products) {
+        const fp = path.join(dir, path.basename(x.file));
+        let bytes;
+        try { bytes = fs.readFileSync(fp, 'utf8'); } catch (_) { return null; }
+        if (bytes.replace(/\r\n/g, '\n').replace(/\n$/, '') !== String(x.after).replace(/\r\n/g, '\n').replace(/\n$/, '')) return null;
+        files.push(x.file);
+      }
+      return { method: 'verbatim-source-copy', source: m[1], files: files.sort() };
+    })();
+    const fullCopy = (function () {
+      const fm = /内容(?:原样)?按\s*([A-Za-z0-9_.\/-]+)\s*下同名文件全文(?:替换|覆盖)/.exec(String(a.text || ''));
+      if (!fm || !products.length || products.some(x => typeof x.before !== 'string' || typeof x.after !== 'string' || !x.before || !x.after)) return null;
+      const dir = path.resolve(ROOT, fm[1]);
+      const rel = path.relative(ROOT, dir);
+      if (!rel || rel.startsWith('..') || path.isAbsolute(rel)) return null;
+      const files = [];
+      for (const x of products) {
+        const fp = path.join(dir, x.file);
+        let bytes;
+        try { bytes = fs.readFileSync(fp, 'utf8'); } catch (_) { return null; }
+        if (bytes.replace(/\r\n/g, '\n').replace(/\n$/, '') !== String(x.after).replace(/\r\n/g, '\n').replace(/\n$/, '')) return null;
+        files.push(x.file);
+      }
+      return { method: 'verbatim-source-full-replace', source: fm[1], files: files.sort() };
+    })();
+    if (fullCopy) {
+      facts.push(fullCopy);
+      return { ok: true, version: basis.version, identity, limits, facts, findings, needsReview: false };
+    }
+    if (copy) {
+      facts.push(copy);
+      return { ok: true, version: basis.version, identity, limits, facts, findings, needsReview: false };
+    }
+    const reviewed=reviewedChange(basis,items,identity);
+    if(products.length===1){
+      const assessment=reviewProtection(basis,products[0],reviewed);
+      if(assessment){
+        facts.push({method:'literal-protection',version:basis.version,assessment});
+        if(assessment.state!=='satisfied'){
+          fail(assessment.reason);
+          return {ok:false,version:basis.version,identity,limits,facts,findings,needsReview:false};
+        }
+      }
+    }
+    const verified=reviewed || checkedBehavior(basis,items,identity,draft);
     if (verified) facts.push(verified);
     else {
       needsReview=true;
