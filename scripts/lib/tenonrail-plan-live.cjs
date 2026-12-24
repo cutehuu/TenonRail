@@ -470,10 +470,10 @@ function checkHoles(md) {
         && /`leaveOnce`/.test(todo)
         && /`syncNow`/.test(todo)
         && /`setPlayWhenReady\(true\)`/.test(todo)
-        && /`__tenonrailForceMiniBar`/.test(todo);
+        && /`__sdyForceMiniBar`/.test(todo);
     });
     if (!leaveTodo) {
-      fails.push('瞬间恢复的要改必须在 tenonrailRandomPageLeave.js 那一行同时写上 leaveShow、rebindSession、leaveOnce、syncNow、setPlayWhenReady(true)、__tenonrailForceMiniBar（规范 §4.2-213）');
+      fails.push('瞬间恢复的要改必须在 tenonrailRandomPageLeave.js 那一行同时写上 leaveShow、rebindSession、leaveOnce、syncNow、setPlayWhenReady(true)、__sdyForceMiniBar（规范 §4.2-213）');
     }
     var sessionRow = rows(how).some(function (ln) {
       var cells = ln.split('|');
@@ -487,7 +487,7 @@ function checkHoles(md) {
     var holdRow = rows(how).some(function (ln) {
       var spec = (ln.split('|')[2] || '');
       return /miniPlayerBar\.js:114/.test(spec)
-        && /__tenonrailHoldMiniBar/.test(spec)
+        && /__sdyHoldMiniBar/.test(spec)
         && /tenonrail-full-player-open/.test(spec)
         && /tenonrail-mode-random/.test(spec);
     });
@@ -503,10 +503,10 @@ function checkHoles(md) {
     }
     var clearRow = rows(how).some(function (ln) {
       var cells = ln.split('|');
-      return /fullPlayerView\.js:731/.test(cells[2] || '') && /`__tenonrailForceMiniBar`/.test(cells[3] || '');
+      return /fullPlayerView\.js:731/.test(cells[2] || '') && /`__sdyForceMiniBar`/.test(cells[3] || '');
     });
     if (!clearRow) {
-      fails.push('瞬间恢复必须在 fullPlayerView.js:731 清掉 __tenonrailForceMiniBar，强制显示不能一直留着（规范 §4.2-213）');
+      fails.push('瞬间恢复必须在 fullPlayerView.js:731 清掉 __sdyForceMiniBar，强制显示不能一直留着（规范 §4.2-213）');
     }
     var pauseRow = rows(how).some(function (ln) {
       var cells = ln.split('|');

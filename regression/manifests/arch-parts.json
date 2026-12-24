@@ -3698,6 +3698,20 @@
         "scripts/lib/tenonrail-plan-fast-lane.cjs"
       ],
       "name": "快稿通道判据"
+    },
+    {
+      "id": "plan-live",
+      "kind": "part",
+      "machine": "all",
+      "provides": "活路闸 。（入口见 scripts/lib/tenonrail-plan-live.cjs）",
+      "entry": "scripts/lib/tenonrail-plan-live.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-plan-live.cjs"
+      ],
+      "name": "活路闸"
     }
   ]
 }
