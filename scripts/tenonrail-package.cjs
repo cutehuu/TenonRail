@@ -108,16 +108,31 @@ function build(version, target, privateKey) {
   return manifest;
 }
 
-function launch(dir, registry, args, stdio, version = '') {
+function launch(dir, registry, args, stdio, version = '', env = process.env) {
+  // 安装器已经点名登记表。新旧入口都必须使用该文件，避免继承其他工作区的项目。
+  const childEnv = { ...env, TENONRAIL_PROJECTS_FILE: path.resolve(registry), TENONRAIL_PACKAGE_VERSION: version };
+  childEnv.TENONRAIL_PROJECTS_FILE = childEnv.TENONRAIL_PROJECTS_FILE;
   const child = spawnSync(process.execPath, [path.join(dir, ENTRY), ...args], {
-    env: { ...process.env, TENONRAIL_PROJECTS_FILE: path.resolve(registry), TENONRAIL_PACKAGE_VERSION: version }, stdio, windowsHide: true,
+    env: childEnv, stdio, windowsHide: true,
   });
   if (child.error) throw child.error;
   return child.status ?? 1;
 }
 
 function probe(dir, registry) {
-  if (launch(dir, registry, ['--self-check'], 'pipe') !== 0) throw Error('安装包与项目登记表体检未通过');
+  // 首次安装和旧包回退时，宿主写入站可能不存在。只给体检子进程分配独立工作区。
+  const station = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'tenonrail-probe-'));
+  const work = path.join(station, 'work-temp');
+  try {
+    fs.mkdirSync(work);
+    const env = { ...process.env, TENONRAIL_STATION: station };
+    if (launch(dir, registry, ['--self-check'], 'pipe', '', env) !== 0)
+      throw Error('安装包与项目登记表体检未通过');
+  } finally {
+    // 仅回收本次创建的空目录，保留异常写入供排查。
+    if (fs.existsSync(work) && !fs.readdirSync(work).length) fs.rmdirSync(work);
+    if (!fs.readdirSync(station).length) fs.rmdirSync(station);
+  }
 }
 
 function activate(root, version) {
@@ -292,7 +307,7 @@ function main(argv) {
 // reached only in the separate installed process.
 module.exports.sourceFiles=Object.freeze(['scripts/tenonrail-package.cjs',
   'scripts/lib/tenonrail-skill-deploy.cjs','regression/manifests/tenonrail-skill-baselines.json','scripts/tenonrail-publish.cjs',
-  'scripts/tenonrail-package.cjs',
+  'scripts/tenonrail-machine-pack.cjs',
   ...[ENTRY,...CAPTURE_MODULES].map(name=>'scripts/lib/'+name)]);
 if (require.main===module) {
   try { process.exitCode = main(process.argv.slice(2)); }
