@@ -34,29 +34,44 @@ function argVal(argv, name) {
 }
 
 /** 任务账汇总（复用计量件，不重复实现）。 */
-function taskSummary() {
-  const r = cp.spawnSync(process.execPath, [path.join(ROOT, 'scripts', 'tenonrail-token-meter.cjs'), '--tasks', '--summary', '--json'],
+function taskSummary(days) {
+  const r = cp.spawnSync(process.execPath, [path.join(ROOT, 'scripts', 'tenonrail-token-meter.cjs'), '--tasks', '--summary', '--json',...(days?['--days='+days]:[])],
     { cwd: ROOT, encoding: 'utf8', timeout: 120000, maxBuffer: 32 * 1024 * 1024 });
   const out = String(r.stdout || '');
   const i = out.indexOf('[');
-  if (i < 0) return { ok: false, why: '计量件没有输出 JSON（退 ' + r.status + '）' };
+  if (r.status!==0 || i < 0) return { ok: false, why: '计量件没有输出 JSON（退 ' + r.status + '）' };
   try { return { ok: true, rows: JSON.parse(out.slice(i)) }; } catch (e) { return { ok: false, why: 'JSON 解析失败' }; }
 }
 
 /** 冷热对照对（取最近 N 对）。 */
+function validPair(r,now) {
+  if(r?.scope!==undefined){
+    const {cold:a,hot:b}=r;
+    const valid=(item,ms)=>item && item.ms===ms && item.project && item.project===r.project &&
+      /^console-\d{13}-[a-f0-9]{12}$/.test(item.runId) && /^[a-f0-9]{40}$/.test(item.commit) &&
+      /^[a-f0-9]{40}$/.test(item.tree) && /^[a-f0-9]{64}$/.test(item.sha256) &&
+      (item.source==='absent' || /^[a-f0-9]{64}$/.test(item.source)) && item.source!==item.sha256;
+    if(r.scope!=='isolated-machine' || !valid(a,r.coldMs) || !valid(b,r.hotMs) ||
+      a.runId===b.runId || a.source!==b.source || a.tree!==b.tree || a.sha256!==b.sha256 || a.verified!==b.verified)return false;
+  }
+  return r?.bothApplied===true && r.sameResult===true && r.coldOk===true && r.hotOk===true && r.replays===2 &&
+    [r.coldMs,r.hotMs].every(n=>Number.isFinite(n) && n>0) && /^[a-f0-9]{40,64}$/.test(r.head) &&
+    typeof r.rel==='string' && !!r.rel && Date.parse(r.at)<=now;
+}
 function coldHotPairs(limit) {
   const p = path.join(os.tmpdir(), 'tenonrail-band-coldhot.jsonl');
   if (!fs.existsSync(p)) return { ok: false, why: '还没有冷热记录（先跑 tenonrail-band-coldhot）', pairs: [] };
   const lines = fs.readFileSync(p, 'utf8').split(/\r?\n/).filter(Boolean);
   const pairs = [];
-  lines.slice(-(limit || 20)).forEach(function (l) {
+  const now=Date.now();
+  lines.forEach(function (l) {
     try {
       const r = JSON.parse(l);
       /* 2026-12-08：只收真正的成对记录。账本里混进坏行或探针行时不该弄坏整个读数。 */
-      if (r && typeof r.coldMs === 'number' && typeof r.hotMs === 'number') pairs.push(r);
+      if (validPair(r,now)) pairs.push(r);
     } catch (e) { /* 坏行跳过 */ }
   });
-  return { ok: pairs.length > 0, why: pairs.length ? '' : '记录为空', pairs: pairs };
+  return { ok: pairs.length > 0, why: pairs.length ? '' : '没有两次均成功且结果一致的记录', pairs: pairs.sort((a,b)=>Date.parse(a.at)-Date.parse(b.at)).slice(-(limit||20)) };
 }
 
 /** 机器件增删行（git numstat）。 */
@@ -80,14 +95,18 @@ function diffStats(days) {
     why: perCommit.length ? '' : '窗口内没有机器件改动' };
 }
 
-function build(opts) {
-  const t = taskSummary();
+function build(opts={}) {
+  const days=opts.days??7;
+  if(!Number.isSafeInteger(days)||days<1)throw Error('统计窗口需正整数天数');
+  const t = taskSummary(days);
   const ch = coldHotPairs(opts.pairs);
   const d = diffStats(opts.days);
   const rows = (t.ok ? t.rows : []).map(function (r) {
     return {
       kind: r.kind,
       tasks: r.tasks,
+      inputPairs:r.inputPairs,
+      requests:r.requests,
       elapsedMedianMs: r.elapsedMs && r.elapsedMs.median,
       elapsedTotalMs: r.elapsedMs && r.elapsedMs.total,
       elapsedMissing: r.elapsedMs && r.elapsedMs.missing,
@@ -95,16 +114,19 @@ function build(opts) {
       reuseMissing: r.reuse && r.reuse.missing,
       reuseTotal: r.reuse && r.reuse.total,
       impactMedian: r.impactChecks && r.impactChecks.median,
-      costUsd: (r.costUsd && r.costUsd.observed) ? r.costUsd.median : '缺证',
-      tokens: (r.inputTokens && r.inputTokens.observed) ? { in: r.inputTokens.median, out: r.outputTokens && r.outputTokens.median } : '缺证',
     };
   });
-  const lastPair = ch.pairs.length ? ch.pairs[ch.pairs.length - 1] : null;
+  const lastPair=ch.pairs.at(-1),now=Date.now();
+  const recent=lastPair && Date.parse(lastPair.at)>=now-days*86400000;
+  const evidence=lastPair && {scope:'isolated-machine',at:lastPair.at,head:lastPair.head,rel:lastPair.rel,
+    coldMs:lastPair.coldMs,hotMs:lastPair.hotMs,replays:2,sameResult:true,stale:!recent,
+    ...(lastPair.scope?{project:lastPair.project,taskId:lastPair.taskId,cold:lastPair.cold,hot:lastPair.hot}:{legacy:true})};
   return {
-    at: new Date().toISOString(),
+    at: new Date(now).toISOString(),days,
     faster: {
       taskElapsed: t.ok ? rows : ('缺证：' + t.why),
-      coldHot: lastPair ? { coldMs: lastPair.coldMs, hotMs: lastPair.hotMs, replays: lastPair.replays, sameResult: lastPair.sameResult } : ('缺证：' + ch.why),
+      coldHot: recent?evidence:'缺证：'+(lastPair?'上次隔离候选对照 '+lastPair.at+'，已超出 '+days+' 天窗口':ch.why),
+      lastIsolated:evidence??null,
     },
     cheaper: t.ok ? rows.map(function (r) {
       return {
@@ -112,8 +134,7 @@ function build(opts) {
         /* observed＝有多少任务带该读数；total＝复用件数之和。两者不同量纲，不写成 a/b。 */
         reuse: { observed: r.reuseObserved, missing: r.reuseMissing, sumPieces: r.reuseTotal },
         impactMedian: r.impactMedian,
-        cost: r.costUsd,
-        tokens: r.tokens,
+        requests:r.requests,
       };
     }) : ('缺证：' + t.why),
     leastCode: d.ok ? { days: opts.days, commits: d.commits, add: d.add, del: d.del, medianLines: d.medianLines } : ('缺证：' + d.why),
@@ -151,11 +172,26 @@ function selfCheck() {
     const b = build({ days: 7, pairs: 3 });
     return !!b.faster && !!b.cheaper && !!b.leastCode;
   })());
-  ck('取不到的指标写缺证而不是编数字', (function () {
-    const b = build({ days: 7, pairs: 3 });
-    const flat = JSON.stringify(b);
-    return /缺证/.test(flat) && (b.cheaper && JSON.stringify(b.cheaper).indexOf('"cost"') >= 0);
+  ck('按工种展示去重发起请求，不按派发统计 token', (function () {
+    const {cheaper}=build({days:7,pairs:3});
+    return Array.isArray(cheaper) && cheaper.every(r=>{
+      const q=r.requests, v=q?.observed;
+      return !('tokens' in r) && !('coverage' in r) && q?.scope==='model-request' &&
+        q.distinct<=q.linked && (q.distinct ? v?.inputTokens+v?.outputTokens===v?.tokens : v?.tokens==null);
+    });
   })());
+  const pair={bothApplied:true,coldOk:true,hotOk:true,sameResult:true,replays:2,head:'a'.repeat(40),
+    rel:'scripts/test.cjs',coldMs:1,hotMs:2,at:new Date().toISOString()};
+  const now=Date.now();
+  ck('候选对照排除未应用、失败、异果、将来和坏计时',validPair(pair,now) &&
+    [{bothApplied:false},{coldOk:false},{sameResult:false},{at:new Date(now+10000).toISOString()},{hotMs:-1}]
+      .every(x=>!validPair({...pair,...x},now)));
+  const copy={ms:1,project:'p',runId:'console-1234567890123-aaaaaaaaaaaa',tree:'a'.repeat(40),
+    source:'b'.repeat(64),sha256:'c'.repeat(64),commit:'d'.repeat(40),verified:1};
+  const real={...pair,scope:'isolated-machine',project:'p',cold:copy,hot:{...copy,ms:2,runId:'console-1234567890123-bbbbbbbbbbbb'}};
+  ck('新对照须有两次不同派发且树、候选、项目相符',validPair(real,now) &&
+    [{tree:'b'.repeat(40)},{runId:copy.runId},{sha256:copy.source},{project:'q'},{ms:3}]
+      .every(x=>!validPair({...real,hot:{...real.hot,...x}},now)));
   const example={taskId:'example',runId:'dispatch',roundId:'old',ok:false,stepMs:80,errors:['gate'],trackedMs:null};
   const detail=worstLines({slowestTask:{...example,wallMs:700},slowestRound:example,errors:[example]}).join('\n');
   ck('最慢与出错分列，能定位失败步骤且缺返工时长不编零',
@@ -188,7 +224,7 @@ if (require.main === module) {
           +'，最终成功 '+report.final+'，失败 '+report.failedRounds+' 轮共 '+report.failedStepMs+' ms');
         console.log('原单接续并核销 '+report.continuation.n+'/'+report.continuation.d+'，含宿主施工。机器派单施工至少 '
           +report.intervention.machineRequestedHost+' 次，主动代推 '+v(report.intervention.supervisorPush)
-          +'，产品决策 '+v(report.intervention.productDecision)+'，用量或费用缺证 '+report.missingUsage+' 笔');
+          +'，产品决策 '+v(report.intervention.productDecision));
         for (const q of report.items) console.log(q.taskId+' '+q.runId+' '+q.kind+' 全程 '+q.wallMs+' ms，轮间 '+q.rework.betweenMs+' ms');
         for (const line of worstLines(report.worst)) console.log(line);
       }
@@ -212,13 +248,19 @@ if (require.main === module) {
   console.log('更快：');
   (Array.isArray(b.faster.taskElapsed) ? b.faster.taskElapsed : []).forEach(function (r) {
     console.log('  ' + r.kind + '  ' + r.tasks + ' 项  耗时中位数 ' + r.elapsedMedianMs + ' ms  缺证 ' + r.elapsedMissing);
+    if(r.inputPairs) {
+      const {coldMs,hotMs,latest}=r.inputPairs;
+      console.log('    原件首读/复读 '+coldMs.observed+'/'+r.tasks+' 对'+(latest?
+        '，中位数 '+coldMs.median.toFixed(3)+'/'+hotMs.median.toFixed(3)+' ms，最近 '+latest.at+' '+latest.runId:'，缺证'));
+    }
   });
-  console.log('  冷热对照：' + (b.faster.coldHot && b.faster.coldHot.coldMs ? ('冷 ' + b.faster.coldHot.coldMs + 'ms / 热 ' + b.faster.coldHot.hotMs + 'ms  重复 ' + b.faster.coldHot.replays + '  两树相同 ' + b.faster.coldHot.sameResult) : b.faster.coldHot));
+  console.log('  隔离候选对照：' + (b.faster.coldHot && b.faster.coldHot.coldMs ? ('冷 ' + b.faster.coldHot.coldMs + 'ms / 热 ' + b.faster.coldHot.hotMs + 'ms  重复 ' + b.faster.coldHot.replays + '  两树相同 ' + b.faster.coldHot.sameResult + '  '+b.faster.coldHot.at+' '+b.faster.coldHot.rel+' @ '+b.faster.coldHot.head) : b.faster.coldHot));
   console.log('省成本：');
   (Array.isArray(b.cheaper) ? b.cheaper : []).forEach(function (r) {
     const ru = r.reuse || {};
-    console.log('  ' + r.kind + '  复用读数 observed=' + ru.observed + ' missing=' + ru.missing + ' 复用件数和=' + ru.sumPieces
-      + '  判据命中中位数 ' + r.impactMedian + '  成本 ' + r.cost + '  tokens ' + JSON.stringify(r.tokens));
+    console.log('  ' + r.kind + '  复用读数 observed=' + ru.observed + ' missing=' + ru.missing + ' 复用件数和=' + (ru.sumPieces??'缺证')
+      + '  判据命中中位数 ' + (r.impactMedian??'缺证')
+      +require('./lib/tenonrail-task-readings.cjs').requestText(r.requests));
   });
   console.log('最少代码：' + (typeof b.leastCode === 'string' ? b.leastCode
     : ('近 ' + b.leastCode.days + ' 天机器件提交 ' + b.leastCode.commits + ' 笔  增 ' + b.leastCode.add + ' / 删 ' + b.leastCode.del + '  每笔中位 ' + b.leastCode.medianLines + ' 行')));
