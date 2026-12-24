@@ -65,7 +65,7 @@ module.exports = {
     pass('N5 分档：单文件判快档', cg.reviewTier('', ['content/js/a.js']).tier === 'fast');
     pass('N5 分档：同域多文件判快档', cg.reviewTier('', ['content/js/a.js', 'content/js/b.js']).tier === 'fast');
     pass('N5 分档：跨域判全档', cg.reviewTier('', ['content/js/a.js', 'content/player-shell/b.js']).tier === 'full');
-    pass('N5 分档：动 contracts 判全档', cg.reviewTier('', ['includes/sdy_cross_repo_contract.php']).tier === 'full');
+    pass('N5 分档：动 contracts 判全档', cg.reviewTier('', ['includes/tenonrail_cross_repo_contract.php']).tier === 'full');
     pass('N5 分档：动 Java 壳判全档', cg.reviewTier('', ['mobile/android/app/src/main/java/X.java']).tier === 'full');
     pass('N5 分档：动 api 判全档', cg.reviewTier('', ['api/user-stats.php']).tier === 'full');
     pass('N5 分档：空清单判快档（纯闸刀）', cg.reviewTier('', []).tier === 'fast');
