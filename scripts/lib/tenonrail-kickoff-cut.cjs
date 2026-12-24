@@ -31,6 +31,137 @@ function witnessPath(id) {
       fs.realpathSync(STATION_ROOT)!==STATION_ROOT) throw Error('复审单不属于默认写者站');
   return path.join(STATION_ROOT,'review-'+id+'.json');
 }
+// 宿主复读发生在本次落刀派发之前。只在同步核稿期间核对上一次写稿的交付事实，
+// 不把交付运行号当落刀授权，也不允许命令行或环境指定交付凭据。
+let hostDraft=null;
+function matchesDelivery(rows,rec,{project,taskId,plan,sha,version,order}) {
+  const impl=rec?.implementation;
+  if (!impl?.runId || impl.project!==project || impl.taskId!==taskId || rec.plan!==plan ||
+      rec.intentVersion!==version || rec.draftSha!==sha || rec.command!=='--deliver' ||
+      rec.ok!==true || rec.exitCode!==0 || rec.writeDraftOk!==true || rec.deliverable!==true) return false;
+  const same=r=>r.project===project && r.taskId===taskId;
+  const accepted=rows.findLast(r=>r.kind==='draft-accepted' && (same(r) || r.plan===plan));
+  if (!accepted || !same(accepted) || accepted.plan!==plan || accepted.runId!==impl.runId ||
+      accepted.delivered!==true || !accepted.order || !order?.base || witnessHash(accepted.order)!==witnessHash(order) ||
+      rows.some(r=>same(r) && r.kind==='skill-cancelled')) return false;
+  const run=rows.filter(r=>r.runId===impl.runId);
+  const end=run.filter(r=>['completed','failed','cancelled'].includes(r.kind));
+  return run.every(same) && run.filter(r=>r.kind==='draft-accepted').length===1 &&
+    end.length===1 && end[0].kind==='completed' && end[0].exitCode===0 &&
+    end[0].intentId==='draft' && end[0].machine==='tenonrail-draft-machine' && run.indexOf(accepted)<run.indexOf(end[0]);
+}
+// 只认交付原稿、同步评审说明、开工翻面这三种原流程可实际产生的文本。
+function deliveryVersions(committed,applied) {
+  const sha=require('./tenonrail-deliver-receipt.cjs').shaOfText;
+  const reviewed=require('./tenonrail-knife-review.cjs').withReviewTopics(committed);
+  const versions=[sha(committed),sha(reviewed)];
+  const lines=reviewed.replace(/\r\n/g,'\n').split('\n');
+  const i=lines.slice(0,HEAD_LINES).findIndex(s=>/^状态：\s*未开刀/.test(s));
+  if(i>=0) {
+    lines[i]='状态：已开刀';
+    const opened=lines.join('\n');
+    versions.push(sha(opened));
+    if(applied) {
+      const {steps}=require('./tenonrail-knife-machine.cjs').parseLand(opened,[]);
+      const pinned=require('./knife-parts/post-cut-cites.cjs').repin(opened,steps,ROOT,opened);
+      const preview=require('./tenonrail-plan-exec-readback.cjs').previewExecReadback(pinned.text);
+      if(!preview.ok)return [];
+      versions.push(sha(preview.next));
+    }
+  }
+  return [...new Set(versions)];
+}
+// 原刀已经落地时只核对历史交付，绝不把已失效的决定恢复为可写。
+function appliedDelivery({bus,book,task,runId,proof,decisionDigest,order,version,change,root,bytes}) {
+  const d=task.findLast(r=>r.kind==='decision-issued' || r.kind==='decision-invalidated');
+  const end=task.find(r=>r.runId===runId && r.kind==='completed');
+  if(d?.kind!=='decision-issued' || d.decisionDigest!==decisionDigest || d.intentVersion!==version ||
+     d.base.git.head!==order.base || d.producer!=='draft' || proof.status!=='passed' ||
+     !require('./tenonrail-first-evidence.cjs').registeredSuite(end.coverage,task,d))return false;
+  const b=bus.baselineFor(runId,book);
+  if(b.state!=='changed' || b.toolsChanged || b.intentVersion!==version || b.sha256!==d.base.sha256 ||
+     b.changed.length!==1 || b.changed[0].file!==change.file || b.changed[0].original!==proof.original ||
+     b.changed[0].sha256!==proof.candidate || b.before.git.changes.length)return false;
+  const git=(...args)=>{
+    const g=require('./tenonrail-project-git.cjs').gitAt(root,['--no-replace-objects',...args]);
+    if(g.status!==0)throw Error('原刀提交不可读');
+    return g.stdout;
+  };
+  const now=b.now.git;
+  if(now.head===order.base){
+    if(now.index!==b.before.git.index || now.changes.length!==1 ||
+       now.changes[0].path!==change.file || now.changes[0].xy!==' M')return false;
+  } else if(now.changes.length || git('show','-s','--format=%P',now.head).trim()!==order.base ||
+      git('diff','--name-only',order.base,now.head).trim()!==change.file)return false;
+  const original=git('show',order.base+':'+change.file);
+  if(!change.before || original.split(change.before).length!==2 || bytes(original)!==proof.original ||
+     bytes(original.replace(change.before,()=>change.after))!==proof.candidate)return false;
+  const read=require('./tenonrail-draft-anchor-scope.cjs').projectReader(root);
+  const known=new Map(d.reads.map(r=>[r.file,r.sha256]));
+  if(known.get(change.file)!==proof.original)return false;
+  known.set(change.file,proof.candidate);
+  for(const [file,sha] of known)if(bytes(read(file))!==sha)return false;
+  const dir=path.posix.dirname(change.file);
+  return fs.readdirSync(path.join(root,dir)).every(f=>!/\.[cm]?js$/i.test(f) || known.has(path.posix.join(dir,f)));
+}
+// 收工后的只读核对。原稿、交付凭据、已入库正文及回放必须同源。结果不授予写权。
+function deliveredStep(basis,draft,change) {
+  const {plan,source}=draft || {};
+  if(!/^docs\/wip\/_drafts\/[^/\\:\r\n\0]+\.md$/.test(plan || '') || !source)return null;
+  const {project,taskId,version,order}=basis;
+  const receipts=require('./tenonrail-deliver-receipt.cjs'),rec=receipts.read(plan);
+  if(!rec?.implementation?.runId || fs.readFileSync(abs(plan),'utf8')!==source)return null;
+  const bus=require('./tenonrail-console-bus.cjs'),book=bus.inspect();
+  const task=book.rows.filter(r=>r.project===project && r.taskId===taskId);
+  if(book.readError || book.damagedLines.length || task.some(r=>r.kind==='draft-superseded' && r.previousPlan===plan))
+    return null;
+  const runId=rec.implementation.runId;
+  const history=bus.draftHistory(project,taskId,task);
+  const applied=history?.current.code==='stale-baseline' && headOpened(source);
+  if(!applied && history?.current.state!=='current')return null;
+  const result=history.result(runId),proof=result?.adoption;
+  const decisionDigest=result?.scope.decision?.decisionDigest;
+  if(!decisionDigest || result.scope.version!==version || (!applied && decisionDigest!==history.current.decisionDigest) ||
+     result.effects.length!==1 || result.effects[0]!==plan || result.exitCode!==0 ||
+     result.parts.some(p=>p.status!=='passed') || proof?.file!==change.file ||
+     proof.slots?.status!=='passed' || proof.replay?.status!=='passed')return null;
+  const root=require('./tenonrail-paths.cjs').projectHome();
+  const bytes=s=>require('node:crypto').createHash('sha256').update(s).digest('hex');
+  if(applied) {
+    if(!appliedDelivery({bus,book,task,runId,proof,decisionDigest,order,version,change,root,bytes}))return null;
+  } else {
+    const text=require('./tenonrail-draft-anchor-scope.cjs').projectReader(root)(change.file);
+    if(!change.before || text.split(change.before).length!==2 || bytes(text)!==proof.original ||
+       bytes(text.replace(change.before,()=>change.after))!==proof.candidate)return null;
+  }
+  const git=(...args)=>spawnSync('git',['--no-replace-objects',...args],
+    {cwd:ROOT,encoding:'utf8',windowsHide:true,maxBuffer:16*1024*1024,timeout:6000});
+  const rev=applied?git('log','-1','--format=%H','--diff-filter=A','HEAD','--',plan).stdout.trim():'HEAD';
+  if(applied && !/^[a-f0-9]{40,64}$/.test(rev))return null;
+  const original=git('show',rev+':'+plan);
+  if(original.status!==0)return null;
+  const versions=deliveryVersions(original.stdout,applied),at=versions.indexOf(receipts.shaOfText(source));
+  if(at<0 || (applied && (versions.length<4 || at!==versions.length-1 || !versions.slice(-2).includes(rec.draftSha))) ||
+     !versions.slice(0,at+1).some(sha=>matchesDelivery(book.rows,rec,{project,taskId,plan,sha,version,order})))
+    return null;
+  return {runId,archive:proof.archive,replay:proof.replay.sha256,decisionDigest};
+}
+
+function hostDeliveryMatches(basis,identity) {
+  if (!hostDraft || hostDraft.project!==basis.project || hostDraft.taskId!==basis.taskId) return false;
+  const {project,taskId,plan,text}=hostDraft;
+  const book=require('./tenonrail-console-bus.cjs').inspect();
+  if(book.readError || book.damagedLines?.length)return false;
+  const map=require('../tenonrail-intent-map.cjs'),receipt=require('./tenonrail-deliver-receipt.cjs');
+  const current=map.revisions({project,taskId},book).at(-1);
+  if(!current || current.version!==basis.version || fs.readFileSync(abs(plan),'utf8')!==text ||
+     !matchesDelivery(book.rows,receipt.read(plan),{project,taskId,plan,sha:receipt.shaOfText(text),
+       version:current.version,order:current.order}))return false;
+  const blocks=map.reviewBlocks(text);
+  if(blocks.length!==1 || blocks[0].pending.length || blocks[0].op==='write-new')return false;
+  const {file,before,after}=blocks[0];
+  return identity===map.digest([project,taskId,current.version,[{file,before,after}]]);
+}
 function prepareCutWitness(args,origin) {
   const writer=require('./tenonrail-writer.cjs');
   if (process.platform!=='win32' || path.relative(path.dirname(writer.LAUNCHER),STATION_ROOT)
@@ -42,7 +173,14 @@ function prepareCutWitness(args,origin) {
   const project=require('./tenonrail-paths.cjs').currentProject().project;
   const text=fs.readFileSync(abs(plan),'utf8');
   if(!text.includes('<!-- tenonrail-intent '))return '';
-  const proof=require('../tenonrail-intent-map.cjs').assess(text,{project,taskId},plan);
+  if (hostDraft) throw Error('宿主原稿复核不能嵌套');
+  let proof;
+  try {
+    if(origin===writer.originFor(args) && !process.env.TENONRAIL_CONSOLE_RUNID &&
+       args.filter(a=>a.startsWith('--task-id=')).length===1 && args.filter(a=>a.endsWith('.md')).length===1)
+      hostDraft={project,taskId,plan,text};
+    proof=require('../tenonrail-intent-map.cjs').assess(text,{project,taskId},plan);
+  } finally { hostDraft=null; }
   if (!proof.checked || !proof.ok) throw Error('宿主开刀前原件复验未过 '+(proof.missing||[]).join('、'));
   const verified=proof.review?.facts?.find(f=>f.identity===proof.review.identity && f.receipt);
   if(!verified)return '';
@@ -75,7 +213,7 @@ function verifyCutWitness(packet) {
     const w=JSON.parse(fs.readFileSync(file,'utf8')),project=require('./tenonrail-paths.cjs').currentProject().project;
     if (!matchesCutWitness(w,packet,{id,origin,project,taskId,plan},Date.now()))return false;
     // 同一开工派发会在路线、交付、相位翻转等多处复核。允许本派发复读，禁止第二个派发复用。
-    const dir=path.join(user.homedir,'.tenonrail','review-claims'),claim=path.join(dir,id);
+    const dir=path.join(user.homedir,'.sdy','review-claims'),claim=path.join(dir,id);
     fs.mkdirSync(dir,{recursive:true});
     try {fs.writeFileSync(claim,grant.runId,{flag:'wx'});}
     catch(e){if(e.code!=='EEXIST'||fs.readFileSync(claim,'utf8')!==grant.runId)return false;}
@@ -230,6 +368,23 @@ function runKickoffCut(rel, opts) {
   const plan = norm(rel);
   if (!plan) return { ok: false, code: 2, why: '缺稿路径', steps: steps };
 
+  // 已入库的续验凭据没有产品写权。校验失效直接返回，不能补稿或退回 apply。
+  try {
+    const source=JSON.parse(process.env.TENONRAIL_DISPATCH_ACTION || 'null');
+    if(source?.cutReview!==undefined) {
+      const {head,digest}=source.cutReview;
+      if(opts.skipGuard || opts.skipReady || opts.skipCommit || opts.skipTest || source.cutScope!==undefined ||
+          !require('./tenonrail-console-gate.cjs').verifyAction(ROOT,'tenonrail-kickoff-cut',source.args).ok ||
+          !source.args.some(arg=>norm(arg.replace(/^--plan=/,''))===plan) ||
+          require('./tenonrail-knife-batch.cjs').queued(require('./tenonrail-paths.cjs').projectHome()) ||
+          require('./tenonrail-knife-route.cjs').pendingSplitCommit(plan)!==head ||
+          require('../tenonrail-chain-run.cjs').signedCutReview(ROOT,source.args,source.taskId,head)!==digest)
+        throw Error('原任务、稿件、产品提交或检查范围不符');
+      steps.push({id:'resume-product-commit',ok:true,note:'仅续验已落产品提交 '+head});
+      return finishApplied(plan,opts,steps,{ok:true,out:'复用本稿产品提交 '+head},head);
+    }
+  } catch(error) {return {ok:false,code:7,why:'不能续验原提交 '+error.message,steps};}
+
   let s = ensureWriteDeliver(plan);
   steps.push({ id: 'deliver', ok: s.ok, note: s.note || s.why });
   if (!s.ok) {
@@ -259,6 +414,14 @@ function runKickoffCut(rel, opts) {
   }
   if (!resumeHead && !batch && (!home || path.resolve(home)!==path.resolve(ROOT))
       && blockProductReplay(plan, route, require('./tenonrail-work-report.cjs').read({machine:'kickoff'}))) {
+    try {
+      if(home && route.appliedOf(plan) && pendingReceipt(plan,home,require('./tenonrail-work-report.cjs').read({machine:'kickoff'}))){
+        const receipt=refreshReceiptAfterKickoff(plan);
+        steps.push({id:'receipt-before-commit',ok:receipt.ok,note:receipt.note||receipt.why});
+        if(!receipt.ok)return {...receipt,steps};
+        return finishApplied(plan,opts,steps,{ok:true,out:'复验原提交及落盘全文一致，仅补入库和复验'},'');
+      }
+    } catch(error) {return {ok:false,code:7,why:'原刀续验失败 '+error.message,steps};}
     const why='产品已落刀，未取得同任务、同稿、同提交的复验凭据，禁止重放 apply';
     steps.push({id:'resume-product-commit',ok:false,note:why});
     return {ok:false,code:7,why,steps};
@@ -397,6 +560,60 @@ function runKickoffCut(rel, opts) {
   }
 
   return finishApplied(plan,opts,steps,ap,'');
+}
+
+// 只续交付凭据写回失败的同一刀。使用原提交在内存重演，禁止再次运行 apply。
+function stoppedReceipt(plan,rows) {
+  const prior=rows.findLast(r=>r.recovery?.draft===plan);
+  const rec=prior?.recovery;
+  if(!rec || prior.ok || rec.state!=='cut-stopped' || rec.step!=='receipt-before-commit' ||
+     rec.commit || !rec.consoleRunId)return null;
+  return rec;
+}
+function pendingReceipt(plan,home,rows) {
+  const rec=stoppedReceipt(plan,rows);
+  if(!rec)return false;
+  const ctx=JSON.parse(process.env.TENONRAIL_DISPATCH_ACTION||'null');
+  if(ctx?.machine!=='tenonrail-kickoff-cut'||!ctx.taskId||!ctx.cutScope||!ctx.args.includes(plan)||
+     !require('./tenonrail-console-gate.cjs').verifyAction(ROOT,ctx.machine,ctx.args).ok)return false;
+  return sameAppliedReceipt(plan,home,ctx.taskId,rec);
+}
+// 只读分流。真正续接仍须在开工口重新验证派发、产品及原提交。
+function canResumeReceipt(plan,taskId,runId) {
+  const home=require('./tenonrail-paths.cjs').projectHome();
+  const rec=stoppedReceipt(plan,require('./tenonrail-work-report.cjs').read({machine:'kickoff'}));
+  return !!(home && rec && rec.consoleRunId===runId && sameAppliedReceipt(plan,home,taskId,rec));
+}
+function sameAppliedReceipt(plan,home,taskId,rec,committed) {
+  const project=require('./tenonrail-paths.cjs').currentProject()?.project;
+  const log=require('./tenonrail-console-bus.cjs').inspect();
+  if(!project || log.readError || log.damagedLines.length)return false;
+  const own=log.rows.filter(r=>r.project===project&&r.taskId===taskId);
+  const accepted=own.findLast(r=>r.kind==='draft-accepted');
+  if(!accepted?.delivered || accepted.plan!==plan || own.some(r=>r.kind==='skill-cancelled') ||
+     !own.some(r=>r.kind==='failed'&&r.intentId==='cut'&&r.runId===rec.consoleRunId&&r.at>=accepted.at))return false;
+  const md=fs.readFileSync(abs(plan),'utf8'),map=require('../tenonrail-intent-map.cjs');
+  const basis=map.draftBasis(md,{project,taskId},plan);
+  const engine=require('./tenonrail-knife-machine.cjs'),files=engine.productFiles(md);
+  const git=(...args)=>{
+    const r=require('./tenonrail-project-git.cjs').gitAt(home,['--no-replace-objects',...args]);
+    if(r.status!==0)throw Error('原提交不可读');
+    return r.stdout;
+  };
+  const base=basis.order?.base;
+  if(!files.length || !base || (committed || base)!==git('rev-parse','HEAD').trim() ||
+     accepted.order?.base!==base || git('diff','--cached','--name-only','--',...files))return false;
+  if(committed && (!/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(committed) || base!==git('show','-s','--format=%P',committed).trim() ||
+      !sameNames(files,git('diff','--no-renames','--name-only','-z',base,committed,'--').split('\0').filter(Boolean))))return false;
+  const read=require('./tenonrail-draft-anchor-scope.cjs').projectReader(home);
+  const before=new Map(files.map(f=>[f,git('show',basis.order.base+':'+f).replace(/\r\n/g,'\n')]));
+  const {products}=engine.replayReplacements(md,before,basis.order.productDirs);
+  return products.size===files.length && files.every(f=>{
+    const current=read(f),expected=products.get(f);
+    return expected!==before.get(f) && typeof expected==='string' &&
+      (!committed || git('show',committed+':'+f)===expected) &&
+      (current===expected || current===expected.replace(/\n/g,'\r\n'));
+  });
 }
 
 function blockProductReplay(plan, route, rows) {
@@ -692,6 +909,29 @@ function selfCheck() {
     lines.push((cond ? '[OK] ' : '[FAIL] ') + name);
     if (!cond) ok = false;
   }
+  const closed='状态：未开刀\n正文',opened='状态：已开刀\n正文';
+  const stamp=require('./tenonrail-deliver-receipt.cjs').shaOfText;
+  const sync=require('./tenonrail-knife-review.cjs').withReviewTopics;
+  const versions=deliveryVersions(closed);
+  pass('已提交的首稿仅回读原件、实际审结和开工翻面，不能改正文、增删说明或伪造相位',
+    versions.length===3 && [closed,sync(closed),sync(opened)].every(s=>versions.includes(stamp(s))) &&
+    sync(sync(closed))===sync(closed) && !versions.includes(stamp(sync(closed)+'X')) &&
+    !versions.includes(stamp(sync(opened).replace('离线','额外'))) && !versions.includes(stamp(opened)) &&
+    !deliveryVersions('\n'.repeat(30)+closed).includes(stamp(sync('\n'.repeat(30)+opened))));
+  const key={project:'p',taskId:'t',plan:'a.md',sha:'s',version:'v',order:{base:'b'}};
+  const implementation={project:'p',taskId:'t',runId:'draft1'};
+  const delivery={implementation,plan:key.plan,intentVersion:'v',draftSha:'s',command:'--deliver',
+    ok:true,exitCode:0,writeDraftOk:true,deliverable:true};
+  const accepted={...implementation,kind:'draft-accepted',plan:key.plan,delivered:true,order:key.order};
+  const done={...implementation,kind:'completed',intentId:'draft',machine:'tenonrail-draft-machine',exitCode:0};
+  const rows=[accepted,done];
+  pass('交付原件须同项目同任务同稿同版同正文，失败、撤销、换稿和重复终态不续用',
+    matchesDelivery(rows,delivery,key) && !hostDeliveryMatches(key,'i') &&
+    !matchesDelivery(rows,null,key) && !matchesDelivery(rows,{...delivery,deliverable:false},key) &&
+    Object.keys(key).every(k=>!matchesDelivery(rows,delivery,{...key,[k]:'other'})) &&
+    [[accepted],[done],[done,accepted],[accepted,{...done,kind:'failed'}],[accepted,{...done,exitCode:1}],
+     [...rows,done],[...rows,{...implementation,kind:'skill-cancelled'}],
+     [...rows,{...accepted,plan:'b.md',runId:'draft2'}]].every(rs=>!matchesDelivery(rs,delivery,key)));
   const packet={project:'p',taskId:'t',intentVersion:'v',changeIdentity:'i',base:'b',rounds:[{head:'h',receipt:'red'}]};
   const own={id:'n',origin:'o',project:'p',taskId:'t',plan:'a.md'};
   const witness={...own,version:'v',identity:'i',digest:witnessHash(packet),base:'b',head:'h',at:10};
@@ -809,7 +1049,7 @@ function selfCheck() {
 }
 
 module.exports = {
-  prepareCutWitness, verifyCutWitness,
+  prepareCutWitness, verifyCutWitness, hostDeliveryMatches, deliveredStep, canResumeReceipt, sameAppliedReceipt,
   validateCutEvidence,
   runKickoffCut: runKickoffCut,
   flipToOpened: flipToOpened,
