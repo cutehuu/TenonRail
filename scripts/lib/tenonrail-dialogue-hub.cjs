@@ -121,10 +121,66 @@ function readAll(filters, root) {
 }
 
 /** 落一笔（open / reply 同笔更新）。幂等：同 spike 只更新不追加。 */
+// 与 --control 共用本窗读数。回复尚在生成时只记截至落账的累计；下次开账按原回合号取终值。
+function tokenLine(t) {
+  if(!t?.tokens && t?.tokens!==0)return '本轮 token 暂无可信读数';
+  const n=x=>x.toLocaleString('en-US');
+  return '本轮'+(t.state==='complete'?'合计':'截至收尾')+' '+n(t.tokens)+' token（未缓存输入 '+
+    n(t.uncachedInputTokens)+'，缓存读取 '+n(t.cacheReadTokens)+'，输出 '+n(t.outputTokens)+'）';
+}
+
+function settleLast(rows,id,except,meter) {
+  const pending=rows.findLast(r=>r.window===id.window && r.host===id.host &&
+    r.turnId!==except && r.tokenUsage?.state==='partial');
+  if(pending){
+    const old=pending.tokenUsage;
+    try{
+      const closed=meter.control(old.turnId,true);
+      if(closed.state==='complete' && closed.turnId===old.turnId && closed.startedAt===old.startedAt &&
+          closed.tokens>=old.tokens && closed.requests>=old.requests){
+        pending.tokensAtReply=old;
+        pending.tokenUsage=closed;
+        return true;
+      }
+    }catch{ /* 无终态时保留已经核实的部分读数。 */ }
+  }
+  return false;
+}
+
+// 首次打开今天分册时，只回看同一窗口最近一册。沿用旧册的锁和原子替换。
+function settlePreviousBook(id,day,base) {
+  const prior=fs.readdirSync(base).filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d) && d<day).sort().reverse()
+    .find(d=>fs.existsSync(bookPath(id,d,base)));
+  if(!prior)return;
+  const book=bookPath(id,prior,base);
+  if(!readBook(book).some(r=>r.tokenUsage?.state==='partial'))return;
+  writeTurn({day:prior,host:id.host,window:id.window,meterPhase:'settle'},{root:base});
+}
+
+function attachTokens(rows,row,phase,meter) {
+  if(phase==='open'){
+    settleLast(rows,row,row.turnId,meter);
+    const turn=meter.activeTurn();
+    if(turn && !row.controlTurn && !row.agentReply &&
+        !rows.some(r=>r.turnId!==row.turnId && r.controlTurn===turn))row.controlTurn=turn;
+    return;
+  }
+  if(row.tokenUsage?.state==='complete')return;
+  if(!row.controlTurn){row.tokenUsage={state:'unavailable',reason:'unbound-turn'};return;}
+  const t=meter.control(meter.activeTurn()===row.controlTurn?'current':row.controlTurn,true);
+  if(t.turnId!==row.controlTurn || t.startedAt*1000>Date.parse(row.ownerAt)+1000 ||
+      t.tokens<(row.tokenUsage?.tokens||0))throw Error('回合与对话账不符');
+  row.tokenUsage=t;
+}
+
 function writeTurn(o, opts) {
   const opt = opts || {};
   const id = identity(opt.env, o);
   const book = opt.file || bookPath(id, o.day, opt.root);
+  if(o.meterPhase==='open' && id.host==='codex' && id.window===process.env.CODEX_THREAD_ID &&
+      !opt.file && !o.day && !fs.existsSync(book) && fs.existsSync(opt.root||BASE)){
+    try{settlePreviousBook(id,localDay(),opt.root||BASE);}catch{ /* 旧册占用不挡本轮开账。 */ }
+  }
   fs.mkdirSync(path.dirname(book), { recursive: true });
   const lock = book + '.lock';
   const fd = fs.openSync(lock, 'wx', 0o600);
@@ -137,8 +193,18 @@ function writeTurn(o, opts) {
   }
 }
 
+function saveRows(rows,temporary,book) {
+  fs.writeFileSync(temporary, rows.map(r => JSON.stringify(r)).join('\n') + '\n', { flag: 'wx', mode: 0o600 });
+  fs.renameSync(temporary, book);
+}
+
 function updateTurn(o, id, book, temporary) {
   const rows = fs.existsSync(book) ? fs.readFileSync(book, 'utf8').split(/\r?\n/).filter(Boolean).map(line => JSON.parse(line)) : [];
+  if(o.meterPhase==='settle'){
+    if(id.host!=='codex' || id.window!==process.env.CODEX_THREAD_ID ||
+        !settleLast(rows,id,null,require('./tenonrail-codex-usage.cjs')))return;
+    return saveRows(rows,temporary,book);
+  }
   /* 幂等键：turnId 优先（同一轮永远更新不追加），无 turnId 才用原话指纹。
      2026-12-05 踩坑：spike 含 ownerAt，回溯换真时刻就变新笔，同一轮记两遍。 */
   const key = o.spike || (o.turnId ? 'turn:' + String(o.turnId) : (o.ownerText ? spike(o) : ''));
@@ -187,9 +253,16 @@ function updateTurn(o, id, book, temporary) {
   /* 计时可信度：不许拿落账时刻冒充发出/回复时刻。无真实时刻如实标，等有据再补。 */
   row.计时可信 = o.计时来源 || (o.ownerAt ? '实时' : (prev && prev.计时可信) || '无时刻');
   if (row.计时可信 !== '实时' && !o.replyAt) { row.replyAt = ''; row.replyClock = ''; row.elapsedMs = 0; }
+  if(o.meterPhase && id.host==='codex' && id.window===process.env.CODEX_THREAD_ID){
+    try{attachTokens(rows,row,o.meterPhase,require('./tenonrail-codex-usage.cjs'));}
+    catch{if(o.meterPhase==='reply' && !row.tokenUsage)row.tokenUsage={state:'unavailable',reason:'missing-evidence'};}
+  }
+  if(o.meterPhase==='reply'){
+    if(!row.tokenUsage)row.tokenUsage={state:'unavailable',reason:'no-host-usage'};
+    row.agentReply=row.agentReply.replace(/\{\{本轮用量\}\}$/u,()=>tokenLine(row.tokenUsage));
+  }
   rows[idx >= 0 ? idx : rows.length] = row;
-  fs.writeFileSync(temporary, rows.map(r => JSON.stringify(r)).join('\n') + '\n', { flag: 'wx', mode: 0o600 });
-  fs.renameSync(temporary, book);
+  saveRows(rows,temporary,book);
   return { ok: true, added: idx < 0, updated: idx >= 0, row, 册: path.relative(ROOT, book).replace(/\\/g, '/') };
 }
 
@@ -443,6 +516,23 @@ function selfCheck() {
     return r.轮次 === 2 && r.新增 === 2;
   });
   ck('夹具不写真账', () => !String(bookPath(identity(env, {}), localDay(), dir)).startsWith(BASE));
+  ck('本轮累计只取一次，下轮按原号补终值，异号和缺证不顶替',()=>{
+    let key='a',calls=0;
+    const meter={activeTurn:()=>key,control:id=>{
+      calls++;return {turnId:id==='current'?key:id,state:id==='current'?'partial':'complete',
+        startedAt:1,requests:id==='current'?1:2,tokens:id==='current'?13:21};
+    }};
+    const one={turnId:'one',ownerAt:new Date(1000).toISOString()},two={turnId:'two'};
+    attachTokens([],one,'open',meter);
+    attachTokens([one],one,'reply',meter);
+    if(calls!==1 || one.tokenUsage.tokens!==13)return false;
+    key='b';
+    attachTokens([one],two,'open',meter);
+    const missing={turnId:'none'};
+    attachTokens([one,two],missing,'reply',meter);
+    return one.tokensAtReply.tokens===13 && one.tokenUsage.tokens===21 && one.tokenUsage.state==='complete'
+      && two.controlTurn==='b' && missing.tokenUsage.state==='unavailable' && !('tokens' in missing.tokenUsage);
+  });
   /* 2026-12-06 主人令「补对话账机器化」：catchup 一键回填 + 幂等 + 空文件拒。 */
   ck('catchup 空原文文件拒绝（不伪造空账）', () => {
     const noFile = path.join(dir, 'none.txt');
@@ -522,7 +612,8 @@ function main() {
     try { const p = JSON.parse(actionsRaw); if (Array.isArray(p)) actions = p; } catch (e) {}
     /* 2026-12-05 踩坑：--reply 曾把 --at 误写进 ownerAt，覆盖回溯真时刻还把可信度改成"实时"。
        open 才写 ownerAt；reply 只写 replyAt/endAt，绝不碰发话时刻。 */
-    const o = { turnId: turn, ownerText: isOpen ? txt : undefined, agentReply: isOpen ? undefined : txt,
+    const o = { turnId: turn, host:val(a,'host'), window:val(a,'window'),
+      meterPhase:isOpen?'open':'reply', ownerText: isOpen ? txt : undefined, agentReply: isOpen ? undefined : txt,
       actions: isOpen ? undefined : actions,
       ownerAt: isOpen ? (val(a, 'at') || undefined) : undefined,
       day: val(a, 'day') || undefined,
@@ -530,6 +621,7 @@ function main() {
       endAt: val(a, 'end') || undefined };
     const r = writeTurn(o, { window: val(a, 'window'), host: val(a, 'host') });
     console.log((r.ok ? '[对话账馆] OK ' : '[对话账馆] 拒 ') + (r.added ? '新增' : '更新') + ' ' + r.册 + ' 轮次=' + r.row.turnId);
+    if(!isOpen)console.log('[对话账馆] '+tokenLine(r.row.tokenUsage));
     /* 2026-12-06 主人令：落账后自动查本窗半截轮（掐断/漏答复），不靠 agent 记得跑查漏。
        只读、零副作用；机器看不到被裁原文，只报缺口，补仍是 agent 逐字倒。 */
     try {
@@ -558,7 +650,7 @@ function main() {
   console.log('对话账馆 · 跨软件通用对话账');
   console.log('  --identify                          识别软件/窗口/分册');
   console.log('  --open --turn=<id> --text=<原话文件> [--at=<ISO>]');
-  console.log('  --reply --turn=<id> --text=<回复文件> [--actions=<动作文件>] [--at=<回复ISO>] [--end=<结束ISO>]');
+  console.log('  --reply --turn=<id> --text=<回复文件> [--actions=<动作文件>] [--at=<回复ISO>] [--end=<结束ISO>]（自动记本轮 token，正文末尾 {{本轮用量}} 可替换为实测行）');
   console.log('  --backfill --from=<对话文本> [--turn-prefix=<前缀>]  回溯补账（幂等）');
   console.log('  --catchup  一键补齐：读 .tmp/对话账-上下文原文.txt（逐字倒进去的对话）→ 幂等回填 → 报账册现状；exit 3＝有轮只有原话没答复（部分完成，须补 [时刻] 助手：… 再跑）');
   console.log('  --search "<模糊问题>" [--top=N]  模糊检索');
