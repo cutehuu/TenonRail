@@ -1,5 +1,11 @@
 'use strict';
-/**
+/** 写稿机单入口。按受理原话衔接分析、建稿、填槽和交付。
+ * @partWhen 主入口以需求启动写稿或改稿时
+ * @partCaller scripts/tenonrail-draft-machine.cjs#run
+ * @partIR 受理原话和分析步骤 → 稿路径、各阶段结果与交付回执
+ * @partRead findDraftByTarget 查找已有目标稿
+ * @partWrite run 按受理范围建稿或改稿，确认同一份步骤再交付
+ *
  * 写稿机单入口（2026-11-25 主人令）
  *
  * 口径：**写稿机只收需求**。`--ask="<需求>"` 是唯一对外用法；
@@ -132,7 +138,7 @@ function autoClaimsFile(askText, orchestration) {
     : extractClaimsFromAsk(askText).lines.map(function (l, i) { return (i + 1) + '. ' + l; });
   if (!lines.length) return '';
   const land = orch.landDraft && orch.landDraft.length
-    ? '\n## 落刀正文（机器产草稿；"换成"的目标字面待人确认）\n\n' + orch.landDraft.join('\n\n') + '\n'
+    ? '\n## 落刀正文 <!-- 机器产草稿：换成目标字面待人确认 -->\n\n' + orch.landDraft.join('\n\n') + '\n'
     : '';
   const rel = 'docs/wip/_claims-auto-' + new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14) + '-' + process.pid + '.md';
   const body = '# 机器（分析器总统筹）从需求+现网产出的拍板草稿，待人确认\n\n'
@@ -193,10 +199,10 @@ function directRoute(tr, ask) {
 // blocker, failed registration or a missing source anchor.
 // The general analyzer plans by file. A confirmed root cause may include
 // several distinct changes in one file. Carry those exact blocks end to end.
-function rootSteps(rc,steps) {
-  if (!rc?.ok) return steps;
+function rootSteps(rc,steps,verified=false) {
+  if (!rc?.ok && !verified) return steps;
   const blocks=require('./tenonrail-draft-route.cjs').draftLiteralBlocks(rc.body);
-  if (!blocks.length) return steps;
+  if (!blocks.length && !verified) return steps;
   const normalize=require('./tenonrail-step-ir.cjs').normalize;
   const actions=blocks.map(({file,before,after,number},i)=>{
     if (!file || !before?.trim() || !rc.files.includes(file) || number!==i+1 || typeof after!=='string')
@@ -206,7 +212,10 @@ function rootSteps(rc,steps) {
   });
   for(const s of steps) if(s.op==='write-new' && rc.files.includes(s.file)) actions.push(s);
   if (rc.files.some(f=>!actions.some(s=>s.file===f))) throw Error('根因清单中的产品件缺少施工块');
-  return actions;
+  // 转换块只证明顺序和替换字面，不替代分析步骤中的取锚、保护项和选择依据。
+  if (!verified) return actions;
+  if (!preservesSteps(steps,actions)) throw Error('排障修法与整组回放不一致，保留原取证，不起稿');
+  return steps;
 }
 
 // 已核实的交接先按填槽器的同一规则解析拍板行。避免空命中在写稿途中注册占位负锁。
@@ -227,12 +236,15 @@ function resolveClaimSteps(src,steps,root,heart=require('./tenonrail-draft-fill-
     if (!rows.some(r=>r.text.includes(prefix))) continue;
     const matches=hits.filter(h=>h.n && h.file===step.file && h.text?.includes(step.oldText.trim()));
     if (matches.length!==1) throw Error('拍板锚未唯一命中原文，未登记套件：'+step.file+' '+step.oldText.slice(0,100));
-    step.needle=matches[0].text.trim();
+    const line=matches[0].text.trim();
+    // 整行已命中时保留步骤绑定的缩进与尾空白，只为短选择器补全现场行。
+    if (String(step.needle || '').trim()!==line) step.needle=line;
   }
 }
 
-function needsSource(steps) {
-  return Array.isArray(steps) && steps.some(s=>s.op==='replace' && !String(s.oldText || '').trim());
+function needsSource(steps,gaps=[]) {
+  return gaps.some(g=>g.kind==='missing-source' || g.kind==='ambiguous-source') ||
+    (Array.isArray(steps) && steps.some(s=>s.op==='replace' && !String(s.oldText || '').trim()));
 }
 
 function onlyLiteralPending(reasons) {
@@ -263,6 +275,196 @@ function draftOperation(ask) {
   return {operation,confirmed:!!action};
 }
 
+// 机器件只把已核实的输入交回原任务，不能沿用产品的起稿、撤稿和填槽路径。
+function machineIntake(ask,target) {
+  const file=target.file;
+  const redirected=process.env.TENONRAIL_ASK_TARGET && process.env.TENONRAIL_ASK_TARGET!==file;
+  let analysis;
+  if(file && !redirected)analysis=require('./tenonrail-draft-analyze.cjs').analyze({ask});
+  const decision=analysis?.changeDecision?.decision;
+  const selected=decision?.producer==='machine' && decision.writes.length===1 && decision.writes[0].file===file &&
+    analysis.changeDecision.state==='current' && analysis.changeAnalysis.dispatch.runId===process.env.TENONRAIL_CONSOLE_RUNID;
+  const gap=target.problem || (redirected?'target-mismatch':analysis?.changeDecision?.code ||
+    analysis?.changeAnalysis?.code || 'unsupported-request');
+  const receipt={file,delivered:false,body:null,write:false,...(selected?
+    {decisionVersion:decision.decisionVersion,decisionDigest:decision.decisionDigest,operation:decision.chosen,
+      pending:'由中控按本轮决定生成并预演'}:{pending:gap})};
+  console.log('[机器目标研判] '+JSON.stringify(receipt));
+  return {ok:!!selected,direct:true,delivered:false,machineIntake:receipt,stages:[{name:'analyze',status:selected?0:3}]};
+}
+
+// 只给未产生步骤的局部需求出具拒绝记录。决定缺证、检查环境故障沿用原有处置。
+const declined = new Map([
+  ['not-instruction','引用或保护要求，未起稿'],
+  ['incomplete-request','改动范围不完整，未起稿'],
+  ['caller-conflict','改动将破坏已有模块导入，未起稿'],
+  ['invalid-syntax','替换或删除后语法不成立，未起稿']
+]);
+
+function stopBeforeSeed(analysis,scope,basis,stages) {
+  const {orchestration:o}=analysis;
+  const restriction=o?.gaps?.find(g=>declined.has(g.kind)||g.kind==='behavior-regression'||g.kind==='syntax-unverified'||g.kind==='link-unverified');
+  if(!restriction)return null;
+  const {kind,reason}=restriction;
+  const local=!analysis.changeAnalysis && o.gaps.length===1 && o.steps?.length===0 &&
+    o.stepsReady===false && declined.has(kind);
+  if(local && scope.taskId && scope.project && basis?.version && process.env.TENONRAIL_CONSOLE_RUNID) {
+    require('./tenonrail-console-bus.cjs').record({...scope,kind:'draft-declined',runId:process.env.TENONRAIL_CONSOLE_RUNID,
+      intentVersion:basis.version,reason:kind});
+  }
+  stages.push({name:'analyze',status:3,restriction});
+  console.log('[写稿未起稿] '+reason+'，未起稿、未填槽。');
+  return {ok:false,stages,plan:'',why:kind,orchestration:o,
+    ...(!local && kind==='incomplete-request'?{needRootCause:true}:{})};
+}
+
+// 上游只传本项目、本任务、本次派发的记录。重复、过期或无版本时不能据此屏蔽故障。
+function declineReason(receipts,version) {
+  const rows=receipts.filter(x=>x.kind==='draft-declined');
+  if(rows.length!==1 || !version || rows[0].intentVersion!==version)return '';
+  return declined.get(rows[0].reason) || '';
+}
+
+// 只读基线、补稿和外部清单停在候选。正式稿只消费本次派发的已核实步骤。
+function prepareFirstDraft(directAnalysis,{ask,scope,basis,confirmed,opts,stages,log}) {
+  const first=directAnalysis.firstSteps;
+  if(directAnalysis.changeDecision?.decision?.producer==='draft' &&
+      directAnalysis.changeDecision.decision.analysisRef && !first?.archived)
+    throw Error('当前决定缺填槽前的首件原件');
+  if(!first?.archived)return null;
+  if(!basis || first.project!==scope.project || first.taskId!==scope.taskId ||
+      first.runId!==process.env.TENONRAIL_CONSOLE_RUNID || (first.intentVersion && first.intentVersion!==basis.version))
+    throw Error('首件与受理任务或原话版本不符');
+  const bus=require('./tenonrail-console-bus.cjs');
+  bus.record({...scope,kind:'draft-first',runId:first.runId,first});
+  let slots;
+  if(!first.stale && first.adoption.status==='passed' && first.replay?.status==='passed'){
+    const triage=require('./tenonrail-draft-triage.cjs').triage({ask,analysis:directAnalysis});
+    slots=require('./tenonrail-draft-fill-claims.cjs').firstSlots(bus,basis,triage);
+    bus.record({...scope,kind:'draft-slots',runId:first.runId,slots});
+  }
+  const why=first.stale||first.adoption.reason||first.replay?.reason||slots?.reason||
+    (slots?.status==='passed'?'first-slots-prepared':'')||
+    (first.replay?.status==='passed'?'first-steps-replayed-before-fill':'first-steps-await-replay');
+  log('analyze',{status:first.adoption.status==='passed' && !first.stale?0:3},{first});
+  if(first.replay)log('replay',{status:first.replay.status==='passed'?0:3},{replay:first.replay});
+  if(slots)log('slots',{status:slots.status==='passed'?0:3},{slots});
+  console.log('[写稿首件] '+JSON.stringify(first));
+  const pending=reason=>({stop:{ok:false,stages,plan:'',first,slots,orchestration:directAnalysis.orchestration,why:reason}});
+  if(slots?.status!=='passed')return pending(why);
+  if(!basis.order || basis.order.readOnly || process.env.TENONRAIL_WORKFLOW_DISPATCH!==first.runId ||
+      opts?.plan || process.env.TENONRAIL_ASK_PLAN || process.env.TENONRAIL_ASK_CLAIMS || confirmed)
+    return pending('first-slots-prepared');
+  const evidence=require('./tenonrail-first-evidence.cjs');
+  const {d,orchestration}=evidence.activeSteps(bus,basis,require('./tenonrail-change-decision.cjs').review);
+  require('./tenonrail-intent-boundary.cjs').beforeCut(basis,orchestration.steps);
+  const count=require('./tenonrail-suite-count-lib.cjs');
+  count.assertRegisteredSuites(ROOT,count.readSub(ROOT));
+  const {claim,technical}=require('./tenonrail-draft-fill-claims.cjs').firstMaterial(d,orchestration);
+  return {
+    technical,orchestration:{...orchestration,claims:[claim]},
+    beforeFill(plan){plannedSuite(bus,basis,plan.replace(/\\/g,'/'),slots);},
+    beforeStamp(planRel){
+      const live=evidence.activeSteps(bus,basis,require('./tenonrail-change-decision.cjs').review);
+      require('./tenonrail-intent-boundary.cjs').beforeCut(basis,live.orchestration.steps);
+      evidence.readSlots(bus.BOOK(),live.first,slots);
+      const source=fs.readFileSync(path.join(ROOT,planRel),'utf8');
+      if(!source.includes(live.d.decisionDigest) ||
+          require('./tenonrail-draft-fill-claims.cjs').extractLand(source)!==live.orchestration.landDraft[0].trim())
+        throw Error('交付前正式稿与首件不符');
+    }
+  };
+}
+
+function plannedSuite(bus,basis,plan,slots) {
+  const {activeSteps,readSlots}=require('./tenonrail-first-evidence.cjs');
+  const root=ROOT,hash=bytes=>require('node:crypto').createHash('sha256').update(bytes).digest('hex');
+  const listFile='regression/ci-subset.json',runnerFile='regression/run.cjs';
+  const read=file=>fs.readFileSync(path.join(root,file),'utf8');
+  const list=JSON.parse(read(listFile)),runner=read(runnerFile);
+  const {d,first,orchestration:o}=activeSteps(bus,basis,require('./tenonrail-change-decision.cjs').review);
+  readSlots(bus.BOOK(),first,slots);
+  const md=read(plan),heart=require('./tenonrail-draft-fill-heart.cjs');
+  const claims=require('./tenonrail-draft-fill-claims.cjs');
+  if(claims.extractLand(md)!==o.landDraft[0].trim() || !md.includes(d.decisionDigest))
+    throw Error('正式稿未沿用首件的决定或正文');
+  const ev=heart.evidenceOf(md,root,o.steps);
+  const slug=heart.suiteSlugFromPlan(plan,ev.hits,root);
+  const file='regression/local/'+slug+'.cjs';
+  const anchor="    require('./local/accept-req-gate.cjs'),";
+  const entry="    require('./local/"+slug+".cjs'),";
+  if(!(/^[a-z0-9-]+-heart$/.test(slug) && !fs.existsSync(path.join(root,file)) &&
+    !list.incloud.includes(file) && !runner.includes(entry) && runner.split(anchor).length===2))throw Error('套件登记与本次正式稿不唯一');
+  list.total++;
+  list.incloud.push(file);
+  list.incloud.sort();
+  ev.hits=require('./tenonrail-negative-lock-live.cjs').refreshHits(ev.hits,root);
+  const expected={[file]:hash(heart.suiteBody(ev,slug,plan,root)),
+    [listFile]:hash(JSON.stringify(list,null,2)+'\n'),[runnerFile]:hash(runner.replace(anchor,anchor+'\n'+entry))};
+  bus.record({project:d.project,taskId:d.taskId,runId:first.runId,kind:'draft-registration',
+    decisionDigest:d.decisionDigest,slots:slots.sha256,plan,file,expected});
+}
+
+// 普通写稿允许省略末尾的保护条件，但不能借简写替换任务里真正要做的事。
+// 仅补回同版原话的完整限制分句，不拼接两份不同的改法。
+function protectedRequest(ask,basis){
+  const effective=basis?.effective;
+  if(!effective || effective===ask)return {ask};
+  const policy=require('./tenonrail-intent-policy.cjs');
+  const requirements=policy.literalRequirements(effective);
+  if(!requirements)return {ask};
+  const trim=s=>s.replace(/[。，,；;\s]+$/u,'');
+  const brief=trim(ask);
+  let rest=trim(effective);
+  if(brief===rest)return {ask:effective};
+  for(const item of requirements.slice().reverse()){
+    if(item.kind==='require' || item.end!==rest.length)break;
+    const guard=/^(?:(?:必须|务必|请|需要)?(?:保留|保持)(?:原文|原样|原有|代码|字面)?|(?:禁止|不得|不要|不许|不能|不准)(?:新增|引入|添加|出现))\s*[:：]?\s*\x60[^\x60\r\n]+\x60$/;
+    if(!guard.test(item.text) && !/^\x60[^\x60\r\n]+\x60\s*(?:保持)?(?:原样|不变|不动)$/.test(item.text))break;
+    rest=trim(effective.slice(0,item.start));
+    if(rest && brief===rest)return {ask:effective};
+  }
+  return {reason:'写稿请求与本版原话的改动或保护范围不一致，请按当前原话重新研判'};
+}
+
+// 已有排障取证的第一稿必须来自同一轮交接。否则下游无法认领，原单也不能再发起交接。
+// 只读本次写稿之前的账。已有稿件的续办、撤稿与重写仍由原路径核验。
+function transferState(rows,{project,taskId},runId) {
+  const own=rows.filter(r=>r.taskId===taskId && r.project===project);
+  const start=own.findIndex(r=>r.runId===runId && r.kind==='dry' && r.intentId==='draft');
+  if(start<0)return 'ordinary';
+  const prior=own.slice(0,start);
+  const source=prior.findLastIndex(r=>r.kind==='debug-evidence');
+  if(source<0 || prior.some(r=>r.kind==='draft-accepted'))return 'ordinary';
+  const last=prior.findLast(r=>r.intentId==='debug');
+  if(!last || last.kind!=='dry' || !last.runId || prior.indexOf(last)<=source)return 'missing';
+  const linked=prior.slice(prior.indexOf(last)+1).some(r=>r.kind==='debug-transfer' && r.handoffRunId===last.runId);
+  if(!linked)return 'missing';
+  return start===own.length-1 && !own.some(r=>r.kind==='skill-cancelled')?'active':'ordinary';
+}
+
+// 仅从本轮排障交稿拆出有明确改件清单、已有整组回放的技术修法。
+// 全文仍用于任务重放、分诊、证据和原话复审。已封存的施工清单仍按原路填槽。
+function repairScope(ask,basis,scope) {
+  const {project}=scope;
+  if(project!=='tenonrail' || !basis?.effective || !ask.includes('。修法：'))return;
+  const header=/^修复 ([\w./-]+)：/.exec(ask);
+  if(!header || !ask.startsWith(header[0]+basis.effective+'。深层根因='))return;
+  const fix=ask.slice(ask.indexOf('。修法：')+4).trim();
+  const files=require('./tenonrail-draft-triage.cjs').mentionedProducts(fix);
+  if(!files.includes(header[1]) || !files.some(f=>f.endsWith('/styles.xml')) ||
+     !require('../../regression/lib/android-status-review.cjs').planDraft(fix,require('./tenonrail-paths.cjs').projectHome()))return;
+  const limits=require('./tenonrail-intent-policy.cjs').evaluate(basis,files);
+  if(limits.conditions.length || require('../tenonrail-chain-run.cjs').boundDraftAnchors(scope,ask))return;
+  return fix;
+}
+
+function preservesSteps(original,prepared) {
+  return original?.length>0 && original.length===prepared.length && original.every((step,i)=>
+    step.op==='replace' && prepared[i].op===step.op && step.file===prepared[i].file &&
+    step.oldText===prepared[i].oldText && !!step.newText && step.newText===prepared[i].newText);
+}
+
 function run(ask, opts) {
   const stages = [];
   /* 2026-12-04 主人令：只关「人手动喂稿」的用法——ask 里声称行业最优解/落刀正文已写在外部
@@ -270,6 +472,10 @@ function run(ask, opts) {
   if (/(?:行业最优解|落刀正文|拍板清单)[^。；;]{0,40}(?:已在|已写|已备|已确认)[^。；;]{0,30}(?:claims|清单|文件)|已在(?:指定)?claims[^。；;]{0,20}确认/.test(String(ask || ''))) {
     console.error('[写稿机] 收到的是「稿已备好、照着收」——这是手工给稿后门，不收。只说症状/根因(path:line)/修法/产品路径，机器自己产拍板与落刀正文。');
     return { ok: false, stages: stages, plan: '', why: 'manual-claims-backdoor' };
+  }
+  if(!opts?.plan && !process.env.TENONRAIL_ASK_PLAN){
+    const machine=require('./tenonrail-task-baseline.cjs').machineTarget(ask);
+    if(machine)return machineIntake(ask,machine);
   }
   const log = function (name, r, extra) {
     stages.push(Object.assign({ name: name, status: r ? r.status : null }, extra || {}));
@@ -334,13 +540,36 @@ function run(ask, opts) {
      2026-11-26 断点7 去重 spawn：旧实现 sh(['--analyze',ask]) 每次重启整台 machine.cjs，
      而 machine 启动要跑 summon-inbox／git 等，把秒级拖成分钟级（实测一句 node -e 都 2m43s）。
      分析器是纯函数，直接 require 调用——同一份产物，不再付启动代价。 */
+  const dispatchedTask = JSON.parse(process.env.TENONRAIL_DISPATCH_ACTION || '{}').taskId;
+  const map=require('../tenonrail-intent-map.cjs');
+  const scope={taskId:dispatchedTask,project:require('./tenonrail-paths.cjs').currentProject()?.project};
+  const book=dispatchedTask && require('./tenonrail-console-bus.cjs').inspect();
+  const basis=dispatchedTask && map.revisions(scope,book).at(-1);
+  if (process.env.TENONRAIL_INTENT_VERSION && basis?.version!==process.env.TENONRAIL_INTENT_VERSION)
+    throw Error('写稿派发的原话版本已改变，重取原任务');
+  const transfer=basis && transferState(book.rows,scope,process.env.TENONRAIL_CONSOLE_RUNID);
+  if(transfer==='missing') {
+    console.log('[写稿待取证] 本任务已有排障记录，须由原排障任务核实取证后交稿。使用排障 --to-draft --dispatch-draft，未起新稿。');
+    return {ok:false,needRootCause:true,why:'debug-handoff-required',stages,plan:''};
+  }
   const analyzeLib = require('./tenonrail-draft-analyze.cjs');
   const triageLib = require('./tenonrail-draft-triage.cjs');
-  const directAnalysis = analyzeLib.analyze({ ask: ask });
+  const request=protectedRequest(ask,basis);
+  if(request.reason)return stopBeforeSeed({orchestration:{complete:false,stepsReady:false,
+    steps:[],landDraft:[],gaps:[{kind:'incomplete-request',reason:request.reason}]}},scope,basis,stages);
+  // 受理原话决定改法。派发的简写仍是操作与稿名的依据，不能改写已签发的建稿目标。
+  const repair=confirmed && request.ask===ask && !opts?.plan && !process.env.TENONRAIL_ASK_PLAN &&
+    !process.env.TENONRAIL_ASK_CLAIMS && transfer==='active' && repairScope(ask,basis,scope);
+  const directAnalysis = analyzeLib.analyze({ ask:repair || request.ask, forDraft:true });
+  const preparedFirst=prepareFirstDraft(directAnalysis,{ask:request.ask,scope,basis,confirmed,opts,stages,log});
+  if(preparedFirst?.stop)return preparedFirst.stop;
+  if(preparedFirst)directAnalysis.orchestration=preparedFirst.orchestration;
+  const stopped=stopBeforeSeed(directAnalysis,scope,basis,stages);
+  if(stopped)return stopped;
   const directTriage = triageLib.triage({ ask: ask, analysis: directAnalysis });
   const aj = { analysis: directAnalysis, triage: directTriage };
   const an = { status: 0, out: '', err: '' };
-  log('analyze', an, { files: directAnalysis.files || [], inProcess: true });
+  if(!preparedFirst)log('analyze', an, { files: directAnalysis.files || [], inProcess: true });
 
   /* ①b 指路单写者（2026-11-25 主人令）：
      无已有稿时先问分诊——闸面词/机器件/文档口径件这类"不起稿"的活，写稿机没有对象，
@@ -377,15 +606,9 @@ function run(ask, opts) {
      唯一稿名不会撞——seed 撞名即真错，走 stop-repair，不再吞成"接着补"。 */
   let existingPlan = hasPlan;
   let autoPlanEnv = planEnv;
-  const dispatchedTask = JSON.parse(process.env.TENONRAIL_DISPATCH_ACTION || '{}').taskId;
-  const map=require('../tenonrail-intent-map.cjs');
-  const scope={taskId:dispatchedTask,project:require('./tenonrail-paths.cjs').currentProject()?.project};
-  const basis=dispatchedTask && map.revisions(scope).at(-1);
-  if (process.env.TENONRAIL_INTENT_VERSION && basis?.version!==process.env.TENONRAIL_INTENT_VERSION)
-    throw Error('写稿派发的原话版本已改变，重取原任务');
   if (basis) {
     const subjects=[process.env.TENONRAIL_ASK_TARGET,...(directAnalysis.files || [])];
-    const behaviors=require('../../regression/lib/probe-behavior.cjs').beforeDraft(scope.project,subjects);
+    const behaviors=directAnalysis.behaviors ?? require('../../regression/lib/probe-behavior.cjs').beforeDraft(scope.project,subjects);
     log('intent-before-draft',{status:0},{...map.identity(basis),expected:map.translate(basis.effective),
       ...(behaviors.length?{behaviors}:{})});
   }
@@ -427,9 +650,10 @@ function run(ask, opts) {
     && /\b(?:content|api|includes|mobile|pay)\//.test(ask);
   const bound=fromRoot && !existingPlan && dispatchedTask
     ? require('../tenonrail-chain-run.cjs').boundDraftAnchors(scope,ask) : null;
+  if (preparedFirst && fromRoot) throw Error('首件不得混用排障改法');
   if (bound && (!confirmed || process.env.TENONRAIL_ASK_CLAIMS)) throw Error('已核施工只能使用原排障交接');
   const prepared=fromRoot && !existingPlan && !process.env.TENONRAIL_ASK_CLAIMS
-    ? require('../tenonrail-rootcause-to-claims.cjs').convert(ask,{bound}) : null;
+    ? require('../tenonrail-rootcause-to-claims.cjs').convert(repair || ask,{bound}) : null;
   if (bound && (!prepared?.ok || !directAnalysis.orchestration || prepared.anchors!==bound.anchors.length ||
       prepared.claims!==bound.anchors.length || prepared.landBlocks!==bound.anchors.length))
     throw Error('写稿未逐项覆盖已核施工');
@@ -445,12 +669,17 @@ function run(ask, opts) {
       return {ok:false,stages,plan:'',why:'handoff-not-product'};
     }
   }
-  if (prepared?.ok && directAnalysis.orchestration)
-    directAnalysis.orchestration.steps=rootSteps(prepared,directAnalysis.orchestration.steps || []);
+  if (prepared?.ok && directAnalysis.orchestration) {
+    const o=directAnalysis.orchestration;
+    if(repair && (bound || !o.preservation?.verified))
+      throw Error('排障修法缺同组回放，保留原取证，不起稿');
+    o.steps=rootSteps(prepared,o.steps || [],!!repair);
+  }
   if (bound && (directAnalysis.orchestration.steps.length!==bound.anchors.length ||
       directAnalysis.orchestration.steps.some((step,i)=>step.op!=='replace' || step.file!==bound.anchors[i].file ||
         step.oldText!==bound.anchors[i].text || step.newText))) throw Error('施工步骤与封存范围不一致');
-  if (dispatchedTask && !existingPlan && needsSource(directAnalysis.orchestration?.steps)) {
+  if (dispatchedTask && !existingPlan && needsSource(directAnalysis.orchestration?.steps,
+      prepared?.ok ? [] : directAnalysis.orchestration?.gaps)) {
     // Root-cause handoffs may carry exact source lines not recognized by the general analyzer.
     const anchors=prepared || (fromRoot && require('../tenonrail-rootcause-to-claims.cjs').convert(ask));
     if (!anchors?.ok) {
@@ -483,7 +712,7 @@ function run(ask, opts) {
       if (stepsForDraft.length) {
         fs.appendFileSync(path.join(ROOT, planRel), require('./tenonrail-step-ir.cjs').stepsSection(stepsForDraft, { proposed: true }), 'utf8');
       }
-    } catch (eSteps) { /* 持久化失败不挡写稿 */ }
+    } catch (eSteps) { throw Error('起稿步骤未保存：'+planRel+' '+eSteps.message); }
   }
 
   /* ②b 修稿（2026-11-25 主人令）：已有稿先诊断稿况+机械修复，不退化到内部命令。
@@ -572,16 +801,18 @@ function run(ask, opts) {
     const file=path.join(ROOT,planRel);
     const current=fs.readFileSync(file,'utf8');
     if (!existingPlan) {
-      const bound=map.bind(current,basis,fromRoot ? ask : '由原要求推导，逐块核验修改前和修改后');
+      const bound=map.bind(current,basis,preparedFirst?.technical || (fromRoot ? ask : '由原要求推导，逐块核验修改前和修改后'));
       fs.writeFileSync(file,bound,'utf8');
     } else if (map.draftBasis(current,scope,planRel)?.version!==basis.version) {
       throw Error('原稿需求版本不一致，须撤稿重写');
     }
   }
-  const orchForFill = (aj && aj.analysis && aj.analysis.orchestration) || {};
+  const sourceForFill=fs.readFileSync(path.join(ROOT,planRel),'utf8');
+  const steps=require('./tenonrail-step-ir.cjs').stepsForFill(sourceForFill,directAnalysis.orchestration?.steps,seeded);
   if (confirmed && prepared?.ok && dispatchedTask && !existingPlan)
-    resolveClaimSteps(fs.readFileSync(path.join(ROOT,planRel),'utf8'),orchForFill.steps || [],ROOT);
-  const fj = dm.fillCell({ plan: planRel, claims: claimsRel || '', steps: orchForFill.steps || [] });
+    resolveClaimSteps(sourceForFill,steps,ROOT);
+  preparedFirst?.beforeFill(planRel);
+  const fj = dm.fillCell({ plan: planRel, claims: claimsRel || '', steps });
   Object.assign(fj, claimsMeta);
   /* 2026-12-09 主人令（黑箱产稿）：产品文件清单必须在 **fillCell 之后**从落刀正文派生。
      挂在 applyClaims 里会被 fillCell 的机械槽重写回模板（实测稿里清单节恒空，
@@ -595,7 +826,7 @@ function run(ask, opts) {
      （只有 CLI --fill 调），于是 §自测回归 不渲染、心锁套件不焊，稿永远卡
      「小改须点名一把 regression/local 套件」。与 CLI 对齐：fillCell 之后走同一步。 */
   try {
-    const heartOut = require('./tenonrail-draft-fill-heart.cjs').applyAfterFill(fj, ROOT);
+    const heartOut = require('./tenonrail-draft-fill-heart.cjs').applyAfterFill(fj, ROOT, steps);
     Object.assign(fj, heartOut || {});
     if (fj.heartWrote) fj.written = true;
   } catch (eHeart) {
@@ -604,7 +835,7 @@ function run(ask, opts) {
   const fl = { status: fj.ok ? 0 : (fj.exitCode || 1), out: JSON.stringify(fj), err: '' };
   log('fill', fl, { unfillable: (fj.unfillable || []).length, missing: (fj.missing || []).length, claims: claimsRel });
   // 归类需要交付门和登记结果。即使交付检查抛错也保留本轮填稿的收工账。
-  let waitingLiteral=false, delivered=false, outcome;
+  let waitingLiteral=false, delivered=false, outcome, reviewPending, commit;
   try {
   /* 2026-11-26 断点6：fill 可能建新判据套件（suite-count --add），其派生表同步是旁路、
      失败只 warn ⇒ commit 闸才发现 registry-stale，人要手跑 --write。
@@ -623,9 +854,11 @@ function run(ask, opts) {
   const literalOnly=fl.status===3 && onlyLiteralPending(fj.unfillable)
     && !fj.na?.length && !fj.failed?.length && !fj.heartUnfillable?.length
     && pendingLiteralSource(fs.readFileSync(path.resolve(ROOT,planRel),'utf8'));
-  if (fl.status === 0 || fl.status === 1 || literalOnly) {
+  const opts={steps};
+  const reviewOnly=fl.status===3 && !literalOnly && dm.probeReviewOnly(fj,planRel,opts);
+  if (fl.status === 0 || fl.status === 1 || literalOnly || reviewOnly) {
     // deliverOne 直接使用本次 checkSix 的槽指纹和六项结果。
-    const dOne = dm.deliverOne(planRel, { steps: ((aj && aj.analysis && aj.analysis.orchestration) || {}).steps || [] });
+    const dOne = reviewOnly || dm.deliverOne(planRel,opts);
     /* 2026-11-27 事故2根修：阶段 status 只认"稿真齐"（deliverable），不认"命令跑完"（ok）。
        此前空槽稿 checkSix 跑完 ok=true ⇒ 打 deliver=0 假绿，实际 blockedBy 一堆槽缺。
        绿的定义单点在 deliverStatusOf，阶段打印与最终 ok 都走它。 */
@@ -634,6 +867,8 @@ function run(ask, opts) {
     log('deliver', dl, { deliverable: deliverGreen,
       blockedBy: (dOne && dOne.blockedBy || []).slice(0, 4) });
     delivered = deliverGreen;
+    if (dOne?.reviewPending && dm.cleanFillForReview(fj,dOne) && !repairInfo?.asked?.length &&
+        stages.some(s=>s.name==='registry-sync' && s.status===0)) reviewPending=dOne.reviewPending;
     waitingLiteral=!delivered && onlyLiteralPending(dOne?.blockedBy)
       && (!fj.unfillable?.length || onlyLiteralPending(fj.unfillable))
       && !fj.failed?.length && !fj.nonWallGaps?.length
@@ -644,11 +879,21 @@ function run(ask, opts) {
        此前 ask 只判绿不盖章 → 稿面"写作成稿：未齐" → 落刀门 draft-not-green 拒开。
        盖章三件单点在 lib.finishDeliver，CLI --deliver 与 ask 都走它。 */
     if (deliverGreen) {
+      preparedFirst?.beforeStamp(planRel);
       const stamped = dm.finishDeliver(planRel, dOne);
       log('stamp', { status: stamped ? 0 : 1 }, { plan: planRel });
       delivered=!!stamped;
+      if(delivered && dispatchedTask && process.env.TENONRAIL_CONSOLE_RUNID &&
+         /^docs\/wip\/_drafts\/[^/]+\.md$/.test(planRel.replace(/\\/g,'/'))) {
+        commit=require('./tenonrail-plan-commit.cjs').commitStampedDraft(planRel);
+        delivered=commit.ok===true;
+        log('commit',{status:delivered?0:1},{plan:planRel,sha:commit.sha,why:commit.why});
+      }
     }
-    outcome=dOne;
+    // 在已核对同一差异的位置组装两份收工数据。收工时只读取各阶段自己的结果。
+    if (reviewPending) Object.assign(fj,{reviewPending,blockedBy:dOne.blockedBy});
+    outcome=dOne && {...dOne,reviewPending,...(commit && !delivered ?
+      {ok:false,exitCode:1,deliverable:false,reason:commit.why}: {})};
   }
   } finally {
     try {
@@ -704,6 +949,14 @@ function run(ask, opts) {
       } catch (eSig) { /* 上报失败不挡人话提示 */ }
     }
   }
+  if (commit && !delivered) {
+    console.error('[写稿待入库] '+commit.why+'，保留原稿和回执，按原任务续交付。');
+    return {ok:false,stages,plan:planRel,why:'draft-commit',commit};
+  }
+  if (reviewPending) {
+    console.log('[写稿待复审] 填槽成功，保留原任务和原稿。独立复审后再交付。');
+    return {ok:false,reviewPending,stages,plan:planRel};
+  }
   if (waitingLiteral) {
     console.log('[写稿待补] 已受理，原任务补齐目标字面后再交付。');
     return {ok:false,waitingLiteral:true,stages,plan:planRel};
@@ -734,7 +987,8 @@ function run(ask, opts) {
       return typeof h === 'string' ? h : String((h && (h.why || h.slot || h.name)) || '');
     }).join('；').slice(0, 400);
     const sr = require('./tenonrail-draft-stop-repair.cjs');
-    const evo = sr.close(sr.build('fill', holeText, planRel));
+    const stage = !fl.status && outcome ? (outcome.deliverable ? 'stamp' : 'deliver') : 'fill';
+    const evo = sr.close(sr.build(stage, holeText, planRel));
     evo.lines.forEach(function (l) { console.log(l); });
     stages.push({ name: 'stop-repair', status: evo.ok ? 'evolved' : 'led' });
   }
@@ -745,6 +999,12 @@ function run(ask, opts) {
 function selfCheck() {
   const checks = [];
   function ck(n, ok) { checks.push({ name: n, ok: !!ok }); }
+  {
+    const ask='把 \x60x;\x60 改成 \x60y;\x60。',effective=ask+'保留原文 \x60z;\x60。禁止新增 \x60a;\x60。';
+    ck('省略两项保护按本版原话还原',protectedRequest(ask,{effective}).ask===effective);
+    ck('简写不能替换真正要改的字面',!!protectedRequest(ask.replace('y','b'),{effective}).reason);
+    ck('不借补保护项扩写额外任务',!!protectedRequest(ask,{effective:effective+'另改一处。'}).reason);
+  }
   /* 2026-11-28 根治易变夹具：旧版钉死"在盘必须有 player-mini-host 那份稿"，
      稿归档后就拿新稿的近似 slug 误命中 ⇒ 假红。改自包含语义夹具：
      在 docs/wip/_drafts 造一份带唯一标记的临时稿，测 findDraftByTarget 的真实能力，
@@ -767,7 +1027,28 @@ function selfCheck() {
   ck('仅缺目标字面是受理待补，混入第二种错误仍进修机',onlyLiteralPending([placeholder])
     && !onlyLiteralPending([placeholder,'提交未绿']) && !onlyLiteralPending([placeholder+'，锚错误']) && !onlyLiteralPending([]));
   ck('空替换原文先取证，新文件和已定位原文不误挡',needsSource([{op:'replace',oldText:''}])
+    && needsSource([],[{kind:'missing-source'}]) && needsSource([],[{kind:'ambiguous-source'}])
+    && !needsSource([],[{kind:'missing-replacement'}])
     && !needsSource([{op:'write-new',body:'new'},{op:'replace',oldText:'original'}]));
+  {
+    const scope={project:'example',taskId:'current'};
+    const route=[{kind:'debug-evidence'},{kind:'dry',intentId:'debug',runId:'debug'},
+      {kind:'debug-transfer',handoffRunId:'debug'},{kind:'dry',intentId:'draft',runId:'draft'}].map(r=>({...r,...scope}));
+    const state=events=>transferState(events,scope,'draft');
+    ck('只有原单本次活跃排障交接可分离修法',state(route)==='active' &&
+      state(route.filter(r=>r.kind!=='debug-transfer'))==='missing' &&
+      state(route.concat({...scope,kind:'skill-cancelled'}))==='ordinary' &&
+      state([{...scope,kind:'draft-accepted'},...route])==='ordinary');
+    const repair=[{op:'replace',file:'content/a.js',oldText:'old',newText:'new'}];
+    const rc={ok:true,files:['content/a.js'],body:'## 落刀正文\n块 1（拍板 1）：`content/a.js`。原文：\n```\nold\n```\n换成：\n```\nnew\n```'};
+    const marked=[{...repair[0],anchors:[{line:3}],choice:{why:'保留调用位置'}}];
+    let rejected=false;
+    try{rootSteps({...rc,body:rc.body.replace('new','other')},marked,true);}catch{rejected=true;}
+    ck('交接核对字面后保留原步骤和取舍，改字不覆盖',rootSteps(rc,marked,true)===marked && rejected);
+    ck('已回放改法不丢块、不换文件、不改字',preservesSteps(repair,repair.map(s=>({...s}))) &&
+      !preservesSteps(repair,[]) && !preservesSteps(repair,[...repair,...repair]) &&
+      !['file','oldText','newText','op'].some(k=>preservesSteps(repair,[{...repair[0],[k]:'other'}])));
+  }
   const probeSteps=rootSteps({ok:true,files:['content/a.js'],body:'## 落刀正文\n'+[1,2,3].map(n=>
     '块 '+n+'（拍板 '+n+'）：`content/a.js`。原文：\n```\nline'+n+'\n```\n换成：\n```\n'+
     (n===2?'（拍板 2 目标字面待人确认：content/a.js）':'next'+n)+'\n```').join('\n')},[{file:'content/a.js',oldText:'only'}]);
@@ -782,6 +1063,12 @@ function selfCheck() {
     resolveClaimSteps('',fromSource,ROOT,{evidenceOf:()=>({rows:[{text:'锚 '+String.fromCharCode(96)+file+':8'}],
       hits:[{n:1,file,text:'old',line:8}]})},{liveSnippetAt:()=>oldText});
     ck('拍板和负锁按同一产品实物填针，不沿用同路径副本的旧行',fromSource[0].needle===oldText);
+    const line='    .shell { color: red; }  ';
+    const exact=Object.freeze({file,oldText:line,op:'replace',needle:line});
+    const short={file,oldText,op:'replace',needle:oldText};
+    resolveClaimSteps('',[exact,short],ROOT,{evidenceOf:()=>({rows:[{text:'锚 '+String.fromCharCode(96)+file+':8'}],
+      hits:[{n:1,file,text:line}]})},{});
+    ck('原行取证不改写已绑定的空白，短选择器仍按现场补全',exact.needle===line && short.needle===line.trim());
     let absent=false;
     try {
       resolveClaimSteps('',fromSource,ROOT,{evidenceOf:()=>({rows:[],hits:[{n:1,file,text:oldText,line:8}]})},{liveSnippetAt:()=>''});
@@ -878,6 +1165,11 @@ const u1 = uniquePlanRel('修 content/js/a.js', Date.UTC(2026, 10, 28, 0, 0, 0),
   return { ok: checks.every(function (c) { return c.ok; }), checks: checks };
 }
 
-module.exports = { run: run, findDraftByTarget: findDraftByTarget, uniquePlanRel: uniquePlanRel,
+module.exports = { run, resolveClaimSteps, declineReason, findDraftByTarget, uniquePlanRel: uniquePlanRel,
   extractClaimsFromAsk: extractClaimsFromAsk, autoClaimsFile: autoClaimsFile,
-  deliverStatusOf: deliverStatusOf, selfCheck: selfCheck };
+  deliverStatusOf: deliverStatusOf, selfCheck };
+
+if(require.main===module){
+  if(!process.argv.includes('--self-check'))console.log('用法：--self-check');
+  else {const r=selfCheck();console.log(JSON.stringify(r));if(!r.ok)process.exitCode=1;}
+}
