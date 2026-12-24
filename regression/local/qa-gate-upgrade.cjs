@@ -36,7 +36,7 @@ async function run() {
   const sample = 'setLooper(Looper.getMainLooper());\n'+calls.map(n=>'void '+n+'() { onMain(); }').join('\n');
   pass('缺一个入口不能通过主线程判据',onMainGate(sample) && !onMainGate(sample.replace('warmCall','absent')));
   const java = require('../lib/project-cases.cjs').productCases('qa-gate-upgrade')
-    ? read('mobile/android/app/src/main/java/com/your-project/app/SdyAudioStandby.java') + '\n' + read('mobile/android/app/src/main/java/com/your-project/app/SdyAudioStandbyMain.java') : sample;
+    ? read('mobile/android/app/src/main/java/com/tenonrail/app/SdyAudioStandby.java') + '\n' + read('mobile/android/app/src/main/java/com/tenonrail/app/SdyAudioStandbyMain.java') : sample;
   pass('第4条 onMainGate', onMainGate(java) === true && vm.runInNewContext('onMainGate("new ExoPlayer.Builder(app)") === false', box) === true);
   pass('第5条 shipDigest', vm.runInNewContext('shipDigest({items:[]}, "640") === true && shipDigest({items:[{message:"lane is not defined", apk:"640"}]}, "640") === false && shipDigest({items:[{message:"Player is accessed on the wrong thread", apk:"639"}]}, "640") === true', box) === true);
   pass('错误线程和普通调用有别',!onMainGate(sample.replace('getMainLooper','otherLoop')));
