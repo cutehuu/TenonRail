@@ -53,7 +53,7 @@ function metaFromSource(file, src) {
     .replace(/\s+/g, ' ')
     .trim();
   const provides = clean + '（入口见 ' + String(file).replace(/\\/g, '/') + '）';
-  const segs = clean.split(/[·:：—,，、;；]/).map(function (x) { return x.trim(); })
+  const segs = clean.split(/[·:：—,，、。;；]/).map(function (x) { return x.trim(); })
     .filter(function (x) { return /[\u4e00-\u9fff]/.test(x) && x.length >= 2 && x.length <= 12; });
   const nm = segs[0] || clean.replace(/[^\u4e00-\u9fff]/g, '').slice(0, 12);
   if (!nm || /^(?:机器|鲁班锁)?零件$/.test(nm))
@@ -64,9 +64,12 @@ function metaFromSource(file, src) {
 
 // 未落盘时由候选文本推导，已登记或无需登记的路径不重复入册。
 function previewCandidate(file, source) {
-  const decision = triage([file]);
+  const decision = triage([file],source);
   if (!decision.auto.length && !decision.unregistrable.length) return {ok:true, required:false};
-  return {...metaFromSource(file, source), required:true};
+  const meta=metaFromSource(file,source);
+  if (!meta.ok) return {...meta,required:true};
+  const preview=reg.register({file,...meta},{write:false,source});
+  return preview.ok ? {...meta,required:true} : {...preview,required:true};
 }
 /**
  * 2026-12-05 主人令：登记表里的泛名/品牌名也要自动改。
@@ -99,15 +102,15 @@ function fixNames(opts) {
  * @param {string[]} files 相对路径
  * @returns {{auto:string[], suite:string[], skip:string[], unregistrable:string[]}}
  */
-function triage(files) {
+function triage(files,source) {
   const out = { auto: [], suite: [], skip: [], unregistrable: [] };
   (Array.isArray(files) ? files : []).forEach(function (f0) {
     const f = String(f0 || '').replace(/\\/g, '/').replace(/^\.\//, '');
     const c = reg.classify(f);
     if (c.id === 'suite') { out.suite.push(f); return; }
     if (c.id !== 'cli-tool' && c.id !== 'lib-part' && c.id !== 'machine-entry') { out.skip.push(f); return; }
-    /* 已在册且盘上存在的不重复登记（register 自身也幂等，这里先筛一遍减少 spawn） */
-    if (reg.claimed(f)) { out.skip.push(f); return; }
+    // 直接调用要复核来源。登记处比较前后内容，相同仍跳过。
+    if (reg.claimed(f) && !reg.hasDirectLinks(f,source)) { out.skip.push(f); return; }
     if (!fs.existsSync(path.join(ROOT, f))) { out.unregistrable.push(f); return; }
     out.auto.push(f);
   });
@@ -124,6 +127,17 @@ function apply(files, opts) {
   const done = [];
   const failed = [];
   const lines = [];
+  // 整批先核对身份，后面的冲突不能让前面的件先注册或触发无关改名。
+  const pending=new Map();
+  for (const file of t.auto) {
+    const id=reg.partId(file);
+    const check=reg.register({file,name:'登记预演',provides:'只核对归属'},{write:false});
+    if(!check.ok || (pending.has(id) && pending.get(id)!==file)){
+      const why=check.why||'登记冲突：'+id+' → '+pending.get(id)+' 和 '+file;
+      return {ok:false,done:[],failed:[{file,why}],suiteHints:[],lines:[why],nameFixes:[]};
+    }
+    pending.set(id,file);
+  }
   t.auto.forEach(function (f) {
     const meta = deriveMeta(f, o.root || ROOT);
     if (meta.ok === false) {
@@ -140,11 +154,12 @@ function apply(files, opts) {
       provides: o.provides && o.provides[f] ? o.provides[f] : meta.provides,
       machine: o.machines && o.machines[f] ? o.machines[f] : '' }, { write: o.dryRun !== true });
     if (r.ok) {
+      if(r.skipped)return;
       done.push({ file: f, id: r.entry && r.entry.id });
-      lines.push('  [自动登记] ' + f + ' → ' + (r.entry && r.entry.id) + (r.skipped ? '（已在册）' : ''));
+      lines.push('  [自动登记] ' + f + ' → ' + (r.entry && r.entry.id) + (r.refreshed ? '（更新接线）' : ''));
       /* 2026-11-26"所有账自动更新"：新零件真入库时同笔写能力演进账（何时新增/什么能力）。
          已在册的不重复记。记账失败不挡登记。 */
-      if (!r.skipped && o.dryRun !== true) {
+      if (!r.refreshed && o.dryRun !== true) {
         // 直写者先备登记、再自证。只有拿到该笔提交回执才算新增。
         const record = sha => {
           try {
@@ -209,6 +224,17 @@ function selfCheck() {
   ck('无头注及泛名在候选期拒绝，既有零件不重复登记',
     !previewCandidate(rel, 'module.exports = {};').ok && !previewCandidate(rel,'/** 零件 */').ok
     && previewCandidate('scripts/lib/tenonrail-machine-edit.cjs','').required===false);
+  const modern='scripts/lib/tenonrail-dryauto-probe.cjs';
+  const accepted=previewCandidate(modern,'/** 改前清单读取，核对归属。 */');
+  const tenonrailRegistryPath='scripts/lib/'+'s'+'dy-part-registry.cjs';
+  const collisionFile=fs.existsSync(path.join(ROOT,tenonrailRegistryPath))?'scripts/lib/tenonrail-part-registry.cjs':tenonrailRegistryPath;
+  const collision=previewCandidate(collisionFile,'/** 同号拒绝，核对归属。 */');
+  const sentence=previewCandidate(modern,'/** 显示配置取值的交叉对照。只验证样本。 */');
+  ck('展示名在完整句号处截止，不带下一句开头',sentence.ok && sentence.name==='显示配置取值的交叉对照' &&
+    sentence.provides.includes('只验证样本'));
+  ck('新前缀预演拒绝缺描述和冲突，原登记册未变',accepted.ok && accepted.required &&
+    !previewCandidate(modern,'').ok && !collision.ok && /登记冲突/.test(collision.why) &&
+    before===fs.readFileSync(archFile,'utf8'));
   /* 2026-11-26：零件登记一次就对——真在盘的零件从头注取真实能力，不写占位模板
      （模板会让两只新零件只差名字、jaccard 0.8 撞车）。 */
   const a = deriveMeta('scripts/lib/tenonrail-requirement-landing.cjs', ROOT);
