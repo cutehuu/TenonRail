@@ -11,10 +11,11 @@ const { gitAt, gitTargetEnv } = require('../../scripts/lib/tenonrail-project-git
 
 const cp = require('child_process');
 const crypto = require('crypto');
-const PROTECTED = /^(content|api|includes|mobile|scripts|regression)\//;
+const roots = ['content','api','includes','mobile','scripts','regression'];
+const PROTECTED = new RegExp('^('+roots.join('|')+')/');
 const BOOK = 'docs/_机器账本/册/machine-write.jsonl';
 const LEGACY_BOOK = 'docs/wip/_机器写账.jsonl';
-const PAGE_DIR = 'mobile/www/app/your-project/';
+const PAGE_DIR = 'mobile/www/app/tenonrail/';
 const PAGE_INDEX = PAGE_DIR + 'asset-index.json';
 
 function snapshotProductBlobs(head, product) {
@@ -123,10 +124,13 @@ function inspect(root, env, productRoot) {
       const dir=path.join(root,name);
       return fs.existsSync(dir) && fs.realpathSync(dir)===path.join(liveProductRoot,name);
     }).concat('mobile/www/app/tenonrail') : [];
+    // 已按产品原根查过的镜像含忽略项。其余只枚举本判据覆盖的目录。
+    // 保留全树 diff 以识别跨目录移动，仍对每个候选逐件比对凭据。
+    const otherRoots=roots.filter(name=>!mirrors.includes(name));
     const changed = Array.from(new Set([
       ...(mirrors.length?git(['ls-files','--others','-z','--',...mirrors]).split('\0'):[]),
       ...git(['diff', '--name-only', '-z', 'HEAD', '--']).split('\0'),
-      ...git(['ls-files', '--others', '--exclude-standard', '-z']).split('\0'),
+      ...git(['ls-files', '--others', '--exclude-standard', '-z', '--', ...otherRoots]).split('\0'),
     ])).filter(function (f) { return PROTECTED.test(f) && !/(^|\/)(node_modules|__pycache__)(\/|$)|\.pyc$|\.map$/.test(f); });
     const linkedProduct = changed.filter(rel => {
       if (!liveProductBlobs.has(rel) || /[\r\n]/.test(rel)) return false;
@@ -279,6 +283,14 @@ function selfCheck() {
     const liveBook = path.join(live, BOOK);
     fs.mkdirSync(path.dirname(liveBook), { recursive: true });
     fs.writeFileSync(liveBook, '');
+    for (const dir of roots) {
+      const probe = path.join(live,dir,'scope-proof.cjs');
+      fs.mkdirSync(path.dirname(probe),{recursive:true});
+      fs.writeFileSync(probe,'untracked');
+      assert.ok(inspect(live,{}).why.includes(dir+'/scope-proof.cjs'));
+      fs.unlinkSync(probe);
+      if(dir==='content')fs.rmdirSync(path.dirname(probe));
+    }
     fs.symlinkSync(path.join(product, 'content'), linked, process.platform === 'win32' ? 'junction' : 'dir');
     runProduct(['config', 'core.autocrlf', 'true']);
     fs.writeFileSync(path.join(product, imported), '<?php return 1;\r\n');
