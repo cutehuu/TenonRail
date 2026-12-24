@@ -146,6 +146,15 @@ function beginDraftWorkClose(phase, planRel) {
     runId: 'draft-' + (planRel ? path.basename(planRel) : phase) + '-' + Date.now(),
   };
 }
+function recordReviewWait(stage,plan,reviewPending) {
+  const runId=process.env.TENONRAIL_CONSOLE_RUNID;
+  if (!reviewPending || !runId || process.env.TENONRAIL_WORKFLOW_DISPATCH!==runId) return;
+  const {taskId}=JSON.parse(process.env.TENONRAIL_DISPATCH_ACTION || '{}');
+  const project=require('./lib/tenonrail-paths.cjs').currentProject()?.project;
+  if (project && taskId) require('./lib/tenonrail-console-bus.cjs').record({
+    kind:'draft-review-pending',runId,taskId,project,stage,plan,reviewPending,delivered:false,
+  });
+}
 function closeDraftWork(payload) {
   if (!DRAFT_WORK_CTX || process.env.TENONRAIL_NO_WORK_REPORT === '1') return;
   try {
@@ -346,6 +355,7 @@ if (askArg && !argv.includes('--analyze') && !argv.includes('--triage')) {
       const receipt = {
         taskId, runId: process.env.TENONRAIL_CONSOLE_RUNID, plan: r.plan.replace(/\\/g, '/'), delivered: r.ok === true,
         ...(r.waitingLiteral && !r.ok ? {waitingLiteral:true} : {}),
+        ...(r.reviewPending && !r.ok ? {reviewPending:r.reviewPending} : {}),
       };
       if (taskId) require('./lib/tenonrail-console-bus.cjs').record({ ...receipt, kind:'draft-accepted',project,order });
       console.log('[写稿受理] ' + JSON.stringify(receipt));
@@ -361,7 +371,7 @@ const KNOWN_FLAGS = ['--flags', '--self-check', '--next', '--slots', '--plan', '
   '--surface', '--seed', '--title', '--ver', '--once', '--line', '--cell', '--roadmap', '--from',
   '--seed-missing', '--force', '--lenient', '--cells', '--prefix', '--help',
   '--brief', '--suite', '--term', '--zone', '--close', '--lane', '--draft', '--claims', '--triage', '--analyze', '--ask', '--target', '--dedup', '--replace', '--replace-all', '--order', '--order-hint',
-  '--resume', '--run', '--hours', '--fill-literal', '--block', '--text', '--before', '--expect-source'];
+  '--resume', '--run', '--hours', '--fill-literal', '--block', '--text', '--before', '--expect-source','--task-id'];
 (function flagTypoGuard() {
   const bad = [];
   argv.forEach(function (a) {
@@ -427,6 +437,20 @@ function argVal(name) {
   if (at >= 0 && argv[at + 1] && argv[at + 1].indexOf('--') !== 0) return argv[at + 1];
   return '';
 }
+// 只读复核时，选项值与位置参数须分开，原话、标题和位置原话共享一个名额。
+function reviewQuery(args) {
+  const value={type:'string',multiple:true};
+  const {values:v,positionals}=require('node:util').parseArgs({args,allowPositionals:true,options:{
+    analyze:{type:'boolean',multiple:true},json:{type:'boolean'},'task-id':value,
+    ask:value,title:value,target:value,lane:value
+  }});
+  const asks=[...(v.ask||[]),...(v.title||[])],targets=v.target||[];
+  for(const arg of positionals)(/\.md$|^docs\//.test(arg)?targets:asks).push(arg);
+  if(v.analyze?.length!==1 || v['task-id']?.length!==1 || asks.length!==1 || targets.length>1 ||
+      v.lane?.length>1 || [...asks,...targets,...v['task-id'],...(v.lane||[])].some(x=>!x.trim()))
+    throw Error('按原任务复核只收一个任务号、一份原话和至多一个目标，参数不得为空');
+  return {ask:asks[0],target:targets[0]||'',lane:v.lane?.[0]||'',taskId:v['task-id'][0]};
+}
 function runAnalyzeTriage(ask, target) {
   /* 2026-11-26 断点修复：ask.cjs 用 `sh(['--analyze', 需求])` 把需求放位置参数，
      旧实现把 positional[0] 一律当 target（稿路径）⇒ analyze 收到 ask=''、orchestration 空。
@@ -436,8 +460,12 @@ function runAnalyzeTriage(ask, target) {
   const a = ask || argVal('--ask') || argVal('--title') || (posIsTarget ? '' : pos);
   const t = target || argVal('--target') || (posIsTarget ? pos : '');
   const lane = argVal('--lane');
-  const analysis = analyzeLib.analyze({ ask: a, target: t, lane: lane });
-  const triage = triageLib.triage({ ask: a, target: t, lane: lane, analysis: analysis });
+  let request={ask:a,target:t,lane};
+  if(argv.some(x=>/^--task-id(?:=|$)/.test(x))) {
+    try {request=reviewQuery(argv);} catch(error) {die(2,error.message);}
+  }
+  const analysis = analyzeLib.analyze(request);
+  const triage = triageLib.triage({ask:request.ask,target:request.target,lane:request.lane,analysis});
   /* 2026-11-29 主人最高令（事前灌输，不是想完再追问）：
      分析一出来就把"什么是对的、怎么思考"并进去——这是思考的起点输入，不是产物检查。
      复用直写者同一份 thinkFirstGuide 口径，两台机想的是同一套正路。 */
@@ -673,6 +701,7 @@ if (argv.indexOf('--deliver') >= 0 || argv.some(function (a) { return a.indexOf(
   } else if (r.exitCode === 0 && (!writeReady || !deliveryStamped)) {
     autoCut = { skipped: 'write-incomplete', why: (!writeReady ? '写完门未过（槽没填齐）' : '交付未盖章（无交付：绿，判绿不等于盖章）') + '，不自动落刀' };
   }
+  recordReviewWait('deliver',deliveryRel,r.reviewPending);
   out(Object.assign({ command: '--deliver', selfCheck: 'green',
     commit: commitNote || '未交付绿，未入库', autoCut: autoCut }, r));
   closeDraftWork(Object.assign({ command: '--deliver', plan: target }, r));
@@ -809,10 +838,15 @@ if (argv.indexOf('--fill') >= 0 || argv.some(function (a) { return a.indexOf('--
         r.commitSha = cm.sha;
       }
     } else if (d.verdict === 'write-incomplete') {
+      if (d.reviewPending && lib.cleanFillForReview(r,d)) r.reviewPending=d.reviewPending;
       r.exitCode = 1;
       r.reason = (r.reason || '') + '；写完门未过：' + (d.blockedBy || []).join('；');
     }
     }
+  }
+  if (!dryRun && r.exitCode===3 && !r.frozenNotOpened) {
+    const held=lib.probeReviewOnly(r,planRel,{slotsVersion:sc.slotsVersion});
+    if (held) Object.assign(r,{reviewPending:held.reviewPending,blockedBy:held.blockedBy,deliverable:false});
   }
   const guideLib = require('./lib/tenonrail-draft-guide.cjs');
   const claimsFull = claimsRel
@@ -820,6 +854,7 @@ if (argv.indexOf('--fill') >= 0 || argv.some(function (a) { return a.indexOf('--
     : '';
   guideLib.attachFillGuides(r, { claimsPath: claimsFull });
   guideLib.printFillGuideHuman(r);
+  recordReviewWait('fill',planRel,r.reviewPending);
   out(Object.assign({ command: '--fill', selfCheck: 'green' }, r));
   closeDraftWork(Object.assign({ command: '--fill', plan: planRel || r.plan }, r));
   process.exit(r.exitCode);
@@ -974,8 +1009,8 @@ if (argv.indexOf('--fill-literal') >= 0) {
         {file:first?.file,before:before||first?.before,after:text});
     } catch (e) { die(7,'原稿旁证核对失败：'+e.message); }
   }
-  const patch = route.replaceDraftLiteral(scoped, blockNo, text, before);
-  if (!patch.ok) die(2, patch.why);
+  const patch = route.replaceDraftLiteral(scoped, blockNo, text, before, project);
+  if (!patch.ok) die(patch.code ? 7 : 2, patch.why);
   const proof=require('./tenonrail-intent-map.cjs').assess(patch.source,{project,taskId},relTarget);
   if (!proof?.checked || !proof.ok || (!patch.remaining && proof.version && !proof.review?.ok))
     die(7,'补字未写入，须按原话复验 '+(proof?.missing?.join('、')||'缺本稿复审回执'));
@@ -1258,7 +1293,7 @@ if (argv.indexOf('--seed') >= 0 || argv.some(function (a) { return a.indexOf('--
     });
   }
   fs.mkdirSync(path.dirname(full), { recursive: true });
-  /* 2026-11-20：seed 就是机器铺骨架的那一刻——给 22 个可渲染节的标题行盖 `<!-- tenonrail:fill -->`。
+  /* 2026-11-20：seed 就是机器铺骨架的那一刻——给 22 个可渲染节的标题行盖 `<!-- sdy:fill -->`。
      否则 seed 自带的模板内容会被 handwrite 面判成「人手写」（--shell 只盖空节，盖不到模板）。
      人后来新增的节没有标记 ⇒ 仍会被 handwrite 点名，正是要拦的「自作主张加节」。 */
   let seedText = r.md;
@@ -1625,7 +1660,7 @@ out({
   usage: [
   'node scripts/tenonrail-draft-machine.cjs --ask="<需求>"（唯一对外入口：只收需求；分诊/建稿/补槽/自检/交付在内部自串）',
 
-    'node scripts/tenonrail-draft-machine.cjs --analyze [--ask=<诉求>] [--target=<路径>] [--lane=特区|日常]（研判含 knifeCard；不写稿、不代选修法）',
+    'node scripts/tenonrail-draft-machine.cjs --analyze [--ask=<诉求>] [--target=<路径>] [--lane=特区|日常] [--task-id=<原任务号>]（只读研判，点名任务时仅按现有决定复核步骤）',
     'node scripts/tenonrail-draft-machine.cjs --triage [--ask=<诉求>] [--target=<路径>] [--lane=特区|日常]（内部先跑 --analyze）',
     'node scripts/tenonrail-draft-machine.cjs --guide [--topic=all|land|claims]（落刀/拍板/正路指路，不拦只指路）',
     'node scripts/tenonrail-draft-machine.cjs --self-check',
