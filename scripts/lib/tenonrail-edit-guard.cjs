@@ -25,7 +25,7 @@
  * 开关（观察期机制，不靠人记得翻）：
  *   默认：到 ENFORCE_FROM 之前只提示不拦（另一窗口正在改造，一开就拦住它）
  *   到点：自动变拦截
- *   SDY_EDIT_GUARD=enforce 立即拦 / =off 显式关掉（会打印警告）
+ *   TENONRAIL_EDIT_GUARD=enforce 立即拦 / =off 显式关掉（会打印警告）
  */
 const fs = require('fs');
 const path = require('path');
@@ -503,7 +503,7 @@ function covers(rec, rel) {
 }
 
 function enforceMode(now) {
-  const env = String(process.env.SDY_EDIT_GUARD || '').toLowerCase();
+  const env = String(process.env.TENONRAIL_EDIT_GUARD || '').toLowerCase();
   if (env === 'off') return 'off';
   if (env === 'enforce') return 'enforce';
   return (Number(now || Date.now()) >= ENFORCE_FROM_MS) ? 'enforce' : 'warn';
@@ -1512,15 +1512,15 @@ function selfCheck() {
     })());
 
   add('开关：默认观察期 warn、到点 enforce、=enforce 立即拦、=off 关', (function () {
-    const old = process.env.SDY_EDIT_GUARD;
-    process.env.SDY_EDIT_GUARD = 'enforce';
+    const old = process.env.TENONRAIL_EDIT_GUARD;
+    process.env.TENONRAIL_EDIT_GUARD = 'enforce';
     const a = enforceMode(Date.now());
-    process.env.SDY_EDIT_GUARD = 'off';
+    process.env.TENONRAIL_EDIT_GUARD = 'off';
     const b = enforceMode(Date.now());
-    delete process.env.SDY_EDIT_GUARD;
+    delete process.env.TENONRAIL_EDIT_GUARD;
     const c = enforceMode(ENFORCE_FROM_MS - 1000);
     const d = enforceMode(ENFORCE_FROM_MS + 1000);
-    if (old === undefined) delete process.env.SDY_EDIT_GUARD; else process.env.SDY_EDIT_GUARD = old;
+    if (old === undefined) delete process.env.TENONRAIL_EDIT_GUARD; else process.env.TENONRAIL_EDIT_GUARD = old;
     return a === 'enforce' && b === 'off' && c === 'warn' && d === 'enforce';
   })());
 
@@ -1622,11 +1622,11 @@ function checkJsonSyntax(file) {
 function checkPowerShellSyntax(file) {
   if (!/\.ps1$/i.test(file) || !fs.existsSync(file)) return 1;
   const parser = "$ErrorActionPreference='Stop'; $errors=$null; " +
-    '[void][System.Management.Automation.Language.Parser]::ParseFile($env:SDY_SYNTAX_FILE,[ref]$null,[ref]$errors); ' +
+    '[void][System.Management.Automation.Language.Parser]::ParseFile($env:TENONRAIL_SYNTAX_FILE,[ref]$null,[ref]$errors); ' +
     'if ($errors.Count) { $errors | ForEach-Object { [Console]::Error.WriteLine($_.Message) }; exit 1 }; exit 0';
   const result = cp.spawnSync(process.platform === 'win32' ? 'powershell.exe' : 'pwsh',
     ['-NoProfile', '-NonInteractive', '-Command', parser], {
-      env: { ...process.env, SDY_SYNTAX_FILE: path.resolve(file) }, encoding: 'utf8', windowsHide: true
+      env: { ...process.env, TENONRAIL_SYNTAX_FILE: path.resolve(file) }, encoding: 'utf8', windowsHide: true
     });
   if (result.error || result.stderr) process.stderr.write(String(result.error || result.stderr));
   return result.status === 0 ? 0 : 1;
