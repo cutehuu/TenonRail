@@ -34,9 +34,12 @@ function isOpened(md) {
   return /状态：\s*已开刀/.test(String(md || '')) || /状态:\s*已开刀/.test(String(md || ''));
 }
 
+const planProductExtensions = 'js|php|java|css|cjs|html|xml|gradle';
+const planProductSuffix = new RegExp('\\.(' + planProductExtensions + ')$', 'i');
+
 function isPlanProductPath(s) {
   return require('./tenonrail-product-surface.cjs').isDraftProductPath(s)
-    && /\.(js|php|java|css|cjs|html|xml|gradle)$/i.test(s);
+    && planProductSuffix.test(s);
 }
 
 function parseProductList(md) {
@@ -440,7 +443,8 @@ function countPathLineCites(md, opts) {
     const abs = path.join(opts.root || ROOT, String(rel || '').replace(/\//g, path.sep));
     if (fs.existsSync(abs)) parts.push(fs.readFileSync(abs, 'utf8'));
   }
-  const re = /(?<![\w./-])([\w.-]+(?:\/[\w.-]+)*\.(?:js|php|css|java|cjs|inc|sh|ts|py|html)):\d+/gi;
+  // 产品后缀与清单共用，独立统计仍保留原先能读的脚本类型。
+  const re = new RegExp(String.raw`(?<![\w./-])([\w.-]+(?:\/[\w.-]+)*\.(?:${planProductExtensions}|inc|sh|ts|py)):\d+`, 'gi');
   const verb = /(回读|现网|逐字|已核|核对|按 ?diff|diff ?逐字|\bRead\b)/i;
   const expected = opts?.files ? new Set(opts.files) : null;
   const seen = new Set();
@@ -767,6 +771,15 @@ function selfCheck() {
   const fYes = []; checkReadbackPresent(mdWithRead, fYes);
   pass('625 回读列表足不红', fYes.length === 0);
   const mdTableOnly = '文档版本：2026-10-16a\n状态：已开刀\n## 本刀产品文件清单\n本刀产品文件清单：content/js/a.js、content/js/b.js\n## 执行记录\n| 刀 | 文件 | TTL |\n|---|---|---|\n| A | content/js/a.js:60 | 60 |\n| B | content/js/b.js:60 | 60 |\n';
+  const resPath = 'mobile/android/app/src/main/res/';
+  const theme = resPath + 'values/styles.xml', variant = resPath + 'values-v31/styles.xml';
+  const themes = mdWithRead.replaceAll('content/js/a.js',theme).replaceAll('content/js/b.js',variant);
+  const readOk = text => {const fail=[]; checkReadbackPresent(text,fail); return !fail.length;};
+  pass('625 两份同名主题须各有本路径回读，重复、漏项、换目录和无回读动词均拒绝',
+    parseProductList(themes).length===2 && readOk(themes) &&
+    !readOk(themes.replace(variant+':50',theme+':50')) && !readOk(themes.replace(variant+':50','')) &&
+    !readOk(themes.replace(variant+':50',resPath+'values-night/styles.xml:50')) &&
+    !readOk(themes.split('## 执行记录')[0]+'## 执行记录\n'+theme+':20 '+variant+':50'));
   const fTable = []; checkReadbackPresent(mdTableOnly, fTable);
   pass('625 落地清单表凑数仍红', fTable.length > 0);
   const mdOld = '文档版本：2026-10-15y\n状态：已开刀\n## 本刀产品文件清单\n本刀产品文件清单：content/js/a.js、content/js/b.js\n## 执行记录\n无漂移。\n';
