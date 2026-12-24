@@ -3446,6 +3446,20 @@
         "scripts/lib/tenonrail-change-analysis.cjs"
       ],
       "name": "变更前只读分析。按任务"
+    },
+    {
+      "id": "change-decision",
+      "kind": "part",
+      "machine": "all",
+      "provides": "技术决定回读。核实受理身份、原件和实际调用后重建取舍，复核有序版本。（入口见 scripts/lib/tenonrail-change-decision.cjs）",
+      "entry": "scripts/lib/tenonrail-change-decision.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-change-decision.cjs"
+      ],
+      "name": "原件和实际调用后重建取舍"
     }
   ]
 }
