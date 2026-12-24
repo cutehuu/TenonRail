@@ -32,15 +32,24 @@ const VALID_KINDS = ['file', 'cmd', 'memory'];
 function norm(s) { return String(s || '').replace(/\\/g, '/'); }
 function bookPath(root) { return path.join(root || ROOT, BOOK_REL); }
 
-function readAll(root) {
+function readAll(root, strict = false) {
   try {
     return fs.readFileSync(bookPath(root), 'utf8').split(/\r?\n/).filter(Boolean).map(function (ln) {
       return JSON.parse(ln);
     });
-  } catch (e) { return []; }
+  } catch (e) {
+    if (strict && e.code !== 'ENOENT') throw e;
+    return [];
+  }
 }
 
-/** 注册一条需求（幂等：同 id 更新 items）。返回 {ok, id, items}。 */
+function distinct(items) {
+  return Array.isArray(items) && items.length > 0 &&
+    items.every(it => it && typeof it.id === 'string' && it.id.trim()) &&
+    new Set(items.map(it => it.id.trim())).size === items.length;
+}
+
+/** 注册一条需求（幂等追加，已有验收目标不能原地换掉）。返回 {ok, id, items}。 */
 function register(id, items, opts) {
   const o = opts || {};
   const root = o.root || ROOT;
@@ -50,13 +59,27 @@ function register(id, items, opts) {
     const kind = String((it && it.kind) || '').toLowerCase();
     const text = String((it && it.text) || '').trim();
     const locator = String((it && it.locator) || '').trim();
-    return { id: String((it && it.id) || text).slice(0, 60), text: text, kind: kind, locator: locator };
+    return { id: String((it && it.id) || text).trim().slice(0, 60), text: text, kind: kind, locator: locator };
   });
   const bad = clean.filter(function (it) {
     return VALID_KINDS.indexOf(it.kind) < 0 || !it.locator || it.text.length < 4;
   });
   if (bad.length) return { ok: false, why: '有 item 的 kind/locator/text 不合法', bad: bad };
-  const rows = readAll(root).filter(function (r) { return r && r.id !== rid; });
+  if (!distinct(clean)) return { ok:false, why:'验收项为空或标识重复' };
+  let saved;
+  try { saved = readAll(root, true); } catch (e) {
+    return { ok:false, why:'无法读取原验收账：' + e.message };
+  }
+  const prior = saved.filter(r => r?.id === rid);
+  if (prior.length > 1 || (prior.length && !distinct(prior[0].items)))
+    return { ok:false, why:'原验收账为空或有重名，须先核清原件' };
+  const incoming = new Map(clean.map(it => [it.id,it]));
+  for (const old of prior[0]?.items || []) {
+    const next = incoming.get(old.id);
+    if (!next || ['text','kind','locator'].some(key => next[key] !== old[key]))
+      return { ok:false, why:'缺失或改换原验收项 ' + old.id + '，调整范围请保留原账并登记新版本' };
+  }
+  const rows = saved.filter(r => r?.id !== rid);
   rows.push({ id: rid, at: new Date().toISOString(), items: clean });
   try {
     fs.mkdirSync(path.dirname(bookPath(root)), { recursive: true });
@@ -100,8 +123,10 @@ function judgeStaged(staged, opts) {
   const o = opts || {};
   const root = o.root || ROOT;
   const rows = o.rows || readAll(root);
-  const byId = {};
-  rows.forEach(function (r) { if (r && r.id) byId[r.id] = r; });
+  const byId = new Map();
+  for (const row of rows) {
+    if (row?.id) byId.set(row.id, byId.has(row.id) ? null : row);
+  }
   const fails = [];
   let judged = 0;
   (staged || []).forEach(function (s) {
@@ -123,9 +148,9 @@ function judgeStaged(staged, opts) {
       return;
     }
     const rid = idMatch[1];
-    const req = byId[rid];
-    if (!req) {
-      fails.push(rel + '：收口声明的需求 id=' + rid + ' 没在落地账注册（正路：register()）');
+    const req = byId.get(rid);
+    if (!req || !distinct(req.items)) {
+      fails.push(rel + '：收口声明的需求 id=' + rid + ' 未唯一注册、验收项为空或标识重复（正路：register()）');
       return;
     }
     judged += 1;
@@ -169,7 +194,10 @@ function selfCheck() {
   const reqRows = readAll(tmp);
   const passJudge = judgeStaged(['docs/req-good.md'], { root: tmp, rows: reqRows, readBlob: readBlob });
   add('judgeStaged 真绿：收口声明+实物齐 → 放行', passJudge.ok === true && passJudge.judged === 1);
-  register('REQ-X', [{ id: 'x2', text: "文件缺失", kind: 'file', locator: 'missing.txt' }], { root: tmp });
+  const missing = { id: 'x2', text: '文件缺失', kind: 'file', locator: 'missing.txt' };
+  const registered = reqRows.find(r => r.id === 'REQ-X').items;
+  add('收缩原范围被拒，原项仍在时可追加', !register('REQ-X', [missing], {root:tmp}).ok &&
+    register('REQ-X', [...registered,missing], {root:tmp}).ok);
   const failJudge = judgeStaged(['docs/req-good.md'], {
     root: tmp, rows: readAll(tmp), readBlob: readBlob,
   });
