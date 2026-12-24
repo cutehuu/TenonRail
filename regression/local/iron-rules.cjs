@@ -519,13 +519,13 @@ async function run() {
   );
   check(
     'mobile/android/app/build.gradle',
-    'APK versionName is 2.0.123 and versionCode is 803',
-    /versionCode\s+803[\s\S]{0,40}versionName "2\.0\.123"/
+    'APK versionName is 2.0.124 and versionCode is 804',
+    /versionCode\s+804[\s\S]{0,40}versionName "2\.0\.124"/
   );
   check(
     'includes/tenonrail_app_version.php',
     'PHP version_name and version_code must equal the shell number',
-    /'version_name'\s*=>\s*'2\.0\.123'[\s\S]{0,80}'version_code'\s*=>\s*803/
+    /'version_name'\s*=>\s*'2\.0\.124'[\s\S]{0,80}'version_code'\s*=>\s*804/
   );
 
   return { ok, lines };
