@@ -402,7 +402,7 @@ function parseLand(md, params, pathTest = isPath) {
          落刀机照单把它写进产品件 → 语法坏、线上崩。占位文字绝不许当目标字面落盘。 */
       /* 2026-12-10：哨兵【待填】与机器占位同归“不许落刀”，但文案分开——
          哨兵是“等人补真字面”，占位是“机器没编出字面”。两者都绝不许写进产品件。 */
-      const PLACEHOLDER = /待人确认|目标字面|待补|<占位>|TODO|FIXME|（待|\[待|【待填】/;
+      const PLACEHOLDER = /待人确认|目标字面|待补|<占位>|TODO|FIXME|（待填|（待确认|\[待填|\[待确认|【待填】/;
       if (PLACEHOLDER.test(String(tok.body || ''))) {
         const isSentinel = /【待填】/.test(String(tok.body || ''));
         problems.push((isSentinel ? '换成栏还是哨兵（待补真字面），不许落刀：' : '换成栏是占位文字（待人确认/目标字面等），不许落进产品件：') + String(tok.body || '').trim().slice(0, 60));
@@ -1441,7 +1441,7 @@ function selfCheck() {
   const before = inspect(md, root);
   pass('开刀前可执行', before.ok && before.lines.some(function (l) { return /\[可执行\] replace-fn/.test(l); }));
   pass('换套件可执行', before.lines.some(function (l) { return /\[可执行\] suite-swap/.test(l); }));
-  pass('section 认带 tenonrail:fill 注释的节头', section(md.replace('## 落刀正文', '## 落刀正文 <!-- tenonrail:fill -->'), '落刀正文').indexOf('整段换成') >= 0);
+  pass('section 认带 sdy:fill 注释的节头', section(md.replace('## 落刀正文', '## 落刀正文 <!-- sdy:fill -->'), '落刀正文').indexOf('整段换成') >= 0);
   const wrote = applyPlan(md, root);
   pass('已开刀才写入', wrote.ok);
   pass('函数已换', fs.readFileSync(path.join(dir, 'content', 'a.js'), 'utf8').indexOf('return 2;') >= 0);
@@ -1588,7 +1588,7 @@ function selfCheck() {
     productFiles('本刀产品文件清单：tools/vue-x/a.js、pay/a.php、download/i.html、share/s.php、legal/l.md').length === 5);
   const landIns = parseLand([
     '## 落刀正文',
-    '在 `mobile/android/app/src/main/java/com/your-project/app/MainActivity.java` 的 `super.onCreate(savedInstanceState);` 之前插入：',
+    '在 `mobile/android/app/src/main/java/com/tenonrail/app/MainActivity.java` 的 `super.onCreate(savedInstanceState);` 之前插入：',
     '```',
     '        SplashScreen.installSplashScreen(this);',
     '```'
@@ -1711,7 +1711,7 @@ function selfCheck() {
   pass('机器步单行写法照旧',
     msMulti.steps[1].oldText === 'var n = 1;' && msMulti.steps[1].newText === 'var n = 2;');
   pass('PHP 刀不升壳号', needsShellBump(['includes/tenonrail_listing_free.php']) === false);
-  pass('Java 刀要升壳号', needsShellBump(['mobile/android/app/src/main/java/com/your-project/app/MainActivity.java']) === true);
+  pass('Java 刀要升壳号', needsShellBump(['mobile/android/app/src/main/java/com/tenonrail/app/MainActivity.java']) === true);
   pass('values XML 要升壳号', needsShellBump(['mobile/android/app/src/main/res/values/styles.xml']) === true);
   pass('layout-land 要升壳号', needsShellBump(['mobile/android/app/src/main/res/layout-land/foo.xml']) === true);
   pass('JS 刀不升壳号', needsShellBump(['content/js/native/native-splash.js']) === false);
@@ -1745,7 +1745,7 @@ function selfCheck() {
   };
   git(['init']);
   git(['add', 'content/a.css']);
-  git(['-c', 'user.email=tenonrail@example.com', '-c', 'user.name=tenonrail', 'commit', '-m', 'parent']);
+  git(['-c', 'user.email=sdy@example.com', '-c', 'user.name=sdy', 'commit', '-m', 'parent']);
   const parent = String(git(['rev-parse', 'HEAD']).stdout || '').trim();
   const delMd = [
     '状态：已开刀',
@@ -1760,7 +1760,7 @@ function selfCheck() {
     && !delAfter.lines.some(function (l) { return /\[做不到\]|\[认不出\]/.test(l); }));
   fs.writeFileSync(path.join(dir, 'content', 'b.css'), '.bar { color: blue; }\n', 'utf8');
   git(['add', 'content/b.css']);
-  git(['-c', 'user.email=tenonrail@example.com', '-c', 'user.name=tenonrail', 'commit', '-m', 'bar']);
+  git(['-c', 'user.email=sdy@example.com', '-c', 'user.name=sdy', 'commit', '-m', 'bar']);
   const barParent = String(git(['rev-parse', 'HEAD']).stdout || '').trim();
   const barDiff = [
     '--- a/content/b.css',
