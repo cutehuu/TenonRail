@@ -763,6 +763,34 @@ function checkSix(planRel, opts) {
   };
 }
 
+// 待复审仍是未交付。只转交原话核验产生的唯一缺项，附上本版稿和差异的指纹。
+function pendingReview(draft, gate) {
+  const intent=draft?.intent, review=intent?.review;
+  if (gate?.verdict!=='write-incomplete' || gate.deliverable!==false || gate.exitCode!==1 ||
+      gate.blockedBy?.length!==1 || draft?.ok!==false || draft.missing?.length!==1 ||
+      intent?.checked!==true || intent.ok!==false || intent.missing?.length!==1 ||
+      draft.missing[0]!==intent.missing[0] || gate.blockedBy[0]!=='写未完：'+intent.missing[0] ||
+      review?.ok!==false || review.needsReview!==true || review.findings?.length!==1 ||
+      review.version!==intent.version || ![intent.sha256,intent.version,review.identity].every(x=>/^[a-f0-9]{64}$/.test(x))) return null;
+  return {identity:review.identity,version:intent.version,sha256:intent.sha256};
+}
+
+function cleanFillForReview(fill,delivery) {
+  if (!fill || ['failed','na','heartUnfillable','nonWallGaps','missing'].some(key=>fill[key]?.length)) return false;
+  if (!fill.unfillable?.length) return fill.ok===true && fill.exitCode===0;
+  // probePlan 会把同一条原话复审缺口也列为语义槽。只认本次交付核过的原文，不合并第二条错误。
+  return [0,3].includes(fill.exitCode) && fill.unfillable.length===1 && !!delivery?.reviewPending
+    && delivery.blockedBy?.length===1 && delivery.blockedBy[0]==='写未完：'+fill.unfillable[0];
+}
+
+// 退 3 时只允许读取等待原因，绝不从这里签收或盖章。
+function probeReviewOnly(fill,plan,opts) {
+  if (fill?.exitCode!==3 || fill.unfillable?.length!==1 ||
+      !String(fill.unfillable[0]).startsWith('原话对照 ') || !plan || fill.dryRun) return null;
+  const delivery=deliverOne(plan,opts);
+  return cleanFillForReview(fill,delivery) ? delivery : null;
+}
+
 /**
  * 交付薄层（2026-11-16o，第七零件）：跑六项 → 交门判定。不写盘、不动稿。
  * ★ 二段式：`checkSix()` 只出读数，`dlv.deliverGate()` 只判能不能交——
@@ -802,9 +830,11 @@ function deliverOne(planRel, opts) {
     chosen = dlv.writeCompleteGate(chkRes, writeDraft, gateOpts);
     phase = 'write';
   }
+  const reviewPending=pendingReview(writeDraft,chosen);
   return {
     ok: true,
     command: '--deliver',
+    ...(reviewPending ? {reviewPending} : {}),
     plan: chkRes.plan,
     planVer: chkRes.planVer,
     slotsVersion: chkRes.slotsVersion,
@@ -1830,6 +1860,28 @@ function selfCheck() {
     opened: true, sixGreen: true, verdict: 'green', exitCode: 0, gaps: [], structural: '',
     items: [{ id: 'draft-selfcheck', exit: 0, failCount: 0 }, { id: 'plan-cut', exit: 0, failCount: 0 }],
   };
+  {
+    const version='1'.repeat(64),identity='2'.repeat(64),sha256='3'.repeat(64);
+    const review={ok:false,version,identity,needsReview:true,findings:['审查原件']};
+    const intent={ok:false,checked:true,review,version,sha256,missing:['唯一阻断']};
+    const draft={ok:false,missing:[...intent.missing],intent};
+    const gate={verdict:'write-incomplete',deliverable:false,exitCode:1,blockedBy:['写未完：唯一阻断']};
+    ck('复审等待不交付，须有同版本同阻断和唯一待审原因',pendingReview(draft,gate)?.identity===identity
+      && !pendingReview(draft,{...gate,deliverable:true}) && !pendingReview(draft,{...gate,blockedBy:['别的错误']})
+      && !pendingReview({...draft,missing:[...draft.missing,'引文漂移']},gate)
+      && [{needsReview:false},{version:sha256},{identity:''},{findings:['审查原件','行为失败']}]
+        .every(change=>!pendingReview({...draft,intent:{...intent,review:{...review,...change}}},gate)));
+    ck('填槽失败、缺证和部分填槽不得转入复审等待',cleanFillForReview({ok:true,exitCode:0})
+      && [{ok:false},{exitCode:1},{na:['缺依据']},{heartUnfillable:['锚']},{failed:['自检']},{missing:['空槽']}]
+        .every(change=>!cleanFillForReview({ok:true,exitCode:0,...change})));
+    const wait={...gate,reviewPending:pendingReview(draft,gate)};
+    const stopped={ok:false,exitCode:3,unfillable:['唯一阻断']};
+    ck('复审同一阻断在填槽和交付重复出现只等一次，其他缺口仍报错',
+      cleanFillForReview(stopped,wait) && !cleanFillForReview(stopped,gate)
+      && !cleanFillForReview({...stopped,unfillable:['错稿']},wait)
+      && !cleanFillForReview({...stopped,na:['读数缺失']},wait)
+      && !cleanFillForReview({...stopped,unfillable:['唯一阻断','另错']},wait));
+  }
   ck('deliverGate：六项绿且凭据齐 ⇒ 可交付，artifacts 三类齐',
     (function () {
       const r = dg(dGreen);
@@ -2120,6 +2172,7 @@ module.exports = {
   checkSix: checkSix,
   deliverOne: deliverOne,
   finishDeliver: finishDeliver,
+  cleanFillForReview, probeReviewOnly,
   deliverGate: dlv.deliverGate,
   writeCompleteGate: dlv.writeCompleteGate,
   missingArtifacts: dlv.missingArtifacts,
