@@ -116,7 +116,20 @@ function finish(payload, ctx) {
   // 仅同次 --ask 交付检查证实唯一欠项时允许等待。仍保留未交付状态。
   const pending=c.waitingLiteral===true && c.noEvolve===true && ['fill','deliver'].includes(c.phase)
     && report.signals.every(s=>s.text.endsWith('换成栏还是哨兵（待补真字面），不许落刀：【待填】'));
-  if(pending) {
+  const review=p.reviewPending;
+  const waitingReview=review && p.blockedBy?.length===1
+    && [review.identity,review.version,review.sha256].every(x=>/^[a-f0-9]{64}$/.test(x))
+    && ((c.phase==='deliver' && p.exitCode===1 && p.deliverable===false && p.phase==='write' && p.writeDraftOk===false)
+      || (c.phase==='fill' && [0,1,3].includes(p.exitCode)))
+    && report.signals.some(s=>s.text==='写完门：'+p.blockedBy[0])
+    && report.signals.every(s=>s.text==='写完门：'+p.blockedBy[0] ||
+      (c.phase==='fill' && s.text==='语义槽：'+p.blockedBy[0].slice('写未完：'.length)));
+  if (waitingReview) {
+    report.ok=false;
+    report.phase=c.phase+'-waiting-review';
+    report.signals=[];
+    report.next='保留原稿并独立复审 '+review.identity+'，同一任务复审后重新交付';
+  } else if(pending) {
     report.ok=false;
     report.phase=c.phase+'-waiting-literal';
     report.signals=[];
@@ -126,7 +139,7 @@ function finish(payload, ctx) {
   try {
     ended = wr.end(report, {});
   } catch (eEnd) { ended = { ok: false, why: String(eEnd && eEnd.message || eEnd) }; }
-  if (!pending && report.ok !== true) {
+  if (!pending && !waitingReview && report.ok !== true) {
     try {
       const arch = require('./tenonrail-arch-stop-repair.cjs');
       arch.printStopFooter(Object.assign({ machine: 'draft', needsEvolution: true }, report));
@@ -137,7 +150,7 @@ function finish(payload, ctx) {
      只记账不叫进化——记账与进化接线解耦，防把进化机接回旧形态的收工处。 */
   let evolve = null;
   try {
-    evolve = c.noEvolve ? { skipped: 'caller-no-evolve（进化在报红当场，不在收工处）' }
+    evolve = waitingReview ? {skipped:'waiting-review'} : c.noEvolve ? { skipped: 'caller-no-evolve（进化在报红当场，不在收工处）' }
       : autoEvolveTail({ phase: report.phase, plan: report.plan || c.plan });
   } catch (eEv) {
     evolve = { error: String(eEv && eEv.message || eEv) };
