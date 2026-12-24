@@ -27,7 +27,53 @@ function fixture(name, lines) {
   return p;
 }
 
+// 从同一份交付、刀测和收工输入重建状态，读回真实导出。写前与常规回归共用。
+function routeObservations(load) {
+  const plan='docs/wip/_drafts/route.md', project='p', taskId='t', runId='r';
+  const head='a'.repeat(40), commit='b'.repeat(40);
+  const md=['交付：绿','## 落刀正文','块 1（拍板 1）：`content/a.js`。原文：',
+    '```','old','```','换成：','```','new','```'].join('\n');
+  const at=n=>new Date(1000*n).toISOString();
+  const test={plan,at:at(2),head,phase:'knife-close',pass:true};
+  const cut={project,taskId,runId,intentId:'cut'};
+  const rows=[{project,taskId,kind:'draft-accepted',plan},{...cut,kind:'dry',at:at(1)},
+    {...cut,kind:'completed',at:at(4),exitCode:0}];
+  const report={project,ok:true,at:at(3),recovery:{state:'cut-verified',draft:plan,commit,
+    consoleRunId:runId,cutEvidence:{machineSha:head}}};
+  function read(record,closed=true,applied=true) {
+    const route=load({
+      fs:{readdirSync:()=>['route.jsonl'],readFileSync:file=>{
+        if(file.endsWith('route.jsonl'))return JSON.stringify(record);
+        if(file.endsWith('route.md'))return md;
+        if(file==='content/a.js')return applied?'new':'old';
+        throw Error('未提供的路线输入');
+      }},
+      './tenonrail-paths.cjs':{currentProject:()=>({project}),absOf:f=>f,projectHome:()=>''},
+      './tenonrail-knife-machine.cjs':{replacementApplied:(text,b)=>text===b.newText},
+      './tenonrail-work-report.cjs':{read:()=>closed?[report]:[]},
+      './tenonrail-console-bus.cjs':{inspect:()=>({rows})},
+      './tenonrail-kickoff-cut.cjs':{validateCutEvidence:(e,c)=>e.machineSha===head&&c===commit},
+      './tenonrail-cut-receipts.cjs':{completedCut:()=>true,recordedCut:()=>({productHead:commit})},
+      './tenonrail-project-git.cjs':{gitAt:()=>({status:0,stdout:md})},
+      '../tenonrail-intent-map.cjs':{assess:()=>({ok:true,checked:true})}
+    });
+    return [route.inferState(plan),route.checkMove(plan,'open').ok,route.checkMove(plan,'close').ok];
+  }
+  return {completed:read(test),supplement:read(test,false),wrongHead:read({...test,head:commit}),
+    blocked:read({...test,pass:false,phase:'knife-blocked'}),legacy:read({plan,ok:true}),
+    pending:read({},false,false)};
+}
+const preservation={
+  file:'scripts/lib/tenonrail-knife-route.cjs',callers:['scripts/lib/tenonrail-cell-route.cjs → inferState','scripts/tenonrail-chain-run.cjs → checkMove'],
+  observe:routeObservations,expected:{
+    completed:['tested-green',false,true],supplement:['opened',false,false],
+    wrongHead:['opened',false,false],blocked:['tested-red',false,false],
+    legacy:['tested-green',false,true],pending:['draft-delivered',true,false]
+  }
+};
+
 function suite() {
+  require('../lib/product-root.cjs').productRoot(ROOT); // 独立公开仓未接管产品时由套件运行器按不适用跳过
   const lines = [];
   const results = [];
   function pass(name, ok, detail) {
@@ -171,7 +217,7 @@ function suite() {
   return { name: 'local/knife-route', ok: results.every(function (x) { return x.ok; }), lines: lines };
 }
 
-module.exports = { name: 'local/knife-route', run: suite };
+module.exports = { name: 'local/knife-route', run: suite, preservation };
 if (require.main === module) {
   const res = suite();
   res.lines.forEach(function (l) { console.log(l); });
