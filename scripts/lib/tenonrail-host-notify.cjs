@@ -84,6 +84,7 @@ function publish(runId, env=process.env, write=console.log) {
   if (!status.digest || !status.lifecycle.some(row=>row.kind==='planned' && row.intentId==='release')
       || [status.dispatchProblems,status.archiveProblems].some(book=>book.readError || book.damagedLines.length))
     return {ok:false,why:'缺少原派发或终态'};
+  if (bus.releaseCancelled(runId)) return {ok:false,why:'原任务已取消'};
   const digest=status.digest;
   const sent=bus.readRows().find(row=>row.kind==='notification-published' && row.actor==='tenonrail-host-notify'
     && row.runId===runId && row.host===host && row.channel===channel && row.digest===digest);
@@ -118,6 +119,47 @@ function queueEvent(env,message,spawn) {
     ? 'queued-warning' : 'resume-requested',messageId:match[1]};
 }
 
+// 子进程只传原派发与退码。宿主进程重新取账，确认已输出才免去另一份排队消息。
+// 通道确认不等同于结果签收。父进程失联时仍由守望按原来的窗口指纹投递。
+function attachRelease(child,runId,report) {
+  let handled=false;
+  child.once('message',message=>{
+    if (message?.kind!=='release-report' || message.runId!==runId || !child.connected) return;
+    try {
+      handled=report(message.code)===true;
+      child.send({kind:'release-reported',runId,handled},()=>{});
+    } catch { if (child.connected) child.disconnect(); }
+  });
+  return ()=>handled;
+}
+
+function returnRelease(runId,code,link=process) {
+  if (!link.connected || !link.send) return false;
+  return new Promise(resolve=>{
+    const finish=value=>{
+      clearTimeout(limit);
+      link.removeListener('disconnect',lost);
+      link.removeListener('message',answer);
+      resolve(value);
+    };
+    const lost=()=>finish(false);
+    const answer=row=>finish(row?.kind==='release-reported' && row.runId===runId && row.handled===true);
+    const limit=setTimeout(lost,20000);
+    link.once('disconnect',lost);
+    link.once('message',answer);
+    try { link.send({kind:'release-report',runId,code},e=>{if(e)lost();}); } catch { lost(); }
+  });
+}
+
+// 归档核对是机器签收。宿主送达另记，不能从队列或归档成功推断人已经收到。
+async function archiveReceipt(runId,project,roundId) {
+  const bus=require('./tenonrail-console-bus.cjs');
+  const status=bus.runStatus(runId);
+  if (!status.archiveNotice || status.outcome?.project!==project ||
+      status.archiveNotice.roundId!==roundId || status.receivers.length) return;
+  return bus.acknowledge(runId,status.archiveNotice.digest,'release-archive');
+}
+
 // 守望子进程退出事件触发。先记唯一投递意图，意外中断不能再次投递或冒充签收。
 async function wakeRelease(runId,env=process.env,testSpawn) {
   const fingerprint=releaseThread(env);
@@ -132,14 +174,18 @@ async function wakeRelease(runId,env=process.env,testSpawn) {
     const rows=book.rows;
     const plan=rows.find(r=>r.runId===runId && r.kind==='planned' && r.intentId==='release');
     if (!plan || plan.releaseThread!==fingerprint || !/^[\w.-]{1,120}$/.test(plan.taskId || '')
-        || !/^[\w.-]{1,80}$/.test(plan.project || '') || plan.project!==env.TENONRAIL_PROJECT ||
-        rows.some(r=>r.project===plan.project && r.taskId===plan.taskId && r.kind==='skill-cancelled'))
+        || !/^[\w.-]{1,80}$/.test(plan.project || '') || plan.project!==env.TENONRAIL_PROJECT)
       return {state:'unbound'};
+    if (rows.some(r=>r.project===plan.project && r.taskId===plan.taskId && r.kind==='skill-cancelled'))
+      return {state:'cancelled'};
     const order=bus.repairOrder(rows,plan.project,plan.taskId);
     const status=bus.runStatus(runId);
     const digest=status.digest;
     if (!digest && order?.runId!==runId) return {state:'inactive'};
     if (digest && (status.notificationState==='delivered' || status.receivers?.length)) return {state:'received'};
+    if (status.archiveNotice) {
+      return archiveReceipt(runId,plan.project,status.archiveNotice.roundId).then(()=>({state:'archived'}));
+    }
     if (digest && !publish(runId,env).ok) return {state:'unpublished'};
     const event=digest ? 'result' : 'repair', key=digest || order.anchor;
     const prior=rows.findLast(r=>r.kind==='release-wake' && r.actor==='tenonrail-host-notify' &&
@@ -151,6 +197,9 @@ async function wakeRelease(runId,env=process.env,testSpawn) {
       '。请先查原任务状态。已处理、已取消或不匹配时不重复执行。'+(digest
       ? '终态摘要 '+digest+'。请核对原发布回执并签收、汇报结果，不重发。'
       : '进化机待修单 '+key+'。仅在原单仍有效时按已有授权接手，核验根因并按原单交件，由原派发复验续发。');
+    if (bus.releaseCancelled(runId)) return {state:'cancelled'};
+    if (!digest && bus.repairOrder(bus.readRows(),plan.project,plan.taskId)?.anchor!==key)
+      return {state:'inactive'};
     bus.record({...identity,state:'sending'});
     const result=queueEvent(env,message,testSpawn || require('node:child_process').spawnSync);
     bus.record({...identity,...result});
@@ -181,20 +230,28 @@ async function receipt(row,env=process.env) {
   const bus=require('./tenonrail-console-bus.cjs');
   const lock=require('./tenonrail-deploy-state.cjs').withProjectLock;
   try {
-    return await lock(ROOT,'notify:'+row.runId,()=>{
+    return await lock(ROOT,'notify:'+row.runId,async ()=>{
       const status=bus.runStatus(row.runId);
       if (!status.digest || [status.dispatchProblems,status.archiveProblems].some(book=>book.readError || book.damagedLines.length)) {
         return {ok:false,why:'任务终态缺失或来源账不完整，先核对任务'};
       }
       const publications=bus.readRows();
       const index=publications.findIndex(r=>r.kind==='notification-published' && r.actor==='tenonrail-host-notify'
-        && r.runId===row.runId && r.host===row.host && r.channel===row.channel && r.digest===status.digest);
-      if (index<0 || status.digest!==row.digest) return {ok:false,why:'未写出该宿主通知或回执已过期'};
+        && r.runId===row.runId && r.host===row.host && r.channel===row.channel && r.digest===row.digest);
+      const archived=status.archiveNotice?.digest===row.digest;
+      if (index<0 || (!archived && status.digest!==row.digest) || bus.releaseCancelled(row.runId))
+        return {ok:false,why:'未写出该宿主通知、任务已取消或回执已过期'};
+      if (archived) {
+        const plan=publications.find(r=>r.runId===row.runId && r.kind==='planned');
+        if (row.host==='codex' && plan?.releaseThread && plan.releaseThread!==releaseThread(env))
+          return {ok:false,why:'原会话不匹配'};
+        await bus.acknowledge(row.runId,row.digest,row.host);
+      }
       const prior=publications.slice(index+1).find(entry=>entry.kind==='notification-delivered'
         && entry.actor==='tenonrail-host-notify' && entry.runId===row.runId && entry.by
         && entry.host===row.host && entry.channel===row.channel && entry.digest===row.digest);
       if (prior) { if (row.host==='grok-build') clearGrokNotice(detectHost(env).sessionId); return {ok:true,row:prior,reused:true}; }
-      const saved=bus.record({runId:row.runId,host:row.host,channel:row.channel,by:row.by,digest:status.digest,kind:'notification-delivered',actor:'tenonrail-host-notify'});
+      const saved=bus.record({runId:row.runId,host:row.host,channel:row.channel,by:row.by,digest:row.digest,kind:'notification-delivered',actor:'tenonrail-host-notify'});
       if (row.host==='grok-build') clearGrokNotice(detectHost(env).sessionId);
       return {ok:true,row:saved,reused:false};
     });
@@ -249,6 +306,17 @@ async function selfCheck() {
     t.push(['无派单、影子账或错窗均不向真实宿主排队',
       (await wakeRelease(id,env,send)).state==='inactive' && (await wakeRelease(id,env)).state==='unavailable'
       && (await wakeRelease(id,{...env,CODEX_THREAD_ID:thread.replace(/1$/,'2')},send)).state==='unbound' && !calls.length]);
+    const {EventEmitter}=require('node:events');
+    const local=new EventEmitter(),worker=new EventEmitter();
+    local.connected=worker.connected=true;
+    local.send=r=>worker.emit('message',r);
+    worker.send=r=>local.emit('message',r);
+    let reports=0;
+    const handled=attachRelease(local,id,code=>{reports++;return code===3;});
+    t.push(['原窗直接接单只交接一次，未排队未冒领送达',
+      await returnRelease(id,3,worker) && handled() && reports===1 && !calls.length]);
+    worker.send=()=>worker.emit('disconnect');
+    t.push(['原窗失联交还守望，不误报已送达',!await returnRelease(id,3,worker)]);
     bus.record(order);
     const queued=await wakeRelease(id,env,send);
     t.push(['待办只投原窗一次，退出零但唤醒警告绝不充当已接手',queued.state==='queued-warning'
@@ -282,6 +350,18 @@ async function selfCheck() {
     t.push(['同摘要同宿主只保留一份送达回执',first.ok && again.reused
       && bus.readRows().filter(row=>row.runId===runId && row.kind==='notification-delivered').length===1
       && bus.runStatus(runId).notification==='codex-native']);
+    const removed={...plan,taskId:'stopped',runId:'console-456-123456abcdef'};
+    bus.record({...removed,kind:'planned'});
+    bus.record({...removed,kind:'running'});
+    bus.record({...order,...removed,kind:'release-repair-assigned'});
+    bus.record({project:removed.project,taskId:removed.taskId,kind:'skill-cancelled'});
+    const silent=await wakeRelease(removed.runId,env,send);
+    bus.record({...removed,kind:'failed',exitCode:7});
+    const ignored=await wakeRelease(removed.runId,env,send);
+    t.push(['已取消的待修与迟到终态都不唤醒、不打印、不发凭据',
+      silent.state==='cancelled' && ignored.state==='cancelled' && calls.length===2 &&
+      !publish(removed.runId,env,emit).ok && printed.length===1 &&
+      !bus.readRows().some(r=>r.runId===removed.runId && ['notification-published','release-wake'].includes(r.kind))]);
   } finally {
     if (before===undefined) delete process.env.TENONRAIL_CONSOLE_SHADOW_BOOK;
     else process.env.TENONRAIL_CONSOLE_SHADOW_BOOK=before;
@@ -313,5 +393,5 @@ async function main() {
   process.exit(2);
 }
 
-module.exports = { resultNotice, releaseThread, wakeRelease, detectHost: detectHost, hostsReleaseJob, publish, receipt: receipt, selfCheck: selfCheck, HOSTS: HOSTS, grokNoticeFile, writeGrokNotice, clearGrokNotice };
+module.exports = { attachRelease, returnRelease, archiveReceipt, resultNotice, releaseThread, wakeRelease, detectHost: detectHost, hostsReleaseJob, publish, receipt: receipt, selfCheck: selfCheck, HOSTS: HOSTS, grokNoticeFile, writeGrokNotice, clearGrokNotice };
 if (require.main === module) main().catch(error=>{console.error(error.message);process.exitCode=1;});
