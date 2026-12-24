@@ -22,7 +22,7 @@ function isShellFile(rel) {
   if (require('./tenonrail-shell-note.cjs').needsShellBump([p])) return true;
   if (/^mobile\/android\/(?:app\/src\/|gradle\/|build\.gradle$|settings\.gradle$|gradle\.properties$)/.test(p)) return true;
   if (/AndroidManifest\.xml$/.test(p)) return true;
-  if (/res\/layout(-[^/]+)?\/sdy_media_notification[^/]*\.xml$/.test(p)) return true;
+  if (/res\/layout(-[^/]+)?\/tenonrail_media_notification[^/]*\.xml$/.test(p)) return true;
   if (/^content\/version-lists\/[^/]+\.php$/.test(p)) return true;
   /* 2026-11-27：build.gradle / app_version.php 是**升号的结果**，不是打壳的原因。
      把它们当打壳信号会自激：升号→改这两件→下次自判又要升号→无限升(实测707→710)。
@@ -251,12 +251,73 @@ function decide(root, intent, lastOkHead, lastApkHead = lastOkHead, scope = {}) 
   }
   if (web.length) {
     return { action: 'release', preset: 'web_fast', bumpShell: false, files: files,
-      why: '只改网站文件，由同一编排器打站点包、上传并读回',
+      why: '网站改动由发版机核对完整差异，符合条件的静态正文直传，其余打站点包并读回',
       needShellBump: false, webOnly: web };
   }
   return { action: 'none', preset: '', bumpShell: false, files: [],
     why: '自上次发布以来无需要上线的文件，本轮跳过发布',
     needShellBump: false, emptyRun: true };
+}
+
+// 只从完整、受版本控制的发布差异分流。不能用命令行点名绕过其余改动。
+function staticTextOnly(oldPage, newPage) {
+  function describe(page) {
+    if (!Buffer.isBuffer(page) || !page.length || page.length > 131072) return null;
+    const html = page.toString('utf8');
+    if (!Buffer.from(html).equals(page) || /[\0\uFFFD]|<[%?]|\{\{|\{%/i.test(html)) return null;
+    const match = html.match(/^(<!doctype html>\s*<html(?: lang="[a-z-]+")?>\s*<head>[\s\S]*?<\/head>\s*<body>)([\s\S]*)<\/body>\s*<\/html>\s*$/i);
+    if (!match) return null;
+    const [,head,body] = match;
+    const rest = head.replace(/<script>[^<]*<\/script>|<style>[^<]*<\/style>|<title>[^<]*<\/title>|<meta charset="UTF-8">|<meta name="viewport" content="[a-z0-9.,= -]+">/gi,'');
+    if (!/^<!doctype html>\s*<html(?: lang="[a-z-]+")?>\s*<head>\s*<\/head>\s*<body>$/i.test(rest)) return null;
+    const stack = [], links = [];
+    for (const piece of body.split(/(<[^>]*>)/)) {
+      if (!piece.includes('<')) continue;
+      const tag = piece.match(/^<(\/?)(h[1-6]|p|strong|em|ul|ol|li|a)([^<>]*)>$/);
+      if (!tag) return null;
+      const [,end,name,attrs] = tag;
+      if (end) {
+        if (attrs || stack.pop() !== name) return null;
+      } else {
+        if (name === 'a') {
+          if (stack.includes('a')) return null;
+          if (/^ href="(?:[a-z0-9-]+\.php|https:\/\/songduke\.com\/tenonrail\/)"$/.test(attrs)) links.push(attrs);
+          else if (!/^ href="(?:mailto:[a-z0-9._+-]+@[a-z0-9.-]+\.[a-z]+|https:\/\/t\.me\/[a-z0-9_]+)"$/i.test(attrs)) return null;
+        } else if (attrs && !(name === 'p' && attrs === ' class="meta"')) return null;
+        stack.push(name);
+      }
+    }
+    return stack.length || !body.replace(/<[^>]+>/g,'').trim() ? null : JSON.stringify([head,links]);
+  }
+  const original = describe(oldPage);
+  return !!original && original === describe(newPage);
+}
+
+function staticPages(home, base, head) {
+  const {gitAt} = require('./tenonrail-project-git.cjs');
+  if (![base,head].every(id => /^[a-f0-9]{40}$/.test(id)) || base === head) return null;
+  const git = (...args) => {
+    const r = gitAt(home,['--no-replace-objects',...args],undefined,null);
+    if (r.status !== 0) throw Error('无法核对已发布提交与本轮产品提交');
+    return r.stdout;
+  };
+  git('merge-base','--is-ancestor',base,head);
+  const fields = git('diff','--raw','--no-ext-diff','--no-renames','--ignore-submodules=none','-z',base,head,'--').toString().split('\0');
+  if (fields.pop() !== '' || !fields.length || fields.length % 2 || fields.length > 16) return null;
+  const files = [];
+  let total = 0;
+  for (let i=0; i<fields.length; i+=2) {
+    const file = fields[i+1];
+    if (!/^:100644 100644 [a-f0-9]+ [a-f0-9]+ M$/.test(fields[i]) ||
+        !/^legal\/(?:paid\/)?[a-z0-9-]+\.html$/.test(file)) return null;
+    const before = git('cat-file','blob',base+':'+file);
+    const after = git('cat-file','blob',head+':'+file);
+    total += after.length;
+    if (total > 262144 || !staticTextOnly(before,after)) return null;
+    files.push({file,before,after});
+  }
+  if (git('status','--porcelain','-z','--',...files.map(item=>item.file)).length) return null;
+  return {base,head,files};
 }
 
 function selfCheck() {
@@ -273,7 +334,7 @@ function selfCheck() {
     && !otaReason(mixed).includes('只改') && isShellFile('mobile/android/app/src/main/AndroidManifest.xml'));
   const dProg = decide(__dirname + '/..', '进度', 'HEAD~1');
   ck('进度口令→action=progress不启动发版', dProg.action === 'progress' && dProg.bumpShell === false);
-  ck('C类-Java认得出', isShellFile('mobile/android/app/src/main/java/com/your-project/app/X.java'));
+  ck('C类-Java认得出', isShellFile('mobile/android/app/src/main/java/com/tenonrail/app/X.java'));
   ck('C类-version-lists认得出', isShellFile('content/version-lists/js-07-sync-library.php'));
   ck('D类-content只算热更', isOtaFile('content/js/a.js') && !isShellFile('content/js/a.js'));
   ck('B类-网站页按日常走网站包', isWebOnly('download/a.html') && isWebOnly('share/a.php')
@@ -296,13 +357,23 @@ function selfCheck() {
   const wantsShellMutant = new Function('intent', 'return ' + mutantSrc + '(intent);');
   ck('变异自证：打壳正则摘掉后行为翻假', wantsShellMutant('升号发版') === false
     && mutantSrc !== wantsShell.toString());
+  const page = body=>Buffer.from('<!DOCTYPE html><html><head><title>条款</title></head><body>'+body+'</body></html>');
+  const framed = (body,n)=>Buffer.from(page(body).toString().replace('</head>', '<script>padding('+n+')</script></head>'));
+  ck('原样保留页头适配可直传，改动脚本走原发布',staticTextOnly(framed('旧',1),framed('新',1))
+    && !staticTextOnly(framed('旧',1),framed('新',2)));
+  const old = page('<p>说明</p>');
+  ck('静态页正文和联系方式可直传',staticTextOnly(old,page('<p>说明更新</p><a href="mailto:test@example.org">邮箱</a>')));
+  for (const bad of ['<script>x()</script>','<p onclick="x()">x</p>','<a href="javascript:x()">x</a>',
+    '<p>x</li>','<form></form>','<a href="terms.php">新增跳转</a>','<style>p{}</style>','{{x}}']) {
+    ck('主动内容或越界标记不直传 '+bad,!staticTextOnly(old,page(bad)));
+  }
   checks.forEach(function (c) { console.log((c.ok ? '[OK] ' : '[FAIL] ') + c.name); });
   const ok = checks.every(function (c) { return c.ok; });
   console.log('[发版自判] ' + (ok ? '全绿' : '有红') + '（' + checks.length + ' 项）');
   return { ok: ok, checks: checks };
 }
 
-module.exports = { decide: decide, releaseBaselines, committedApkForShell, wantsShell: wantsShell, wantsNoDeploy: wantsNoDeploy,
+module.exports = { staticPages, decide: decide, releaseBaselines, committedApkForShell, wantsShell: wantsShell, wantsNoDeploy: wantsNoDeploy,
   wantsProgress: wantsProgress,
   isShellFile: isShellFile, isOtaFile: isOtaFile, isWebOnly: isWebOnly,
   changedFilesSince: changedFilesSince, selfCheck: selfCheck };
