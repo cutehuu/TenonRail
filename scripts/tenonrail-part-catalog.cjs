@@ -10,6 +10,14 @@ if (require.main === module && require('./lib/tenonrail-first-thought-guide.cjs'
  */
 const cat = require('./lib/tenonrail-part-catalog.cjs');
 
+const usage=[
+  'node scripts/tenonrail-part-catalog.cjs --list  列出全部登记',
+  '  --match=<关键词>  查能力    --decide=<描述>  写前判重',
+  '  --scan  扫描    --self-check  自检    --stage-guide  查看指引',
+  '写入走 node scripts/tenonrail-console.cjs 造零件 --exec 加对应动作',
+  '  --scan --write | --registry=parts | --registry=tools | --pathfinder | --emit <套件名> --plan=<契约>'
+].join('\n');
+
 function argVal(name) {
   const p = '--' + name + '=';
   const a = process.argv.slice(2);
@@ -22,6 +30,10 @@ function selfCheck() {
   let ok = true;
   function add(n, c) { lines.push((c ? '[OK] ' : '[FAIL] ') + n); if (!c) ok = false; }
   const all = cat.loadRegistry();
+  const invoke=args=>require('node:child_process').execFileSync(process.execPath,[__filename,...args],
+    {encoding:'utf8',stdio:['ignore','pipe','pipe'],windowsHide:true});
+  const expected=all.map(p=>[p.id,p.kind||'',p.entry].join('\t')).join('\n')+'\n';
+  add('无参只列用法，显式全册逐项保留',invoke([])===usage+'\n' && invoke(['--list'])===expected);
   /* 关键：match 必须能查到 arch-parts 里的 lib 零件，否则"agent 不知道" */
   const hit = cat.matchQuery('走错路 进化机');
   add('match 能查到登记册 lib 零件（不只 CORE/machine 壳）',
@@ -45,6 +57,10 @@ function selfCheck() {
 
 function main() {
   const argv = process.argv.slice(2);
+  if(!argv.length || (argv.length===1 && argv[0]==='--help')){
+    console.log(usage);
+    return;
+  }
   if (argv.includes('--emit')) {
     process.exitCode = require('./lib/tenonrail-assert-forge.cjs').emit(argv);
     return;
@@ -90,6 +106,8 @@ function main() {
     hit.forEach(function (p) {
       const label = (p.name || p.id) + (p.name ? ' `' + p.id + '`' : '');
       console.log(label + ' | ' + p.provides + ' | ' + p.entry + ' | 机器:' + p.machine);
+      if(p.activation)console.log('  触发 '+p.activation+' | 调用方 '+p.callers.join('、')+
+        ' | 依赖 '+[...p.deps,...p.builtins].join('、')+' | 自检 '+p.selfCheck);
     });
     process.exit(0);
   }
