@@ -3418,6 +3418,20 @@
         "scripts/lib/tenonrail-static-delivery.cjs"
       ],
       "name": "静态正文直传"
+    },
+    {
+      "id": "batch-journal",
+      "kind": "part",
+      "machine": "all",
+      "provides": "批量改件在途记录。按当前工作树保全批量原件，进程中断后只认领同一批已核实的输入。（入口见 scripts/lib/tenonrail-batch-journal.cjs）",
+      "entry": "scripts/lib/tenonrail-batch-journal.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-batch-journal.cjs"
+      ],
+      "name": "批量改件在途记录按当前工"
     }
   ]
 }
