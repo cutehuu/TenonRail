@@ -251,7 +251,7 @@ function commitScanInput(file) {
 }
 
 /* 产出点修判据只验直接读这件的本地套件。发版验收仍走完整的域与收口策略。 */
-function directReadSuites(changed, labels, skipped = [], resolveProductInputs) {
+function directReadSuites(changed, labels, skipped = [], resolveProductInputs, selections) {
   const normalize = value => String(value).replace(/\\/g, '/').replace(/^\.\//, '');
   const filesChanged = changed.map(normalize);
   const { applySuiteLabels } = require('../../regression/lib/suite-labels.cjs');
@@ -264,12 +264,23 @@ function directReadSuites(changed, labels, skipped = [], resolveProductInputs) {
   if (signed) {
     signed.reads=[...(signed.reads || []),...require('../tenonrail-package.cjs').sourceFiles];
   }
-  const affected = contractInputs(filesChanged).length > 0;
-  const names = registry.filter(suite => (affected && contractSuite(suite.name))
-    || (key(suite.name)==='seam-tree-declaration' && filesChanged.some(commitScanInput))
-    || (suite.reads || []).map(normalize).some(read =>
-    filesChanged.some(file => file === read || (read.endsWith('/') && file.startsWith(read)))))
-    .map(suite => key(suite.name));
+  // 入选原因从做决定的同一次交集取得。只保留触发本次选择的路径，不展开整张依赖表。
+  const contracts=contractInputs(filesChanged);
+  const names = registry.filter(suite => {
+    const name=key(suite.name);
+    const matches=[];
+    const match=(reason,file,dependency=file)=>matches.push({reason,file,dependency});
+    if(contractSuite(suite.name))for(const file of contracts)match('contract',file);
+    if(name==='seam-tree-declaration')for(const file of filesChanged.filter(commitScanInput))match('commit-scan',file);
+    for(const read of new Set((suite.reads || []).map(normalize))) {
+      for(const file of filesChanged)if(file===read || (read.endsWith('/') && file.startsWith(read))) {
+        match(suite===signed && require('../tenonrail-package.cjs').sourceFiles.includes(read)
+          ? 'package' : 'reads',file,read);
+      }
+    }
+    if(matches.length)selections?.set(name,matches);
+    return matches.length>0;
+  }).map(suite=>key(suite.name));
   return applicableSuites(runnableReaders(names,skipped), skipped, name=>name, resolveProductInputs);
 }
 
@@ -477,6 +488,13 @@ function selfCheck() {
     && directReadSuites(['scripts/deploy-orchestrator.cjs'],spec,[],product).join()==='ship-spec-lock'
     && directReadSuites(['scripts/tenonrail-unrelated.cjs'],spec,[],product).length===0 && !spec['local/ship-spec-lock'].reads
     && broadMachineReads("readRel(root, 'scripts/lib/old.cjs'); require('../../scripts/lib/new.cjs'); read('scripts/../other.js')").join()==='scripts/lib/old.cjs,scripts/lib/new.cjs');
+  const why=new Map();
+  const sampleLabels={'local/one':{reads:['scripts/lib/','scripts/lib/x.cjs']},'local/two':{reads:['scripts/lib/z.cjs']}};
+  const selected=directReadSuites(['scripts/lib/x.cjs'],sampleLabels,[],undefined,why);
+  ck('入选事实只列本次命中的文件和目录，不改变原顺序和范围',
+    selected.join()==='one' && why.size===1 && why.get('one').length===2 &&
+    why.get('one').every(hit=>hit.reason==='reads' && hit.file==='scripts/lib/x.cjs') &&
+    why.get('one').some(hit=>hit.dependency==='scripts/lib/'));
   const install={'local/tenonrail-package':{always:true,reads:['regression/local/tenonrail-package.cjs']}};
   ck('签名安装按组包输入点验，包括多级调用的项目造影，不扩大到包外零件',
     require('../tenonrail-package.cjs').sourceFiles.every(file=>directReadSuites([file],install).join()==='tenonrail-package')
