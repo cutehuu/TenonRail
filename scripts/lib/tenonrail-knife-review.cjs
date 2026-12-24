@@ -844,12 +844,7 @@ if (require.main === module) {
 }
 
 /** 从方案重刷 R1/R3（开盘前审），不碰 C 段。开工链 apply 前调用。 */
-function syncPreReview(root, planRel) {
-  root = root || path.join(__dirname, '..', '..');
-  const rel = String(planRel || '').replace(/\\/g, '/');
-  const abs = path.join(root, rel.split('/').join(path.sep));
-  if (!fs.existsSync(abs)) return { ok: false, why: '读不到方案' };
-  const md = fs.readFileSync(abs, 'utf8');
+function withReviewTopics(md) {
   /* 2026-11-23（D1 批1／批2 实测）：R3 的七项对抗（离线/慢网/403/登录/下一首/关页/热更）要引
      「方案里写明不做的那一行」。快稿骨架没有这一节，于是每条快稿都卡「R3 不涉及要引方案里写明不做的那一行」，
      三审三核锁永远签不出。这里按机器默认**把缺的那一节写进稿**（本刀不动网络/不新增请求就是事实），
@@ -862,7 +857,20 @@ function syncPreReview(root, planRel) {
       return topic + '：本轮不涉及（本刀不改请求路径与网络行为）';
     })).join('\n') + '\n';
     // 正文可能位于稿尾。原稿字节已用于交付签名，附审结时连围栏后的换行也应保留。
-    fs.writeFileSync(abs, md + block, 'utf8');
+    return md + block;
+  }
+  return md;
+}
+
+function syncPreReview(root, planRel) {
+  root = root || path.join(__dirname, '..', '..');
+  const rel = String(planRel || '').replace(/\\/g, '/');
+  const abs = path.join(root, rel.split('/').join(path.sep));
+  if (!fs.existsSync(abs)) return { ok: false, why: '读不到方案' };
+  const md = fs.readFileSync(abs, 'utf8');
+  const reviewed=withReviewTopics(md);
+  if(reviewed!==md) {
+    fs.writeFileSync(abs, reviewed, 'utf8');
     try { require('./tenonrail-machine-ledger.cjs').record(root, 'renew', rel, { by: 'review-sync' }); } catch (eLed2) { /* 记账失败不挡 */ }
     return syncPreReview(root, rel);
   }
@@ -976,7 +984,7 @@ module.exports = {
   auditReview: auditReview,
   signBlock: signBlock,
   checkPlanReview: checkPlanReview,
-  syncPreReview: syncPreReview,
+  syncPreReview: syncPreReview, withReviewTopics,
   selfCheck: selfCheck
 };
 
