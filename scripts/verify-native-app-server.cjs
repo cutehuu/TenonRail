@@ -6,6 +6,7 @@ const TENONRAIL_HOST = require('./lib/tenonrail-project-config.cjs').host();
 const fs = require('fs');
 const path = require('path');
 const https = require('https');
+const crypto = require('crypto');
 const { repoRoot } = require('./deploy-local-env.cjs');
 const { headOssApk, readApkBytes, readOssApkBytes, compatApkUrl } = require('./upload-tenonrail-apk-oss.cjs');
 
@@ -116,11 +117,34 @@ async function verifyDeliveredApk(expected, readers) {
   return { bytes: expected.bytes, sha256: expected.sha256.toLowerCase() };
 }
 
+function fetchZipProof(url) {
+  return new Promise((resolve, reject) => {
+    const lib = url.startsWith('https') ? https : require('http');
+    const u = new URL(url);
+    const req = lib.get({
+      hostname: u.hostname, port: u.port || (url.startsWith('https') ? 443 : 80),
+      path: u.pathname + u.search, timeout: 120000,
+      headers: { 'User-Agent': 'TenonRailNativeVerify/1.0', 'Cache-Control': 'no-cache' },
+    }, (res) => {
+      if (res.statusCode !== 200) { res.resume(); reject(new Error('HTTP ' + res.statusCode)); return; }
+      const hash = crypto.createHash('sha256');
+      let bytes = 0;
+      res.on('data', (chunk) => { bytes += chunk.length; hash.update(chunk); });
+      res.on('end', () => resolve({ bytes: bytes, sha256: hash.digest('hex') }));
+      res.on('error', reject);
+    });
+    req.on('timeout', () => req.destroy(new Error('timeout')));
+    req.on('error', reject);
+  });
+}
+
 async function main() {
   console.log('[tenonrail] verify-native-app-server base=' + BASE);
   let failed = 0;
   let otaRevision = null;
   let versionJson = null;
+  let otaManifestJson = null;
+  let otaStaticJson = null;
   for (const check of CHECKS) {
     try {
       if (check.ossHead) {
@@ -157,6 +181,8 @@ async function main() {
           if (check.field === 'revision' && !j.revision) ok = false;
           if (check.field === 'revision') otaRevision = j.revision;
           if (check.name === 'Version API') versionJson = j;
+          if (check.name === 'OTA manifest API') otaManifestJson = j;
+          if (check.name === 'OTA static manifest') otaStaticJson = j;
           /* 频道自洽闸（2026-11-11「发布≠可达」补）：
              匿名请求拿到的是 stable 腿（release_channel 由 PHP 按身份/壳号决定）。
              以前只打印「两个清单号不等，只报不拦」——于是「OTA 接口给的是第三个号／
@@ -255,21 +281,25 @@ async function main() {
   }
   /* 版本接口的 beta 腿（= latest）必须与本地 PHP 壳号同号：APK 换了、版本元数据没换时，
      客户端比较 localCode 与 version_code 会判「已是最新」，红点永远不出现。 */
-  if (versionJson) {
+  if (!versionJson) {
+    console.log('[FAIL] 版本元数据缺失：Version API 未返回可核对对象');
+    failed += 1;
+  } else {
     try {
       const phpSrc = fs.readFileSync(path.join(repoRoot, 'includes', 'tenonrail_app_version.php'), 'utf8');
       const m = /'version_code'\s*=>\s*(\d+)/.exec(phpSrc);
       const localCode = m ? Number(m[1]) : 0;
       const betaCode = Number(versionJson.beta_version_code || 0);
-      if (localCode && betaCode && localCode !== betaCode) {
-        console.log('[FAIL] 版本元数据没上线：本地 version_code=' + localCode + ' 线上 beta=' + betaCode
-          + '（APK 换了而接口还报旧号，客户端会显示「已是最新」）');
+      if (!(localCode > 0) || !(betaCode > 0) || localCode !== betaCode) {
+        console.log('[FAIL] 版本元数据没上线或缺失：本地 version_code=' + localCode + ' 线上 beta=' + betaCode
+          + '（本地号缺失/为0、线上 beta 缺失/为0、两边不同号都判红）');
         failed += 1;
-      } else if (localCode) {
+      } else {
         console.log('[OK] 版本元数据已上线 code=' + betaCode + ' channel=' + (versionJson.release_channel || ''));
       }
     } catch (eVer) {
-      console.log('[WARN] 版本元数据核对跳过：' + (eVer && eVer.message ? eVer.message : eVer));
+      console.log('[FAIL] 版本元数据核对失败：' + (eVer && eVer.message ? eVer.message : eVer));
+      failed += 1;
     }
     /* 2026-11-24（主人：「OSS 下载以前 2 秒就下完」）：实测阿里云对原生域名分发 APK 直接回
        `ApkDownloadForbidden`（要求 CNAME），而站点直链只有 0.4～1.5MB/s。这里把「OSS 直链没开」显式说出来，
@@ -304,16 +334,31 @@ async function main() {
      这里只对**本轮发布出来的号**要 zip：stable 腿不要求（它复用旧包）。 */
   if (otaRevision && String(process.env.TENONRAIL_VERIFY_SKIP_ZIP || '') !== '1') {
     const zipUrl = BASE + '/app/mobile/native/' + otaRevision + '.zip';
-    try {
-      const zr = await fetchUrl(zipUrl, { method: 'HEAD', headOnly: true });
-      const len = parseInt(zr.headers['content-length'] || '0', 10);
-      const okZip = zr.status === 200 && len > 1024 * 1024;
-      console.log((okZip ? '[OK] ' : '[FAIL] ') + 'OTA 整包可下载 ' + otaRevision + '.zip HTTP '
-        + zr.status + ' len=' + len);
-      if (!okZip) failed += 1;
-    } catch (eZip) {
-      console.log('[FAIL] OTA 整包不可下载 ' + zipUrl + ' — ' + ((eZip && eZip.message) || eZip));
+    const manifest = (otaStaticJson && (otaStaticJson.zip_sha256 || otaStaticJson.zip_bytes)) ? otaStaticJson : otaManifestJson;
+    const expectBytes = Number(manifest && manifest.zip_bytes);
+    const expectSha = String((manifest && manifest.zip_sha256) || '').toLowerCase();
+    if (!Number.isSafeInteger(expectBytes) || expectBytes <= 0 || !/^[a-f0-9]{64}$/.test(expectSha)) {
+      console.log('[FAIL] OTA 清单缺 zip_bytes/zip_sha256，无法校验 ' + otaRevision + '.zip');
       failed += 1;
+    } else {
+      try {
+        const zr = await fetchUrl(zipUrl, { method: 'HEAD', headOnly: true });
+        const len = parseInt(zr.headers['content-length'] || '0', 10);
+        const okHead = zr.status === 200 && len > 1024 * 1024;
+        console.log((okHead ? '[OK] ' : '[FAIL] ') + 'OTA 整包 HEAD 快检 ' + otaRevision + '.zip HTTP '
+          + zr.status + ' len=' + len + ' expect=' + expectBytes);
+        if (!okHead) failed += 1;
+        else {
+          const proof = await fetchZipProof(zipUrl);
+          const okZip = proof.bytes === expectBytes && proof.sha256 === expectSha;
+          console.log((okZip ? '[OK] ' : '[FAIL] ') + 'OTA 整包实物校验 ' + otaRevision + '.zip bytes=' + proof.bytes
+            + ' expect_bytes=' + expectBytes + ' sha256=' + proof.sha256.slice(0, 12) + ' expect_sha=' + expectSha.slice(0, 12));
+          if (!okZip) failed += 1;
+        }
+      } catch (eZip) {
+        console.log('[FAIL] OTA 整包不可下载或读回失败 ' + zipUrl + ' — ' + ((eZip && eZip.message) || eZip));
+        failed += 1;
+      }
     }
   }
   if (failed) {
