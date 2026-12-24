@@ -56,14 +56,14 @@ async function run() {
   const iEnv = libTxt.indexOf('TENONRAIL_PHP');
   const iShared = libTxt.indexOf("'shared-win'");
   const iPath = libTxt.indexOf("cmd: 'php'");
-  pass('PHPGATE 三档顺序写死（TENONRAIL_PHP → <PHP_HOME> → PATH）',
+  pass('PHPGATE 三档顺序写死（TENONRAIL_PHP → G:\\php → PATH）',
     iEnv >= 0 && iShared > iEnv && iPath > iShared);
   pass('PHPGATE 报告行由真读数拼装', /' 扫=' \+ scanned/.test(libTxt)
     && /reportLine\(/.test(gateTxt) && /reportLine\(/.test(scanTxt));
   pass('PHPGATE 两闸都认 TENONRAIL_SHIP_STRICT', /TENONRAIL_SHIP_STRICT/.test(gateTxt) && /TENONRAIL_SHIP_STRICT/.test(scanTxt));
 
   const sandbox = fs.mkdtempSync(path.join(os.tmpdir(), 'tenonrail-phpgate-'));
-  /* 2026-11-14：os.tmpdir() 不保证「非 git 仓」（实测宿主把 TMPDIR 设到 <LOCAL_ENV_HOME>\.cache\tmp，
+  /* 2026-11-14：os.tmpdir() 不保证「非 git 仓」（实测宿主把 TMPDIR 设到 E:\ximu\.cache\tmp，
      那是甲项目仓内）。沙箱里 assert-syntax-changed 的 git diff HEAD 会向上穿透到那个仓，
      把他仓在途 PHP 改动算进「扫=N」，于是「扫=1 红=0」随环境漂移必红。
      给子进程 GIT_DIR 指向沙箱内不存在的 gitdir ⇒ git 立刻判非仓库、stdout 空，
