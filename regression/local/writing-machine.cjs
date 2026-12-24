@@ -203,7 +203,7 @@ ck('事实入口：TENONRAIL_ASK_CLAIMS 直通填槽器，机器不编目标字�
   (function () {
     const a = String(fs.readFileSync(path.join(ROOT, 'scripts/lib/tenonrail-draft-ask.cjs'), 'utf8'));
     const m = String(fs.readFileSync(path.join(ROOT, 'scripts/tenonrail-draft-machine.cjs'), 'utf8'));
-    return /\b(?:SDY|TENONRAIL)_ASK_CLAIMS\b/.test(a)
+    return /\bTENONRAIL_ASK_CLAIMS\b/.test(a)
       && (/fillCell\(\{[^}]*claims:\s*claimsRel/.test(a)
         || /fillArgs\.push\('--claims='\s*\+\s*claimsRel/.test(a))
       && /--claims=/.test(m)
