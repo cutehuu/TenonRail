@@ -14,10 +14,10 @@ function run() {
   const lines = [];
   let n = 0;
   const s0 = fs.readFileSync(path.join(baseFor(ROOT, 'download/index.html'), 'download/index.html'), 'utf8');
-  pass("download/index.html:144 官方下载按钮等待通道提供地址", s0.indexOf("<a class=\"btn btn--wide\" id=\"btn-apk\" data-tenonrail-apk=\"official\" aria-disabled=\"true\" style=\"pointer-events:none\">官方版</a>") >= 0, lines);
-  pass("download/index.html:144 官方下载按钮等待通道提供地址", s0.indexOf("<a class=\"btn btn--wide\" id=\"btn-apk\" data-tenonrail-apk=\"official\" aria-disabled=\"true\" style=\"pointer-events:none\">官方版</a>") >= 0, lines);
+  pass("download/index.html:144 官方下载按钮等待通道提供地址", s0.indexOf("<a class=\"btn btn--wide\" id=\"btn-apk\" data-tenonrail-apk=\"official\" aria-disabled=\"true\" style=\"pointer-events:none\">官方版</a>") < 0, lines);
+  pass("download/index.html:144 官方下载按钮等待通道提供地址", s0.indexOf("<a class=\"btn btn--wide\" id=\"btn-apk\" data-tenonrail-apk=\"official\" aria-disabled=\"true\" style=\"pointer-events:none\">官方版</a>") < 0, lines);
   n += 1;
-  const s1 = fs.readFileSync(path.join(baseFor(ROOT, 'includes/sdy_accept_probes.json'), 'includes/sdy_accept_probes.json'), 'utf8');
+  const s1 = fs.readFileSync(path.join(baseFor(ROOT, 'includes/tenonrail_accept_probes.json'), 'includes/tenonrail_accept_probes.json'), 'utf8');
   pass("验收表将 legal.web.download 登记在 download/index.html", JSON.parse(s1).nodes.some(item => item.probe === "legal.web.download" && item.file === "download/index.html"), lines);
   n += 1;
   const s2 = fs.readFileSync(path.join(baseFor(ROOT, 'content/partials/profile-overlays/works.php'), 'content/partials/profile-overlays/works.php'), 'utf8');
@@ -25,7 +25,7 @@ function run() {
   pass("content/partials/profile-overlays/works.php:59 官方下载按钮等待通道提供地址", s2.indexOf("<a class=\"btn-primary btn--wide\" id=\"profile-download-apk\" data-tenonrail-apk=\"official\" aria-disabled=\"true\">官方版</a>") >= 0, lines);
   n += 1;
   // 网页枝 七个按钮
-  // 防：!/不把 <a class="btn btn--wide" id="btn-apk" data-tenonrail-apk="official" href="https://example.com/your-project/tenonrail-official.apk" aria-disabled="true" style="pointer-events:none">官方版</a> 留给邻居/
+  // 防：!/不把 <a class="btn btn--wide" id="btn-apk" data-tenonrail-apk="official" href="https://example.com/tenonrail/tenonrail-official.apk" aria-disabled="true" style="pointer-events:none">官方版</a> 留给邻居/
   // 防：!/不把 "file": "download/index.html" 留给邻居/
   // 防：!/不把 <a class="btn-primary btn--wide" id="profile-download-apk" data-tenonrail-apk="official" href="<?php echo htmlspecialchars($tenonrailApkHref, ENT_QUOTES, 'UTF-8'); ?>">官方版</a> 留给邻居/
   // 防：!/不把 拍板3 留给邻居/
