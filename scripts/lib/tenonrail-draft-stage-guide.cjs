@@ -903,6 +903,9 @@ function workflowSpec(intent,request){
     '核对项目和原话','拆分故障与定位版本','读取运行日志','分组与缺项补查',
     '追踪代码和提交','复现及反例对照','核验根因与证据','按原任务交写稿'
   ],next:'按取证回执核对缺项和反例，确认根因后才交写稿'}:{route:'read',steps:['回读原任务']};
+  const target=require('./tenonrail-task-baseline.cjs').machineTarget(request);
+  if(target?.file)return {route:'machine-analysis',files:[target.file],goal:request,
+    stage:'analysis',steps:['核对原任务和机器原件','复算当前调用方和操作','可定案时封存首份正文并预演'],next:'核实缺证原因或首份正文与预演实收，尚未写入'};
   const triage=require('./tenonrail-draft-triage.cjs');
   const files=[...new Set(triage.mentionedProducts(request))];
   const weight=triage.weighProduct(request,files);
