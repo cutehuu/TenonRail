@@ -85,9 +85,10 @@ function localTarget(root,rel) {
   return current;
 }
 
-// 原话复审读取编号字面块。结构化步骤只能表达同一组替换，不得另行决定要改的对象。
+// 复审与施工共用正文。执行步只能表达已审差异，不能自行追加或换件。
 function exactSteps(md,land,extra,declared) {
-  const blocks=require('./tenonrail-draft-route.cjs').draftLiteralBlocks(lf(md));
+  const blocks=/<!-- tenonrail-intent /.test(md) ? require('../tenonrail-intent-map.cjs').reviewBlocks(lf(md))
+    : require('./tenonrail-draft-route.cjs').draftLiteralBlocks(lf(md));
   if(!/<!-- tenonrail-intent /.test(md) && (!blocks.some(b=>b.file && b.before!==undefined)
       || !/## 步骤/.test(md) && land.some(step=>(step.count??1)!==1))) return null;
   if(!blocks.length || extra.length || land.length!==blocks.length)
@@ -95,6 +96,13 @@ function exactSteps(md,land,extra,declared) {
   const seen=new Set();
   return blocks.map((b,i)=>{
     const step=land[i];
+    if (b.op==='write-new') {
+      if (step?.op!=='write-new' || !declared.includes(b.file) || step.file!==b.file ||
+          typeof step.body!=='string' || !step.body.trim() || (step.body.endsWith('\n')?step.body:step.body+'\n')!==b.after ||
+          (step.count??1)!==1 || blocks.some(other=>other!==b && other.file.toLowerCase()===b.file.toLowerCase()))
+        throw Error('已审新建与执行动作不一致 '+b.file);
+      return {op:'write-new',file:b.file,body:b.after,from:step.from};
+    }
     if(seen.has(b.number) || !declared.includes(b.file) || b.pending.length || !b.before?.trim()
       || typeof b.after!=='string' || b.after===b.before || step?.op!=='replace' || step.file!==b.file
       || step.oldText!==b.before || step.newText!==b.after || (step.count??1)!==1)
@@ -108,7 +116,16 @@ const digest=data=>require('node:crypto').createHash('sha256').update(data).dige
 // 用改前文本上的精确区间拼接目标，不把前一个替换产生的新文本当成下一步的改动依据。
 function projectWrites(root,steps) {
   const files=new Map(),names=new Set();
-  for(const {file,oldText,newText,op,count} of steps) {
+  for(const {file,oldText,newText,op,count,body} of steps) {
+    if (op==='write-new') {
+      const key=file.toLowerCase();
+      if (names.has(key) || !body?.trim() || !body.endsWith('\n') || fs.lstatSync(localTarget(root,file),{throwIfNoEntry:false}))
+        throw Error('新建正文缺失或目标已占用 '+file);
+      names.add(key);
+      files.set(file,{creation:body});
+      continue;
+    }
+    if (files.get(file)?.creation) throw Error('同批禁止改写新建件 '+file);
     if(op!=='replace' || count!==1 || !oldText || typeof newText!=='string' || oldText===newText)
       throw Error('需要唯一替换');
     if(!files.has(file)) {
@@ -126,7 +143,8 @@ function projectWrites(root,steps) {
     edits.push({start,end,newText});
   }
   const writes=[];
-  for(const [file,{raw,source,edits}] of files) {
+  for(const [file,{raw,source,edits,creation}] of files) {
+    if (creation) { writes.push({file,before:null,after:digest(creation)}); continue; }
     const nl=raw.includes('\r\n')?'\r\n':'\n';
     if(source.split('\n').join(nl)!==raw) throw Error('混合换行，不能连带重写未审行 '+file);
     let next=source;
@@ -143,7 +161,7 @@ function matchWrites(expected,files) {
   if(dirty.length!==expected.length)throw Error('待写文件数量与复审不符');
   for(const {file,before,after} of expected) {
     const item=files[file];
-    if(!dirty.includes(file) || !item.seenExists || digest(item.raw)!==before
+    if(!dirty.includes(file) || (before===null ? item.seenExists!==false : !item.seenExists || digest(item.raw)!==before)
         || digest(item.text.split('\n').join(item.nl))!==after)
       throw Error('最终写入超出原单复审的差异 '+file);
   }
