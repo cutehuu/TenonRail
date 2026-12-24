@@ -26,12 +26,178 @@ function BOOK() { return process.env.TENONRAIL_CONSOLE_SHADOW_BOOK || REAL_BOOK;
 
 function hash(s) { return crypto.createHash('sha1').update(String(s)).digest('hex').slice(0, 12); }
 
-function record(row) {
+// 清单故障只带相对入口和系统错误码。外部项目路径、账本内容和异常堆栈不经决定传递。
+function coverageFault(error,action,args) {
+  // 观察程序的字节也在历史清单内。只认本轮冻结摘要与实读摘要不等，不解析异常文案。
+  if(action==='compare' && error.code==='ERR_ASSERTION' && error.operator==='strictEqual' &&
+     /^[a-f0-9]{64}$/.test(error.actual) && /^[a-f0-9]{64}$/.test(error.expected)){
+    const [rows,runId]=args;
+    const start=rows.find(x=>x.runId===runId && x.kind==='dry');
+    if(start?.coverageBase?.sha256===error.expected && error.actual!==error.expected)
+      return {code:'ERR_SCOPE_DIGEST'};
+  }
+  const relative=typeof error.path==='string'?path.relative(ROOT,error.path).replace(/\\/g,'/'):'';
+  const file=/^(?:scripts|adapters|regression)\//.test(relative)?relative.slice(0,240):undefined;
+  const code=/^[A-Z][A-Z_0-9]{1,39}$/.test(error.code)?error.code:'unverified';
+  return {code,...(file?{file}:{})};
+}
+// 观察结论与原动作的退出码分开。试点只覆盖机器件和普通写稿，不能把盘点当成行为验收。
+function coverage(action,...args) {
+  try {
+    const audit=require('../../regression/lib/tenonrail-observation-scope.cjs');
+    return audit[action](BOOK(),...args);
+  } catch(error) {
+    if(action==='preserveClose' || action==='readClose')
+      return {state:'unverified',fault:coverageFault(error,action,args),
+        reason:error.code==='ENOENT'?'收工原件缺失':error.code==='ERR_ASSERTION'?error.message:'收工原件无法核实'};
+    return {state:'unverified',fault:coverageFault(error,action,args),reason:error.code==='ENOENT'?'改前清单或盘点文件缺失':String(error.message).slice(0,200)};
+  }
+}
+function coverageFor(runId,page=inspect()) {
+  if(page.readError||page.damagedLines.length)return {state:'unverified',reason:'派发账不完整'};
+  return coverage('compare',page.rows,runId);
+}
+// 入口清单与任务原件分开验。旧派发无原件时仍可查询原动作。
+function baseline(method,...args) {
+  try {
+    return require('./tenonrail-task-baseline.cjs')[method](BOOK(),...args);
+  } catch (error) {
+    return {state:'unverified',reason:error.code==='ENOENT'?'缺少原任务基线或登记根':String(error.message).slice(0,200)};
+  }
+}
+function baselineFor(runId,page=inspect(),detail=true) {
+  if (page.readError || page.damagedLines.length) return {state:'unverified',reason:'派发账不完整'};
+  return baseline('review',page.rows,runId,detail);
+}
+function decisionFailure(error,stage) {
+  const result={state:'unavailable',write:false,code:error.decisionCode||'unverified-decision'};
+  if(error.scopeIssue)result.scopeIssue={...error.scopeIssue,stage};
+  return result;
+}
+const decisionIO={coverageFor,baselineFor,
+  readAnalysis:row=>require('./tenonrail-task-baseline.cjs').readAnalysis(BOOK(),row),
+  saveAnalysis:(row,live)=>require('./tenonrail-task-baseline.cjs').saveAnalysis(BOOK(),row,live)
+};
+function currentDecision(key) {
+  return resolveDecision(key,inspect());
+}
+function resolveDecision(key,page,stage='current',io=decisionIO) {
+  try {
+    return require('./tenonrail-change-decision.cjs').resolve(key,page,io);
+  } catch(error) {return decisionFailure(error,stage);}
+}
+
+// 同步研判由同一总线的短进程持系统锁。锁随进程退出，禁止凭目录年龄夺锁。
+function decisionLock(book,key,operation) {
+  const role=JSON.stringify(['decision',book,key.project,key.taskId]);
+  return require('./tenonrail-deploy-state.cjs').withProjectLock(path.dirname(book),role,operation);
+}
+function draftGrant() {
+  const ctx=JSON.parse(process.env.TENONRAIL_DISPATCH_ACTION || '{}');
+  const grant=require('./tenonrail-console-gate.cjs').verifyAction(ROOT,'tenonrail-draft-machine',ctx.args);
+  const key={project:process.env.TENONRAIL_PROJECT,taskId:ctx.taskId};
+  if(!grant.ok || !key.project || !key.taskId || ctx.args.filter(x=>x.startsWith('--ask=')).length!==1 ||
+    ctx.args.some(x=>['--analyze','--triage','--self-check','--dry-run'].includes(x)))return null;
+  return {key,runId:grant.runId,ask:ctx.args.find(x=>x.startsWith('--ask=')).slice(6)};
+}
+const unavailable=code=>({state:'unavailable',write:false,code});
+// 只记录本次签发进程的实际结果。退出 0 仍要有可用回包，不能把标准输出、异常正文或路径写入回执。
+function decisionReply(runId,child) {
+  const exitCode=Number.isSafeInteger(child.status)?child.status:null;
+  const signal=/^SIG[A-Z0-9]{1,16}$/.test(child.signal)?child.signal:null;
+  const code=/^[A-Z][A-Z_0-9]{1,39}$/.test(child.error?.code)?child.error.code:null;
+  if(!child.error && !child.signal && exitCode===0){
+    let value;
+    try{value=JSON.parse(child.stdout);}catch{}
+    if(value?.write===false && ((value.state==='current' && value.decision?.write===false) ||
+       (value.state==='unavailable' && typeof value.code==='string' && !value.decision)))return value;
+    return {...unavailable('unverified-decision'),processIssue:{runId,kind:'invalid-reply',exitCode,signal,code}};
+  }
+  return {...unavailable('interrupted-decision'),processIssue:{runId,kind:'interrupted',exitCode,signal,code}};
+}
+function recordDecision(proposal) {
+  try {
+    const active=draftGrant();
+    if(!active)return unavailable('not-authorized');
+    const child=require('node:child_process').spawnSync(process.execPath,[__filename,'--decision-for-dispatch'],
+      {input:JSON.stringify(proposal),encoding:'utf8',timeout:30000,windowsHide:true});
+    return decisionReply(active.runId,child);
+  } catch(error) {return decisionFailure(error);}
+}
+async function recordInDispatch() {
+  try {
+    const active=draftGrant();
+    if(!active)return unavailable('not-authorized');
+    const {key,runId,ask}=active;
+    const proposal=JSON.parse(fs.readFileSync(0,'utf8'));
+    const book=fs.realpathSync.native(BOOK());
+    return await decisionLock(book,key,()=>{
+      const page=inspect();
+      if(book!==fs.realpathSync.native(BOOK()) || page.rows.some(r=>r.runId===runId &&
+        ['failed','completed','preview','unconfirmed','task-readings'].includes(r.kind)))return unavailable('closed-run');
+      const next=require('./tenonrail-change-decision.cjs').prepare(key,page,decisionIO,runId,proposal,ask);
+      if(next.unresolved)return {...unavailable(next.analysis?.code||'unverified-analysis'),analysis:next.analysis};
+      const event=next.reused?next.review:next.row;
+      if(event)fs.appendFileSync(book,'\n'+JSON.stringify(event)+'\n','utf8');
+      const saved=inspect(),read=resolveDecision(key,saved,'readback');
+      if(event && !saved.rows.some(r=>require('node:util').isDeepStrictEqual(event,r)))
+        return unavailable('readback-mismatch');
+      if(next.invalidated)return read.code==='decision-invalidated'?{...read,analysis:next.analysis}:unavailable('invalidation-mismatch');
+      if(read.state!=='current')return read;
+      if(read.decision.decisionDigest!==next.row.decisionDigest)return unavailable('readback-mismatch');
+      return {...read,reused:next.reused,analysis:next.analysis};
+    });
+  } catch(error) {return error.code==='EADDRINUSE'?unavailable('decision-busy'):decisionFailure(error,'prepare');}
+}
+
+function draftReceipt(page,start,ending) {
+  const review=require('./tenonrail-change-decision.cjs').review(start,page);
+  if(!review && !page.rows.some(r=>r.runId===start.runId && r.kind==='draft-first'))return;
+  return require('./tenonrail-task-result.cjs').draftStatus(page.rows,start,review,ending,BOOK());
+}
+
+// 一次技能查询只取一次当前依据。历史结果仍按各自的派发、复核和原件重建。
+function draftHistory(project,taskId,expected) {
+  const page=inspect();
+  const task=page.rows.filter(r=>r.taskId===taskId && r.project===project);
+  if(!project || !taskId || page.readError || page.damagedLines.length ||
+     !require('node:util').isDeepStrictEqual(task,expected))return;
+  const {state,code,decision}=resolveDecision({project,taskId},page);
+  return {current:{state,code,decisionDigest:decision?.decisionDigest,write:false},result(runId){
+    const start=task.find(r=>r.kind==='dry' && r.runId===runId);
+    if(start?.intentId!=='draft' || task.some(r=>r.runId===runId && r.resultProblem))return;
+    return draftReceipt(page,start)?.taskResult;
+  }};
+}
+
+const receiptAuthority=Symbol('receive');
+function record(row,authority) {
   const book = BOOK();
   const dir = path.dirname(book);
   try { fs.mkdirSync(dir, { recursive: true }); } catch (e) {}
   const r = Object.assign({ at: new Date().toISOString(), actor: 'console' }, row);
-  fs.appendFileSync(book, '\n' + JSON.stringify(r) + '\n', 'utf8');
+  if (['machine','draft'].includes(r.intentId) && ['completed','preview','failed','unconfirmed'].includes(r.kind)) {
+    const page=inspect();
+    // 收工快照须核验正在写入的本次持有凭据。原账仍用于决定和任务结果，不提前发布终态。
+    r.coverage=coverageFor(r.runId,r.inputHold ? {...page,rows:page.rows.concat(r)} : page);
+    r.baseline=baselineFor(r.runId,page,false);
+    if(r.intentId==='draft') {
+      const start=page.rows.find(x=>x.kind==='dry' && x.runId===r.runId);
+      if(start?.decisionFormat===2) {
+        try {
+          const result=draftReceipt(page,start,r);
+          if(result?.draftFailure)Object.assign(r,result);
+          else if(result)Object.assign(r,{resultVersion:result.taskResult.format,taskResult:result.taskResult,resultDigest:result.taskResult.sha256});
+        } catch {r.resultProblem='写稿复核或实际读数无法核实';}
+      }
+    }
+    r.closeRef=coverage('preserveClose',page,r);
+  }
+  const line=JSON.stringify(r);
+  const kind=JSON.parse(line)?.kind;
+  if(kind==='result-received' && authority!==receiptAuthority)throw Error('请按原运行和终态摘要签收');
+  if(String(kind).startsWith('decision-'))throw Error('技术决定只能经专用接口写入');
+  fs.appendFileSync(book, '\n' + line + '\n', 'utf8');
   return r;
 }
 
@@ -61,6 +227,8 @@ function gitArchive(runId, source=releaseArchive) {
 }
 
 function isLifecycleRow(row) {
+  // 技能只转述本次派发，后到的宿主记录不得替换机器的原始终态和结果摘要。
+  if(row.kind?.startsWith('decision-') || row.kind==='skill-dispatched')return false;
   // Late observations retain the original terminal and its signed receipt.
   if (row.kind==='release-admission-failed' && row.source==='interruption') return false;
   return !['task-readings','task-usage','result-received','notification-delivered','notification-published','release-wake','release-repair-resumed'].includes(row.kind);
@@ -75,6 +243,11 @@ function durableRecovery(row, archive, planned) {
     ? require('./tenonrail-deploy-state.cjs').inheritedApkReceipt(row) : null;
   const apkMatches=asserted===archive?.apkSha256 || (!!inherited && !row.effects.apk_upload
     && inherited.sha256===archive.apkSha256 && inherited.bytes===archive.apkBytes);
+  // 纯网页没有 APK。恢复原件省略未定义的包摘要，五值身份用空字符串表示同一事实。
+  const webWithoutApk=archive?.preset==='web_fast' && archive.apkSha256===undefined &&
+    identity?.apkSha256==='' && archive.apkBytes===undefined && !row.effects?.apk_upload &&
+    !row.effects?.publish_ota && row.effects?.upload_fast?.request?.sha256===archive.packageSha256 &&
+    row.effects?.upload_fast?.request?.revision===archive.revision;
   if (!planned?.taskId || !planned.project || archive?.status !== 'archived'
       || row.ok!==false || !['store','ota_fast','web_fast'].includes(archive.preset)
       || archive.consoleRunId !== row.consoleRunId || archive.consoleRunId !== planned.runId
@@ -83,7 +256,7 @@ function durableRecovery(row, archive, planned) {
       || archive.originalSnapshot !== row.shipIdentity?.snapshotHead || archive.originalSnapshot !== identity?.snapshotHead
       || !/^[a-f0-9]{40}$/.test(archive.productHead || '') || !/^[a-f0-9]{40}$/.test(archive.originalSnapshot || '')
       || !/^\d{1,16}$/.test(archive.revision || '') || !/^[a-f0-9]{64}$/.test(archive.packageSha256 || '')
-      || archive.apkSha256 !== identity.apkSha256 || identity.onlineRevision !== archive.revision
+      || (!webWithoutApk && archive.apkSha256 !== identity.apkSha256) || identity.onlineRevision !== archive.revision
       || identity.nativeRevision !== archive.revision
       || (archive.preset==='web_fast'
         ? !!identity.otaRevision || !!archive.apkSha256 || row.steps?.some(step=>['publish_ota','apk_upload'].includes(step.id))
@@ -113,7 +286,7 @@ function failureSummary(steps) {
 
 // A remote receipt and a closed repair are separate facts. A failed handoff
 // must not cause a second upload and must not disappear behind an online revision.
-function pendingSettlements(planned,runs,files=path.join(ROOT,'.tenonrail/release-repairs'),load) {
+function pendingSettlements(planned,runs,files=path.join(ROOT,'.sdy/release-repairs'),load) {
   const last=runs.at(-1);
   if(!planned || !last?.onlineRevision || !(last.recovery || last.recordedInGit && last.ok)) return [];
   const priors=runs.slice(0,-1).filter(r=>!r.ok);
@@ -329,15 +502,16 @@ function releaseControl(plan,rows,runs,outcome,digest) {
 }
 
 // 唤醒请求记录的是传输结果。接手只认此后原单的交件或同摘要签收，不据此改变发布状态。
-function wakeEvidence(wake,plan,rows,digest,received) {
+function wakeEvidence(wake,plan,rows,digest,received,predecessor) {
   const view={state:wake.state,event:wake.event,at:wake.at};
   const index=rows.indexOf(wake);
   if (!plan?.project || !plan.taskId || !wake.key || wake.runId!==plan.runId || index<0) return view;
   const after=rows.slice(index+1);
   if (wake.event==='result') {
-    if (received && wake.key===digest && after.some(row=>row.runId===plan.runId && row.digest===digest &&
-        ((row.kind==='result-received' && row.receiver) ||
-        (row.kind==='notification-delivered' && row.actor==='tenonrail-host-notify' && row.by)))) view.received=true;
+    const linked=wake.key===predecessor?.digest;
+    if (received && (wake.key===digest || linked) && after.some(row=>row.runId===plan.runId &&
+        ((row.kind==='result-received' && row.receiver && row.digest===digest && (!linked || row.sourceDigest===wake.key)) ||
+        (row.kind==='notification-delivered' && row.digest===wake.key && row.actor==='tenonrail-host-notify' && row.by)))) view.received=true;
     return view;
   }
   const own=r=>r.project===plan.project && r.taskId===plan.taskId;
@@ -354,7 +528,45 @@ function wakeEvidence(wake,plan,rows,digest,received) {
   return view;
 }
 
-function runStatus(runId, releaseFile = path.join(ROOT, releaseArchive)) {
+// v2 覆盖项目、任务、派发、轮次、步骤、版本和制品。只回放末轮尚未入库这一种变化。
+function archiveNotice(plan,terminal,signature,outcome,events) {
+  const [id,,runs]=signature, last=runs.at(-1);
+  if (!releaseLaunch(plan) || plan.receiptVersion!==2 || outcome?.state!=='completed' ||
+      outcome.evidence!=='committed-archive' || outcome.control?.dispatch!==id ||
+      outcome.control.branch==='unlinked' || outcome.needs?.length || !last?.ok ||
+      !last.runId || !last.snapshot || !last.productHead || !last.onlineRevision ||
+      last.runId!==outcome.roundId || last.recordedInGit!==true || last.recovery ||
+      events.some(r=>r.kind==='skill-cancelled' && r.project===plan.project && r.taskId===plan.taskId)) return;
+  const before=signature.slice();
+  before[2]=[...runs.slice(0,-1),{...last,recordedInGit:false}];
+  const digest=terminalDigest(before);
+  const sent=events.slice(events.indexOf(terminal)+1).find(r=>r.kind==='notification-published' &&
+    r.actor==='tenonrail-host-notify' && r.runId===id && r.digest===digest && r.host && r.channel);
+  if (sent) return {digest,roundId:last.runId};
+}
+
+function terminalDigest(signature) {
+  return crypto.createHash('sha256').update(JSON.stringify(signature)).digest('hex');
+}
+
+// 状态展示取用本次决定复核刚读到的原件。历史派发与当前决定可属于不同运行号，不能混用。
+function statusInputs(source,page,io=decisionIO,resolve=resolveDecision) {
+  let coverage,baseline,current;
+  if(source.intentId==='draft' && source.taskId && source.project) {
+    const observe=(read,save)=>(id,book,...args)=>{
+      const result=read(id,book,...args);
+      if(id===source.runId && book===page && !args.length)save(result);
+      return result;
+    };
+    current=resolve(source,page,'current',{...io,
+      coverageFor:observe(io.coverageFor,value=>{coverage=value;}),
+      baselineFor:observe(io.baselineFor,value=>{baseline=value;})});
+  }
+  return {current,coverage:coverage??io.coverageFor(source.runId,page),
+    baseline:baseline??io.baselineFor(source.runId,page)};
+}
+
+function runStatus(runId, releaseFile = path.join(ROOT, releaseArchive), draftInput) {
   const { inspectRows } = require('./tenonrail-machine-books.cjs');
   const dispatch = inspect();
   const rows = dispatch.rows.filter(row => row.runId === runId && isLifecycleRow(row));
@@ -418,27 +630,10 @@ function runStatus(runId, releaseFile = path.join(ROOT, releaseArchive)) {
   if(sealedScope)signature.push([2,planned.project,planned.taskId,archivedRows.map(r=>[
     r.runId,r.project,r.taskId,r.shipIdentity?.revision,r.shipIdentity?.nativeRevision,
     r.shipIdentity?.otaRevision,r.shipIdentity?.apkSha256])]);
+  if([2,3].includes(rows.at(-1)?.resultVersion) && terminal?.intentId==='draft')
+    signature.push([rows.at(-1).resultVersion,rows.at(-1).resultDigest]);
   const digest = !mismatch&&['completed', 'failed'].includes(terminal?.kind) && terminal.exitCode !== null
-    ? crypto.createHash('sha256').update(JSON.stringify(signature)).digest('hex') : null;
-  const receipts = new Map();
-  for (const row of dispatch.rows) {
-    if (digest && row.kind === 'result-received' && row.runId === runId && row.digest === digest
-      && !receipts.has(row.receiver)) receipts.set(row.receiver, { receiver: row.receiver, at: row.at });
-  }
-  /* 2026-12-02 宿主自适应通知：读 tenonrail-host-notify 落的送达回执，
-     不再写死 unknown——通知真送达了就要在 runStatus 里看得见（按通道去重、取最新）。 */
-  const notificationChannels = new Map();
-  const publications = new Set();
-  for (const row of dispatch.rows) {
-    if (!digest || row.runId!==runId || row.digest!==digest || !row.host || !row.channel) continue;
-    const key=JSON.stringify([row.host,row.channel]);
-    if (row.kind==='notification-published' && row.actor==='tenonrail-host-notify') publications.add(key);
-    if (row.kind==='notification-delivered' && row.actor==='tenonrail-host-notify' && row.by && publications.has(key)) {
-      notificationChannels.set(row.channel, { channel: row.channel, host: row.host || '', at: row.at, by: row.by || '' });
-    }
-  }
-  const notification = notificationChannels.size ? [...notificationChannels.values()].sort(function (a, b) {
-    return String(b.at).localeCompare(String(a.at)); }).map(function (x) { return x.channel; }).join(',') : 'unknown';
+    ? terminalDigest(signature) : null;
   const sameRun = state?.consoleRunId === runId ? state : null;
   const job=rows.findLast(row=>row.kind==='running' && row.intentId==='release'
     && row.project===planned?.project && row.taskId===planned?.taskId);
@@ -451,13 +646,70 @@ function runStatus(runId, releaseFile = path.join(ROOT, releaseArchive)) {
     const control=releaseControl(planned,dispatch.rows,runs,outcome,digest);
     if (control) outcome.control=control;
   }
+  const predecessor=digest && sealedScope && outcome?.control
+    ? archiveNotice(planned,terminal,signature,outcome,dispatch.rows) : undefined;
+  const receipts = new Map();
+  for (const row of dispatch.rows) {
+    if (digest && row.kind === 'result-received' && row.runId === runId && row.digest === digest
+      && !receipts.has(row.receiver)) receipts.set(row.receiver, { receiver: row.receiver, at: row.at });
+  }
+  /* 2026-12-02 宿主自适应通知：读 tenonrail-host-notify 落的送达回执，
+     不再写死 unknown——通知真送达了就要在 runStatus 里看得见（按通道去重、取最新）。 */
+  const notificationChannels = new Map();
+  const publications = new Set();
+  for (const row of dispatch.rows) {
+    if (!digest || row.runId!==runId || (row.digest!==digest && !(predecessor && row.digest===predecessor.digest)) || !row.host || !row.channel) continue;
+    const key=JSON.stringify([row.host,row.channel,row.digest]);
+    if (row.kind==='notification-published' && row.actor==='tenonrail-host-notify') publications.add(key);
+    if (row.kind==='notification-delivered' && row.actor==='tenonrail-host-notify' && row.by && publications.has(key)) {
+      notificationChannels.set(row.channel, { channel: row.channel, host: row.host || '', at: row.at, by: row.by || '' });
+    }
+  }
+  const notification = notificationChannels.size ? [...notificationChannels.values()].sort(function (a, b) {
+    return String(b.at).localeCompare(String(a.at)); }).map(function (x) { return x.channel; }).join(',') : 'unknown';
   const wake=dispatch.rows.findLast(row=>row.runId===runId && row.actor==='tenonrail-host-notify' && row.kind==='release-wake');
   let detail;
   if (!planned && !dispatch.readError && !dispatch.damagedLines.length && ['completed','failed'].includes(terminal?.kind)) {
     try { detail=require('./tenonrail-task-result.cjs').writerStatus(dispatch.rows,runId); }
     catch { detail={resultProblem:'原派发、读数或分项回执无法核实'}; }
   }
-  return { runId, lifecycle, runs, shellBumps, digest, ...detail, ...(wake?{wake:wakeEvidence(wake,planned,dispatch.rows,digest,notificationChannels.size || receipts.size)}:{}), receivers: [...receipts.values()], outcome, notification: notification, notificationState:notificationChannels.size?'delivered':publications.size?'published':'unconfirmed', notificationChannels: [...notificationChannels.values()],
+  const source=rows.find(x=>x.kind==='dry'&&['machine','draft'].includes(x.intentId));
+  if (source) {
+    const closed=coverage('readClose',dispatch,runId);
+    const {current,coverage:live,baseline}=statusInputs(source,dispatch);
+    detail={...detail,coverage:live,coverageAtClose:closed.coverage??closed,
+      baseline,baselineAtClose:closed.baseline??closed};
+    if(current) {
+      const issued=dispatch.rows.find(r=>r.kind==='decision-issued' && r.runId===runId);
+      detail.changeDecision={...current,issuedInRun:issued?.decisionDigest??null};
+      const end=rows.at(-1);
+      if(['completed','failed'].includes(end?.kind) && (source.decisionFormat===2 || end.resultVersion ||
+        end.resultDigest || end.taskResult || end.resultProblem)) {
+        try {
+          const receipt=draftReceipt(dispatch,source);
+          if((end.resultProblem || end.draftFailure) && !receipt?.draftFailure ||
+              (!receipt && (end.resultVersion || end.resultDigest || end.taskResult)))
+            throw Error('missing-review');
+          if(receipt)Object.assign(detail,receipt);
+        } catch {detail.resultProblem='写稿决定、执行读数或回执无法核实';}
+      }
+    }
+  }
+  const evidence=dispatch.rows.some(r=>r.runId===runId && r.kind?.startsWith('decision-'));
+  const boundDraft=terminal?.intentId==='draft' && ([2,3].includes(rows.at(-1)?.resultVersion) ||
+    [2,3].includes(rows.at(-1)?.taskResult?.format) || source?.decisionFormat===2);
+  if(rows.some(r=>r.kind==='draft-first' || r.draftFailure) && ['completed','failed'].includes(terminal?.kind) &&
+      !detail?.taskResult && !detail?.resultProblem)
+    detail={...detail,resultProblem:'写稿首件缺本次决定依据，保留原始失败'};
+  if((evidence || boundDraft) && !detail?.changeDecision)
+    detail={...detail,resultProblem:'缺少写稿决定的原项目或任务'};
+  if(source?.intentId==='draft' && source.decisionFormat===2) {
+    try {
+      const origin=require('./tenonrail-task-baseline.cjs').draftOrigin(dispatch,source,detail,draftInput);
+      if(origin)detail.draftOrigin=origin;
+    } catch {detail.draftOrigin={kind:'unverified',reason:'unreadable-input'};}
+  }
+  return { runId, lifecycle, runs, shellBumps, digest, ...(predecessor?{archiveNotice:predecessor}:{}), ...detail, ...(wake?{wake:wakeEvidence(wake,planned,dispatch.rows,digest,notificationChannels.size || receipts.size,predecessor)}:{}), receivers: [...receipts.values()], outcome, notification: notification, notificationState:notificationChannels.size?'delivered':publications.size?'published':'unconfirmed', notificationChannels: [...notificationChannels.values()],
     dispatchProblems: { readError: dispatch.readError, damagedLines: dispatch.damagedLines },
     archiveProblems: { readError: release.readError, damagedLines: release.damagedLines } };
 }
@@ -513,18 +765,32 @@ async function acknowledge(runId,digest,receiver,releaseFile){
       typeof receiver!=='string'||!/^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/.test(receiver))
     throw Error('结果签收需要终态摘要和接收方名称');
   const book=fs.realpathSync.native(BOOK());
-  const lock='result:'+crypto.createHash('sha256').update(JSON.stringify([runId,digest,receiver])).digest('hex');
+  const lock='result:'+crypto.createHash('sha256').update(JSON.stringify([runId,receiver])).digest('hex');
   function receive(append){
     if(book!==fs.realpathSync.native(BOOK()))throw Error('签收前派发账位置变化');
     const current=runStatus(runId,releaseFile);
-    if(current.digest!==digest || [current.dispatchProblems,current.archiveProblems]
+    const archived=current.archiveNotice?.digest===digest;
+    if((current.digest!==digest && !archived) || !current.digest || [current.dispatchProblems,current.archiveProblems]
       .some(b=>b.readError||b.damagedLines.length))throw Error('终态缺失、已变化或账不完整，请重新读取');
+    if(current.resultProblem)throw Error(current.resultProblem);
     const prior=current.receivers.find(r=>r.receiver===receiver);
-    if(prior)return {receiver,digest,at:prior.at,reused:true};
+    const target={receiver,digest:current.digest,...(archived?{sourceDigest:digest,roundId:current.archiveNotice.roundId}:{})};
+    if(prior)return {...target,at:prior.at,reused:true};
     if(!append)return null;
-    const row=record({kind:'result-received',runId,receiver,digest});
-    return {receiver,digest,at:row.at,reused:false};
+    if((current.changeDecision && current.changeDecision.state!=='absent') || [2,3].includes(current.taskResult?.format)) {
+      const active=current.changeDecision?.decision,ref=current.taskResult?.scope.decision;
+      if(!active || !ref || active.decisionDigest!==ref.decisionDigest ||
+        active.intentVersion!==ref.intentVersion || active.decisionVersion!==ref.decisionVersion)
+        throw Error('原决定已失效或缺少本次复核凭据，保留历史结果');
+      if(active.producer==='machine' && (current.taskResult.format!==3 ||
+        current.taskResult.adoption?.status!=='passed' || current.taskResult.exitCode!==0))
+        throw Error('机器首件采用未核实，保留历史结果');
+    }
+    const row=record({kind:'result-received',runId,...target},receiptAuthority);
+    return {...target,at:row.at,reused:false};
   }
+  const draft=inspect().rows.find(r=>r.kind==='dry' && r.runId===runId && r.intentId==='draft' && r.taskId && r.project);
+  if(draft)return decisionLock(book,draft,()=>receive(true));
   const exclusive=()=>require('./tenonrail-deploy-state.cjs').withProjectLock(path.dirname(book),lock,()=>receive(true));
   try{return await exclusive();}catch(e){if(e.code!=='EADDRINUSE')throw e;}
   return await new Promise((resolve,reject)=>{
@@ -606,17 +872,59 @@ function dispatch(entry) {
     expect: e.expect || it.reply || '',
     kind: it.long || pressureRun(it,e.args) || qualitySyncAction(it,e.args) ? 'planned' : 'dry', exitCode: null,
   };
+  // 计量缺件只影响可观察范围，不能改变派发或让业务操作失败。
+  if(row.project && row.taskId && process.env.CODEX_THREAD_ID) {
+    try { Object.assign(row,require('./tenonrail-codex-usage.cjs').anchor(row)); }
+    catch { row.codexLaunch={status:'unavailable'}; }
+  }
+  if (['machine','draft'].includes(it.id) && argv.length) {
+    if(it.id==='draft' && row.project && row.taskId) {
+      const parent=state.rows.findLast(r=>r.kind==='decision-issued' &&
+        r.project===row.project && r.taskId===row.taskId);
+      row.decisionParent=parent?.decisionDigest??'';
+      if(argv.some(x=>x.startsWith('--ask=')) && !argv.includes('--analyze')) {
+        row.decisionFormat=2;
+        row.adoptionFormat=1;
+      }
+      if(parent){
+        const invalid=state.rows.findLast(r=>r.kind==='decision-invalidated' &&
+          r.taskId===row.taskId && r.project===row.project && r.decisionDigest===row.decisionParent);
+        if(invalid)row.invalidationParent=invalid.eventDigest;
+      }
+    }
+    row.coverageBase=coverage('freeze',state.rows,row);
+    row.baselineRef=baseline('freeze',state.rows,row,argv);
+  }
   record(row);
   return { reused: false, runId: runId, kind: row.kind, row: row, evidence: BOOK() };
 }
 
 async function main() {
+  if(process.argv.length===3 && process.argv[2]==='--decision-for-dispatch'){
+    process.stdout.write(JSON.stringify(await recordInDispatch()));
+    return;
+  }
   if (process.argv.indexOf('--self-check') < 0) {
     console.error('用法：node scripts/lib/tenonrail-console-bus.cjs --self-check');
     process.exit(2);
   }
   const checks = [];
   function ck(n, ok) { checks.push({ name: n, ok: !!ok }); }
+  {
+    const source={intentId:'draft',project:'p',taskId:'t',runId:'first'},page={};
+    const calls=[];
+    const read=(id,book)=>{calls.push(id);return {id,book,n:calls.length};};
+    const status=id=>statusInputs(source,page,{coverageFor:read,baselineFor:read},
+      (key,book,stage,io)=>({baseline:io.baselineFor(id,book),coverage:io.coverageFor(id,book)}));
+    const a=status('first'),b=status('first');
+    ck('状态沿用同次决定的两份原读数，再次查询必须重读',
+      calls.length===4 && a.coverage===a.current.coverage && a.baseline===a.current.baseline &&
+      b.coverage!==a.coverage && b.baseline!==a.baseline);
+    const c=status('other');
+    ck('重投后查询历史运行，当前决定不能替代原运行的状态',
+      calls.length===8 && c.coverage.id==='first' && c.baseline.id==='first' &&
+      c.current.coverage.id==='other' && c.current.baseline.id==='other');
+  }
   /* 自检夹具用唯一 runId（带时间戳）——否则第二次跑自检就撞上第一次的账，假红 */
   const rid = 'console-selftest-' + Date.now();
   const input = '自检幂等探针 ' + rid;
@@ -684,6 +992,26 @@ async function main() {
     storm.filter(r=>!r.reused).length===1 && new Set(storm.map(r=>r.at)).size===1 &&
     readRows().filter(r=>r.kind==='result-received'&&r.receiver==='concurrent'&&r.runId===rid).length===1);
   const scopeRun=rid+'-scoped',scope={runId:scopeRun,intentId:'release',project:'sample',taskId:'diagnostic'};
+  {
+    const plan={...scope,kind:'planned',receiptVersion:2,releaseAction:'发版'};
+    const end={...scope,kind:'failed',exitCode:7};
+    const run={runId:'round',ok:true,snapshot:'snap',productHead:'product',onlineRevision:'55',
+      steps:[{id:'verify',status:'ok'}],recordedInGit:false};
+    const sig=[scopeRun,[end],[run],[2,scope.project,scope.taskId,[['round','55','apk']]]];
+    const old=terminalDigest(sig);
+    const pub={kind:'notification-published',actor:'tenonrail-host-notify',runId:scopeRun,
+      digest:old,host:'codex',channel:'codex-native'};
+    const done={state:'completed',evidence:'committed-archive',control:{dispatch:scopeRun},roundId:run.runId};
+    const verify=(change={},state={},events=[end,pub],ids=sig[3])=>archiveNotice(plan,end,
+      [scopeRun,[end],[{...run,recordedInGit:true,...change}],ids],{...done,...state},events);
+    ck('原轮仅补归档可识别已发出的旧通知，拒绝取消、未发、未验和跨轮',
+      verify()?.digest===old && !verify({recordedInGit:false}) && !verify({},{},[pub,end])
+      && !verify({},{},[end,pub,{...scope,kind:'skill-cancelled'}]) && !verify({},{state:'external-pending'})
+      && !verify({},{roundId:'other'}) && !verify({},{},[end,{...pub,runId:'other'}]));
+    ck('实物、版本、步骤及任务变化不能借归档签收',
+      ['snapshot','productHead','onlineRevision','steps','runId'].every(key=>!verify({[key]:'other'}))
+      && !verify({},{},[end,pub],[2,scope.project,scope.taskId,[['round','55','other']]]));
+  }
   const archiveScope=releaseFile+'.scope';
   const declared=dispatch({...scope,input:'影子签收验证',releaseAction:'发版'});
   ck('真实派发给新签收登记版本，不靠夹具补标',declared.kind==='planned'&&declared.row.receiptVersion===2);
@@ -894,6 +1222,6 @@ function afterDraftGreen(plan, opts={}) {
   return result;
 }
 
-module.exports = { writerSubmitted, pendingCleanup, releaseLaunch, latestReleasePlan, repairOrder, describeOrder, durableRecovery, releaseOutcome, releaseCancelled, pressureRun, qualitySyncAction, dispatch: dispatch, record: record, readRows: readRows, inspect, runStatus, taskReleaseStatus, recoveredTaskRelease, acknowledge, BOOK: BOOK,
+module.exports = { draftHistory, currentDecision, recordDecision, coverageFor, writerSubmitted, pendingCleanup, releaseLaunch, latestReleasePlan, repairOrder, describeOrder, durableRecovery, releaseOutcome, releaseCancelled, pressureRun, qualitySyncAction, dispatch: dispatch, record: record, readRows: readRows, inspect, baselineFor, runStatus, taskReleaseStatus, recoveredTaskRelease, acknowledge, BOOK: BOOK,
   afterDraftGreen: afterDraftGreen };
 if (require.main === module) main().catch(e=>{console.error(e.message);process.exitCode=1;});
