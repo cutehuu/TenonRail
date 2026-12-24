@@ -431,7 +431,7 @@ function draftLiteralBlocks(source) {
     }
     if (!inFence && /^##\s+/.test(line)) {
       if (inLand) break;
-      inLand = /^##\s+落刀正文(?:[ \t]+<!--\s*tenonrail:fill\s*-->)?\s*$/.test(line);
+      inLand = /^##\s+落刀正文(?:[ \t]+<!--\s*sdy:fill\s*-->)?\s*$/.test(line);
       continue;
     }
     if (!inLand) continue;
@@ -487,7 +487,7 @@ function replacementSection(changes) {
   return source;
 }
 
-function replaceDraftLiteral(source, blockNo, text, before) {
+function replaceDraftLiteral(source, blockNo, text, before, project) {
   const sentinel = '【待填】';
   const blocks = draftLiteralBlocks(source);
   const pending = blocks.flatMap(entry => entry.pending);
@@ -500,8 +500,25 @@ function replaceDraftLiteral(source, blockNo, text, before) {
   if (before && (!draftAnchorIn(block.before,before) || !Number.isInteger(block.beforeAt) || block.beforeEnd >= pos)) {
     return {ok:false, why:'补写的原文必须包含原块唯一现网行锚'};
   }
-  const prefix=before ? source.slice(0,block.beforeAt)+before+source.slice(block.beforeEnd,pos) : source.slice(0,pos);
-  return { ok:true, source:prefix+text+source.slice(pos+sentinel.length), remaining:pending.length-1 };
+  // 整稿最后一块由原话复审核对。分次补写不能等其他文件也填完才发现本件丢了原行为。
+  const remaining=pending.length-1;
+  const closed=project && remaining && !blocks.some(b=>b!==block && b.file===block.file && b.pending.length);
+  try {
+    const plan=closed && require('../../regression/lib/probe-behavior.cjs').planDraft(project,[block.file]);
+    const prefix=before ? source.slice(0,block.beforeAt)+before+source.slice(block.beforeEnd,pos) : source.slice(0,pos);
+    const next=prefix+text+source.slice(pos+sentinel.length);
+    if (plan?.behaviors?.length) {
+      const steps=draftLiteralBlocks(next).filter(b=>b.file===block.file).map(b=>({
+        file:b.file,oldText:b.before,newText:b.after,delete:b.after==='（整段删除）'
+      }));
+      const checked=plan.check({steps});
+      if (!checked.preservation?.verified)
+        return {ok:false,code:'behavior-regression',why:checked.note || block.file+' 原有行为未核实'};
+    }
+    return {ok:true,source:next,remaining};
+  } catch (e) {
+    return {ok:false,code:'behavior-unverified',why:'补字前无法复验 '+block.file+' '+e.message};
+  }
 }
 
 module.exports = {
