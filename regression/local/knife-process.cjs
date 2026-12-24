@@ -36,6 +36,10 @@ function lockText(over) {
 }
 
 async function run() {
+  try { require('../lib/product-root.cjs').productRoot(repoRoot()); } catch (e) {
+    if (/产品根缺唯一接管项目/.test(e.message)) return { name: 'local/knife-process', ok: true, lines: ['[OK] 独立公开仓未接管产品：产品套件不适用，跳过'] };
+    throw e;
+  }
   const lines = [];
   let ok = true;
   function pass(name, cond) {
