@@ -67,9 +67,11 @@ function checkSmallSubstance(md, root) {
   if (!isSmallMark(src)) return fails;
   const base = root || ROOT;
   const listLine = (src.match(/^本刀产品文件清单：[^\n]*/m) || [''])[0];
-  const bullets = (src.match(/^-\s*(content|api|includes|mobile|pay)\/[^\n]*/gm) || []);
-  if (!/(content|api|includes|mobile|pay)\//.test(listLine) && !bullets.length) {
-    fails.push('小改须有可解析的产品文件清单（content／api／includes／mobile／pay）');
+  // 与写稿定位、落刀共用产品路径定义，保留单行清单和逐行列举两种写法。
+  const surface=require('./tenonrail-product-surface.cjs');
+  const bullets=[...src.matchAll(/^-[ \t]+`?([^\s`]+)/gm)].map(m=>m[1]);
+  if (!surface.draftProductPaths(listLine).length && !bullets.some(surface.isDraftProductPath)) {
+    fails.push('小改须有可解析的产品文件清单（按产品目录和站点入口核对）');
   }
   /* 2026-11-24（主人问出来的洞）：函数超长只能拆分、修法要对照行业最优——可这两条判据
      原来只挂在**方案面**，快稿通道一路免检，于是「选什么修法」在小改里零对照也能过。

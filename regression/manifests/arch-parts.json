@@ -3684,6 +3684,20 @@
         "scripts/lib/tenonrail-plan-exec-readback.cjs"
       ],
       "name": "落刀后自动回写执行记录实"
+    },
+    {
+      "id": "plan-fast-lane",
+      "kind": "part",
+      "machine": "all",
+      "provides": "快稿通道判据（入口见 scripts/lib/tenonrail-plan-fast-lane.cjs）",
+      "entry": "scripts/lib/tenonrail-plan-fast-lane.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-plan-fast-lane.cjs"
+      ],
+      "name": "快稿通道判据"
     }
   ]
 }
