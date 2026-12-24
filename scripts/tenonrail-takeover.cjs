@@ -98,9 +98,42 @@ function profile(home) {
   try {
     out.productDirs = fs.readdirSync(home, { withFileTypes: true })
       .filter(function (e) { return e.isDirectory() && !/^\./.test(e.name) && !/^(scripts|regression|adapters|docs|node_modules|dist|build)$/.test(e.name); })
-      .map(function (e) { return e.name; }).slice(0, 24);
+      .map(function (e) { return e.name; });
   } catch (e) { out.productDirs = []; }
   return out;
+}
+
+const PRODUCT_GATE_MARK = 'tenonrail-product-gate';
+function productGate(home) {
+  try {
+    const txt = fs.readFileSync(path.join(home, '.git', 'hooks', 'pre-commit'), 'utf8');
+    return /tenonrail-product-gate\.cjs/.test(txt) && /--pre-commit/.test(txt);
+  } catch (e) { return false; }
+}
+function ensureProductGateHook(home) {
+  const gitDir = path.join(home, '.git');
+  let gitStat;
+  try { gitStat = fs.lstatSync(gitDir); } catch (e) { gitStat = null; }
+  if (!gitStat || !gitStat.isDirectory()) return { ok: false, why: '项目不是 git 仓库，无法安装 Product Gate：' + home };
+  const file = path.join(gitDir, 'hooks', 'pre-commit');
+  let existing = null;
+  try { existing = fs.readFileSync(file, 'utf8'); } catch (e) { /* 首装 */ }
+  if (existing !== null && /tenonrail-product-gate\.cjs/.test(existing) && /--pre-commit/.test(existing)) return { ok: true, created: false, file };
+  if (existing !== null && existing.trim()) return { ok: false, why: '已有他人的 pre-commit 钩子，拒绝覆盖：' + file };
+  const content = [
+    '#!/bin/sh',
+    '# ' + PRODUCT_GATE_MARK + '：由 tenonrail-takeover 安装，校验产品仓改动已进机器写账',
+    'node "' + norm(ROOT) + '/scripts/lib/tenonrail-product-gate.cjs" --pre-commit --root="' + norm(home) + '" || exit $?',
+    '',
+  ].join('\n');
+  try {
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, content, { encoding: 'utf8', flag: 'w', mode: 0o755 });
+    try { fs.chmodSync(file, 0o755); } catch (e) { /* Windows 不强制 */ }
+    const readback = fs.readFileSync(file, 'utf8');
+    if (!(/tenonrail-product-gate\.cjs/.test(readback) && /--pre-commit/.test(readback))) return { ok: false, why: 'Product Gate 安装回读失败：' + file, created: true, file };
+  } catch (e) { return { ok: false, why: 'Product Gate 安装失败：' + e.message }; }
+  return { ok: true, created: true, file };
 }
 
 function bootDirective(p) {
@@ -171,7 +204,7 @@ function changeFiles(book,p,home,opts,steps,release) {
   function target(label,file) {
     if (items.some(x=>rootKey(x.file)===rootKey(file))) fail('写入目标重叠');
     const before=bytes(file);
-    if (before) fs.accessSync(file,fs.constants.W_OK);
+    if (before && !release) fs.accessSync(file,fs.constants.W_OK);
     const item={label,file,before,after:before};
     items.push(item);
     return item;
@@ -221,24 +254,30 @@ function changeFiles(book,p,home,opts,steps,release) {
     if (!same(registry.before,book.bytes??null)) fail('项目册已改变，请重新预演');
     registry.after=json(book.reg);
     if (!regularHome(home)) fail('项目目录已改变');
-    const agents=target('开机令',path.join(home,'AGENTS.md'));
-    const raw=agents.before||Buffer.alloc(0);
-    new TextDecoder('utf-8',{fatal:true}).decode(raw);
-    if (raw.includes(Buffer.from(BOOT_MARK))) {
-      const updated=bootUpdate(p,raw);
-      const eol=updated.toString('utf8').match(/\r?\n/)[0];
-      agents.after=release?updated.subarray(Buffer.byteLength(bootDirective(p).replace(/\n/g,eol))):updated;
-    } else if (!release) agents.after=Buffer.concat([Buffer.from(bootDirective(p)),raw]);
+    let agents=null;
+    {
+      const agentsFile=path.join(home,'AGENTS.md');
+      const raw=bytes(agentsFile)||Buffer.alloc(0);
+      new TextDecoder('utf-8',{fatal:true}).decode(raw);
+      let next=null;
+      if (raw.includes(Buffer.from(BOOT_MARK))) {
+        const updated=bootUpdate(p,raw);
+        const eol=updated.toString('utf8').match(/\r?\n/)[0];
+        next=release?updated.subarray(Buffer.byteLength(bootDirective(p).replace(/\n/g,eol))):updated;
+      } else if (!release) next=Buffer.concat([Buffer.from(bootDirective(p)),raw]);
+      if (next && !same(raw,next)) { agents=target('开机令',agentsFile); agents.after=next; }
+    }
     let doc;
     {
       const dir=path.join(home,'docs');
       const docFile=path.join(dir,'接管-'+p.project+'.md');
       if (!release) {
-        // 接管：目录不存在就建，文档一定要写（哪怕目录已存在）
-        if (!fs.lstatSync(dir,{throwIfNoEntry:false})) {fs.mkdirSync(dir);madeDir=dir;}
+        const existing=fs.lstatSync(docFile,{throwIfNoEntry:false});
+        // 接管：目录不存在就建；内容已一致则不碰目标（兼容已锁定项目做登记修复）
+        if (!existing && !fs.lstatSync(dir,{throwIfNoEntry:false})) {fs.mkdirSync(dir);madeDir=dir;}
         if (!regularHome(dir)) fail('设置文档目录异常');
-        doc=target('设置文档',docFile);
-        doc.after=Buffer.from(settingsDoc(p));
+        const next=Buffer.from(settingsDoc(p));
+        if (!existing || !same(bytes(docFile),next)) { doc=target('设置文档',docFile); doc.after=next; }
       } else if (fs.lstatSync(docFile,{throwIfNoEntry:false})) {
         // 取消：文档存在才登记删除，不凭空造一个删除目标
         if (!regularHome(dir)) fail('设置文档目录异常');
@@ -256,27 +295,47 @@ function changeFiles(book,p,home,opts,steps,release) {
       const hits=rows.filter(match);
       if (hits.length>1) fail('同项目权限范围不唯一');
       if (release) scope.after=json({...prev,multi:rows.filter(m=>!match(m))});
-      else if (!hits.length) scope.after=json({...prev,multi:[...rows,
-        {root:norm(home),roots:['scripts','regression','adapters','.tenonrail','config','docs','releases']}]});
+      else if (prev.root && norm(path.resolve(prev.root)) === norm(path.resolve(home))) scope.after=scope.before; /* 主根本就按整根保护 */
+      else scope.after=json({...prev,multi:[...rows.filter(m=>!match(m)),
+        {root:norm(home),roots:['']}]});
     }
     // after=null 表示删除目标：publish 直接 unlink，无需暂存内容
-    for (const item of items) if (item.after !== null && !same(item.before,item.after)) item.tmp=stage(item,item.after);
-    for (const item of items) check(item,item.before);
-    if (scope) {
-      if (!release) commit(scope);
-      acl=release?'Restore':'Apply';
-      const run=release?(opts.aclRestore || (h=>aclOperation(h,'Restore'))):(opts.aclApply || aclApply);
-      const answer=run(home);
-      if (!answer?.ok) fail((release?'原项目权限恢复未核实：':'接管权限未生效：')+answer?.out);
-      confirmed=true;
-      if (release) commit(scope);
-      steps.push('ACL '+acl+' 已核验');
-    } else steps.push('ACL 未动（要加 --apply-acl）');
-    if (doc) commit(doc);
-    commit(agents);
-    commit(registry);
-    for (const item of items) check(item,item.after);
-    steps.push(...(doc?['已核对设置文档']:[]),'已核对开机必读','已核对 registry');
+    if (release) {
+      if (scope) {
+        acl='Restore';
+        const run=opts.aclRestore||(h=>aclOperation(h,'Restore'));
+        const answer=run(home);
+        if (!answer?.ok) fail('原项目权限恢复未核实：'+answer?.out);
+        confirmed=true;
+        steps.push('ACL Restore 已核验');
+      } else steps.push('ACL 未动（要加 --apply-acl）');
+      for (const item of items) if (item.after !== null && !same(item.before,item.after)) item.tmp=stage(item,item.after);
+      for (const item of items) check(item,item.before);
+      if (scope) commit(scope);
+      if (doc) commit(doc);
+      if (agents) commit(agents);
+      commit(registry);
+      for (const item of items) check(item,item.after);
+      steps.push(...(doc?['已核对设置文档']:[]),agents?'已核对开机必读':'开机令无变化','已核对 registry');
+    } else {
+      for (const item of items) if (item.after !== null && !same(item.before,item.after)) item.tmp=stage(item,item.after);
+      for (const item of items) check(item,item.before);
+      if (scope) commit(scope);
+      if (doc) commit(doc);
+      if (agents) commit(agents);
+      commit(registry);
+      for (const item of items) check(item,item.after);
+      steps.push(...(doc?['已核对设置文档']:[]),agents?'已核对开机必读':'开机令无变化','已核对 registry');
+      if (scope) {
+        acl='Apply';
+        const run=opts.aclApply||aclApply;
+        const answer=run(home);
+        if (!answer?.ok) fail('接管权限未生效：'+answer?.out);
+        confirmed=true;
+        steps.push('ACL Apply 已核验');
+        for (const item of items) check(item,item.after);
+      } else steps.push('ACL 未动（要加 --apply-acl）');
+    }
     result={ok:true,applied:true,steps,project:p,...(release?{}:{registryCreated:book.missing})};
   } catch (e) {
     for (const item of journal.reverse()) {
@@ -357,14 +416,17 @@ function take(name, home, o) {
     steps.push('登记项目账：新增 ' + name + '（中文名 ' + cn + '）');
   } else {
     p.takenOver = true;
+    delete p.releasedAt;
     const before = p.productName;
     p.productName = before && before !== path.basename(home) ? before : cn; /* 已有真中文名不覆盖，目录名回落才纠正 */
     p.aliases = withAlias(p.aliases, cn);
-    p.productDirs ??= prof.productDirs;
+    p.productDirs = prof.productDirs.length ? prof.productDirs : (p.productDirs || []);
     p.since ??= new Date().toISOString();
     steps.push('登记项目账：已存在，置 takenOver=true，中文名 ' + p.productName + ' 入 aliases');
   }
   if (!opts.light) applyConfig(p, cfg);
+  if (opts.light || !opts.applyAcl) p.halfTakenOver = true;
+  else delete p.halfTakenOver;
   steps.push('配置门：server.host / paths.webRoot / oss.endpoint 齐备');
   /* 2026-12-08：预演要把"将要做什么"列全，不能只报第一步就返回。
      原来这里直接返回，用户看不到写 registry / 设置文档 / 开机令这三步。 */
@@ -374,6 +436,7 @@ function take(name, home, o) {
     plan.push('将建设置文档 docs/接管-' + name + '.md');
     plan.push('将写开机必读 AGENTS.md' + (fs.existsSync(path.join(home, 'AGENTS.md')) ? '（追加开机令）' : '（新建）'));
     if (opts.applyAcl) plan.push('将改 ACL（--apply-acl）');
+    if (opts.applyAcl && !opts.light) plan.push('将安装 Product Gate pre-commit 钩子');
     plan.push('将跑完整造影（九项项目记忆 + 能力/行为/改动时间线）——失败即阻断接管');
     return { ok: true, dryRun: true, missing:book.missing, steps: plan, project: p };
   }
@@ -381,7 +444,14 @@ function take(name, home, o) {
   /* 六边形断点：造影必须在登记入库后跑（projectCapture 从 registry 读项目），
      且失败即阻断——过去完整版静默吞失败，留下"takenOver:true 但零造影"的空壳（ximu 即实证）。
      skipCapture 仅供 self-check 隔离真账使用，不得在中控/产品路径传。 */
+  let hook = null;
+  if (opts.applyAcl && !opts.light) {
+    hook = ensureProductGateHook(home);
+    if (!hook.ok) return { ok: false, applied: false, code: 'product-gate-install', why: hook.why };
+    if (hook.created) steps.push('已安装 Product Gate pre-commit 钩子');
+  }
   const done = changeFiles(book,p,home,opts,steps,false);
+  if (!done.ok && hook && hook.created) { try { fs.unlinkSync(hook.file); } catch (e) { /* 清理失败不掩盖主错误 */ } }
   if (opts.skipCapture) return done;
   if (!done.ok) return done;
   let receipt;
@@ -583,6 +653,18 @@ function queryCommand(cmd, argv) {
   return null;
 }
 
+function scopeCovers(sc, home) {
+  if (!sc) return false;
+  if (sc.root && norm(path.resolve(sc.root)) === norm(path.resolve(home))) return true; /* 主根：Protect 按整根锁 */
+  const row = (sc.multi || []).find(function (m) { return m && norm(path.resolve(m.root || '')) === norm(path.resolve(home)); });
+  return !!(row && Array.isArray(row.roots) && row.roots.includes(''));
+}
+function defaultAclProbe(home) {
+  try {
+    const r = require('./tenonrail-ops-door.cjs').lock({ root: home, action: 'Status' });
+    return { ok: !!(r && r.ok && r.status === 'applied' && r.drift === '空'), reading: r && r.probe && r.probe.reading };
+  } catch (e) { return { ok: false, reading: e.message }; }
+}
 function status(o) {
   /* 2026-12-08：读不到账本必须明说，不能返回空列表。 */
   const book=projectBook(o);
@@ -591,33 +673,29 @@ function status(o) {
   const sc = readJson(scopeFile(o), null);
   /* 2026-12-23：产品仓 pre-commit 准入闸（跨仓查机器仓写账）是否在位。
      拆仓 12-09 曾把它退役成 exit 0 且 fullyTakenOver 未验，导致手改产品件绕过十几天没发现。 */
-  const productGate = function (home) {
-    try {
-      const txt = fs.readFileSync(path.join(home, '.git', 'hooks', 'pre-commit'), 'utf8');
-      return /tenonrail-product-gate\.cjs/.test(txt) && /--pre-commit/.test(txt);
-    } catch (e) { return false; }
-  };
   return {
     ok:true,missing:false,projects: reg.projects.map(function (p) {
       const gate = productGate(p.projectHome);
+      const agentsBoot = fs.existsSync(path.join(p.projectHome, 'AGENTS.md')) && fs.readFileSync(path.join(p.projectHome, 'AGENTS.md'), 'utf8').indexOf(BOOT_MARK) >= 0;
+      const inScope = scopeCovers(sc, p.projectHome);
+      const settingsDoc = fs.existsSync(path.join(p.projectHome, 'docs', '接管-' + p.project + '.md'));
+      let acl = null;
+      if (p.takenOver === true && inScope && p.halfTakenOver !== true) {
+        acl = typeof o?.aclProbe === 'function' ? o.aclProbe(p.projectHome) : defaultAclProbe(p.projectHome);
+      }
+      const aclOk = !!(acl && acl.ok);
       return {
         project: p.project, takenOver: p.takenOver === true, home: p.projectHome,
-        agentsBoot: fs.existsSync(path.join(p.projectHome, 'AGENTS.md')) && fs.readFileSync(path.join(p.projectHome, 'AGENTS.md'), 'utf8').indexOf(BOOT_MARK) >= 0,
+        agentsBoot,
         /* 2026-12-08：主根（acl-scope.root）也算受保护——原来只查 multi，tenonrail 被误报 false。 */
-        inAclScope: !!(sc && ((sc.multi || []).some(function (m) { return norm(m.root) === norm(p.projectHome); })
-          || norm(sc.root) === norm(p.projectHome))),
-        settingsDoc: fs.existsSync(path.join(p.projectHome, 'docs', '接管-' + p.project + '.md')),
+        inAclScope: inScope,
+        settingsDoc,
         productGate: gate,
         /* 2026-12-20 主人令：接管必须完全。takenOver 单看状态位会掩盖「已接管但没锁目录」的半接管，
            给汇总位让中控/发版一眼看出是否钉死了机器能力。
-           2026-12-23 补入 productGate：缺准入闸即不算完全接管，防静默卸闸重演。 */
-        fullyTakenOver: p.takenOver === true
-          && fs.existsSync(path.join(p.projectHome, 'AGENTS.md'))
-          && fs.readFileSync(path.join(p.projectHome, 'AGENTS.md'), 'utf8').indexOf(BOOT_MARK) >= 0
-          && !!(sc && ((sc.multi || []).some(function (m) { return norm(m.root) === norm(p.projectHome); })
-            || norm(sc.root) === norm(p.projectHome)))
-          && fs.existsSync(path.join(p.projectHome, 'docs', '接管-' + p.project + '.md'))
-          && gate,
+           2026-12-23 补入 productGate：缺准入闸即不算完全接管，防静默卸闸重演。
+           2026-12-25 补 A14c：ACL 必须真实 applied 零漂移，scope 必须覆盖整根，且不是 --no-acl/light 半接管。 */
+        fullyTakenOver: p.takenOver === true && agentsBoot && inScope && settingsDoc && gate && aclOk,
       };
     }),
   };
@@ -629,6 +707,7 @@ function selfCheck() {
   const tmp = fs.mkdtempSync(path.join(STATION, 'work-temp', 'tenonrail-takeover-'));
   try {
     fs.mkdirSync(path.join(tmp, 'content'), { recursive: true });
+    fs.mkdirSync(path.join(tmp, '.git'), { recursive: true });
     fs.writeFileSync(path.join(tmp, 'README.md'), '# 测试项目\n', 'utf8');
     const prof = profile(tmp);
     ck('造影：产品名从 README 取', prof.productName === '测试项目');
@@ -673,6 +752,22 @@ function selfCheck() {
     }) });
     ck('ACL 生效后才公布登记和项目开机令', applied.ok && readJson(registry).projects[0]?.takenOver
        && fs.existsSync(path.join(tmp, 'AGENTS.md')));
+    const installHook = path.join(tmp, '.git', 'hooks', 'pre-commit');
+    const installScope = readJson(scope);
+    ck('一次接管已安装 Product Gate 钩子，非主根 scope 覆盖项目根（roots 含空串）',
+      fs.existsSync(installHook) && /tenonrail-product-gate\.cjs/.test(fs.readFileSync(installHook, 'utf8'))
+      && /--pre-commit/.test(fs.readFileSync(installHook, 'utf8'))
+      && installScope.multi.some(row => norm(row.root) === norm(tmp) && row.roots.includes('')));
+    const stFull = status({ ...opts, aclProbe: () => ({ ok: true }) });
+    const stBroken = status({ ...opts, aclProbe: () => ({ ok: false }) });
+    ck('fullyTakenOver 需要真实 ACL 探针绿；探针红不得报完全接管',
+      stFull.projects.find(x => x.project === 'fixture')?.fullyTakenOver === true
+      && stBroken.projects.find(x => x.project === 'fixture')?.fullyTakenOver === false);
+    const oldScope = { root: 'G:/unrelated', multi: [{ root: norm(tmp), roots: ['scripts', 'regression'] }] };
+    writeJson(scope, oldScope);
+    ck('非整根旧 scope 不算 inAclScope', status({ ...opts, aclProbe: () => ({ ok: true }) })
+      .projects.find(x => x.project === 'fixture')?.inAclScope === false);
+    writeJson(scope, installScope);
     const deniedRelease=release('fixture',{...opts,aclRestore:()=>({ok:false,out:'fixture drift'})});
     ck('交回失败保留原登记、开机令与权限范围',!deniedRelease.ok && readJson(registry).projects[0].takenOver
       && fs.readFileSync(path.join(tmp,'AGENTS.md'),'utf8').includes(BOOT_MARK)
@@ -688,7 +783,7 @@ function selfCheck() {
     fs.writeFileSync(txScope,'{"multi":[]}\r\n');
     const bookRaw=fs.readFileSync(txBook),scopeRaw=fs.readFileSync(txScope);
     const pristine=()=>bookRaw.equals(fs.readFileSync(txBook)) && scopeRaw.equals(fs.readFileSync(txScope));
-    const local=()=>fs.mkdtempSync(path.join(tx,'project-'));
+    const local=()=>{const d=fs.mkdtempSync(path.join(tx,'project-')); fs.mkdirSync(path.join(d,'.git'),{recursive:true}); return d;};
     let seen=0;
     const run=(home,aclApply=()=>{seen++;return {ok:true};})=>take('trial',home,{...opts,registry:txBook,scope:txScope,aclApply});
     const badDoc=local(),badBoot=local();
@@ -698,7 +793,7 @@ function selfCheck() {
       && !fs.existsSync(path.join(badDoc,'AGENTS.md')) && !fs.existsSync(path.join(badBoot,'docs')));
     const deniedHome=local();
     const stopped=run(deniedHome,()=>({ok:false,out:'fixture'}));
-    ck('拒绝后原样还原权限范围，临时件和新建空目录均收回',!stopped.ok && pristine() && !fs.readdirSync(deniedHome).length);
+    ck('拒绝后原样还原权限范围，临时件和新建空目录均收回',!stopped.ok && pristine() && !fs.readdirSync(deniedHome).filter(x=>x!=='.git').length);
     const ownerHome=local(),secondHome=local();
     let nested;
     const concurrent=run(ownerHome,()=>{
@@ -706,10 +801,12 @@ function selfCheck() {
       fs.writeFileSync(txBook,'{"projects":[],"other":true}');
       return {ok:true};
     });
-    ck('同册并发拒绝，外来修改不覆盖，已核验权限不能冒充已撤销',nested?.code==='takeover-busy' && !seen
+    const nestedRejected = nested && !nested.ok && !nested.applied
+      && (nested.code === 'takeover-busy' || /已登记给其他项目/.test(nested.why || ''));
+    ck('同册并发拒绝，外来修改不覆盖，已核验权限不能冒充已撤销',nestedRejected && !seen
       && !concurrent.ok && !concurrent.applied && concurrent.needsReview && concurrent.acl?.confirmed
       && readJson(txBook).other===true && readJson(txScope).multi.length===1
-      && !fs.readdirSync(ownerHome).length && !fs.readdirSync(secondHome).length);
+      && !fs.readdirSync(ownerHome).filter(x=>x!=='.git').length && !fs.readdirSync(secondHome).filter(x=>x!=='.git').length);
     const st = status(opts);
     ck('status 能列项目', Array.isArray(st.projects) && st.projects.length >= 1);
     ck('status 每项带五个状态位', st.projects.every(function (p) { return ('takenOver' in p) && ('agentsBoot' in p) && ('inAclScope' in p) && ('settingsDoc' in p) && ('home' in p); }));
@@ -754,7 +851,7 @@ function selfCheck() {
     const again=take('same',one,{...io,applyAcl:false});
     const current=readJson(file);
     ck('同根重新接管补齐配置、保留其他项目和附加字段',again.ok && !again.registryCreated
-      && current.projects[0].takenOver && current.projects[0].productDirs.length===0
+      && current.projects[0].takenOver && current.projects[0].productDirs.indexOf('content') >= 0
       && current.projects[0].server.host==='example.test' && current.projects[0].server.custom==='keep'
       && current.custom.owner==='keep'
       && JSON.stringify(current.projects[1])===JSON.stringify(saved.projects[1]));
