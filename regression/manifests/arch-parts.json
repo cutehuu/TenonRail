@@ -3544,6 +3544,20 @@
         "scripts/lib/tenonrail-draft-replay.cjs"
       ],
       "name": "只传入对照数据。"
+    },
+    {
+      "id": "first-body",
+      "kind": "part",
+      "machine": "all",
+      "provides": "机器件首份正文。按正式任务的当前决定构造已核实的读取表达式，保存首次原件，只交直写者预演。（入口见 scripts/lib/tenonrail-first-body.cjs）",
+      "entry": "scripts/lib/tenonrail-first-body.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-first-body.cjs"
+      ],
+      "name": "保存首次原件"
     }
   ]
 }
