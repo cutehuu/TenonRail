@@ -35,7 +35,9 @@ function isProduct(rel) {
 
 /** 当前占用：产品面的脏件 + 每件最后改动时间（同一仓里另一窗写的） */
 function occupied() {
-  const r = cp.spawnSync('git', ['status', '--porcelain', '-z'], { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+  /* 2026-12-23 拆仓修：占用面读产品根，不读机器仓里陈旧的嵌入式副本。 */
+  const productRoot = require('./lib/tenonrail-paths.cjs').projectHome() || ROOT;
+  const r = cp.spawnSync('git', ['status', '--porcelain', '-z'], { cwd: productRoot, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
   if (r.status !== 0) return { ok: false, why: 'git status 取不到', files: [] };
   const out = String(r.stdout || '');
   const rows = out.split('\0').filter(Boolean);
@@ -44,7 +46,7 @@ function occupied() {
     const rel = norm(row.slice(3).split('\0')[0]);
     if (!rel || !isProduct(rel)) return;
     let mtime = 0;
-    try { mtime = fs.statSync(path.join(ROOT, rel)).mtimeMs; } catch (e) { mtime = 0; }
+    try { mtime = fs.statSync(path.join(productRoot, rel)).mtimeMs; } catch (e) { mtime = 0; }
     files.push({ file: rel, status: row.slice(0, 2).trim() || '?', mtime: mtime, ago: mtime ? Math.round((Date.now() - mtime) / 1000) : -1 });
   });
   return { ok: true, files: files };
