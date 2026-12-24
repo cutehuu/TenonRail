@@ -35,6 +35,16 @@ function suiteEnv(parent) {
   return env;
 }
 
+// 本地事故复现含独立进程和多个项目副本，完整运行实测超过两分钟。
+function verificationBudget(suite,explicit) {
+  if(explicit)return explicit;
+  if(suite?.[1]==='local'){
+    if(suite[2]==='red-lab')return 300000;
+    if(suite[2]==='release-selfheal-verify')return require('./tenonrail-band-coldhot.cjs').releaseTrialBudgetMs || 120000;
+  }
+  return 120000;
+}
+
 function verify(name, timeoutMs, scopedEnv) {
   /* 路径解析：绝对路径直接用；以 / 或 docs/ 开头相对 ROOT；否则当套件名拼 regression/local/ */
   let file;
@@ -62,10 +72,9 @@ function verify(name, timeoutMs, scopedEnv) {
     ? [path.join(ROOT, 'regression', 'run.cjs'), suite[1] === 'remote' ? 'remote' : 'local',
       '--only=' + suite[1] + '/' + suite[2]]
     : [file];
-  // 只给此项沿用离线发版样本的单份预算，不更改运行器内层时限或调用者显式时限。
   const release = suite && suite[1]==='local' && suite[2]==='release-selfheal-verify';
-  const budget = timeoutMs || (release && require('./tenonrail-band-coldhot.cjs').releaseTrialBudgetMs) || 120000;
-  const started = performance.now();
+  const budget = verificationBudget(suite,timeoutMs);
+  const startedAtMs=Date.now(), started = performance.now();
   let r;
   try {
     r = cp.spawnSync(process.execPath, args, {
@@ -75,7 +84,7 @@ function verify(name, timeoutMs, scopedEnv) {
   } catch (e) {
     r = { error:e, status:null };
   }
-  return judgeRun(rel, suite, {...r,timeoutMs:budget,durationMs:Math.round(performance.now()-started)}, release || !!scopedEnv);
+  return judgeRun(rel, suite, {...r,startedAtMs,timeoutMs:budget,durationMs:Math.round(performance.now()-started)}, release || !!scopedEnv);
 }
 
 function judgeRun(rel, suite, r, strictName = false) {
@@ -109,7 +118,7 @@ function judgeRun(rel, suite, r, strictName = false) {
     : r.error || r.signal || code==null ? 'interrupted'
     : !witnessed ? terminal.length ? 'invalid-receipt' : 'missing-receipt' : 'complete';
   const evidence = {exit:Number.isInteger(code)?code:null,signal,errorCode,outcome,
-    timeoutMs:r.timeoutMs,durationMs:r.durationMs,terminalCount:terminal.length,
+    startedAtMs:r.startedAtMs,timeoutMs:r.timeoutMs,durationMs:r.durationMs,terminalCount:terminal.length,
     outputDigest:require('node:crypto').createHash('sha256').update(JSON.stringify([out,err])).digest('hex')};
   return {
     name: rel, kind: noProduct ? 'green' : kind, red: noProduct ? false : !ok, ok: noProduct || ok, skipped: noProduct ? 'no-product' : undefined, process:evidence,
@@ -179,7 +188,7 @@ async function runIsolated(jobs, width, judge) {
     while (cursor < jobs.length) {
       const job = jobs[cursor++];
       rows[job.index] = await new Promise(resolve => {
-        const started = performance.now();
+        const startedAtMs=Date.now(), started = performance.now();
         // execFile 自身仍负责超时终止。区分本进程到期终止和外部信号、输出越界。
         let expired=false;
         const mark=setTimeout(()=>{ expired=true; },job.timeout);
@@ -192,7 +201,7 @@ async function runIsolated(jobs, width, judge) {
           const error = err && (err.killed || err.signal || !Number.isInteger(status)) ? err : null;
           resolve(judge(job.rel,true,{stdout,stderr,status:error ? null : status,error,signal:err?.signal,
             timedOut:expired && err?.killed && err.signal==='SIGTERM' && status==null,
-            timeoutMs:job.timeout,durationMs:Math.round(performance.now()-started)},true));
+            startedAtMs,timeoutMs:job.timeout,durationMs:Math.round(performance.now()-started)},true));
         });
         child.stdin.end();
       });
@@ -242,15 +251,15 @@ function decodeBatch(names,r) {
 }
 
 // 遇到未知用例先收齐前组，再单独运行。任何修复尝试都令其后的预取结果失效。
-function verifyInOrder(names, consume) {
+function verifyInOrder(names, consume, discard) {
   const width = names.length > 1 && names.some(name=>ISOLATED.has(name)) ? writerWidth() : 1;
   // 并发批次共享环境。空登记下需要独立临时项目的检查单独派发，写入凭据始终核验实际仓库。
   const fixture = new Set(names.filter(needsFrameworkFixture));
   return runOrdered(names,consume,width,n=>!fixture.has(n) && isolated(n),
-    n=>fixture.has(n) ? withFixture(env=>verify(n,undefined,env)) : verify(n),checkBatch);
+    n=>fixture.has(n) ? withFixture(env=>verify(n,undefined,env)) : verify(n),checkBatch,discard);
 }
 
-function runOrdered(names,consume,width,eligible,one,batch) {
+function runOrdered(names,consume,width,eligible,one,batch,discard) {
   let repeated = 0;
   for (let i=0; i<names.length;) {
     let end=i;
@@ -260,10 +269,12 @@ function runOrdered(names,consume,width,eligible,one,batch) {
       i++;
       continue;
     }
-    const rows=batch(names.slice(i,end),width);
+    const start=i, rows=batch(names.slice(i,end),width);
     for (const row of rows) {
       const changed=consume(names[i++],row);
       if (changed==='invalidate') {
+        // 已经启动的检查仍计入资源消耗，但旧结果不能参与修复后的判断。
+        if(discard)for(let j=i;j<end;j++)discard(names[j],rows[j-start]);
         repeated+=end-i;
         break;
       }
@@ -379,7 +390,7 @@ function standalone(cfg, env) {
 }
 
 function needsFrameworkFixture(name) {
-  return name!=='tenonrail-no-handwrite' && (FRAMEWORK.includes(name) || INSTALLATION.includes(name) || name==='emu-preflight')
+  return name!=='tenonrail-no-handwrite' && name!=='part-registry' && (FRAMEWORK.includes(name) || INSTALLATION.includes(name) || name==='emu-preflight')
     && !process.env.TENONRAIL_SHIP_READ_ROOT && !process.env.TENONRAIL_CLEAN_VERIFY_ROOT
     && standalone(require('./lib/tenonrail-project-config.cjs'),process.env);
 }
@@ -582,6 +593,11 @@ function main() {
     ck('退出零但明确报告失败不算绿', conflict.kind==='green-with-fail-text' && !conflict.ok && conflict.red);
     try { fs.unlinkSync(greenFake); } catch (e) {}
     ck('绿套件判绿', green.ok && green.kind === 'green');
+    const lab=['','local','red-lab'];
+    ck('本地事故复现单项延时，不覆盖显式限时或其他套件',
+      verificationBudget(lab)===300000 && verificationBudget(lab,23)===23 &&
+      verificationBudget(['','locks','red-lab'])===120000 &&
+      verificationBudget(['','local','red-lab-other'])===120000 && verificationBudget(null)===120000);
     const missing = verify('__no_such_suite__');
     ck('缺套件报 missing 不算红', missing.kind === 'missing' && missing.red === false);
     const names=['late','quick','other','repeated','timeout','conflict','failed','empty'];
@@ -606,13 +622,17 @@ function main() {
     const invalid=[rows.slice(1),[rows[1],rows[0],...rows.slice(2)], [{...rows[0],exit:1},...rows.slice(1)]];
     ck('整批回执缺项、串序、状态矛盾均拒绝',
       invalid.every(sample=>decodeBatch(names,{status:0,stdout:JSON.stringify(sample)}).every(row=>!row.ok)));
-    const ops=[], observed=[];
+    ck('串行和并行的每项检查都有实际启动时间和用时，调度故障不冒充单项',
+      [green,...rows].every(row=>Number.isSafeInteger(row.process.startedAtMs) && row.process.durationMs>=0)
+      && decodeBatch(names,{status:1})[0].process.scope==='batch');
+    const ops=[], observed=[], discarded=[];
     let revision=1;
     const repeated=runOrdered(['a','b','c','serial','d','e'],(name,row)=>{
       observed.push(name+row);
       if (name==='a') { revision++; return 'invalidate'; }
     },3,name=>name!=='serial',name=>{ops.push(name);return revision;},
-    group=>{ops.push(group.join(''));return group.map(()=>revision);});
+    group=>{ops.push(group.join(''));return group.map(()=>revision);},(name,row)=>discarded.push(name+row));
+    ck('修复前预取的失效检查单列，保留原结果',discarded.join()==='b1,c1');
     ck('修复后丢弃旧结果并重验剩余项，未知用例前后互不并发',repeated===2
       && ops.join()==='abc,bc,serial,de' && observed.join()==='a1,b2,c2,serial2,d2,e2');
     ck('最终写入凭据及未登记项保持单独运行',!isolated('tenonrail-no-handwrite') && !isolated('unreviewed'));
