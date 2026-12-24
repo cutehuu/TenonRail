@@ -3460,6 +3460,20 @@
         "scripts/lib/tenonrail-change-decision.cjs"
       ],
       "name": "原件和实际调用后重建取舍"
+    },
+    {
+      "id": "change-order",
+      "kind": "part",
+      "machine": "all",
+      "provides": "变更步骤规划。按原任务和已核实的读取操作安排验证、候选、交接与恢复，预览不授予写权。（入口见 scripts/lib/tenonrail-change-order.cjs）",
+      "entry": "scripts/lib/tenonrail-change-order.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-change-order.cjs"
+      ],
+      "name": "候选"
     }
   ]
 }
