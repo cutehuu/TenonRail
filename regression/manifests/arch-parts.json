@@ -3502,6 +3502,20 @@
         "scripts/lib/tenonrail-config-readers.cjs"
       ],
       "name": "不加载项目代码。"
+    },
+    {
+      "id": "dialog-status",
+      "kind": "part",
+      "machine": "all",
+      "provides": "对话框状态栏取舍。按点名原文追到对话框窗口与已有兼容接口，只改变这个窗口的前景色。（入口见 scripts/lib/tenonrail-dialog-status.cjs）",
+      "entry": "scripts/lib/tenonrail-dialog-status.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-dialog-status.cjs"
+      ],
+      "name": "只改变这个窗口的前景色。"
     }
   ]
 }
