@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 'use strict';
-/* tenonrail:suite-machine seed=2026-11-19T19:23:25.769Z */
+/* sdy:suite-machine seed=2026-11-19T19:23:25.769Z */
 /**
  * sweep-machine —— 清扫机：本任脏件才清，活稿与产品树保活，十三宿主自挂
  *
@@ -95,7 +95,7 @@ function run() {
   }
   pass('--self-check 全绿', scOk);
   const recycle = require(path.join(ROOT, 'scripts/lib/tenonrail-sweep-recycle.cjs'));
-  const worktree = String.raw`<OTHER_HOME>\.cache\tmp\tenonrail-worktree`;
+  const worktree = String.raw`G:\ximu\.cache\tmp\tenonrail-worktree`;
   const temp = worktree + String.raw`\docs\wip\_fixture.md`;
   const stable = worktree + String.raw`\AGENTS.md`;
   const userFile = String.raw`C:\Users\Owner\Desktop\audio.ogg`;
@@ -169,11 +169,11 @@ function run() {
     && /draftCli\(\['--deliver'\]\)\.status === 2/.test(wmSem));
 
   const recycLib = require('../../scripts/lib/tenonrail-sweep-recycle.cjs');
-  pass('回收站：仓落在缓存 TEMP 下不误杀 AGENTS', !recycLib.isRecycleJunkOrig('<LOCAL_ENV_HOME>/.cache/tmp/repo/AGENTS.md', {
-    root: '<LOCAL_ENV_HOME>/.cache/tmp/repo', isJunk: function () { return false; }, isAlwaysEphemeral: function () { return false; },
+  pass('回收站：仓落在缓存 TEMP 下不误杀 AGENTS', !recycLib.isRecycleJunkOrig('E:/ximu/.cache/tmp/repo/AGENTS.md', {
+    root: 'E:/ximu/.cache/tmp/repo', isJunk: function () { return false; }, isAlwaysEphemeral: function () { return false; },
   }));
-  pass('反锁：缓存 TEMP 下的仓内 tmp 件仍判脏', recycLib.isRecycleJunkOrig('<LOCAL_ENV_HOME>/.cache/tmp/repo/.workbuddy/tmp/a.cjs', {
-    root: '<LOCAL_ENV_HOME>/.cache/tmp/repo', isJunk: function () { return false; }, isAlwaysEphemeral: function () { return false; },
+  pass('反锁：缓存 TEMP 下的仓内 tmp 件仍判脏', recycLib.isRecycleJunkOrig('E:/ximu/.cache/tmp/repo/.workbuddy/tmp/a.cjs', {
+    root: 'E:/ximu/.cache/tmp/repo', isJunk: function () { return false; }, isAlwaysEphemeral: function () { return false; },
   }));
 
   /* 2026-11-26 主人令：清扫器只在入库机退出时挂；其余机器运行中一律不带。
