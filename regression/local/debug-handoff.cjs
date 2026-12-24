@@ -14,6 +14,7 @@ const ROOT = path.join(__dirname, '..', '..');
 const hd = require(path.join(ROOT, 'scripts', 'lib', 'tenonrail-debug-handoff.cjs'));
 
 function run() {
+  require('../lib/product-root.cjs').productRoot(ROOT); // 独立公开仓未接管产品时由套件运行器按不适用跳过
   const lines = [];
   const results = [];
   function pass(name, ok, detail) {
@@ -140,7 +141,112 @@ function run() {
   return { name: 'local/debug-handoff', ok: results.every(function (x) { return x.ok; }), lines: lines };
 }
 
-module.exports = { name: 'local/debug-handoff', run: run };
+// 调用真实 --ask 库入口，在分析交接处停住。仅注入只读的原话与派发样本，不能写稿。
+function observeAsk(load) {
+  const scope={project:'example',taskId:'task'},runId='draft';
+  const ask='修复浅色背景上的白色图标。目标 content/js/display.js:1';
+  const source={kind:'debug-evidence',sourceRunId:'logs'};
+  const start={kind:'dry',intentId:'debug',runId:'handoff'};
+  const link={kind:'debug-transfer',handoffRunId:'handoff'};
+  const end={...start,kind:'completed',exitCode:0};
+  function inspect(events,request=ask) {
+    const rows=[...events,{kind:'dry',runId,intentId:'draft'}].map(e=>({...scope,...e}));
+    let count=0;
+    const entry=load({
+      fs:{},child_process:{},
+      './tenonrail-task-baseline.cjs':{machineTarget:()=>null},
+      './tenonrail-draft-triage.cjs':{confirmedRepairAction:()=>null},
+      './tenonrail-paths.cjs':{currentProject:()=>scope},
+      './tenonrail-console-bus.cjs':{inspect:()=>({rows})},
+      '../tenonrail-intent-map.cjs':{revisions:()=>[{...scope,version:'v',effective:ask}]},
+      './tenonrail-draft-analyze.cjs':{analyze:input=>{
+        if(input.ask!==ask || !input.forDraft)throw Error('分析输入改变');
+        count++;
+        return {orchestration:{gaps:[{kind:'behavior-regression',reason:'已有场景丢失'}],steps:[]}};
+      }}
+    },process.platform,{TENONRAIL_DISPATCH_ACTION:JSON.stringify(scope),TENONRAIL_CONSOLE_RUNID:runId,TENONRAIL_INTENT_VERSION:'v'});
+    const r=entry.run(request,{skipIntent:true});
+    return [count,r.why,r.needRootCause===true,r.ok,r.plan];
+  }
+  // 与实际交接一样，原话、带取证的全文和施工修法各有用途。只观察建稿前传递的数据。
+  function grouped(drift) {
+    const key={...scope,project:'tenonrail'},files=['res/values/styles.xml','res/values-v31/styles.xml','java/Start.java']
+      .map(s=>'mobile/android/app/src/main/'+s);
+    const original='修复浅色背景上的白色图标',fix='产品文件只改 '+files.join('、');
+    const full='修复 '+files[2]+'：'+original+'。深层根因=窗口覆盖；现网锚 '+files[2]+':9 `before2`。修法：'+fix;
+    const rows=[source,start,link,{kind:'dry',intentId:'draft',runId}].map(r=>({...r,...key}));
+    const steps=files.map((file,i)=>({op:'replace',file,oldText:'before'+i,newText:'after'+i,
+      anchors:[{line:7+i}],choice:{why:'window'+i}}));
+    const o={steps,preservation:{verified:true}}, stop={};
+    const seen=[];
+    const entry=load({
+      fs:{},child_process:{spawnSync:(_,args)=>{seen.push(args[1]==='--seed'&&args.includes('--title='+full));throw stop;}},
+      crypto:{createHash:()=>({update:()=>({digest:()=>'123456'})})},
+      './tenonrail-task-baseline.cjs':{machineTarget:()=>null},
+      './tenonrail-draft-triage.cjs':{confirmedRepairAction:()=>fix,mentionedProducts:()=>files,
+        triage:()=>({action:'draft',tier:'product'}),TIER_PRODUCT:'product'},
+      './tenonrail-paths.cjs':{currentProject:()=>key,projectHome:()=>'.'},
+      './tenonrail-console-bus.cjs':{inspect:()=>({rows})},
+      '../tenonrail-intent-map.cjs':{identity:()=>({}),translate:()=>[],revisions:()=>[{...key,version:'v',effective:original}]},
+      './tenonrail-intent-policy.cjs':{literalRequirements:()=>null,evaluate:()=>({conditions:[]})},
+      '../../regression/lib/android-status-review.cjs':{planDraft:()=>()=>{}},
+      '../tenonrail-chain-run.cjs':{boundDraftAnchors:()=>null},
+      './tenonrail-draft-analyze.cjs':{analyze:input=>{
+        seen.push(input.forDraft&&input.ask===fix);return {orchestration:o,behaviors:[],files};
+      }},
+      '../tenonrail-rootcause-to-claims.cjs':{convert:text=>{seen.push(text===fix);return {ok:true,files,anchors:3};}},
+      './tenonrail-step-ir.cjs':{normalize:v=>v},
+      './tenonrail-draft-route.cjs':{draftLiteralBlocks:()=>files.map((file,i)=>({file,number:i+1,
+        before:'before'+i,after:drift&&i===2?'wrong':'after'+i}))}
+    },process.platform,{TENONRAIL_DISPATCH_ACTION:JSON.stringify(key),TENONRAIL_CONSOLE_RUNID:runId,TENONRAIL_INTENT_VERSION:'v'});
+    try{entry.run(full,{skipIntent:true});}
+    catch(e){
+      if(e===stop)return [...seen,o.steps.every((s,i)=>s.file===files[i] && s.newText==='after'+i &&
+        s.anchors?.[0]?.line===7+i && s.choice?.why==='window'+i) && o.steps.length===3];
+      if(!drift || seen.length!==2)throw e;
+      return [...seen,'rejected'];
+    }
+    return [];
+  }
+  function claimLine(needle,count=1) {
+    const {resolveClaimSteps}=load({fs:{},child_process:{},'./tenonrail-task-baseline.cjs':{}},process.platform,{});
+    if (!resolveClaimSteps) return null;
+    const file='mobile/android/app/src/main/java/com/tenonrail/app/SdySplashGif.java';
+    const line='            win.setStatusBarColor(Color.TRANSPARENT);';
+    const step={file,op:'replace',oldText:needle,needle};
+    const rows=[{text:'锚 '+String.fromCharCode(96)+file+':269'}];
+    const hits=Array.from({length:count},()=>({file,line:269,n:1,text:'旧缓存'}));
+    try {
+      resolveClaimSteps('',[step],'.',{evidenceOf:()=>({rows,hits})},{liveSnippetAt:()=>line});
+      return step.needle;
+    } catch (e) {
+      if(e.message.includes('拍板锚未唯一命中原文'))return 'rejected';
+      throw e;
+    }
+  }
+  return {
+    wholeLine:claimLine('            win.setStatusBarColor(Color.TRANSPARENT);'),
+    shortNeedle:claimLine('win.setStatusBarColor'),ambiguous:claimLine('win.setStatusBarColor',2),
+    grouped:grouped(false),drift:grouped(true),ordinary:inspect([]),transfer:inspect([source,start,link]),
+    resume:inspect([source,{kind:'draft-accepted'}]),other:inspect([{...source,project:'other'}]),
+    missing:inspect([source]),closed:inspect([source,start,link,end]),
+    wrong:inspect([source,start,{...link,taskId:'other'}]),
+    manual:inspect([],'拍板清单已在外部文件')
+  };
+}
+const analyze=[1,'behavior-regression',false,false,''];
+const evidence=[0,'debug-handoff-required',true,false,''];
+const preservation={
+  file:'scripts/lib/tenonrail-draft-ask.cjs',callers:['scripts/tenonrail-draft-machine.cjs','scripts/lib/tenonrail-debug-handoff.cjs'],
+  observe:observeAsk,expected:{
+    wholeLine:'            win.setStatusBarColor(Color.TRANSPARENT);',
+    shortNeedle:'win.setStatusBarColor(Color.TRANSPARENT);',ambiguous:'rejected',
+    grouped:[true,true,true,true],drift:[true,true,'rejected'],ordinary:analyze,transfer:analyze,resume:analyze,other:analyze,
+    missing:evidence,closed:evidence,wrong:evidence,manual:[0,'manual-claims-backdoor',false,false,'']
+  }
+};
+
+module.exports = { name: 'local/debug-handoff', run: run, preservation };
 
 if (require.main === module) {
   const r = run();
