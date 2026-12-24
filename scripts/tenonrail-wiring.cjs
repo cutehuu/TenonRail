@@ -7,13 +7,13 @@
  *   拆家把 scripts/ 从产品仓搬去机器根，但每个仓的 .git/hooks 是本地文件、不入库、不跟仓走，
  *   于是 4 个产品仓钩子 + 2 个机器仓钩子继续指着旧路径：
  *   产品仓 pre-commit/post-commit/post-checkout/post-merge 全断，任何提交都失败；
- *   机器仓 post-checkout/post-merge 指着已不存在的 <MACHINE_HOME>。
+ *   机器仓 post-checkout/post-merge 指着已不存在的 <PROJECT_HOME>。
  *   这类断线只在下一次 git 操作时才暴露，而且 post-* 失败不回滚，症状极易被误读成"闸没生效"。
  *   本件把「搬完要走一遍接线」从记性变成一条命令。
  *
  * 检查三类接线：
  *   A. .git/hooks/* 里引用的脚本路径（node "...路径..."）
- *   B. .git/hooks/* 里引用的仓根（<LOCAL_E>/xxx、<LOCAL_G>/xxx 这类绝对路径，除节点自身外）
+ *   B. .git/hooks/* 里引用的仓根（E:/xxx、G:/xxx 这类绝对路径，除节点自身外）
  *   C. regression/manifests/*.json 的 entry 里点名的 scripts/... 是否存在
  *
  * 用法：
@@ -112,6 +112,10 @@ function checkRepo(root, opts) {
       let j;
       try { j = JSON.parse(fs.readFileSync(path.join(manifestDir, f), 'utf8')); } catch (e) { continue; }
       const items = Array.isArray(j.parts) ? j.parts : Array.isArray(j.intents) ? j.intents : Array.isArray(j.tools) ? j.tools : [];
+      if(f==='arch-parts.json'){
+        const issues=require('./lib/tenonrail-part-links.cjs').audit(root,items);
+        breaks.push(...issues);
+      }
       for (const it of items) {
         const entry = String(it.entry || '');
         const rels = entry.match(/(?:^|\s)(scripts\/[A-Za-z0-9_./-]+\.cjs)/g) || [];
@@ -221,7 +225,7 @@ function main(argv) {
   console.log('  钩子 ' + r.hooks.length + ' 个，manifest entry ' + r.manifestEntries.length + ' 条' + (r.configPaths.length ? '，config 路径 ' + r.configPaths.length + ' 条' : ''));
   if (r.ok) { console.log('  ✓ 无断线'); return 0; }
   console.log('  ✗ 断线 ' + r.breaks.length + ' 条：');
-  r.breaks.forEach(function (b) { console.log('    [' + b.kind + '] ' + b.where + ' → ' + b.target); });
+  r.breaks.forEach(function (b) { console.log('    [' + b.kind + '] ' + b.where + ' → ' + b.target + (b.why?'　'+b.why:'')); });
   return 1;
 }
 
