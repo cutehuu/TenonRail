@@ -3432,6 +3432,20 @@
         "scripts/lib/tenonrail-batch-journal.cjs"
       ],
       "name": "批量改件在途记录按当前工"
+    },
+    {
+      "id": "change-analysis",
+      "kind": "part",
+      "machine": "all",
+      "provides": "变更前只读分析。按任务、项目和现有调用方比较配置读取接口，列出反例与未证范围。（入口见 scripts/lib/tenonrail-change-analysis.cjs）",
+      "entry": "scripts/lib/tenonrail-change-analysis.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-change-analysis.cjs"
+      ],
+      "name": "变更前只读分析。按任务"
     }
   ]
 }
