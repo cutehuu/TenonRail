@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-20",
+  "updated": "2026-12-24",
   "parts": [
     {
       "id": "island-build",
@@ -3390,6 +3390,20 @@
         "scripts/lib/tenonrail-judgement-orchestrator.cjs"
       ],
       "name": "研判卡编排器"
+    },
+    {
+      "id": "product-gate",
+      "kind": "part",
+      "machine": "all",
+      "provides": "产品仓准入闸（入口见 scripts/lib/tenonrail-product-gate.cjs）",
+      "entry": "scripts/lib/tenonrail-product-gate.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-product-gate.cjs"
+      ],
+      "name": "产品仓准入闸"
     }
   ]
 }
