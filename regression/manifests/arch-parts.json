@@ -3530,6 +3530,20 @@
         "scripts/lib/tenonrail-draft-edit.cjs"
       ],
       "name": "写稿局部改动按项目原文生"
+    },
+    {
+      "id": "draft-replay",
+      "kind": "part",
+      "machine": "all",
+      "provides": "写稿首件回放。按受理时的读取约束在空目录中复原首件与调用方，只传入对照数据。（入口见 scripts/lib/tenonrail-draft-replay.cjs）",
+      "entry": "scripts/lib/tenonrail-draft-replay.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-draft-replay.cjs"
+      ],
+      "name": "只传入对照数据。"
     }
   ]
 }
