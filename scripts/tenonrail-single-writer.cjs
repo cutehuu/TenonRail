@@ -309,7 +309,7 @@ function producePart(root, argv) {
       const c = splitPlan.chosen;
       const decl = '/* 拆分决策（生产时自检·不死磕）：' + splitPlan.lines + '行/' + splitPlan.maxFn + '块 → tier' + c.tier
         + ' ' + c.kind + '｜' + c.why + ' */\n';
-      finalSrc = made.src.replace(/(\/\* tenonrail:[^\n]*\*\/\n)/, '$1' + decl);
+      finalSrc = made.src.replace(/(\/\* sdy:[^\n]*\*\/\n)/, '$1' + decl);
       console.log('[生产零件] 上帝类/巨函数检测（' + splitPlan.lines + '行/' + splitPlan.maxFn + '块）→ 三级决策 tier' + c.tier + ' ' + c.kind + '：' + c.why);
       console.log('[生产零件] 决策已纳入产出头注；真拆是独立刀（走写稿机→落刀机），本入口只决策不改产品；拆不动就保留，不死磕');
     }
