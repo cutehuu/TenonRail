@@ -148,7 +148,7 @@ async function run() {
   if (fs.existsSync(javaDir)) {
     fs.readdirSync(javaDir).forEach(function (f) {
       if (!appRe.test(f)) return;
-      const rel = ('mobile/android/app/src/main/java/com/your-project/app/' + f).replace(/\\/g, '/');
+      const rel = ('mobile/android/app/src/main/java/com/tenonrail/app/' + f).replace(/\\/g, '/');
       pass('App 视觉已入对照表 ' + f, !!map.app[rel]);
     });
   }
