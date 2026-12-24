@@ -29,10 +29,12 @@ const cp = require('child_process');
 
 const STATION = process.env.TENONRAIL_STATION || 'C:/ProgramData/TenonRail-Writer';
 const PROTECT = path.join(STATION, 'Protect-TenonRail.ps1');
-const PWSH = '<PWSH_HOME>/pwsh.exe';
+const PROTECT_SOURCE = path.join(__dirname, 'lib', 'Protect-TenonRail.ps1');
+const PWSH = 'G:/pwsh7/pwsh.exe';
 
 function argOf(argv, n) { const p = '--' + n + '='; for (const a of argv) if (a.indexOf(p) === 0) return a.slice(p.length); return ''; }
 function hasFlag(argv, n) { return argv.some(function (a) { return a === n || a.indexOf(n + '=') === 0; }); }
+function plainText(s) { return String(s || '').replace(/\x1b\[[0-9;?]*[ -\/]*[@-~]/g, '').replace(/\r/g, ''); }
 function countFiles(dir) {
   let n = 0;
   const walk = function (d) {
@@ -101,7 +103,7 @@ function lock(o) {
   const steps = [];
   function observe() {
     const r = invoke('Status');
-    const output = String(r.stdout || '');
+    const output = plainText(r.stdout);
     const status = /^\s*status\s*:\s*(\w+)\s*$/im.exec(output)?.[1]?.toLowerCase();
     const drift = /^\s*drift\s*:\s*\{([^}]*)\}/im.exec(output);
     const target = /^\s*root\s*:\s*(.+?)\s*$/im.exec(output)?.[1];
@@ -113,19 +115,45 @@ function lock(o) {
     steps.push('Status exit='+r.status+' status='+(status || (initial?'initial':'unknown')));
     return {status:status || (initial?'initial':'unknown'), ok:!!(clean || initial),
       knownDrift: !!(same && targets > 0 && drift && status==='drift' && r.status===3),
-      drift:drift ? drift[1].trim() || '空' : '未报告'};
+      drift:drift ? drift[1].trim() || '空' : '未报告', targets: targets > 0 ? targets : 0};
   }
   const expected = action === 'Apply' ? 'applied' : 'restored';
   let result = observe();
-  if (action !== 'Status' && (result.ok || (action==='Restore' && result.knownDrift)) && result.status !== expected) {
+  if (action !== 'Status' && (result.ok || result.knownDrift || result.status === 'unknown') && result.status !== expected) {
     const run = invoke(action);
     steps.push(action+' exit='+run.status);
     result = observe();
     result.ok = result.ok && run.status === 0 && result.status === expected;
   }
   const ok = result.ok && (action==='Status' || result.status===expected);
-  return {ok, op:'lock',dryRun:false,steps,probe:{name:'独立 Status 回读当前根的权限',ok,
+  return {ok, op:'lock',dryRun:false,steps,status:result.status,drift:result.drift,targets:result.targets,
+    probe:{name:'独立 Status 回读当前根的权限',ok,
     reading:'status='+result.status+' drift='+result.drift}};
+}
+
+/* ---------- 安装权限脚本模板 ---------- */
+function installProtect(o) {
+  const src = PROTECT_SOURCE, target = o.target || PROTECT;
+  let content;
+  try { content = fs.readFileSync(src, 'utf8'); } catch (e) {
+    return { ok: false, op: 'install-protect', why: '权限脚本模板不存在：' + src };
+  }
+  let before = '';
+  try { before = fs.readFileSync(target, 'utf8'); } catch (e) { /* 首装 */ }
+  const same = before === content;
+  const steps = ['模板 ' + src + ' → ' + target + (same ? '（已一致）' : '')];
+  if (!o.apply) return { ok: true, op: 'install-protect', dryRun: true, steps, probe: { name: '未执行（dry-run）', ok: null } };
+  if (!same) {
+    fs.mkdirSync(path.dirname(target), { recursive: true });
+    if (fs.existsSync(target)) { try { fs.chmodSync(target, 0o666); } catch (e) { /* 由写入报错兜底 */ } }
+    const tmp = target + '.' + process.pid + '.tmp';
+    fs.writeFileSync(tmp, content, 'utf8');
+    fs.renameSync(tmp, target);
+  }
+  const after = fs.readFileSync(target, 'utf8');
+  const ok = after === content;
+  return { ok, op: 'install-protect', dryRun: false, steps,
+    probe: { name: '安装后字节等于仓内模板', ok, reading: 'bytes=' + Buffer.byteLength(after) } };
 }
 
 function selfCheck() {
@@ -160,6 +188,12 @@ function selfCheck() {
       return {ok:result.ok,calls:calls.join(',')};
     }
     ck('漂移退出码不能报健康',!observed('Status',[sample('drift',3,'docs')]).ok);
+    ck('ANSI 状态输出剥色后仍能读出 applied/零漂移', (function () {
+      const ansi = '\x1b[32mroot\x1b[0m : ' + base + '\n\x1b[32mstatus\x1b[0m : applied\n'
+        + 'targets : 2\ndrift : {}\n';
+      const r = lock({root: base, action: 'Status', runProtect: () => ({status: 0, stdout: ansi})});
+      return r.ok && r.status === 'applied' && r.drift === '空';
+    })());
     ck('拒绝异根或缺字段的状态证据',!observed('Status',[sample('applied',0,'',path.dirname(base))]).ok
       && !observed('Status',[{status:0,stdout:'ok'}]).ok);
     const held=observed('Apply',[sample('applied')]);
@@ -169,8 +203,15 @@ function selfCheck() {
     ck('改变后另调 Status 回读，无状态输出的成功写入也可核验',
       switched.ok && switched.calls==='Status,Apply,Status');
     ck('更改返回成功但读回仍漂移必须拒绝',!observed('Apply',[initial,{status:0},sample('drift',3,'docs')]).ok);
+    const drifted = observed('Apply',[sample('drift',3,'docs'),{status:1},sample('drift',3,'docs')]);
+    ck('Apply 遇真实漂移仍调用 Protect，不因预读停在门外', drifted.calls === 'Status,Apply,Status' && !drifted.ok);
     /* lock：非法 action 即拒 */
     ck('上锁拒绝非法 action', lock({ root: base, action: 'Drop' }).ok === false);
+    /* Protect 模板安装：只能按仓内源件落盘并回读同字节 */
+    const tmpProtect = path.join(base, 'Protect.ps1');
+    fs.writeFileSync(tmpProtect, 'old');
+    const installed = installProtect({ apply: true, target: tmpProtect });
+    ck('Protect 模板安装后回读同字节', installed.ok && fs.readFileSync(tmpProtect, 'utf8') === fs.readFileSync(PROTECT_SOURCE, 'utf8'));
   } finally {
     try { fs.rmSync(base, { recursive: true, force: true }); } catch (e) { /* 尽力 */ }
   }
@@ -190,9 +231,10 @@ if (require.main === module) {
   if (hasFlag(argv, '--prune')) r = prune(o);
   else if (hasFlag(argv, '--tidy')) r = tidy(o);
   else if (hasFlag(argv, '--lock')) r = lock(o);
-  else { console.log('用法：--prune --dir=<目录> --keep=N [--apply] | --tidy --src=<目录> --to=<目录> [--apply] | --lock --root=<目录> --action=Apply|Restore|Status | --self-check'); process.exit(2); }
+  else if (hasFlag(argv, '--install-protect')) r = installProtect(o);
+  else { console.log('用法：--prune --dir=<目录> --keep=N [--apply] | --tidy --src=<目录> --to=<目录> [--apply] | --lock --root=<目录> --action=Apply|Restore|Status | --install-protect [--apply] | --self-check'); process.exit(2); }
   console.log(JSON.stringify(r, null, 2));
   process.exit(r.ok ? 0 : 1);
 }
 
-module.exports = { prune: prune, tidy: tidy, lock: lock, selfCheck: selfCheck, countFiles: countFiles };
+module.exports = { prune: prune, tidy: tidy, lock: lock, installProtect: installProtect, selfCheck: selfCheck, countFiles: countFiles };
