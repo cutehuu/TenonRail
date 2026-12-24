@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 /**
- * 鲁班锁 · 打包站点 /sample-project/ 部署目录（站名读 server.host）
+ * 鲁班锁 · 打包站点 /tenonrail/ 部署目录（站名读 server.host）
  *
- * 输出：dist/sample-project-native-deploy/
- * 上传：将 dist 内全部文件放到站点 /sample-project/ 对应物理目录
+ * 输出：dist/tenonrail-native-deploy/
+ * 上传：将 dist 内全部文件放到站点 /tenonrail/ 对应物理目录
  */
-const SDY_HOST = require('./lib/tenonrail-project-config.cjs').host();
+const TENONRAIL_HOST = require('./lib/tenonrail-project-config.cjs').host();
 const fs = require('fs');
 const path = require('path');
 const { loadDeployLocalEnv } = require('./deploy-local-env.cjs');
@@ -15,12 +15,12 @@ const { writeUnpackConfigPhp } = require('./deploy-unpack-ip.cjs');
 const { buildStamp } = require('./lib/tenonrail-build-stamp.cjs');
 
 /* 维护动作放行 safe-delete（2026-11-11）：重建 dist 部署树时，回收站 hook 的 5s 超时会把重建拖死；
-   只关本进程的删除 hook，SDY_KEEP_SAFE_DELETE=1 可保留保护。 */
+   只关本进程的删除 hook，TENONRAIL_KEEP_SAFE_DELETE=1 可保留保护。 */
 try { require('./lib/tenonrail-release-env.cjs').applyMaintenanceEnv(); } catch (eEnv) { /* 环境引导失败不挡主流程 */ }
 
 const repoRoot = path.resolve(__dirname, '..');
 const otaSrc = path.join(repoRoot, 'app', 'mobile', 'native');
-const PUBLIC_BASE = 'https://' + SDY_HOST + require('./lib/tenonrail-project-config.cjs').get(undefined,'server.webBase');
+const PUBLIC_BASE = 'https://' + TENONRAIL_HOST + require('./lib/tenonrail-project-config.cjs').get(undefined,'server.webBase');
 
 /** 鲁班锁 v2 部署文件 */
 const DEPLOY_FILES = [
@@ -43,12 +43,14 @@ const DEPLOY_FILES = [
   'api/report_listen.php',
   'api/audio_proxy.php',
   'api/app_bootstrap.php',
+  'api/report-content.php',
+  'api/xiaomi-login.php',
   'api/app-state.php',
-  'api/sample-project_site_auth.php',
+  'api/tenonrail_site_auth.php',
   'api/release-promote.php',
   'api/release-promote-progress.php',
-  'includes/sample-project_release_promote_run.php',
-  'includes/sample-project_release_channel.php',
+  'includes/tenonrail_release_promote_run.php',
+  'includes/tenonrail_release_channel.php',
   'api/native-ota-manifest.php',
   'api/asset-manifest.php',
   'api/content/works.php',
@@ -100,8 +102,8 @@ const DEPLOY_FILES = [
   'api/send-email-code.php',
   'api/change-email.php',
   'api/delete-account.php',
-  'includes/sample-project_mail.php',
-  'includes/sample-project_mail_config.php',
+  'includes/tenonrail_mail.php',
+  'includes/tenonrail_mail_config.php',
   'api/change_password.php',
   'api/upload_avatar.php',
   'api/block-user.php',
@@ -139,9 +141,9 @@ const DEPLOY_FILES = [
   'api/list-my-redemption-codes.php',
   'api/list-invitees.php',
   'api/update-user-group.php',
-  'includes/sample-project_referral.php',
-  'includes/sample-project_referral_schema.php',
-  'includes/sample-project_referral_bind.php',
+  'includes/tenonrail_referral.php',
+  'includes/tenonrail_referral_schema.php',
+  'includes/tenonrail_referral_bind.php',
   'api/app-users.php',
   'api/cover-proxy.php',
   'api/get-videos.php',
@@ -162,7 +164,7 @@ const DEPLOY_FILES = [
   'includes/tenonrail_chazuo_api_boot.php',
   'includes/tenonrail_chazuo_behavior.php',
   'includes/tenonrail_user_rank_pack.php',
-  'includes/sample-project_crash_log.php',
+  'includes/tenonrail_crash_log.php',
   'includes/crash-log/crash-log-gate.php',
   'includes/crash-log/crash-log-schema.php',
   'includes/crash-log/crash-log-version.php',
@@ -176,11 +178,11 @@ const DEPLOY_FILES = [
   'includes/crash-log/crash-log-users.php',
   'includes/crash-log/crash-log-html.php',
   'includes/crash-log/crash-log-pages.php',
-  'includes/sample-project_crash_log_noise.php',
-  'includes/sample-project_crash_log_app_users.php',
+  'includes/tenonrail_crash_log_noise.php',
+  'includes/tenonrail_crash_log_app_users.php',
   'includes/tenonrail_accept_probes.json',
-  'includes/sample-project_redemption.php',
-  'includes/sample-project_device_names.php',
+  'includes/tenonrail_redemption.php',
+  'includes/tenonrail_device_names.php',
   'includes/tenonrail_device_marketing_map.php',
   'includes/tenonrail_device_marketing_map_a.php',
   'includes/tenonrail_device_marketing_map_b.php',
@@ -200,49 +202,49 @@ const DEPLOY_FILES = [
   'api/library/progress.php',
   'api/library/favorites.php',
   'api/library/history.php',
-  'includes/sample-project_db_config.php',
-  'includes/sample-project_db_connect.php',
-  'includes/sample-project_session.php',
-  'includes/sample-project_chazuo_bridge.php',
+  'includes/tenonrail_db_config.php',
+  'includes/tenonrail_db_connect.php',
+  'includes/tenonrail_session.php',
+  'includes/tenonrail_chazuo_bridge.php',
   'includes/audio-access.php',
   'includes/tenonrail_list_signed_url.php',
-  'includes/sample-project_listing_free.php',
-  'includes/sample-project_listing_refuse.php',
-  'includes/sample-project_listing_free.flag',
+  'includes/tenonrail_listing_free.php',
+  'includes/tenonrail_listing_refuse.php',
+  'includes/tenonrail_listing_free.flag',
   'includes/oss-signed-url.php',
-  'includes/sample-project_native_app_request.php',
-  'includes/sample-project_api_cors.php',
+  'includes/tenonrail_native_app_request.php',
+  'includes/tenonrail_api_cors.php',
   'includes/tenonrail_api_errors.php',
   'includes/tenonrail_api_auth.php',
   'includes/tenonrail_app_state.php',
-  'includes/sample-project_rate_limit.php',
-  'includes/sample-project_sms.php',
-  'includes/sample-project_sms_config.php',
-  'includes/sample-project_sms_config.example.php',
-  'includes/sample-project_login_finish.php',
-  'includes/sample-project_login_presence.php',
-  'includes/sample-project_wx_login_config.php',
-  'includes/sample-project_wx_login_config.example.php',
-  'includes/sample-project_wx_login.php',
+  'includes/tenonrail_rate_limit.php',
+  'includes/tenonrail_sms.php',
+  'includes/tenonrail_sms_config.php',
+  'includes/tenonrail_sms_config.example.php',
+  'includes/tenonrail_login_finish.php',
+  'includes/tenonrail_login_presence.php',
+  'includes/tenonrail_wx_login_config.php',
+  'includes/tenonrail_wx_login_config.example.php',
+  'includes/tenonrail_wx_login.php',
   'api/wx-login.php',
   'api/wx-bind.php',
   'api/wx-bind-candidates.php',
   'api/wx-bind-state.php',
-  'includes/sample-project_app_presence.php',
-  'includes/sample-project_site_base.php',
-  'includes/sample-project_share_meta.php',
-  'includes/sample-project_profile_helpers.php',
-  'includes/sample-project_vip_privileges.php',
-  'includes/sample-project_vip_packages.php',
-  'includes/sample-project_pay_config.php',
-  'includes/sample-project_pay_core.php',
-  'includes/sample-project_pay_lantu.php',
-  'includes/sample-project_pay_channel.php',
-  'includes/sample-project_pay_wxofficial.php',
-  'includes/sample-project_pay_wxofficial_config.php',
-  'includes/sample-project_owner_dm.php',
-  'includes/sample-project_promoter.php',
-  'includes/sample-project_user_privacy.php',
+  'includes/tenonrail_app_presence.php',
+  'includes/tenonrail_site_base.php',
+  'includes/tenonrail_share_meta.php',
+  'includes/tenonrail_profile_helpers.php',
+  'includes/tenonrail_vip_privileges.php',
+  'includes/tenonrail_vip_packages.php',
+  'includes/tenonrail_pay_config.php',
+  'includes/tenonrail_pay_core.php',
+  'includes/tenonrail_pay_lantu.php',
+  'includes/tenonrail_pay_channel.php',
+  'includes/tenonrail_pay_wxofficial.php',
+  'includes/tenonrail_pay_wxofficial_config.php',
+  'includes/tenonrail_owner_dm.php',
+  'includes/tenonrail_promoter.php',
+  'includes/tenonrail_user_privacy.php',
   'api/promoter-apply.php',
   'api/promoter-apply-approve.php',
   'api/promoter-applies.php',
@@ -250,14 +252,14 @@ const DEPLOY_FILES = [
   'api/promoter-list.php',
   'api/promoter-mine.php',
   'api/promoter-payout.php',
-  'includes/sample-project_profile_stats.php',
-  'includes/sample-project_native_ota_core.php',
-  'includes/sample-project_release_version.php',
-  'includes/sample-project_app_version.php',
-  'includes/sample-project_app_vendor_oss.php',
-  'includes/sample-project_asset_manifest_core.php',
-  'includes/sample-project_service_worker_bootstrap.php',
-  'includes/sample-project_native_deploy_unpack_core.php',
+  'includes/tenonrail_profile_stats.php',
+  'includes/tenonrail_native_ota_core.php',
+  'includes/tenonrail_release_version.php',
+  'includes/tenonrail_app_version.php',
+  'includes/tenonrail_app_vendor_oss.php',
+  'includes/tenonrail_asset_manifest_core.php',
+  'includes/tenonrail_service_worker_bootstrap.php',
+  'includes/tenonrail_native_deploy_unpack_core.php',
   'includes/media/work_audio.php',
   'includes/media/audio_duration_sync.php',
   'includes/media/works_query.php',
@@ -285,9 +287,9 @@ const DEPLOY_FILES = [
   'includes/tenonrail_listen_pref_dup.php',
   'includes/tenonrail_listen_pref_type.php',
   'includes/tenonrail_message_ws_notify.php',
-  'sync/sample-project_sync_auth.php',
-  'sync/sample-project_sync_pull_core.php',
-  'sync/sample-project_sync_push_core.php',
+  'sync/tenonrail_sync_auth.php',
+  'sync/tenonrail_sync_pull_core.php',
+  'sync/tenonrail_sync_push_core.php',
   'sync/api/pull.php',
   'sync/api/push.php',
   'api/random/pool.php',
@@ -372,6 +374,17 @@ function copyTree(src, destRel) {
   return { ok: true, dest: destRel };
 }
 
+function listApiPhp(dir, base) {
+  if (!fs.existsSync(dir)) return [];
+  const out = [];
+  fs.readdirSync(dir, { withFileTypes: true }).forEach(function (ent) {
+    const rel = base + '/' + ent.name;
+    if (ent.isDirectory()) out.push.apply(out, listApiPhp(path.join(dir, ent.name), rel));
+    else if (/\.php$/i.test(ent.name)) out.push(rel);
+  });
+  return out.sort();
+}
+
 function resolveOutRoot() {
   if (!fs.existsSync(DEFAULT_ROOT)) {
     setDeployRoot(DEFAULT_ROOT);
@@ -382,14 +395,14 @@ function resolveOutRoot() {
     setDeployRoot(DEFAULT_ROOT);
     return DEFAULT_ROOT;
   } catch (e) {
-    const alt = path.join(repoRoot, 'dist', 'sample-project-native-deploy-' + Date.now());
+    const alt = path.join(repoRoot, 'dist', 'tenonrail-native-deploy-' + Date.now());
     setDeployRoot(alt);
     return alt;
   }
 }
 
 function main() {
-  console.log('[sample-project] deploy-native-app-server');
+  console.log('[tenonrail] deploy-native-app-server');
   _outRoot = resolveOutRoot();
   ensureDir(_outRoot);
 
@@ -420,24 +433,28 @@ function main() {
         try { fs.unlinkSync(path.join(otaBundleDir, name)); dropped.push(name); } catch (eDel) { void eDel; }
       });
       if (dropped.length) {
-        console.log('[sample-project] 部署包剔除历史 OTA zip ' + dropped.length + ' 件：' + dropped.join(', '));
+        console.log('[tenonrail] 部署包剔除历史 OTA zip ' + dropped.length + ' 件：' + dropped.join(', '));
       }
     }
   }
 
   const env = loadDeployLocalEnv();
   ensureDir(path.join(_outRoot, 'includes'));
-  writeUnpackConfigPhp(env, path.join(_outRoot, 'includes', 'sample-project_deploy_unpack_config.php'));
+  writeUnpackConfigPhp(env, path.join(_outRoot, 'includes', 'tenonrail_deploy_unpack_config.php'));
 
+  const registered = new Set(DEPLOY_FILES.map(function (rel) { return rel.replace(/\\/g, '/'); }));
+  const unregisteredApi = listApiPhp(path.join(repoRoot, 'api'), 'api').filter(function (rel) { return !registered.has(rel); });
+  const missingManifest = files.filter((f) => !f.ok).concat(trees.filter((t) => !t.ok));
   const manifest = {
     built_at: buildStamp(),
     target: PUBLIC_BASE,
-    webroot_hint: 'Upload dist/sample-project-native-deploy/* to nginx physical dir for ' + require('./lib/tenonrail-project-config.cjs').get(undefined,'server.webBase') + '/',
+    webroot_hint: 'Upload dist/tenonrail-native-deploy/* to nginx physical dir for ' + require('./lib/tenonrail-project-config.cjs').get(undefined,'server.webBase') + '/',
     ota_revision: otaRevision,
     ota_bundle: 'app/mobile/native/',
     files: files.filter((f) => f.ok),
     trees: trees.filter((t) => t.ok),
-    missing: files.filter((f) => !f.ok).concat(trees.filter((t) => !t.ok)),
+    missing: missingManifest,
+    unregistered_api: unregisteredApi,
     verify_urls: [
       PUBLIC_BASE + '/api/content/health.php',
       PUBLIC_BASE + '/api/content/categories.php',
@@ -452,19 +469,27 @@ function main() {
 
   fs.writeFileSync(path.join(_outRoot, 'deploy-manifest.json'), JSON.stringify(manifest, null, 2), 'utf8');
 
-  console.log('[sample-project] ota revision: ' + otaRevision);
-  console.log('[sample-project] files copied: ' + manifest.files.length);
-  console.log('[sample-project] trees copied: ' + manifest.trees.length);
+  console.log('[tenonrail] ota revision: ' + otaRevision);
+  console.log('[tenonrail] files copied: ' + manifest.files.length);
+  console.log('[tenonrail] trees copied: ' + manifest.trees.length);
   if (manifest.missing.length) {
-    console.log('[sample-project] missing:');
+    console.log('[tenonrail] missing:');
     manifest.missing.forEach((m) => console.log('  - ' + m.rel + ' (' + m.reason + ')'));
   }
+  if (unregisteredApi.length) {
+    console.error('[tenonrail] unregistered api/*.php (not in DEPLOY_FILES):');
+    unregisteredApi.forEach(function (rel) { console.error('  - ' + rel); });
+  }
   if (!ota.ok) {
-    console.error('[sample-project] ' + ota.reason);
+    console.error('[tenonrail] ' + ota.reason);
     process.exit(1);
   }
-  console.log('[sample-project] output: ' + _outRoot);
-  console.log('[sample-project] next: upload folder to server ' + require('./lib/tenonrail-project-config.cjs').get(undefined,'server.webBase') + '/, then verify');
+  if (missingManifest.length || unregisteredApi.length) {
+    console.error('[tenonrail] deploy manifest gate failed: missing=' + missingManifest.length + ' unregistered_api=' + unregisteredApi.length);
+    process.exit(1);
+  }
+  console.log('[tenonrail] output: ' + _outRoot);
+  console.log('[tenonrail] next: upload folder to server ' + require('./lib/tenonrail-project-config.cjs').get(undefined,'server.webBase') + '/, then verify');
 }
 
 main();
