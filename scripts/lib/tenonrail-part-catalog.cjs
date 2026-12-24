@@ -64,23 +64,18 @@ function mergeScan() {
     }
     return p;
   });
-  const seen = byId;
-  const scriptsDir = path.join(ROOT, 'scripts');
-  fs.readdirSync(scriptsDir).forEach(function (f) {
-    if (!/^tenonrail-[a-z0-9-]+-machine\.cjs$/i.test(f)) return;
-    const id = f.replace(/\.cjs$/, '');
-    if (seen[id]) return;
-    parts.push({
-      id: id,
-      kind: 'machine',
-      machine: id.replace(/^tenonrail-/, '').replace(/-machine$/, ''),
-      provides: '整机入口（扫描登记）',
-      entry: 'scripts/' + f,
-      triggers: '见分册',
-      orphan: 'maybe',
-    });
-  });
-  return Object.keys(seen).map(function (k) { return seen[k]; });
+  // 整机入口通过登记处生成，不能让扫描将孤儿当成已登记或填入无依据的占位行。
+  const registry=require('./tenonrail-part-registry.cjs');
+  for(const name of fs.readdirSync(path.join(ROOT,'scripts'))){
+    const file='scripts/'+name;
+    if(registry.classify(file).id!=='machine-entry')continue;
+    if(parts.some(part=>registry.entryPaths(part).includes(file)))continue;
+    if(registry.claimed(file))continue; // 已由其他册认领的旧工具保留原归属。
+    const check=registry.registrationIdentity(file,null,parts);
+    if(!check.ok)throw Error(check.why);
+    throw Error('未登记的整机入口 '+file+'，请按真实职责经零件登记处登记后再扫描');
+  }
+  return parts;
 }
 
 function matchQuery(text) {
