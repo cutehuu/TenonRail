@@ -14,7 +14,7 @@ function read(rel) {
 }
 
 // 构造排障日志和交接，不注入签发结果。检查交稿之后再换取证时，实际签发是否仍受约束。
-function checkDebugOrigin(pass,{key,home,head,file,plan,md,source}) {
+function checkDebugOrigin(pass,{key,home,head,file,plan,md,source,git}) {
   const sha=x=>require('node:crypto').createHash('sha256').update(x).digest('hex');
   const scope=require('../../scripts/lib/tenonrail-cut-scope.cjs');
   const handoff=require('../../scripts/lib/tenonrail-debug-handoff.cjs');
@@ -33,11 +33,11 @@ function checkDebugOrigin(pass,{key,home,head,file,plan,md,source}) {
   const link={...draft,kind:'debug-handoff',handoffRunId,sourceRunId,target:file,digest,claimDigest,reportDigest};
   const rows=[source,debug(sourceRunId,'dry'),proof,debug(sourceRunId,'completed'),debug(handoffRunId,'dry'),
     {...key,kind:'debug-transfer',handoffRunId},{...draft,kind:'draft-accepted'},link,debug(handoffRunId,'completed')];
-  const issue=()=>{
+  const issue=reviewHead=>{
     fs.writeFileSync(book,'');
     rows.forEach(row=>bus.record(row));
     return scope.cutBinding({...key,plan,home,md,head,book:bus.inspect(),
-      st:{...key,pos:'draft',debugBinding:{sourceRunId,digest}}});
+      st:{...key,pos:'draft',debugBinding:{sourceRunId,digest}}},reviewHead);
   };
   const verify=handoff.verifyDebugDraft;
   try {
@@ -51,6 +51,15 @@ function checkDebugOrigin(pass,{key,home,head,file,plan,md,source}) {
     handoff.verifyDebugDraft=verify;
     report.logs.digest=sha('original');
     pass('恢复原证据仍签同一份差异',issue()===initial);
+    fs.writeFileSync(path.join(home,file),'const pageSize = 12;\n');
+    git('commit','--only','-qm','apply paging change','--',file);
+    const child=git('rev-parse','HEAD').toString().trim();
+    const denied=value=>{try{issue(value);return false;}catch(e){return /取证|交接|提交/.test(e.message);}};
+    const review=issue(child);
+    pass('已提交的排障交接只准按本刀子提交续验，不能按父提交重签写入',
+      !!review && review!==initial && denied() && denied(head));
+    report.logs.digest=sha('changed');
+    pass('续验仍拒绝交稿后被替换的取证报告',denied(child));
   } finally {handoff.verifyDebugDraft=verify;fs.writeFileSync(book,old);}
 }
 
@@ -116,7 +125,7 @@ function checkReissue(pass) {
     pass('覆盖工作区不得借原单签发',refused(/接管项目/));
     delete process.env.TENONRAIL_PROJECT_HOME;
     pass('原登记恢复后仍可签发',initial===issue());
-    checkDebugOrigin(pass,{key,home:product,head:source.order.base,file,plan,md:body,source});
+    checkDebugOrigin(pass,{key,home:product,head:source.order.base,file,plan,md:body,source,git});
     git('commit','--allow-empty','-qm','changed revision');
     pass('仓未换但原始提交变化后不重新签发',refused(/原单基准/));
   } finally {
@@ -129,6 +138,7 @@ function checkReissue(pass) {
 }
 
 function run() {
+  require('../lib/product-root.cjs').productRoot(ROOT); // 独立公开仓未接管产品时由套件运行器按不适用跳过
   const lines = [];
   let ok = true;
   function pass(name, cond, why) {
@@ -199,7 +209,7 @@ function run() {
     const dependencies={
       'fs':{},'path':path,'child_process':{},'./tenonrail-machine-ledger.cjs':{LEDGER_REL:'docs/wip/_机器写账.jsonl'},'./tenonrail-machine-scope.cjs':scope,
       './tenonrail-paths.cjs':{projectHome:()=>path.join(ROOT,'isolated-product'),
-        currentProject:()=>({project:disconnect==='foreign'?'listdemo':'your-project'})},
+        currentProject:()=>({project:disconnect==='foreign'?'listdemo':'tenonrail'})},
       '../tenonrail-dep-graph.cjs':{registeredGraph:()=>null},
       './tenonrail-plan-cut-guard.cjs':{parseGateList:()=>[],runCutGuard:()=>{record('guard');return {ok:true};}},
       '../tenonrail-domain-deps.cjs':{affectedDomains:dep.affectedDomains,cutDependencies:()=>record('deps')},
@@ -301,7 +311,174 @@ function run() {
   return { ok: ok, lines: lines };
 }
 
-module.exports = { name: 'local/kickoff-cut', run: run };
+// 调用方只提供输入。复核交付、清理本次上下文和核对刀测结论都由待测实现执行。
+function observeKickoff(load) {
+  const project='demo',taskId='task',plan='docs/wip/_drafts/review.md',version='v1';
+  const text='<!-- tenonrail-intent demo -->',order={base:'a'.repeat(40)};
+  const implementation={project,taskId,runId:'draft'};
+  const receipt={implementation,plan,intentVersion:version,draftSha:text,command:'--deliver',
+    ok:true,exitCode:0,writeDraftOk:true,deliverable:true};
+  const accepted={...implementation,kind:'draft-accepted',plan,delivered:true,order};
+  const done={...implementation,kind:'completed',intentId:'draft',machine:'tenonrail-draft-machine',exitCode:0};
+  // 仅演练交付身份和同组刀测，不读取项目页面。
+  const block={file:'legal/fixture-kickoff.html',before:'old',after:'new'};
+  const identity=JSON.stringify([project,taskId,version,[block]]);
+  const basis={project,taskId,version,order};
+  let rows,inside;
+  const cut=load({
+    fs:{readFileSync:()=>text},child_process:{},'node:crypto':require('node:crypto'),
+    './tenonrail-paths.cjs':{currentProject:()=>({project})},
+    './tenonrail-writer.cjs':{LAUNCHER:'C:\\ProgramData\\TenonRail-Writer\\test.cjs',
+      checkSender(){},isWriter:()=>false,originFor:()=>'original'},
+    './tenonrail-console-bus.cjs':{inspect:()=>({rows})},
+    './tenonrail-deliver-receipt.cjs':{read:()=>receipt,shaOfText:x=>x},
+    '../tenonrail-intent-map.cjs':{
+      digest:JSON.stringify,revisions:()=>[basis],reviewBlocks:()=>[{...block,pending:[]}],
+      assess:()=>{
+        inside=cut.hostDeliveryMatches?.(basis,identity)===true;
+        return {checked:true,ok:inside};
+      }
+    },
+    './tenonrail-machine-scope.cjs':{contractInputs:()=>[]},
+    '../tenonrail-domain-deps.cjs':{affectedDomains:()=>[]}
+  },'win32');
+  function run(events,origin='original') {
+    rows=events;
+    inside=undefined;
+    let passed=false;
+    try{cut.prepareCutWitness(['落刀','--exec',plan,'--task-id='+taskId],origin);passed=true;}
+    catch(e){if(!String(e.message).includes('原件复验未过'))throw e;}
+    return [inside,passed,cut.hostDeliveryMatches?.(basis,identity)===true];
+  }
+  const productSha=order.base,name='local/registry-sync';
+  const sync={productSha,version:1,complete:true,files:[block.file],qualityHash:null,
+    contractInput:false,versionLists:false,dependencyDomains:[],contractFiles:[],dependencyFiles:[],heartCommits:[]};
+  const evidence={productSha,machineSha:'b'.repeat(40),sync,version:1,verified:true,declared:[name],
+    hearts:[],suites:[name],assertions:{[name]:1},receiptId:'c'.repeat(32)};
+  const verify=(diff,head=productSha)=>cut.validateCutEvidence({...evidence,...diff},head);
+  return {delivered:run([accepted,done]),failed:run([accepted,{...done,kind:'failed'}]),
+    cancelled:run([accepted,done,{...implementation,kind:'skill-cancelled'}]),
+    wrongOrigin:run([accepted,done],'different'),pending:run([{...accepted,delivered:false},done]),
+    tested:verify({}),noAssertions:verify({assertions:{[name]:0}}),wrongHead:verify({},'d'.repeat(40))};
+}
+const preservation={
+  file:'scripts/lib/tenonrail-kickoff-cut.cjs',
+  callers:['scripts/lib/tenonrail-writer.cjs → prepareCutWitness','scripts/lib/tenonrail-knife-route.cjs → validateCutEvidence'],
+  observe:observeKickoff,expected:{
+    delivered:[true,true,false],failed:[false,false,false],cancelled:[false,false,false],
+    wrongOrigin:[false,false,false],pending:[false,false,false],tested:true,noAssertions:false,wrongHead:false
+  }
+};
+
+// 走链机的实际回读入口。首件回放与双审提交用不同证据，原来两者共用后一种校验。
+function landingObservations(load) {
+  const base='b'.repeat(40),head='c'.repeat(40),file='content/example.js',plan='docs/wip/_drafts/example.md';
+  const version='v',identity='i',digest='a'.repeat(64),artifact={plan,productHead:head,runId:'cut',cutDigest:digest};
+  const replay={identity,method:'first-replay',runId:'draft',version,archive:digest,replay:digest,decisionDigest:digest};
+  const hash=s=>require('node:crypto').createHash('sha256').update(s).digest('hex');
+  const exported={identity,method:'module-export',version,from:'f',to:'g',kept:true,callers:['content/use.js'],
+    original:hash('old!'),candidate:hash('new!')};
+  const android={identity,method:'behavior',behavior:'android-dialog-status',version,input:digest,
+    trace:['before 0','before 31','after 0','after 31']};
+  const group=['mobile/res/values/styles.xml','mobile/res/values-v31/styles.xml','mobile/java/Dialog.java'];
+  function read({dual=false,missing=false,wrong=false,extra=false,drift=false,stale=false,proof,parent=base,files=[file]}={}) {
+    const fact=dual?{identity,base,head:'d'.repeat(40),receipt:'review'}:proof||replay;
+    const intent={project:'p',taskId:'t',version,identity,facts:[wrong?{...fact,runId:'other'}:fact]};
+    const runner=load({
+      fs:{existsSync:()=>true,readFileSync:()=>''},crypto:require('node:crypto'),child_process:{},'node:util':require('node:util'),
+      './lib/tenonrail-chain-ir.cjs':{},'./lib/tenonrail-cut-scope.cjs':{},'./lib/tenonrail-debug-handoff.cjs':{},
+      './lib/tenonrail-paths.cjs':{projectHome:()=>'.'},'./lib/tenonrail-cut-receipts.cjs':{cutArtifact:()=>missing?null:artifact},
+      './tenonrail-intent-map.cjs':{revisions:()=>[{version:stale?'old':version,order:{base}}],
+        assess:()=>({ok:true,version,review:{identity,facts:[fact]}})},
+      './lib/tenonrail-intent-boundary.cjs':{sameProject(){}},'../regression/lib/probe-behavior.cjs':{subjects:()=>[]},
+      './lib/tenonrail-draft-route.cjs':{draftLiteralBlocks:()=>files.map(file=>({file,before:'old',after:'new'}))},
+      './lib/tenonrail-project-git.cjs':{gitAt(_root,[,cmd,ref]){
+        if(cmd==='diff')return {status:0,stdout:files.slice().sort().join('\0')+'\0'+(extra?'extra.js\0':'')};
+        if(cmd==='ls-tree')return {status:0,stdout:ref===base||ref===head+'^'?'before':'after'};
+        if(cmd==='show'){
+          const changed=drift && ref===head+':'+files.at(-1);
+          return {status:0,stdout:ref==='-s'?parent:ref.startsWith(base+':')?'old!':changed?'new?':'new!'};
+        }
+        throw Error('未声明读取 '+cmd);
+      }}
+    });
+    return runner.currentIntent({pos:'cut',project:'p',taskId:'t',artifact,intent});
+  }
+  // 交给排障复核的父子提交必须成对。普通写入不能借用续验口径。
+  function binding({write=false,receipt=true,expected=head}={}) {
+    const st={project:'p',taskId:'t',dispatching:{hop:'draft->cut',plan}};
+    const runner=load({
+      fs:{existsSync:()=>true,readFileSync:name=>name.endsWith('.md')?'draft':JSON.stringify(st)},crypto:require('node:crypto'),child_process:{},
+      './lib/tenonrail-chain-ir.cjs':{},'./lib/tenonrail-debug-handoff.cjs':{},
+      './lib/tenonrail-cut-receipts.cjs':{interruptedCut:()=>({consoleRunId:'failed'})},
+      './lib/tenonrail-cut-scope.cjs':{cutBinding:(input,reviewHead)=>[input.head,reviewHead||'']},
+      './lib/tenonrail-draft-anchor-scope.cjs':{localTarget:()=>plan},
+      './lib/tenonrail-knife-machine.cjs':{productFiles:()=>[file]},
+      './lib/tenonrail-paths.cjs':{currentProject:()=>({project:'p',projectHome:'.'})},
+      './lib/tenonrail-intent-boundary.cjs':{registered:()=>'.'},
+      './lib/tenonrail-project-git.cjs':{gitAt:()=>({status:0,stdout:head})},
+      './lib/tenonrail-console-bus.cjs':{inspect:()=>({})},
+      './lib/tenonrail-kickoff-cut.cjs':{sameAppliedReceipt:(p,h,t,r,c)=>receipt && p===plan && t==='t' &&
+        r.consoleRunId==='failed' && c===head},
+      './tenonrail-intent-map.cjs':{draftBasis:()=>({order:{base}}),digest:v=>v}
+    });
+    try {
+      return write ? runner.signedCutScope('.',[plan],'t') : runner.signedCutReview('.',[plan],'t',expected);
+    } catch {return null;}
+  }
+  // 观察原入口派出的动作，不让待复审跳过填槽，也不让退回的稿件冒领交付。
+  function finish({ordinary=false,approved=false,filled=false,changed=false,mixed=false,denied=false,blocked=false}={}) {
+    const scope={taskId:'t',project:'p'},wait={identity:digest,version:base.padEnd(64,'b'),sha256:head.padEnd(64,'c')};
+    const accepted={...scope,plan,delivered:false,...(ordinary?{}:{reviewPending:wait})};
+    const sent=[];
+    const runner=load({
+      fs:{existsSync:()=>true,readFileSync:()=>''},crypto:require('node:crypto'),child_process:{},
+      './lib/tenonrail-chain-ir.cjs':{},'./lib/tenonrail-debug-handoff.cjs':{},'./lib/tenonrail-cut-scope.cjs':{},
+      './lib/tenonrail-cut-receipts.cjs':{},
+      './lib/tenonrail-knife-route.cjs':{checkMove:()=>({ok:sent.length===1 && !blocked,state:'seeded',allowed:[]})},
+      './lib/tenonrail-draft-route.cjs':{draftLiteralBlocks:()=>[],checkMove:(_,op)=>({state:filled?'filled':'seeded',
+        ok:op===(filled?'deliver':'fill')})},
+      './tenonrail-intent-map.cjs':{assess:()=>({checked:true,ok:approved,version:wait.version,sha256:changed?digest:wait.sha256,
+        missing:approved?[]:mixed?['review','other']:['review'],review:{ok:approved,version:wait.version,identity:digest,
+          needsReview:!approved,findings:approved?[]:['review']}})},
+      './tenonrail-evolution-machine.cjs':{workflowEvent:()=>({})}
+    });
+    if(!runner.finishDraft)return null;
+    try {
+      const ok=runner.finishDraft(plan,[],(_,args)=>{sent.push(args[0]);return {ok:!denied,confirmed:true};},scope,accepted);
+      return [ok,...sent];
+    } catch {return ['refused',...sent];}
+  }
+  return {waitReview:finish(),reviewDrift:finish({approved:true,changed:true}),reviewMixed:finish({mixed:true}),
+    reviewedSeed:finish({approved:true}),reviewedFilled:finish({approved:true,filled:true}),
+    reviewDenied:finish({approved:true,denied:true}),reviewBlocked:finish({approved:true,blocked:true}),
+    ordinaryDelivery:finish({ordinary:true}),reviewPair:binding(),reviewMissing:binding({receipt:false}),reviewChanged:binding({expected:base}),
+    writeCurrent:binding({write:true}),first:read(),dual:read({dual:true}),missing:read({missing:true}),foreign:read({wrong:true}),
+    extra:read({extra:true}),drift:read({drift:true}),stale:read({stale:true}),dualExtra:read({dual:true,extra:true}),
+    exported:read({proof:exported}),exportParent:read({proof:{...exported,original:digest}}),
+    exportBody:read({proof:{...exported,candidate:digest}}),exportExtra:read({proof:exported,extra:true}),
+    exportMissing:read({proof:exported,missing:true}),
+    status:read({proof:android,files:group}),statusLast:read({proof:android,files:group,drift:true}),
+    statusMissing:read({proof:android,files:group,missing:true}),statusExtra:read({proof:android,files:group,extra:true}),
+    statusPartial:read({proof:android,files:group.slice(1)}),statusWrong:read({proof:android,files:group,wrong:true}),
+    statusParent:read({proof:android,files:group,parent:head}),
+    other:read({proof:{...android,behavior:'another'},files:group})};
+}
+const landingPreservation={
+  file:'scripts/tenonrail-chain-run.cjs',callers:['走链机 --finish → currentIntent','走链机 verifyIntentTask → currentIntent',
+    '中控台令牌门 → signedCutScope / signedCutReview'],
+  observe:landingObservations,expected:{
+    waitReview:[false],reviewDrift:['refused'],reviewMixed:['refused'],reviewedSeed:[true,'--fill'],
+    reviewedFilled:[true,'--deliver'],reviewDenied:[false,'--fill'],reviewBlocked:['refused','--fill'],
+    ordinaryDelivery:[true,'--deliver'],
+    reviewPair:['cut-review','c'.repeat(40),'failed','draft',['b'.repeat(40),'c'.repeat(40)]],
+    reviewMissing:null,reviewChanged:null,writeCurrent:['c'.repeat(40),''],
+    first:true,dual:true,missing:false,foreign:false,extra:false,drift:false,stale:false,dualExtra:false,
+    exported:true,exportParent:false,exportBody:false,exportExtra:false,exportMissing:false,
+    status:true,statusLast:false,statusMissing:false,statusExtra:false,statusPartial:false,statusWrong:false,statusParent:false,other:false}
+};
+
+module.exports = { name: 'local/kickoff-cut', run, preservation, landingPreservation };
 
 if (require.main === module) {
   const r = run();
