@@ -141,8 +141,35 @@ async function run() {
        03:34 那轮已在 05:40／05:43 被两次跑冲掉 ⇒ 留底是这份归因唯一可复查的来源，过期未刷新即红。 */
     let EV = null;
     try { EV = JSON.parse(src.evidence); } catch (eEv) { EV = null; }
-    pass('S22 归因读数留底在盘且未过期', !!EV && !!EV.expiresAt && Date.parse(EV.expiresAt + 'T23:59:59') >= Date.now()
+    // 686 是不可重建的历史反例。时效由关联原件的新实测独立证明，旧日期不得续写。
+    let probe = null;
+    try { probe = JSON.parse(read('regression/manifests/emu-next-probe.json')); } catch (_) {}
+    const original = require('node:crypto').createHash('sha256').update(src.evidence.replace(/\r\n/g, '\n')).digest('hex');
+    pass('S22 归因读数留底在盘且未过期', !!EV && !!probe && !!probe.archive
+        && probe.archive.sha256 === original && EV.expiresAt === probe.archive.expiresAt
+        && Date.parse(probe.expiresAt + 'T23:59:59+08:00') >= Date.now()
         && !!EV.next && EV.next.rows.length === 3 && !!EV.carrierLoss && EV.carrierLoss.clobberedAt.length === 2);
+    const current = probe && probe.recheck;
+    const pair = current && [current.singleTap, current.explicit];
+    const valid = pair && /^[a-f0-9]{64}$/.test(current.apkSha256) && current.ota && current.apk
+        && pair.every(r => r && Array.isArray(r.rows) && ['home/next','home/next-queue'].includes(r.case) && r.skip === false
+        && /^run-\d{8}-\d{6}-\d{3}\.json$/.test(r.file) && /^[a-f0-9]{64}$/.test(r.sha256)
+        && Number.isFinite(r.durationMs) && r.durationMs > 0 && Date.parse(r.startedAt) + r.durationMs <= Date.now()
+        && Date.parse(r.startedAt) > Date.parse(probe.archive && probe.archive.expiresAt));
+    pass('S22a 首点与显式队列分开留证，新证有期限，历史留底不续期',
+        valid && probe.archive?.expiresAt === '2026-12-18' && pair[0].sha256 !== pair[1].sha256
+        && Date.parse(pair[1].startedAt) > Date.parse(pair[0].startedAt)
+        && Date.parse(probe.expiresAt + 'T23:59:59+08:00') - Date.parse(pair[1].startedAt) < 31 * 86400000
+        && pair[0].case === 'home/next' && Array.isArray(pair[0].rows) && pair[0].rows.length > 0
+        && pair[0].ok === pair[0].rows.every(r => r.ok === true)
+        && pair[0].rows.every(r => r.ok || r.reason));
+    pass('S22b 四首队列三次真实推进，预测、引擎、声音与实际曲目一致',
+        valid && pair[1].ok === true && pair[1].rows.length === 3
+        && new Set(pair[1].rows.map(r => r.id)).size === 3
+        && pair[1].rows.every((r,i) => r.ok && r.nextResult && r.i === i && r.id && r.id === r.predicted
+            && r.id === r.engineTid && r.sound && r.sound.id === r.id && r.sound.ms > 0
+            && r.titleOk && r.textOk && r.disc && r.disc.queueLength === 4
+            && r.disc.index === i + 1 && r.disc.nativeTrackId === r.id && r.disc.indexIdMatchesTrack));
     pass('S23 混形实证读数齐全（两行一 false 一 true、sound 全 null、pushLog 全 0、predicted===id）',
         !!EV && EV.next.rows[1].nextResult === false && EV.next.rows[2].nextResult === true
             && EV.next.rows[1].nextResolveMs === 19 && EV.next.rows[2].nextResolveMs === 3
