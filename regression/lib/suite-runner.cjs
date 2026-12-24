@@ -181,6 +181,20 @@ function suiteDetails(id, results) {
   }))};
 }
 
+function productNotApplicable(error) {
+  const msg=String(error && error.message || error || '');
+  if(!/产品根缺唯一接管项目/.test(msg)) return false;
+  try {
+    const cfg=require('../../scripts/lib/tenonrail-project-config.cjs');
+    const book=cfg.registry();
+    return !process.env.TENONRAIL_PROJECT && !process.env.TENONRAIL_PROJECT_HOME && !book.defaultProject
+      && (book.projects||[]).every(row=>row && row.takenOver===false);
+  } catch (e) { return false; }
+}
+function skippedProductSuite() {
+  return normalize({ok:true, lines:['[OK] 独立公开仓未接管产品：产品套件不适用，跳过']}, null);
+}
+
 function withTimeout(p, ms, name, meter) {
   const limit = ms > 0 ? ms : DEFAULT_TIMEOUT_MS;
   return new Promise(function (resolve) {
@@ -200,7 +214,7 @@ function withTimeout(p, ms, name, meter) {
       if (settled) return;
       settled = true;
       clearTimeout(t);
-      resolve(executionError('exception', 'uncaught: '+(e?.message || String(e)),e?.stack));
+      resolve(productNotApplicable(e) ? skippedProductSuite() : executionError('exception', 'uncaught: '+(e?.message || String(e)),e?.stack));
     });
   });
 }
@@ -250,7 +264,7 @@ async function runSuites(suites, ctx) {
         const ctx=meter ? {...shared,assertEqual:meter.equal} : shared;
         result = await withTimeout(suite.run(ctx), timeoutMs, name, meter);
       } catch (e) {
-        result = executionError('exception', 'uncaught: '+(e?.message || String(e)),e?.stack);
+        result = productNotApplicable(e) ? skippedProductSuite() : executionError('exception', 'uncaught: '+(e?.message || String(e)),e?.stack);
       } finally {
         try {
           const rl = require('../../scripts/lib/tenonrail-suite-runlog.cjs');
