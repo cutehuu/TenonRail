@@ -47,6 +47,7 @@ function draft(args) {
 }
 
 function suite() {
+  require('../lib/product-root.cjs').productRoot(ROOT); // 独立公开仓未接管产品时由套件运行器按不适用跳过
   const lines = [];
   const results = [];
   function pass(name, ok, detail) {
@@ -55,7 +56,7 @@ function suite() {
   }
   const r = require(ROUTE);
 
-  const twoBlocks = ['## 落刀正文 <!-- tenonrail:fill -->', '块 1（拍板 1）：`content/a.js`。原文：', '```', 'const a = 1;', '```',
+  const twoBlocks = ['## 落刀正文 <!-- sdy:fill -->', '块 1（拍板 1）：`content/a.js`。原文：', '```', 'const a = 1;', '```',
     '换成：', '```', '【待填】', '```', '块 2（拍板 2）：`content/b.js`。原文：', '```', 'const b = 2;', '```',
     '换成：', '```', '【待填】', '```', '## 其他', '【待填】'].join('\r\n');
   const firstBlock = r.replaceDraftLiteral(twoBlocks, 1, 'const a = 3;');
@@ -68,6 +69,20 @@ function suite() {
     firstBlock.ok && !r.replaceDraftLiteral(firstBlock.source, 1, 'const a = 5;').ok
     && !r.replaceDraftLiteral(firstBlock.source, 3, 'const b = 5;').ok);
 
+  if (require('../../scripts/lib/tenonrail-paths.cjs').currentProject()?.project==='tenonrail') {
+    const file='content/js/tenonrailAudioStandby.js',call='global.TenonRailCrashLog.accept(probe, extra);';
+    const draft=twoBlocks.replace('content/a.js',file).replace('const a = 1;',call);
+    const fill=(src,n,text)=>r.replaceDraftLiteral(src,n,text,undefined,'tenonrail');
+    const bad=fill(draft,1,'void 0;'),good=fill(draft,1,call.replace(', ',','));
+    pass('其他件仍待填时，已齐件漏报不出稿，原块能继续补正',
+      !bad.ok && bad.code==='behavior-regression' && !bad.source && bad.why.includes('standby.warm')
+      && good.ok && good.remaining===1 && r.draftLiteralBlocks(good.source)[1].pending.length===1);
+    const third=draft.replace('## 其他','块 3：`'+file+'`。原文：\r\n```\r\nvar held = false;\r\n```\r\n换成：\r\n```\r\n【待填】\r\n```\r\n## 其他');
+    const begin=fill(third,3,'var held=false;');
+    pass('同件多块按完整改法核对，倒序补写也不能用其他块掩盖漏报',
+      begin.remaining===2 && fill(begin.source,1,'void 0;').code==='behavior-regression' &&
+      fill(begin.source,1,call.replace(', ',',')).remaining===1);
+  }
   /* ② 状态推断：四种稿面各判一次 */
   const seeded = fixture('seeded.md', ['# f', '', '体裁：产品刀', '', '写作成稿：未齐', '']);
   const filled = fixture('filled.md', ['# f', '', '体裁：产品刀', '', '写作成稿：未齐', '', '台账墙补 40 条', '']);
@@ -153,7 +168,123 @@ function suite() {
   return { name: 'local/draft-route', ok: results.every(function (x) { return x.ok; }), lines: lines };
 }
 
-module.exports = { name: 'local/draft-route', run: suite };
+// 两版均调用实际分析和补字入口，替换项目输入与行为复验返回值，观察是否仍交出错误正文。
+function observeAnalysis(load) {
+  function sample(files,stop,draft=true,removal) {
+    // 局部改动已定位完整函数。核对分析器传给步骤和落刀正文的两个值，不能只看块数。
+    const body='function writeBag() {\n  schedule();\n}';
+    const source=body+'\nfunction uid() {}'+(removal==='called'?'\nwriteBag();':'');
+    const trace=[];
+    const block=(o,where)=>{
+      trace.push(where);
+      return where===stop ? {...o,steps:[],landDraft:[],gaps:[{kind:'behavior-regression'}]} : o;
+    };
+    const api=load({
+      fs:{existsSync:()=>false,readFileSync:()=>''},
+      './tenonrail-draft-edit.cjs':{
+        themeEdits:()=>new Map(),stepOf:a=>a,gap:(file,kind)=>({file,gap:{kind}}),
+        explicit:(_,file)=>({file,op:'replace',oldText:body,newText:'',delete:true})
+      },
+      './tenonrail-draft-anchor-scope.cjs':{projectReader:()=>()=>source},
+      './tenonrail-intent-policy.cjs':{literalRequirements:()=>null},
+      './tenonrail-module-impact.cjs':{inspectCallers:(root,action,text)=>{
+        if(action.file!==files[0] || text!==source)throw Error('没有按原件核对调用方');
+        return text.includes('writeBag();')?{state:'conflict'}:null;
+      }},
+      './tenonrail-product-surface.cjs':{isDraftProductPath:()=>false},
+      './tenonrail-draft-triage.cjs':{mentionedProducts:()=>files.slice(),mixedTargets:()=>null,
+        weighProduct:()=>({kind:'fast'}),confirmedRepairAction:()=>'',KIND_FAST:'fast',HEAVY_RE:/^$/},
+      './tenonrail-draft-order-hint.cjs':{orderHintOf:()=>({})},
+      './tenonrail-quality-metrics.cjs':{measureFile:()=>null},'./tenonrail-root-fix.cjs':{argueOf:()=>({})},
+      './tenonrail-paths.cjs':{currentProject:()=>({project:'tenonrail'})},
+      './tenonrail-project-config.cjs':{project:()=>({})},
+      './tenonrail-change-analysis.cjs':{forDraft:()=>null,requiresDraftReview:()=>false},
+      './tenonrail-step-ir.cjs':{normalize:s=>s},
+      './tenonrail-draft.cjs':{explicitLandEdits:()=>{
+        trace.push('generate');
+        return removal?[]:files.map(file=>({file,before:'old',after:'new'}));
+      },landText:(file,old,target)=>removal?JSON.stringify([file,old,target]):file},
+      '../../regression/lib/probe-behavior.cjs':{planDraft:(project,paths)=>{
+        if(project!=='tenonrail'||files.some(f=>!paths.includes(f)))throw Error('旧行为范围不符');
+        trace.push('prior');
+        return {behaviors:files,check:o=>block(o,'check')};
+      }},
+      '../../regression/lib/android-status-review.cjs':{planDraft:()=>{
+        trace.push('window');
+        return o=>block(o,'review');
+      }}
+    });
+    const ask=removal?'删掉 '+files[0]+' 里的 writeBag 函数。':'修改点名文件';
+    const output=api.analyze({ask,forDraft:draft});
+    const o=output.orchestration;
+    if(removal){
+      const step=o.steps[0];
+      return [o.steps.length,o.landDraft.length,o.gaps?.[0]?.kind || '',
+        !!step && step.file===files[0] && step.delete===true && step.oldText===body && step.newText==='',
+        o.landDraft[0]===JSON.stringify([files[0],body,'（整段删除）'])];
+    }
+    return [trace.join(','),o.steps.map(s=>s.newText).join(','),o.landDraft.length,
+      o.gaps?.[0]?.kind || '',output.behaviors?.length||0];
+  }
+  const group=['mobile/values/styles.xml','mobile/values-v31/styles.xml','mobile/Dialog.java'];
+  const page=['content/example.js'];
+  return {windowLost:sample(group,'review'),windowOk:sample(group),
+    priorLost:sample(group,'check'),lost:sample(page,'check'),
+    kept:sample(page),analysisOnly:sample(page,'check',false),
+    removed:sample(page,null,true,'unused'),retained:sample(page,null,true,'called')};
+}
+const analysisPreservation={
+  file:'scripts/lib/tenonrail-draft-analyze.cjs',
+  callers:['scripts/lib/tenonrail-draft-ask.cjs → analyze({forDraft:true})','scripts/tenonrail-draft-machine.cjs → --analyze'],
+  observe:observeAnalysis,
+  expected:{
+    windowLost:['prior,window,generate,check,review','',0,'behavior-regression',3],
+    windowOk:['prior,window,generate,check,review','new,new,new',3,'',3],
+    priorLost:['prior,window,generate,check,review','',0,'behavior-regression',3],
+    lost:['prior,generate,check','',0,'behavior-regression',1],
+    kept:['prior,generate,check','new',1,'',1],
+    analysisOnly:['generate','new',1,'',0],
+    removed:[1,1,'',true,true],retained:[0,0,'caller-conflict',false,false]
+  }
+};
+
+function observeLiteral(load) {
+  const inspected=[];
+  const file='content/example.js';
+  const route=load({fs:{},'../../regression/lib/probe-behavior.cjs':{planDraft:(project,files)=>({
+    behaviors:files,check:({steps})=>{
+      const seen=steps.map(s=>[s.file,s.oldText,s.newText]);
+      inspected.push(seen);
+      return {preservation:{verified:project==='p' && files.length===1 && files[0]===file &&
+        steps.length>0 && steps.every(s=>s.file===file && s.newText==='keep('+s.oldText+')')}};
+    }
+  })}});
+  const fence=String.fromCharCode(96).repeat(3),quote=fence[0];
+  const blocks=[file,'content/other.js',file].map((p,i)=>[
+    '块 '+(i+1)+'：'+quote+p+quote+'。原文：',fence,'old'+i,fence,'换成：',fence,'【待填】',fence]);
+  const source=count=>['## 落刀正文',...blocks.slice(0,count).flat()].join('\r\n');
+  const fill=(src,n,text)=>route.replaceDraftLiteral(src,n,text,undefined,'p');
+  const reject=r=>!r.ok && r.code==='behavior-regression' && !r.source;
+  const bad=fill(source(2),1,'omit'),good=fill(source(2),1,'keep(old0)');
+  const second=good.ok && fill(good.source,2,'other');
+  const reverse=fill(source(3),3,'keep(old2)');
+  const joined=reverse.ok && fill(reverse.source,1,'keep(old0)');
+  const both=inspected.at(-1);
+  return {early:reject(bad),first:good.ok && good.remaining===1,
+    numbered:second.ok && second.remaining===0 && second.source.includes('other\r\n'+fence),
+    repeated:good.ok && fill(good.source,1,'again').ok,
+    reverse:joined.ok && joined.remaining===1,seen:both,
+    lost:reverse.ok && reject(fill(reverse.source,1,'omit'))};
+}
+const literalPreservation={
+  file:'scripts/lib/tenonrail-draft-route.cjs',
+  callers:['scripts/tenonrail-draft-machine.cjs → --fill-literal'],
+  observe:observeLiteral,
+  expected:{early:true,first:true,numbered:true,repeated:false,reverse:true,
+    seen:[['content/example.js','old0','keep(old0)'],['content/example.js','old2','keep(old2)']],lost:true}
+};
+
+module.exports = { name: 'local/draft-route', run: suite, analysisPreservation, literalPreservation };
 if (require.main === module) {
   const res = suite();
   res.lines.forEach(function (l) { console.log(l); });
