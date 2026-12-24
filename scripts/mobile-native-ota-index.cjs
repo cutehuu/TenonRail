@@ -81,7 +81,7 @@ function revisionFromFiles(fileRows) {
 }
 
 /**
- * @param {string} bundleRoot exported app/sample-project directory
+ * @param {string} bundleRoot exported app/tenonrail directory
  * @param {object} [meta]
  */
 function buildNativeOtaManifest(bundleRoot, meta) {
@@ -189,7 +189,7 @@ function assertManifestMatchesDisk(bundleRoot, manifest, label) {
     })
     .join('; ');
   throw new Error(
-    '[sample-project] OTA manifest 与磁盘不一致' +
+    '[tenonrail] OTA manifest 与磁盘不一致' +
       (label ? ' (' + label + ')' : '') +
       ': ' +
       v.mismatches.length +
