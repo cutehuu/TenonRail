@@ -1,5 +1,12 @@
 'use strict';
-/**
+/** 写稿语义填槽。用已核实的步骤与原文锚生成语义槽和配套复验。
+ * @partWhen 写稿机完成机械填槽或按原稿恢复语义填槽时
+ * @partCaller scripts/lib/tenonrail-draft-ask.cjs#applyAfterFill
+ * @partCaller scripts/tenonrail-draft-machine.cjs#applyAfterFill
+ * @partIR 目标稿、绑定步骤与原文锚 → 语义槽、复验文件和未填原因
+ * @partRead fillHeart 在内存生成语义槽
+ * @partWrite applyPlan 非预演且稿未冻结时按原步骤写稿及复验文件
+ *
  * `--fill` 语义槽：拍板 + 现网唯一 path:line 才落笔（fail-closed）。
  * 同时焊套件、真演回滚、写 R1–R3。填不了的格进 unfillable。
  * 论证／函数推演（第二拍）：通用填槽 path:line+原文，不按业务域写固定话术。
@@ -233,6 +240,32 @@ function boundStepLines(lines, file, rows, needle) {
   });
   return hits.length===1 ? hits : lines;
 }
+// 新接管目录可能没有索引。只给点名步骤补取唯一整行，不把路径或相似文本当成原文。
+function localStepLine(root,file,needle) {
+  if(!/^(?:content|api|includes|mobile|pay)\/[\w./-]+\.[\w]+$/.test(file) ||
+    SKIP_GREP.test(file) || !needle.trim() || /[\r\n\0]/.test(needle) ||
+    file.split('/').some(s=>!s || s==='.' || s==='..'))return [];
+  try{
+    if(require('../../regression/lib/product-root.cjs').productGitRef(root))return [];
+    const base=fs.realpathSync.native(root),target=path.join(base,file);
+    if(fs.realpathSync.native(target)!==target || !fs.lstatSync(target).isFile())return [];
+    const body=fs.readFileSync(target,'utf8');
+    if(body.includes('\0') || body.split(needle).length!==2)return [];
+    const lines=toLf(body).split('\n'),i=lines.findIndex(s=>s.trim()===needle.trim());
+    return i<0?[]:[file+':'+(i+1)+':'+lines[i]];
+  }catch{return [];}
+}
+
+// git grep 会把多行原文拆成多个搜索词。整段按当前项目实物唯一定位，再投影到首行引文。
+function blockHit(file,body,block) {
+  const src=toLf(body),text=toLf(block);
+  const at=src.indexOf(text),end=at+text.length;
+  if(!text.trim() || at<0 || at!==src.lastIndexOf(text) || src.includes('\0') ||
+     (at && src[at-1]!=='\n') || (end<src.length && src[end]!=='\n'))return null;
+  const first=text.split('\n',1)[0].trim();
+  return first ? {hit:{file,line:src.slice(0,at).split('\n').length,text:first}} : null;
+}
+
 function grepUnique(root, needle, hints) {
   const step = !Array.isArray(hints) && hints?.file && Array.isArray(hints.rows) ? hints : null;
   if (step) hints=[path.basename(step.file)];
@@ -248,6 +281,7 @@ function grepUnique(root, needle, hints) {
     lines = gitGrepLines(root, needle, PRODUCT_SEARCH);
     if (!lines.length) lines = gitGrepLines(root, needle, CRITERION_SEARCH);
   }
+  if(step && !isPath && !lines.length)lines=localStepLine(root,step.file,needle);
   if (step && lines.length>1) lines=boundStepLines(lines,step.file,step.rows,needle);
   const hintList = Array.isArray(hints) ? hints.filter(Boolean) : [];
   if (hintList.length && lines.length > 1) {
@@ -276,7 +310,7 @@ function grepUnique(root, needle, hints) {
     hit: {
       file: m[1].replace(/\\/g, '/'),
       line: Number(m[2]),
-      text: m[3].replace(/^\s+|\s+$/g, ''),
+      text: step && m[3]===needle ? m[3] : m[3].trim(),
       needle: needle
     },
     n: 1,
@@ -304,7 +338,7 @@ function expectedGap(needle, rowText) {
 }
 
 /* 这条命中算不算本刀的件：① 数据账（.json/.jsonl）只认显式点名的路径——
-   它们是账本/夹具，不是「本刀产品文件清单」里的可落刀件（实测 `includes/sdy_accept_probes.json`
+   它们是账本/夹具，不是「本刀产品文件清单」里的可落刀件（实测 `includes/tenonrail_accept_probes.json`
    就这么混进过稿 D 的清单）；② 其余按产品面放行（includes/*.php、content/*、download/* 都算）。 */
 function hitAllowed(file, needle, rowText) {
   const f = String(file || '').replace(/\\/g, '/');
@@ -367,17 +401,20 @@ function evidenceOf(src, root, steps) {
     steps.forEach(function (st) {
       if (!st || !st.file) return;
       let line = 1, text = '', hasLine=false;
+      const multi=!st.isNew && /[\r\n]/.test(st.oldText || '') && isDraftProductPath(st.file);
       if (!st.isNew && st.oldText) {
         try {
           /* 2026-12-10 多项目：按**本步文件**选项目根（第二个项目的 content/js/app.js 不在默认项目里）。 */
-          const g = grepUnique(rootFor(st.file), st.oldText, {file:st.file,rows});
+          const g = multi ? blockHit(st.file,require('./tenonrail-draft-anchor-scope.cjs').projectReader(searchRoot)(st.file),st.oldText)
+            : grepUnique(rootFor(st.file), st.oldText, {file:st.file,rows});
           if (g?.hit?.file===st.file) { line = g.hit.line; text = g.hit.text || ''; hasLine=true; }
         } catch (eG) { /* 取不到行就退 1 */ }
       }
+      if(multi && !hasLine)throw Error('多行施工原文无法唯一定位，重新核对项目和步骤：'+st.file);
       const row=rowForHit(rows,st.file,line,hasLine,st.isNew);
       hits2.push({
         n: row ? row.n : 0, file: st.file, line: line, text: text,
-        needle: st.needle || st.oldText || st.file, mark: st.mark || '改',
+        needle: multi ? text : st.needle || st.oldText || st.file, mark: st.mark || '改',
         claim: row ? row.text : '', isNew: !!st.isNew, op: st.op, className: st.className || '',
       });
     });
@@ -423,7 +460,7 @@ function evidenceOf(src, root, steps) {
         return;
       }
       /* 2026-11-23（进化机接手，实测稿 D）：needle 在非产品面文件里也会命中
-         （`includes/sdy_accept_probes.json` 就混进过「本刀产品文件清单」），
+         （`includes/tenonrail_accept_probes.json` 就混进过「本刀产品文件清单」），
          清单于是多出一个本刀根本不会改的件。规则：只收**产品面**文件，
          或者拍板原文/本条里显式点了路径的件（取证件锚在 includes/*.php、scripts/* 是常态）。 */
       if (!hitAllowed(g.hit.file, needle, row.text)) return;
@@ -481,7 +518,7 @@ function sectionEmpty(src, title) {
 }
 
 function ensureSection(src, title, beforeTitle) {
-  /* 2026-11-22 夜：带 <!-- tenonrail:fill --> 注释的节也要认（旧正则 \\s*$ 不认注释行，重复插空节）。 */
+  /* 2026-11-22 夜：带 <!-- sdy:fill --> 注释的节也要认（旧正则 \\s*$ 不认注释行，重复插空节）。 */
   if (new RegExp('^## ' + title + '(\\s|$)', 'm').test(src)) return src;
   const mark = '\n## ' + beforeTitle;
   const i = src.indexOf(mark);
@@ -1235,9 +1272,41 @@ function renderPreview(hits, root) {
   return blocks.join('\n\n');
 }
 
+function creationDrill(home, blocks) {
+  if (!home || !blocks.length) return '';
+  const temp=fs.mkdtempSync(path.join(os.tmpdir(),'tr-create-drill-'));
+  const anchors=[];
+  try {
+    for (const {file,op,after} of blocks) {
+      if (op!=='write-new' || !after.trim()) return '';
+      const product=require('./tenonrail-draft-anchor-scope.cjs').localTarget(home,file);
+      if (fs.lstatSync(product,{throwIfNoEntry:false})) return '';
+      const probe=path.join(temp,'new-file');
+      fs.writeFileSync(probe,after,{flag:'wx'});
+      try {
+        if (fs.readFileSync(probe,'utf8')!==after) return '';
+      } finally { fs.unlinkSync(probe); }
+      if (fs.lstatSync(probe,{throwIfNoEntry:false}) || fs.lstatSync(product,{throwIfNoEntry:false})) return '';
+      anchors.push(file+' '+creationHash(after).slice(0,16));
+    }
+    return anchors.join('、');
+  } finally { fs.rmdirSync(temp); }
+}
+
 function stampHead(src, hits) {
   let next = toLf(src);
   const a = hits.filter(function (h) { return !h.isNew; })[0];
+  if (!a && hits.length && /^状态：未开刀/m.test(next) && !/^真演回滚：/m.test(next)) {
+    const blocks=require('../tenonrail-intent-map.cjs').reviewBlocks(next);
+    if (blocks.length!==hits.length || hits.some((h,i)=>h.file!==blocks[i].file)) return next;
+    const anchor=creationDrill(_prodRoot(),blocks);
+    if (!anchor) return next;
+    const proof='通过（回读锚 '+anchor+'，原件不存在，隔离新建、逐字回读、撤回后不存在）';
+    next=next.replace(/^(预修改：启动\n)/m,head=>head+'真演回滚：'+proof+'\n'+
+      (/^跨窗认领：/m.test(next)?'':'跨窗认领：不适用\n'));
+    if (!/^回滚：/m.test(next)) next=replaceSection(next,'回滚与旧壳',
+      '回滚：核对新增文件仍与本次提交一致后，撤回该笔新建。\n演练结果：'+proof+'\n');
+  }
   if (a && !/真演回滚：/.test(next.slice(0, 2500))) {
     next = next.replace(
       /(预修改：启动\n)/,
@@ -1345,7 +1414,7 @@ function shellDraft(src, ev, root, planRel) {
 
 /* ---------- 机器标记（2026-11-20）----------
    主人要求：「只要开始手写，就给你指一条正路」。
-   做法：机器铺过的节，标题行末尾盖 `<!-- tenonrail:fill -->`（HTML 注释，Markdown 不显示）。
+   做法：机器铺过的节，标题行末尾盖 `<!-- sdy:fill -->`（HTML 注释，Markdown 不显示）。
    判据在 tenonrail-draft-selfcheck 的 handwrite 面：这 22 个节若有数据/正文却没有标记 ⇒ 点名，
    并给出正路（--fill --shell 铺骨架，或写「手写理由：…」）。
    注意：标记只在标题行，不碰正文、不碰表格。 */
@@ -1355,7 +1424,7 @@ const MACHINE_SECTIONS = [
   '审读摘录', '漏因类', '实现审计', '禁止项清单', '查漏补缺译闸', '开工前查漏',
   '变更日志', '开刀轮红清单'
 ];
-const FILL_MARK = '<!-- tenonrail:fill -->';
+const FILL_MARK = '<!-- sdy:fill -->';
 
 function markFilled(src, title) {
   const esc = String(title).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -1399,7 +1468,7 @@ function sanitizeAnchors(src, root) {
   );
   /* 形如 `path.ext:1` 后面空引文 / 缺原文：降级成不带行号的路径（宁可弱，不可假） */
   out = out.replace(
-    /((?:content|includes|api|mobile|tools)\/[\w./-]+\.(?:js|css|php|json|gradle|md)):1(?!\d)/g,
+    /((?:content|includes|api|mobile|tools)\/[\w./-]+\.(?:js|css|php|json|gradle|md)):1(?!\d|[ \t]+`[^`\r\n]+`)/g,
     function (m, rel) {
       const real = firstCodeLine(root, rel);
       return real ? rel + ':' + real.n + ' `' + real.text + '`' : rel;
@@ -1418,6 +1487,8 @@ function fillHeart(src, root, planRel, opts) {
     try { steps = require('./tenonrail-knife-machine.cjs').parseLand(String(src || ''), []).steps || []; }
     catch (eSteps) { steps = []; }
   }
+  if (steps.some(step=>step?.op==='write-new' && step.isNew===undefined))
+    steps=require('./tenonrail-step-ir.cjs').normalizeAll(steps);
   const ev = evidenceOf(src, root, steps);
   if (!ev.rows.length) {
     return { src: src, filled: 0, unfillable: ['§已拍板空'], ev: ev, reason: '拍板空，不编语义槽' };
@@ -1519,7 +1590,9 @@ function fillHeart(src, root, planRel, opts) {
   let filled = 0;
   jobs.forEach(function (job) {
     if (!job[1]) return;
-    const after = replaceSection(next, job[0], job[1]);
+    // 只清理本次生成的说明，不改绑定的原话、拍板、已核正文或步骤。
+    const body = job[0]==='落刀正文' ? job[1] : sanitizeAnchors(job[1],root);
+    const after = replaceSection(next, job[0], body);
     if (after !== next) { next = markFilled(after, job[0]); filled += 1; }
   });
   const listLine = renderList(ev.hits, next);
@@ -1552,7 +1625,7 @@ function fillHeart(src, root, planRel, opts) {
     const land = ev.hits.filter(function (h) { return h.mark === '改' && !h.isNew; })[0];
     const landFile = land
       ? land.file
-      : 'mobile/android/app/src/main/java/com/your-project/app/MainActivity.java';
+      : 'mobile/android/app/src/main/java/com/tenonrail/app/MainActivity.java';
     const afterExec = replaceSection(next, '执行记录',
       '未开刀。落刀件（开工后回写）：`' + landFile + '`\n');
     if (afterExec !== next) { next = afterExec; filled += 1; }
@@ -1562,7 +1635,6 @@ function fillHeart(src, root, planRel, opts) {
     const afterStamp = next.replace(/(## 台账点名\n)/, '$1\n' + stamp);
     if (afterStamp !== next) { next = afterStamp; filled += 1; }
   }
-  next = sanitizeAnchors(next, root);
   next = stampHead(next, ev.hits);
   /* 终点强制（2026-11-20）：齐只由 --deliver 绿盖。fill-heart 盖齐＝人可以跳过交付口头宣布完成。 */
   return {
@@ -1843,6 +1915,27 @@ function refreshLateReplacementSuite(root, planRel, source) {
   return true;
 }
 
+function creationHash(body) {
+  return require('node:crypto').createHash('sha256').update(toLf(body).replace(/\n$/,'')).digest('hex');
+}
+
+// 预检只接受与原定正文一致的待建步骤。已开刀或稿已归档时，必须查项目实物。
+function creationMatches(root,project,planRel,file,expected) {
+  const target=path.resolve(project,file);
+  if (!target.startsWith(path.resolve(project)+path.sep)) return false;
+  const src=path.join(root,planRel);
+  if (fs.existsSync(src)) {
+    const plan=fs.readFileSync(src,'utf8');
+    if (!require('./tenonrail-draft-check.cjs').headOpened(plan)) {
+      if (fs.lstatSync(target,{throwIfNoEntry:false})) return false;
+      const steps=require('./tenonrail-knife-machine.cjs').parseLand(plan,[]).steps.filter(s=>s.file===file);
+      return steps.length===1 && steps[0].op==='write-new' && creationHash(steps[0].body)===expected;
+    }
+  }
+  return !!fs.lstatSync(target,{throwIfNoEntry:false})?.isFile()
+    && creationHash(fs.readFileSync(target,'utf8'))===expected;
+}
+
 function suiteBody(ev, slug, planRel, root) {
   const sourcePlan = String(planRel || '').replace(/\\/g, '/');
   const abs = sourcePlan && path.join(root || path.join(__dirname, '..', '..'), sourcePlan);
@@ -1892,6 +1985,15 @@ function suiteBody(ev, slug, planRel, root) {
   let cfgVar = '';
   let listingVar = '';
   ev.hits.forEach(function (h) {
+    const creation=steps.filter(step=>step.file===h.file);
+    if (creation.length===1 && creation[0].op==='write-new') {
+      if (!creation[0].body?.trim()) throw Error('新建正文为空：'+h.file);
+      const args=[sourcePlan,h.file,creationHash(creation[0].body)].map(x=>JSON.stringify(x)).join(', ');
+      lines.push('  pass('+JSON.stringify(h.file+' 新建前后正文与目标状态相符')+
+        ', require("../../scripts/lib/tenonrail-draft-fill-heart.cjs").creationMatches(ROOT, PROJ, '+args+'), lines);');
+      lines.push('  n += 1;');
+      return;
+    }
     const first=!vars.has(h.file);
     if(first) vars.set(h.file,'s'+vars.size);
     const varn=vars.get(h.file);
@@ -2095,7 +2197,10 @@ function weldSuite(root, ev, slug, dryRun, planRel) {
     const planSrc = fs.readFileSync(path.join(root, planRel), 'utf8');
     const legacyPreCut = !require('./tenonrail-draft-check.cjs').headOpened(planSrc)
       && /原文已(?:换掉|删)（反向锁）/.test(cur);
-    if (suiteNeedsReWeld(cur, ev) || legacyPreCut) {
+    const pendingCreation = !require('./tenonrail-draft-check.cjs').headOpened(planSrc)
+      && !cur.includes('.creationMatches(ROOT, PROJ, ')
+      && require('./tenonrail-knife-machine.cjs').parseLand(planSrc,[]).steps.some(s=>s.op==='write-new');
+    if (suiteNeedsReWeld(cur, ev) || legacyPreCut || pendingCreation) {
       writeSuite(root,rel,planRel,suiteBody(ev,slug,planRel,root),cur);
       ensureSuiteRegistered(root,rel);
       return { rel: rel, wrote: true, reason: '套件补焊（活路文件或字面缺失）' };
@@ -2216,18 +2321,18 @@ function applyPlan(planRel, opts) {
     res.reason = '稿读不到：' + e.message;
     return res;
   }
-  if (!Array.isArray(o.steps) || !o.steps.length) {
-    try { o.steps = require('./tenonrail-step-ir.cjs').readSteps(src); } catch (eSt) { o.steps = []; }
-  }
+  let steps;
+  try { steps=require('./tenonrail-step-ir.cjs').stepsForFill(src,o.steps); }
+  catch(error){res.reason=error.message;res.unfillable=[res.reason];res.handoffFailed=true;return res;}
   /* 2026-12-09 主人令（缺口E）：ask/根因通道产出的 IR 常是占位 op（newText 空）——
      那不是可施工步骤。此时改用 §落刀正文 parseLand 出来的真步骤，
      否则 evidenceOf 按占位步骤取锚，全表判「无唯一现网锚」、心锁也不生成。 */
-  const placeholderSteps = Array.isArray(o.steps) && o.steps.length
-    && o.steps.every(function (s) { return s && !s.isNew && !String(s.newText || '').trim(); });
+  const placeholderSteps = steps.length && steps.every(s=>s && s.op!=='write-new' &&
+    !s.isNew && !s.delete && !String(s.newText || '').trim());
   if (placeholderSteps) {
     try {
       const land = require('./tenonrail-knife-machine.cjs').parseLand(src, []);
-      if (land && Array.isArray(land.steps) && land.steps.length) o.steps = land.steps;
+      if (land && Array.isArray(land.steps) && land.steps.length) steps = land.steps;
     } catch (eLand) { /* 解析失败保留原步骤，不编造 */ }
   }
   if (/^状态：已开刀/m.test(src)) {
@@ -2241,7 +2346,7 @@ function applyPlan(planRel, opts) {
       return res;
     }
   } catch (e) { /* 判据件读不到则按产品刀填，下面证据不足会停 */ }
-  const out = fillHeart(src, root, rel, { shellOnly: !!(opts && opts.shell), steps: o.steps });
+  const out = fillHeart(src, root, rel, { shellOnly: !!(opts && opts.shell), steps });
   res.filled = out.filled;
   res.unfillable = out.unfillable || [];
   res.reason = out.reason;
@@ -2295,7 +2400,7 @@ function applyPlan(planRel, opts) {
   return res;
 }
 
-function applyAfterFill(fillRes, root) {
+function applyAfterFill(fillRes, root, steps) {
   const r = fillRes || {};
   if (r.frozen) return { filledHeart: 0, heartReason: '已开刀冻结' };
   /* 2026-11-23 主人令：产品面有未入库改动时，**重合才停**（别窗占 A、本刀动 B ⇒ 可继续）。
@@ -2315,7 +2420,8 @@ function applyAfterFill(fillRes, root) {
     console.log('[fill] 产品面有别窗脏件 ' + lane.occupied.length + ' 件，与本刀不重合，继续');
   }
   if (!r.plan) return { filledHeart: 0, heartReason: 'fill 未给出稿路径' };
-  const out = applyPlan(r.plan, { dryRun: !!r.dryRun, root: root });
+  const out = applyPlan(r.plan, { dryRun: !!r.dryRun, root, steps });
+  if(out.handoffFailed)throw Error(out.reason);
   /* 2026-11-23（实测 D1 批1）：「同笔收紧棘轮」这种改套件的步，落刀机只认「本刀闸/规范文件清单」
      里点过名的机器件（inspect 判「步骤写到清单外的文件」）；快稿骨架没有这一节。
      每次 fill 都补这一次（已有就不动）：声明的是本刀自己的套件，不是夹带。 */
@@ -2448,6 +2554,49 @@ function selfCheck() {
   ].join('\n');
   /* 2026-11-20：默认仍严格停机（不改「缺槽不落笔」）；显式 shellOnly 才铺空壳骨架。
      两条分开断言——把默认放松就等于给「写半截稿骗自己」开口子。 */
+  t('未入索引的点名步骤按实物定位，重复或局部命中不能伪造锚点',(function(){
+    const dir=fs.mkdtempSync(path.join(require('os').tmpdir(),'tr-step-line-'));
+    const file='content/js/display.js',full=path.join(dir,file),needle='export const value = 2;';
+    try{
+      fs.mkdirSync(path.dirname(full),{recursive:true});
+      const line=body=>{fs.writeFileSync(full,body);return localStepLine(dir,file,needle);};
+      const found=line('// module\r\n\r\n'+needle);
+      const raw='  '+needle;
+      fs.writeFileSync(full,'// module\r\n'+raw+'\r\n');
+      const exact=grepUnique(dir,raw,{file,rows:[]}).hit;
+      return exact?.line===2 && exact.text===raw && found.length===1 && found[0]===file+':3:'+needle &&
+        !line(needle+'\n'+needle).length && !line('// '+needle).length && !line('changed').length &&
+        !localStepLine(dir,'content/../'+file,needle).length;
+    }finally{fs.rmSync(dir,{recursive:true,force:true});}
+  })());
+  t('纯新增先核未占用，再隔离实演撤回，原有文件不碰', (function () {
+    const dir=fs.mkdtempSync(path.join(os.tmpdir(),'tr-create-check-'));
+    const target=path.join(dir,'entry.js'),block={op:'write-new',file:'entry.js',after:'start();\n'};
+    try {
+      if (!creationDrill(dir,[block]) || fs.existsSync(target)) return false;
+      fs.writeFileSync(target,'kept',{flag:'wx'});
+      return !creationDrill(dir,[block]) && fs.readFileSync(target,'utf8')==='kept';
+    } finally { if (fs.existsSync(target)) fs.unlinkSync(target); fs.rmdirSync(dir); }
+  })());
+  t('多行原文按整段唯一定位，换行归一，同首行不能串位',(()=>{
+    const file='mobile/sample.xml',block='  <style>\n    value\n  </style>';
+    const other=block.replace('value','other');
+    const hit=blockHit(file,(other+'\n'+block).replace(/\n/g,'\r\n'),block)?.hit;
+    return hit?.line===4 && hit.text==='<style>' && !blockHit(file,block+'\n'+block,block)
+      && !blockHit(file,other,block) && !blockHit(file,'bad'+block,block);
+  })());
+  t('填槽只清理生成说明的伪锚，保留原话和第一行实引', (function () {
+    const file='content/js/fixture-anchor.js', point=file+':1';
+    const original='读取目标 '+point+'。';
+    const quote=point+' '+tick('source();');
+    const basis={project:'example',taskId:'anchor',version:'v',effective:original};
+    const src=require('../tenonrail-intent-map.cjs').bind('## 已拍板\n| 1 | '+quote+' |\n## 活路\n',basis,quote);
+    const root=path.join(__dirname,'..','..');
+    const step={op:'replace',file,line:1,oldText:'source();',newText:'target();'};
+    const result=fillHeart(src,root,'draft.md',{steps:[step]});
+    return result.ev.hits.length===1 && result.src.includes(src.slice(0,src.indexOf('## 活路'))) &&
+      sanitizeAnchors(quote,root)===quote && sanitizeAnchors(point+' '+tick(file),root)===file;
+  })());
   t('默认零锚严格停机（铁律不动）', (function () {
     const s2 = ['状态：未开刀', '## 已拍板', '| # | 决定 |', '|---|---|',
       '| 1 | 消息列表要落本地但没写锚 |', '## 活路'].join('\n');
@@ -2467,6 +2616,20 @@ function selfCheck() {
   })());
   /* 2026-11-25b（横向恒真修复）：去掉 `|| true`——原来无论 reason 是什么都绿，
      "已开刀冻结"从未被验。现在真断言：不存在的稿必须被拒且 reason 点名"取不到"。 */
+  t('收尾拒绝错序交接且不写稿，原步骤可从稿内恢复', (function(){
+    const root=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'tr-fill-handoff-'));
+    const ir=require('./tenonrail-step-ir.cjs'), plan='draft.md', file=path.join(root,plan);
+    try{
+      const steps=['ports','use'].map(name=>({op:'replace',file:'content/'+name+'.js',oldText:'f();',newText:'g();'}));
+      const section=ir.stepsSection(steps,{proposed:true}), md=ir.orderRef(section)+'\n'+section;
+      fs.writeFileSync(file,md);
+      let stopped=false;
+      try{applyAfterFill({plan,dryRun:true},root,steps.slice().reverse());}catch(e){stopped=/填槽交接/.test(e.message);}
+      const restored=applyPlan(plan,{root,dryRun:true});
+      return stopped && !restored.handoffFailed && /拍板空/.test(restored.reason) &&
+        fs.readFileSync(file,'utf8')===md && fs.readdirSync(root).length===1;
+    }finally{fs.rmSync(root,{recursive:true,force:true});}
+  })());
   t('已开刀冻结', /取不到/.test(String(applyPlan('nope.md', { dryRun: true }).reason || '')));
   t('落刀审锚前的叙述摘要不截断拍板引文', (function () {
     const root = fs.mkdtempSync(path.join(os.tmpdir(),'tenonrail-draft-claim-render-'));
@@ -2499,12 +2662,17 @@ function selfCheck() {
   t('反引号整行串进针（CSS 属性值锚）', needlesOf('`transition: opacity 0.28s cubic-bezier(0.2, 0.8, 0.2, 1)`').indexOf('transition: opacity 0.28s cubic-bezier(0.2, 0.8, 0.2, 1)') >= 0);
   t('骨架占位当空', sectionEmpty('# t\n## 函数推演\n追问·1：路径:行号 `原文`\n## 活路\n', '函数推演') === true);
   t('缺落刀正文节会插入', /## 落刀正文/.test(ensureSection('# t\n## 精确实现\n', '落刀正文', '精确实现')));
-  t('带 tenonrail:fill 注释的落刀正文节不重复插入', ensureSection('# t\n## 落刀正文 <!-- tenonrail:fill -->\n', '落刀正文', '精确实现') === '# t\n## 落刀正文 <!-- tenonrail:fill -->\n');
+  t('带 sdy:fill 注释的落刀正文节不重复插入', ensureSection('# t\n## 落刀正文 <!-- sdy:fill -->\n', '落刀正文', '精确实现') === '# t\n## 落刀正文 <!-- sdy:fill -->\n');
   t('中文拍板无针不当失败', evidenceOf('# t\n## 已拍板\n| 1 | 站长胶囊默认关；当前这次打开不变。 |\n', path.join(__dirname, '..', '..')).unfillable.length === 0);
   t('path:line 引用读行当针', (function () {
-    const root = path.join(__dirname, '..', '..');
-    const ns = citeNeedlesFromPathLine('参考 scripts/lib/tenonrail-draft-fill-heart.cjs:4 为准', root);
-    return ns.length === 1 && ns[0].indexOf('填不了') >= 0;
+    const root=fs.mkdtempSync(path.join(os.tmpdir(),'tr-cite-line-'));
+    const rel='scripts/lib/fixture.cjs', target='// 填不了的格进 unfillable。';
+    try {
+      fs.mkdirSync(path.join(root,'scripts/lib'),{recursive:true});
+      fs.writeFileSync(path.join(root,rel),['// first line is unrelated',target,'// last line is unrelated'].join('\r\n'));
+      const ns=citeNeedlesFromPathLine('参考 '+rel+':2 为准',root);
+      return ns.length===1 && ns[0]===target && !citeNeedlesFromPathLine(rel+':4',root).length;
+    }finally{fs.rmSync(root,{recursive:true,force:true});}
   })());
   t('listing 收窄', fileHintsOf('listingJsFilesForExport 恒返回 $js').indexOf('tenonrail_listing_free.php') >= 0);
   t('versionName 不进针', needlesOf('文件名 鲁班锁-官方-{versionName}.apk').indexOf('versionName') < 0);
@@ -2660,8 +2828,12 @@ function selfCheck() {
       [file, planRel, suiteRel, phaseLib].forEach(function (rel) {
         fs.mkdirSync(path.dirname(path.join(dir, rel)), { recursive: true });
       });
+      // 测试文件已由隔离目录提供。保持真实的项目选择，只让本次所属项目读取样本。
+      const project=require('./tenonrail-paths.cjs').currentProject();
+      if (!project?.takenOver || !project.project) return false;
+      const owner=process.env.TENONRAIL_PROJECT || project.project;
       fs.writeFileSync(path.join(dir,'scripts/lib/tenonrail-paths.cjs'),
-        'exports.projectHome = name => name ? require("path").resolve(__dirname,"../..") : null;');
+        'exports.projectHome = name => name === '+JSON.stringify(owner)+' ? require("path").resolve(__dirname,"../..") : null;');
       fs.writeFileSync(path.join(dir, phaseLib),
         'module.exports = require(' + JSON.stringify(require.resolve('./tenonrail-draft-check.cjs')) + ');\n');
       fs.writeFileSync(path.join(dir, 'scripts/lib/tenonrail-draft-fill-heart.cjs'),
@@ -2678,9 +2850,6 @@ function selfCheck() {
       plan('未开刀');
       product('const before = 1;');
       const ev = { hits: [{ file: file, line: 1, text: 'const before = 1;', needle: 'before = 1' }], rows: [] };
-      const previousProject = process.env.TENONRAIL_PROJECT_HOME;
-    try {
-      process.env.TENONRAIL_PROJECT_HOME = dir;
       const planPath = path.join(dir,planRel);
       const complete = fs.readFileSync(planPath,'utf8');
       fs.writeFileSync(planPath,complete.replace('const after = 2;','【待填】'));
@@ -2699,10 +2868,6 @@ function selfCheck() {
           || renderLateReplacementSuite(refreshed,planRel,steps)!==refreshed
           || refreshed.split('\n').length!==initial.split('\n').length) return false;
       fs.writeFileSync(path.join(dir, suiteRel),refreshed);
-    } finally {
-      if (previousProject === undefined) delete process.env.TENONRAIL_PROJECT_HOME;
-      else process.env.TENONRAIL_PROJECT_HOME = previousProject;
-    }
       const suite = require(path.join(dir, suiteRel));
       if (!suite.run().ok) return false;
       product('const after = 2;');
@@ -2726,7 +2891,28 @@ function selfCheck() {
       product('const after = 19;');
       if (suite.run().ok) return false;
       product('const before = 1;');
-      return !suite.run().ok;
+      if (suite.run().ok) return false;
+      const created='content/new.js';
+      const target=path.join(dir,created);
+      const body='const added = 42;';
+      const fence=String.fromCharCode(96).repeat(3);
+      const future=['状态：未开刀','','## 落刀正文','','全文 '+fence[0]+created+fence[0],'',fence,body,fence].join('\n')+'\n';
+      fs.writeFileSync(planPath,future);
+      const next=path.join(dir,'regression/local/new-heart.cjs');
+      fs.writeFileSync(next,suiteBody({hits:[{file:created,isNew:true}],rows:[]},'new-heart',planRel,dir));
+      const creation=require(next);
+      if (!creation.run().ok) return false;
+      fs.writeFileSync(target,body);
+      if (creation.run().ok) return false;
+      fs.unlinkSync(target);
+      fs.writeFileSync(planPath,future.replace('42','43'));
+      if (creation.run().ok) return false;
+      fs.writeFileSync(planPath,future.replace('未开刀','已开刀'));
+      if (creation.run().ok) return false;
+      fs.writeFileSync(target,body+'\r\n');
+      if (!creation.run().ok) return false;
+      fs.writeFileSync(target,body.replace('42','43'));
+      return !creation.run().ok;
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
     }
@@ -2746,10 +2932,10 @@ function selfCheck() {
   /* 2026-11-28：isSplash 只认开屏专属动作，不认 MainActivity 宿主文件名——
      改切前台闪/登录回调也动 MainActivity，旧版误判成开屏刀，焊无关断言令套件恒红。 */
   t('isSplash：改 MainActivity 的非开屏动作不算开屏刀',
-    isSplash([{ file: 'mobile/android/app/src/main/java/com/your-project/app/MainActivity.java',
+    isSplash([{ file: 'mobile/android/app/src/main/java/com/tenonrail/app/MainActivity.java',
       needle: 'postInvalidateOnAnimation()', claim: '切前台闪' }]) === false);
   t('isSplash：真开屏动作仍认得出',
-    isSplash([{ file: 'mobile/android/app/src/main/java/com/your-project/app/MainActivity.java',
+    isSplash([{ file: 'mobile/android/app/src/main/java/com/tenonrail/app/MainActivity.java',
       needle: 'SplashScreen.installSplashScreen(this)', claim: '开屏' }]) === true);
   return { ok: checks.every(function (c) { return c.ok; }), checks: checks };
 }
@@ -2761,12 +2947,13 @@ module.exports = {
   needlesOf: needlesOf,
   grepUnique: grepUnique,
   evidenceOf: evidenceOf,
-  fillHeart: fillHeart,
-  applyPlan: applyPlan,
-  applyAfterFill: applyAfterFill,
-  selfCheck: selfCheck,
+  fillHeart,
+  applyPlan,
+  applyAfterFill,
+  selfCheck,
   suiteBody: suiteBody,
   deriveReleaseHeart,
+  creationMatches,
   refreshLateReplacementSuite, renderLateReplacementSuite, lateReplacementMatches, incompleteSource,
   equivalentCut,
   suiteSlugFromPlan: suiteSlugFromPlan,
@@ -2790,6 +2977,7 @@ module.exports = {
 };
 
 if (require.main === module) {
+  if(process.argv.length>2 && !process.argv.includes('--self-check')){console.log('用法：--self-check');process.exit(1);}
   const r = selfCheck();
   (r.checks || []).forEach(function (c) {
     console.log((c.ok ? '[OK] ' : '[FAIL] ') + c.name);
