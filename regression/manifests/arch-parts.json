@@ -3628,6 +3628,20 @@
         "scripts/tenonrail-machine-pack.cjs"
       ],
       "name": "机器打包"
+    },
+    {
+      "id": "machine-ledger",
+      "kind": "part",
+      "machine": "all",
+      "provides": "机器写账（入口见 scripts/lib/tenonrail-machine-ledger.cjs）",
+      "entry": "scripts/lib/tenonrail-machine-ledger.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-machine-ledger.cjs"
+      ],
+      "name": "机器写账"
     }
   ]
 }

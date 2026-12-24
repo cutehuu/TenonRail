@@ -156,7 +156,9 @@ function readLedger(root) {
     if (seen[k]) return;
     seen[k] = 1; rows.push(r);
   }
-  if (root) {
+  let rootOwner = null;
+  if (root) { try { rootOwner = require('./tenonrail-project-config.cjs').projectAtRoot(path.resolve(root)); } catch (_) { rootOwner = null; } }
+  if (root && !rootOwner) {
     for (const bookFile of books.bookFiles('machine-write',path.join(base,'docs/_机器账本/册'))) {
       try {
         fs.readFileSync(bookFile, 'utf8').split(/\r?\n/).filter(Boolean).forEach(function (ln) {
@@ -236,7 +238,9 @@ function appendRow(root, row, options) {
      正路：只有 root 明确不是真仓根（夹具）才传；真仓根走生产路径写分册。 */
   const books = require('./tenonrail-machine-books.cjs');
   // 分册以写回目标为准。快照质检在冻结树加载本模块，但账本馆已经绑定主仓。
-  const isFixture = !!root && path.resolve(root) !== path.resolve(books.ROOT);
+  let ownerRoot = null;
+  if (root) { try { ownerRoot = require('./tenonrail-project-config.cjs').projectAtRoot(path.resolve(root)); } catch (_) { ownerRoot = null; } }
+  const isFixture = !!root && path.resolve(root) !== path.resolve(books.ROOT) && !ownerRoot;
   const opts = isFixture ? {root} : {};
   if (options?.durable) Object.assign(opts,{durable:true,projectAfterTotal:true});
   const w = books.append('machine-write', row, opts);
@@ -392,7 +396,7 @@ function judge(rows, staged, opt) {
           const out = {};
           (String(text || '').match(/^## (.+)$/gm) || []).forEach(function (x) {
             var n = x.replace(/^## /, '').trim();
-            n = n.replace(/\s*<!--\s*tenonrail:fill\s*-->\s*$/i, '').trim();
+            n = n.replace(/\s*<!--\s*sdy:fill\s*-->\s*$/i, '').trim();
             out[n] = 1;
           });
           return out;
