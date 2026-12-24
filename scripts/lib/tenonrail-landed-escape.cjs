@@ -73,6 +73,8 @@ function stepsOf(src) {
   if (fromBlocks.length) return fromBlocks;
   try {
     const KM = require('./tenonrail-knife-machine.cjs');
+    const landSteps = (typeof KM.parseLand === 'function' ? (KM.parseLand(src, []).steps || []) : []).filter(function (s) { return (s.op === 'write-new' || s.op === 'replace') && s.file; }).map(function (s) { return s.op === 'write-new' ? { file: s.file, oldText: '', newText: s.body || '' } : { file: s.file, oldText: s.oldText || '', newText: s.newText || '' }; }).filter(function (b) { return !!b.newText; });
+    if (landSteps.length) return landSteps;
     let ms = KM.parseMachineSteps(src).steps || [];
     /* 兼容中间态：旧版后门曾把机器步误写进「落刀正文」节 ⇒ parseMachineSteps 读不到。
        把节名临时改成「机器步」再解析一次，认得出就当标准格式读（repair 会再刷成独立节）。 */
