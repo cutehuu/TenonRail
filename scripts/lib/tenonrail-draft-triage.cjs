@@ -122,6 +122,57 @@ function mentionedProducts(text) {
   return draftProductPaths(raw.slice(0, begin) + anchors + raw.slice(end));
 }
 
+// 只有整句明确只读、且同一路径没有被另行点名，才从改件中分出取材依据。
+function productReferences(text,products,target) {
+  const reads=new Set(),other=new Set([target]);
+  for(const clause of text.split(/[，,。；;！!\r\n]/u)){
+    const paths=mentionedProducts(clause);
+    if(!paths.length)continue;
+    const evidence=/^\s*(?:请)?(?:仅|只|只需|同时)?(?:参考|参照|查阅|读取|读一下|只读)\s*[:：]?\s*(.+?)\s*$/u.exec(clause);
+    const list=evidence?.[1].split(/\s*(?:、|和|与|以及)\s*/u);
+    const read=list?.length && list.every(entry=>{
+      const match=/^([\w./-]+)(?:[:：][1-9]\d*)?$/u.exec(entry);
+      return match && paths.includes(normTarget(match[1]));
+    });
+    for(const file of paths)(read?reads:other).add(file);
+  }
+  return products.filter(file=>reads.has(file) && !other.has(file));
+}
+
+// 只从改件动作取机器目标。证据引用、受保护字面和否定句不获得写入身份。
+function mixedTargets(ask,target='',products) {
+  target=normTarget(target);
+  const raw=String(ask||'').replace(/\\/g,'/');
+  if(!raw.includes('scripts/') && !target.startsWith('scripts/'))return null;
+  const named=[...new Set(products || mentionedProducts(raw+' '+target))].sort();
+  if(!named.length)return null;
+  const machine=new Set();
+  const script=/^scripts\/[\w./-]+\.cjs$/;
+  if(script.test(target))machine.add(target);
+  const text=raw.replace(/\x60{3}[\s\S]*?\x60{3}|“[^”]*”|「[^」]*」|"[^"\n]*"|\x60([^\x60\n]*)\x60/gu,
+    (_,value)=>value && /^[\w./-]+$/.test(value)?value:'…');
+  const tail=/(?:^|[\s。；;，,])目标\s+((?:\.\/)?scripts\/[\w./-]+\.cjs)\s*$/u.exec(text);
+  if(tail)machine.add(normTarget(tail[1]));
+  const list=text.replace(/[,，]\s*(?=(?:\.\/)?scripts\/)/gu,'、');
+  const command=/(?:^|[，,。；;！!\n])\s*(?:请(?:帮我)?|帮我|麻烦(?:帮我)?)?\s*(?:同时|并且|并|再|还要|以及|顺便)?\s*(?:修改|调整|更新|改动|更改|新增|新建|删除|移除|目标)\s*([^，,。；;！!\n]+)/gu;
+  for(const [,clause] of list.matchAll(command)) {
+    for(const part of clause.split(/\s*(?:、|并且|同时|以及|和|与|并)\s*/u)) {
+      const file=normTarget(/^(?:(?:修改|调整|更新|改动|更改|新增|新建|删除|移除)\s*)?([\w./-]+)(?=$|[\s:：])/u.exec(part.trim())?.[1]);
+      if(!file || (!script.test(file) && !named.includes(file)))break;
+      if(script.test(file))machine.add(file);
+    }
+  }
+  if(!machine.size)return null;
+  const scripts=[...machine].sort();
+  const readOnly=productReferences(text,named,target);
+  const product=named.filter(file=>!readOnly.includes(file));
+  const reason=product.length?'同一需求点名两类改件。机器件由直写者处理 '+scripts.join('、')+
+    '，产品件由写稿机处理 '+product.join('、')+'。两路都要核对，单路不能交齐':
+    '机器件由直写者处理 '+scripts.join('、')+'，没有产品改件';
+  return {machine:scripts,product,...(readOnly.length?{readOnly}:{}),
+    reason:reason+(readOnly.length?'。只读取材，不写入 '+readOnly.join('、'):'')};
+}
+
 /** 没写口令时估层。改造／引擎／≥3 个产品件＝子稿；1–2 个产品件＝快稿。零产品件不估。 */
 const HEAVY_RE = /刀|改造|实现|新增|重构|抽出|下沉|补齐|引擎|播放核|鉴权|车道/;
 // 排障交接有症状、已确认根因、目标行锚和修法。判动作只读修法，
@@ -196,6 +247,10 @@ function triage(ctx) {
   const why = [];
   const lane = ctx.lane === LANE_ZONE || /特区/.test(ask) || /特区/.test(target) ? LANE_ZONE : LANE_DAILY;
 
+  const mixed=mixedTargets(raw,target);
+  if(mixed)return {ok:!mixed.product.length && mixed.machine.length===1,action:'direct',kind:'',tier:'',lane,
+    face:mixed.product.length?'机器件与产品件':'机器件',mixed,
+    why:[mixed.reason],command:'',hint:mixed.reason};
   const direct = hitFace(DIRECT_FACES, target);
   if (direct) {
     why.push('路径 ' + target + ' → ' + direct.face + '：' + direct.why);
@@ -431,6 +486,29 @@ function selfCheck() {
   ck('置信低且没写 genre 不起稿', held.ok === false);
   ck('置信低但显式产品刀可以起', explicit.ok === true && explicit.kind === KIND_DRAFT);
   ck('推荐子稿时快稿拨到子稿', jumpDown.ok === true && jumpDown.redirected === true && jumpDown.kind === KIND_DRAFT);
+  const m='scripts/lib/tenonrail-machine-edit.cjs', p='content/js/display.js';
+  const combined=['修改 '+m+'，同时修改 '+p,'修改 '+p+'；更新 '+m,'调整 '+p+' 和 '+m,'修改 `'+m+'`、'+p];
+  ck('混合改件保留两路，显式档也不能只起产品稿',combined.every(text=>{
+    const route=triage({ask:text});
+    return !route.ok && route.mixed?.machine.join()===m && route.mixed.product.join()===p &&
+      !route.command && !resolveSeedGenre(route,'快稿').ok;
+  }) && mixedTargets('修改 '+p,m)?.machine[0]===m);
+  const win='.\\'+m.replace(/\//g,'\\');
+  ck('Windows 相对路径、逗号并列与句尾点名保持同一机器根',
+    [mixedTargets('修改 '+win+'，同时修改 '+p),mixedTargets('修改 '+p,win),
+      mixedTargets('修改 '+p+', '+m),mixedTargets('修改 '+p+' 目标 '+m)]
+      .every(x=>x?.machine.join()===m && x.product.join()===p));
+  ck('只读产品不进改件，新增修改动作或显式目标不得被隐藏',(()=>{
+    const request='修改 '+m+'，只参考 '+p+':1';
+    const ref=triage({ask:request});
+    return ref.ok && !resolveSeedGenre(ref,'快稿').ok && !ref.mixed.product.length &&
+      ref.mixed.readOnly.join()===p && mixedTargets(request,p).product.join()===p &&
+      mixedTargets(request+'，同时修改 '+p).product.join()===p &&
+      mixedTargets(request+' 并修改标题').product.join()===p &&
+      mixedTargets('请参考 '+p+'、content/js/b.js；修改 '+m).readOnly.length===2;
+  })());
+  ck('引用、否定、代码样本不冒领机器件', ['参考 '+m+':1','不要修改 '+m,'把 `old` 换成 `修改 '+m+'`','原话是“修改 '+m+'”']
+    .every(note=>!mixedTargets('修改 '+p+'，'+note)));
   return { ok: ok, lines: lines };
 }
 
@@ -438,7 +516,7 @@ module.exports = {
   triage: triage,
   resolveSeedGenre: resolveSeedGenre,
   selfCheck: selfCheck,
-  mentionedProducts: mentionedProducts,
+  mentionedProducts: mentionedProducts, mixedTargets,
   confirmedRepairAction, weighProduct: weighProduct,
   HEAVY_RE: HEAVY_RE,
   DIRECT_FACES: DIRECT_FACES,
