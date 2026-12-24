@@ -104,15 +104,15 @@ function dispatchDraft(input, taskId, options = {}) {
     } catch (_) { return false; }
   })) return reject('产品行锚已变化或取不到，保留原任务待复核');
 
-  const env = { ...process.env, SDY_NO_AUTO_CUT: '1' };
+  const env = { ...process.env, TENONRAIL_NO_AUTO_CUT: '1' };
   for (const name of ['TENONRAIL_CONSOLE_TOKEN', 'TENONRAIL_CONSOLE_RUNID', 'TENONRAIL_DISPATCH_ACTION',
-    'TENONRAIL_DISPATCH_PROOF', 'TENONRAIL_EDIT_REQUEST_TOKEN', 'SDY_ASK_PLAN', 'SDY_ASK_CLAIMS']) delete env[name];
+    'TENONRAIL_DISPATCH_PROOF', 'TENONRAIL_EDIT_REQUEST_TOKEN', 'TENONRAIL_ASK_PLAN', 'TENONRAIL_ASK_CLAIMS']) delete env[name];
   const spawn = options.spawn || require('node:child_process').spawnSync;
   const project=paths.currentProject()?.project;
   const basis=project && require('../tenonrail-intent-map.cjs').revisions({taskId,project}).at(-1);
-  if (process.env.SDY_INTENT_VERSION && basis?.version!==process.env.SDY_INTENT_VERSION)
+  if (process.env.TENONRAIL_INTENT_VERSION && basis?.version!==process.env.TENONRAIL_INTENT_VERSION)
     return reject('排障派发原话已被新版本替代，保留原取证');
-  if (basis) env.SDY_INTENT_VERSION=basis.version;
+  if (basis) env.TENONRAIL_INTENT_VERSION=basis.version;
   const fix = String(input.fix || '').trim();
   const ask = request.ask + (fix ? '。修法：' + fix : '');
   const child = spawn(process.execPath, [path.join(ROOT, 'scripts/tenonrail-console.cjs'),
@@ -153,19 +153,19 @@ function render(res) {
 function selfCheck() {
   const checks = [];
   function t(n, ok) { checks.push({ name: n, ok: !!ok }); }
-  const r = handoff({ target: 'content/js/sdyX.js', symptom: '封面黑', rootCause: '没包住懒载分片',
-    anchors: [{ path: 'content/js/sdyX.js', line: 16, quote: 'var access = global.TenonRailAudioAccess;' }] });
-  const parsed = parseClaim('层：hear\n深层根因：没包住\n错走法：content/js/sdyCutAlign.js:49 `ok = !empty && tid === want`');
+  const r = handoff({ target: 'content/js/tenonrailX.js', symptom: '封面黑', rootCause: '没包住懒载分片',
+    anchors: [{ path: 'content/js/tenonrailX.js', line: 16, quote: 'var access = global.TenonRailAudioAccess;' }] });
+  const parsed = parseClaim('层：hear\n深层根因：没包住\n错走法：content/js/tenonrailCutAlign.js:49 `ok = !empty && tid === want`');
   const rej = handoff({ target: 'scripts/lib/tenonrail-root-layer.cjs', text: '机器件' });
   t('产品根因→写稿机 --ask 正门', r.ok === true && r.route === 'draft'
     && /tenonrail-draft-machine\.cjs --ask=/.test(r.cmd) && /没包住/.test(r.ask));
-  t('诉求带现网锚（path:line 原文）', /sdyX\.js:16/.test(r.ask) && /TenonRailAudioAccess/.test(r.ask));
+  t('诉求带现网锚（path:line 原文）', /tenonrailX\.js:16/.test(r.ask) && /TenonRailAudioAccess/.test(r.ask));
   const anchorLines = [
-    'content/js/sdyX.js:16 `var openAt = Date.now();`',
-    'content/js/sdyX.js:28 `if (ctx && pendingMini) ctx.miniExpandPending = pendingMini;`',
-    'content/js/sdyX.js:39 `loadHeroExpand(function () {`',
+    'content/js/tenonrailX.js:16 `var openAt = Date.now();`',
+    'content/js/tenonrailX.js:28 `if (ctx && pendingMini) ctx.miniExpandPending = pendingMini;`',
+    'content/js/tenonrailX.js:39 `loadHeroExpand(function () {`',
   ];
-  const traced = handoff({ target: 'content/js/sdyX.js', claimText: anchorLines.join('\n') });
+  const traced = handoff({ target: 'content/js/tenonrailX.js', claimText: anchorLines.join('\n') });
   t('三处现网锚及原文都交给写稿', anchorLines.every(line => traced.ask.includes(line)));
   t('parseClaim 解析层/根因/锚', parsed.layer === 'hear' && parsed.rootCause === '没包住'
     && parsed.anchors.length === 1 && parsed.anchors[0].line === 49);
@@ -230,7 +230,7 @@ function readDebugBinding(rows,draft,input,previous,live) {
         && own.indexOf(transfer[0])<own.indexOf(draft) && own.indexOf(draft)<own.indexOf(link) && own.indexOf(link)<own.indexOf(run[1]))) return null;
   return {sourceRunId:link.sourceRunId,digest:link.digest,handoffRunId:link.handoffRunId,target:link.target};
 }
-function verifyDebugDraft(st,rows,accepted,targets) {
+function verifyDebugDraft(st,rows,accepted,targets,review) {
   const {project,taskId}=accepted;
   if (/^product-[a-f0-9]{64}$/.test(taskId)) return;
   const known=rows.filter(r=>r.project===project && r.taskId===taskId);
@@ -246,7 +246,8 @@ function verifyDebugDraft(st,rows,accepted,targets) {
   const input={project,taskId,original,target:body?.target,claimText:body?.claimText};
   const daily=require('../tenonrail-daily-debug.cjs');
   // 续批时已换入件的原行不会再出现，改前引文由原封存摘要约束，仍须重读当次取证和交接。
-  const live=targets || !input.claimText ? daily.liveInvestigation(input) : daily.investigationFor(input);
+  const live=targets && review ? daily.reviewInvestigation(input,review)
+    : targets || !input.claimText ? daily.liveInvestigation(input) : daily.investigationFor(input);
   if(targets && input.claimText && live?.ok) {
     const row=live.row;
     live.sourceRunId=row.sourceRunId;
