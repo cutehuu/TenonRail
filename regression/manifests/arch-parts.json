@@ -3600,6 +3600,20 @@
         "scripts/lib/tenonrail-part-links.cjs"
       ],
       "name": "源码依赖和自检方式"
+    },
+    {
+      "id": "task-baseline",
+      "kind": "part",
+      "machine": "all",
+      "provides": "任务改前基线。派发前按实际项目和目标冻结原件，收工与换窗时复核同一任务的输入。（入口见 scripts/lib/tenonrail-task-baseline.cjs）",
+      "entry": "scripts/lib/tenonrail-task-baseline.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-task-baseline.cjs"
+      ],
+      "name": "任务改前基线派发前按实际"
     }
   ]
 }
