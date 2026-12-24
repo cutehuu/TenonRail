@@ -10,12 +10,17 @@ const scope=require('./tenonrail-draft-anchor-scope.cjs');
 const writer=require('./tenonrail-write-retry.cjs');
 const hash=value=>crypto.createHash('sha256').update(value).digest('hex');
 const digest=value=>hash(JSON.stringify(value));
-const journal=root=>scope.localTarget(root,'.tenonrail/knife-flight.json');
+const journal=root=>scope.localTarget(root,'.sdy/knife-flight.json');
 const queued=root=>fs.existsSync(journal(root));
 function inspect(file) {
   const stat=fs.lstatSync(file,{bigint:true});
   if(!stat.isFile() || stat.nlink!==1n)throw Error('落刀批次需要独立文件');
   return {id:String(stat.dev)+'/'+stat.ino,sha:hash(fs.readFileSync(file)),mode:Number(stat.mode&511n)};
+}
+const editKey=s=>s.op==='write-new'?[s.file,s.op,hash(s.body)]:[s.file,s.op,s.oldText,s.newText,s.count];
+function previous(file,creation) {
+  if (!creation || fs.lstatSync(file,{throwIfNoEntry:false})) return inspect(file);
+  return {id:null,sha:null,mode:process.platform==='win32'?0o666:0o644};
 }
 function prepare(root,owner,expected,files,confirm,dispatch) {
   const nonce=crypto.randomBytes(16).toString('hex');
@@ -24,10 +29,10 @@ function prepare(root,owner,expected,files,confirm,dispatch) {
   const rows=[],owned=[];
   try {
     for(const entry of expected) {
-      const current=inspect(scope.localTarget(root,entry.file));
+      const current=previous(scope.localTarget(root,entry.file),entry.before===null);
       if(current.sha!==entry.before)throw Error('准备批次时原件已变 '+entry.file);
       const bag=files[entry.file];
-      const temp=scope.localTarget(root,'.tenonrail/knife-'+nonce+'-'+rows.length+'.part');
+      const temp=scope.localTarget(root,'.sdy/knife-'+nonce+'-'+rows.length+'.part');
       fs.writeFileSync(temp,bag.text.split('\n').join(bag.nl),{flag:'wx',flush:true,mode:0o600});
       owned.push(temp);
       const staged=inspect(temp);
@@ -54,16 +59,18 @@ function load(root,owner,steps) {
   const allowed=new Set(steps.map(s=>s.file));
   if(!data || data.owner!==owner || sha!==digest(data) || !/^[0-9a-f]{32}$/.test(data.nonce) ||
     !Array.isArray(data.rows) || !data.rows.length || !data.rows.every(r=>allowed.delete(r.file)
-      && /^[a-f0-9]{64}$/.test(r.before) && /^[a-f0-9]{64}$/.test(r.after)
+      && (r.before===null ? r.initial===null && steps.some(s=>s.file===r.file && s.op==='write-new' && hash(s.body)===r.after)
+        : /^[a-f0-9]{64}$/.test(r.before) && !steps.some(s=>s.file===r.file && s.op==='write-new'))
+      && /^[a-f0-9]{64}$/.test(r.after)
       && r.before!==r.after && Number.isInteger(r.mode) && r.mode>=0 && r.mode<=0o777))
     throw Error('在途批次不属于当前项目、任务或已审差异，保留现场');
   return {record,sha,id:data.nonce,dispatch:data.dispatch,items:data.rows.map((r,i)=>({...r,
-    target:scope.localTarget(root,r.file),temp:scope.localTarget(root,'.tenonrail/knife-'+data.nonce+'-'+i+'.part')}))};
+    target:scope.localTarget(root,r.file),temp:scope.localTarget(root,'.sdy/knife-'+data.nonce+'-'+i+'.part')}))};
 }
 // Windows 的只读属性是整件开关。放开写位时系统回读为三组可写。
 const writableMode=mode=>mode | (process.platform==='win32' ? 0o222 : 0o200);
 function state(r) {
-  const current=inspect(r.target);
+  const current=previous(r.target,r.before===null);
   if(current.id===r.staged && current.sha===r.after && !fs.existsSync(r.temp))return 'landed';
   if(current.id===r.initial && current.sha===r.before && fs.existsSync(r.temp)) {
     const next=inspect(r.temp);
@@ -80,6 +87,14 @@ function install(root,r) {
   const locked=!(r.mode&0o222);
   const result=writer.writeFileRetry(r.target,null,{write:()=>{
     check();
+    if (r.before===null) {
+      // 同卷独占发布。备件已写完并核对，目标若被占用，link 会失败，绝不替换对方的文件。
+      fs.mkdirSync(path.dirname(r.target),{recursive:true});
+      check();
+      fs.linkSync(r.temp,r.target);
+      fs.unlinkSync(r.temp);
+      return;
+    }
     if(locked)fs.chmodSync(r.target,writableMode(r.mode));
     try {
       check();
@@ -99,7 +114,7 @@ function originOf(identity,steps) {
   if (![project,taskId,acceptedRunId,plan].every(v=>typeof v==='string' && v)
       || !/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(base)) throw Error('签发缺原单身份或基准');
   return {project,taskId,acceptedRunId,plan,base,
-    edits:digest(steps.map(s=>[s.file,s.op,s.oldText,s.newText,s.count]))};
+    edits:digest(steps.map(editKey))};
 }
 
 function reversalOf(identity) {
@@ -140,7 +155,7 @@ function close(root,tx,origin,reversal) {
 }
 function ownerId(root,identity,steps) {
   const stable=Array.isArray(identity) && identity.length===3 ? identity.slice(0,2) : identity;
-  return digest([fs.realpathSync.native(root),stable,steps.map(s=>[s.file,s.op,s.oldText,s.newText,s.count])]);
+  return digest([fs.realpathSync.native(root),stable,steps.map(editKey)]);
 }
 function identityOf(grant,md) {
   const marker=md.match(/^<!-- tenonrail-intent .+ -->$/m)?.[0];
@@ -307,6 +322,22 @@ function selfCheck() {
     check('只补缺账，双件各一条凭据并清在途',final.reused===2 && !queued(root) && operations.length===3 &&
       receipts.length===2 && names.every(f=>receipts.some(r=>r.path===f && r.knifeBatch===final.id
         && r.hash===ledger.hashOfFile(root,f))));
+    {
+      const file='content/new.js',body='added();\n',creation=[{op:'write-new',file,body}];
+      const expected=scope.projectWrites(root,creation);
+      const fresh={[file]:{seenExists:false,nl:'\n',text:body,dirty:true}};
+      const target=path.join(root,file);
+      let refused=false;
+      try { publish(root,creation,expected,fresh,'new',()=>fs.writeFileSync(target,'neighbor',{flag:'wx'})); }
+      catch { refused=true; }
+      check('新建准备期间被占用不覆盖，保留现场',refused && read(file)==='neighbor' && queued(root));
+      fs.unlinkSync(target);
+      let changed=false;
+      try { position(root,[{...creation[0],body:'changed();\n'}],'new'); } catch { changed=true; }
+      const created=publish(root,creation,expected,fresh,'new');
+      check('新建按原正文恢复，拒换文，只记一次',changed && !queued(root) && read(file)===body &&
+        ledger.lastFor(ledger.readLedger(root),file)?.knifeBatch===created.id);
+    }
   } finally {
     writer.writeFileRetry=write;
     ledger.record=record;
