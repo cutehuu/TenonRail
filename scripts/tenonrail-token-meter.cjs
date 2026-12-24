@@ -27,8 +27,13 @@ const USAGE = [
   '  --actor <会话短 id>   --root <仓库根>   --date <YYYY-MM-DD>   --top <N>',
   '  --session <会话件绝对路径>   --out-dir <目录>   --max-read <字节>',
   '  --tasks --band=compact|full|off [--project=<项目>] [--task=<任务>] [--run=<ID>] [--json]   单次读取，含进行中任务',
+  '  --tasks --run=<ID> [--run=<ID> ...] --order [--json]   核对已完成的 Codex 用户指令，同一整单只计一次',
+  '  --control=current [--json]   本窗进行中的回合累计，含自动续行，未含收尾后的请求',
+  '  --control=last|<本窗回合号> [--json|--snapshot]   已结束控制回合的请求、读写量及重复回传',
+  '  --control-file=<脱敏快照> --expect-source=<SHA256> [--json]   离线复核，不作单指令整单',
+  '  --tasks --run=<ID> --impact [--json]   查逐项入选原因、启动时间和耗时',
   '  --tasks [--run=<ID>] [--json]   查看最近任务与宿主读数',
-  '  --tasks --summary [--task-root=<工程根>] [--json]   查看分工种统计，各指标分别报告实测覆盖数',
+  '  --tasks --summary [--days=<正整数>] [--task-root=<工程根>] [--json]   查看分工种统计，各指标分别报告实测覆盖数',
   '  账本馆 --exec task-usage --import-task-usage=<JSONL>     导入宿主按任务导出的最终用量，按轮次和样本去重',
   '  '+require('./lib/tenonrail-task-readings.cjs').CLAUDE_USAGE,
   '本件不是闸：不进双门/preflight/五件套/clean；数字取不到打 NA(原因)。',
@@ -334,6 +339,58 @@ function runSelftest(root, args) {
     ['S5 账单不是判据：四拍全部退 0（execFileSync 非 0 会抛，跑到这里就是证据）', rowsOf().length === 4],
     ['S6 体积自限：每拍一行、按命令名聚合，不逐调用刷屏', rowsOf().every(function (r) { return r.kind === 'beat' && !!r.by_name; })],
   ];
+  const rid='console-1700000000000-123456789abc',sha='a'.repeat(8),digest='b'.repeat(64);
+  const tail='[中控台] 执行结束 exit=0 runId='+rid;
+  const task={project:'p',taskId:'t',runId:rid};
+  const receipt={...task,sha,ok:true,committed:true,verification:{status:'clear',ran:2,remaining:0},
+    taskResult:{scope:{...task,version:sha},state:'completed',behavior:'passed',sha256:digest},notVerified:['未覆盖']};
+  const input='重复提示\n[修改口] OK 改件\n[修改口回执] '+JSON.stringify(receipt)+'\n[任务结果] 完成 runId='+rid+' digest='+digest+'\n'+tail;
+  const compact=writerSummary(input,false,'t');
+  const preview=writerSummary('[修改口] OK 改件\n[改法预览] 方案\n'+tail,true,'t');
+  checks.push(['直写摘要保留未验项，预演不冒充实写，错单和缺件回到原文',
+    compact?.includes('未覆盖') && !compact.includes('重复提示') && preview?.includes('仅预演') &&
+    !writerSummary(input,true,'t') && !writerSummary(input,false,'other') &&
+    [input+input,input.replace('clear','red'),input.replace('exit=0','exit=1'),input.replace(digest,'x'),
+     '[FAIL] 错误\n'+input].every(s=>!writerSummary(s,false,'t'))]);
+  const profile=[{name:'a',kind:'green',durationMs:1},{name:'b',kind:'green',durationMs:2}];
+  const proof={...receipt,path:'p',readings:{impactProfile:profile}};
+  const book={damagedLines:[]},status={runId:rid,taskResult:proof.taskResult,resultSource:'recorded',dispatchProblems:book,archiveProblems:book};
+  const row={...task,path:'p',sha,kind:'machine',state:'completed',exitCode:0,latestTest:'clear',impactChecks:2,impactProfile:profile,codexLaunch:{}};
+  const refused=fn=>{try{fn();return false;}catch{return true;}};
+  checks.push(['核对须有原始终态、准确版本和全绿明细，缺件与串单拒绝',
+    reviewReceipt(proof,status,[row],'p').includes('a 1ms') &&
+    [[],[row,row],[{...row,sha:'a'}],[{...row,impactChecks:1}],[{...row,impactProfile:profile.slice(1)}]]
+      .every(rows=>refused(()=>reviewReceipt(proof,status,rows,'p'))) &&
+    refused(()=>reviewReceipt(proof,{...status,resultSource:'derived'},[row],'p')) &&
+    refused(()=>reviewReceipt(proof,{...status,taskResult:{...proof.taskResult,sha256:'x'}},[row],'p')) &&
+    refused(()=>writerSummary(input,false,'t',()=>{throw Error('核对失败');}))]);
+  const rid2=rid.replace(/c$/,'d'), examples=[row,{...row,runId:rid2}];
+  const group=(ids,resolve)=>collectOrders({uniqueTasks:all=>all},examples,ids,resolve);
+  const same=()=>({orderId:'x',tokens:10});
+  const grouped=group([rid,rid2,rid],same);
+  checks.push(['同回合多派发去重，冲突或缺证整批拒绝',
+    grouped.length===1 && grouped[0].runs.length===2 && group([rid,rid2],r=>({orderId:r.runId})).length===2 &&
+    refused(()=>group([rid,rid2],r=>({...same(),tokens:r.runId===rid?2:1}))) &&
+    refused(()=>group([rid,rid.replace(/c$/,'e')],same))]);
+  const firstUsage={ordinal:9,key:'1'.repeat(64),kind:'wait',input:12,cache:8,write:1,output:2,total:14,
+    cumulative:[12,8,1,2,14],chars:71,eligible:65,repeated:30,duplicates:1,warning:true};
+  const lastUsage={...firstUsage,ordinal:12,key:'2'.repeat(64),kind:'final',input:9,output:3,total:12,
+    cumulative:[21,16,2,5,26],chars:0,eligible:0,repeated:0,duplicates:0,warning:false};
+  const sheet={scope:'codex-control-v1',messages:2,seconds:5,records:[firstUsage,lastUsage]};
+  const audit=controlReport(sheet);
+  checks.push(['控制回合分开报未缓存输入和输出，缓存写不另加，峰值保留原序号',
+    audit.sum.uncached===5 && audit.sum.total===26 && audit.sum.write===2 && audit.top.output.n===2 &&
+    audit.byKind.wait.uncached===4 && audit.warnings.join() === '1' && audit.returns.repeated===30]);
+  checks.push(['控制回合拒绝断账、重复、非法范围、提前结束和混用整单参数',
+    [{key:firstUsage.key},{ordinal:8},{kind:'wait'},{output:-1},{total:13},{cache:9},{write:undefined},
+     {cumulative:[21,16,2,4,26]},{warning:1},{chars:5,eligible:7},{repeated:1}]
+      .every(change=>refused(()=>controlReport({...sheet,records:[firstUsage,{...lastUsage,...change}]}))) &&
+    refused(()=>controlReport({...sheet,records:[lastUsage]})) && refused(()=>controlInput(['--control=last','--order']))]);
+  const usageRun=argv=>require('node:child_process').spawnSync(process.execPath,[__filename,...argv],
+    {encoding:'utf8',windowsHide:true,timeout:15000});
+  const noArgs=usageRun([]),help=usageRun(['--help']),unknown=usageRun(['--not-a-meter-operation']);
+  checks.push(['无参和帮助成功显示同一命令面，未知操作仍须报错',
+    noArgs.status===0 && help.status===0 && noArgs.stdout===USAGE+'\n' && noArgs.stdout===help.stdout && unknown.status===2]);
   let bad = 0;
   checks.forEach(function (c) {
     if (!c[1]) bad++;
@@ -381,8 +438,203 @@ async function recordAuthorized(args, env) {
   });
 }
 
+// 仅读取普通入口的标准输出。保留预演的改法，未完成、歧义或缺证时回到全文。
+function reviewReceipt(r,status,rows,rel) {
+  const eq=require('node:util').isDeepStrictEqual;
+  const row=rows[0],t=status.taskResult;
+  if(status.runId!==r.runId || status.resultSource!=='recorded' ||
+     [status.dispatchProblems,status.archiveProblems].some(b=>!b || b.readError || b.damagedLines?.length!==0) ||
+     !t || t.sha256!==r.taskResult.sha256 || t.state!=='completed' || t.behavior!=='passed' ||
+     !eq(t.scope,r.taskResult.scope))throw Error('原派发终态或摘要无法核实');
+  if(rows.length!==1 || row.kind!=='machine' || row.state!=='completed' || row.exitCode!==0 ||
+     ['runId','taskId','project','sha'].some(k=>row[k]!==r[k]) || row.path!==rel || r.path!==rel ||
+     row.latestTest!=='clear' || row.impactChecks!==r.verification.ran ||
+     !Array.isArray(row.impactProfile) || row.impactProfile.length!==row.impactChecks ||
+     !eq(row.impactProfile,r.readings?.impactProfile) ||
+     row.impactProfile.some(x=>x.kind!=='green' || !x.name || !Number.isFinite(x.durationMs) || x.durationMs<0))
+    throw Error('任务、检查明细或复验结果不符');
+  return '[核对] '+row.sha+' 产物与任务账一致 · 入库 '+(row.timings?.commitMs??'未知')+'ms · '+
+    row.impactProfile.map(x=>x.name+' '+x.durationMs+'ms').join('，');
+}
+
+// 只收单件。先固定候选和父提交，再由父进程对照子进程的回执、落盘件、Git 和终态账。
+function writerReview(root,argv) {
+  const one=key=>{
+    const args=argv.filter(x=>x===key || x.startsWith(key+'='));
+    if(args.length!==1 || !args[0].startsWith(key+'=') || !args[0].slice(key.length+1))
+      throw Error('核对需要唯一的 '+key+'=<值>');
+    return args[0].slice(key.length+1);
+  };
+  const rel=one('--path'),candidate=one('--file'),source=one('--expect-source');
+  if(argv.includes('--dry-run') || !/^[a-f0-9]{64}$/i.test(source) || path.isAbsolute(rel) ||
+     rel.startsWith('-') || /[:\\\r\n]/.test(rel) || rel.split('/').some(s=>!s || s==='.' || s==='..'))
+    throw Error('核对限已有单件的正式提交，预演请用 --band=compact');
+  const git=(...args)=>execFileSync('git',args,{cwd:root,encoding:'utf8',windowsHide:true}).trim();
+  const hash=file=>require('node:crypto').createHash('sha256').update(fs.readFileSync(file)).digest('hex');
+  const file=path.join(root,rel),before=git('rev-parse','HEAD'),expected=hash(candidate);
+  if(hash(file)!==source.toLowerCase())throw Error('核对前原件已变');
+  return r=>{
+    const status=require('./lib/tenonrail-console-bus.cjs').runStatus(r.runId);
+    const rows=require('./lib/tenonrail-task-readings.cjs').tasks(root,r.runId);
+    const note=reviewReceipt(r,status,rows,rel);
+    const head=git('rev-parse','HEAD');
+    if(!head.startsWith(r.sha) || git('rev-parse',head+'^')!==before || hash(file)!==expected ||
+       git('hash-object','--path='+rel,'--',rel)!==git('rev-parse',head+':'+rel) ||
+       git('rev-parse','HEAD')!==head)throw Error('提交、父版本或文件内容不符');
+    return note;
+  };
+}
+
+function writerSummary(text,preview,taskId,review) {
+  const lines=text.trimEnd().split(/\r?\n/);
+  const end=lines.at(-1)?.match(/^\[中控台\] 执行结束 exit=0 runId=(console-\d{13}-[a-f0-9]{12})$/);
+  if(!end || lines.some(s=>/^\s*\[(?:FAIL|BLOCKED|ERROR|WARN)\]/i.test(s)))return null;
+  const runId=end[1];
+  const receipts=lines.filter(s=>s.startsWith('[修改口回执] '));
+  const plans=lines.filter(s=>s.startsWith('[改法预览] '));
+  const ok=lines.filter(s=>s.startsWith('[修改口] OK '));
+  if(ok.length!==1)return null;
+  if(preview) return !receipts.length && plans.length===1 && lines.at(-2)===plans[0]
+    ? [ok[0],plans[0],'[仅预演] '+taskId+' '+runId].join('\n') : null;
+  if(receipts.length!==1 || plans.length)return null;
+  let r;
+  try {r=JSON.parse(receipts[0].slice(8));}catch{return null;}
+  const t=r?.taskResult,v=r?.verification;
+  if(!taskId || r?.taskId!==taskId || r.runId!==runId || r.ok!==true || !r.committed ||
+     !/^[a-f0-9]{7,40}$/.test(r.sha) || r.fails?.length || v?.status!=='clear' || v.remaining!==0 ||
+     !Number.isSafeInteger(v.ran) || v.ran<1 || t?.state!=='completed' || t.behavior!=='passed' ||
+     t.scope?.version!==r.sha || t.scope.runId!==runId || t.scope.taskId!==taskId || t.scope.project!==r.project ||
+     !/^[a-f0-9]{64}$/.test(t.sha256))return null;
+  const tail=lines.slice(lines.indexOf(receipts[0])+1,-1);
+  if(!tail.some(line=>line.startsWith('[任务结果] ') && line.includes('runId='+runId+' digest='+t.sha256)))return null;
+  const ms=n=>Number.isFinite(n)?n+'ms':'缺证';
+  return [ok[0],...tail,'[复验] '+v.ran+' 项 · 影响 '+ms(r.timings?.impactMs)+' · 直写 '+ms(r.timings?.totalMs),
+    ...(review?[review(r)]:[]),...(v.notes||[]),...(r.notVerified?.length?['[未验] '+r.notVerified.join('，')]:[])].join('\n');
+}
+
+// 整单和每次派发的读数互不相加。只有同窗一条已结束的用户指令可以结算。
+function collectOrders(readings,raw,ids,resolve) {
+  const groups=new Map();
+  for(const runId of new Set(ids)){
+    if(!/^console-\d{13}-[a-f0-9]{12}$/.test(runId))throw Error('派发号无效');
+    const rows=readings.uniqueTasks(raw,{runId}).filter(row=>row.runId===runId);
+    if(rows.length!==1 || !rows[0].codexLaunch)throw Error('缺派发凭据');
+    const row=rows[0],order=resolve(row);
+    const group=groups.get(order.orderId)||{order,runs:[]};
+    if(!order.orderId || !require('node:util').isDeepStrictEqual(group.order,order))throw Error('同单读数冲突');
+    const {taskId,sha,state,wallMs,impactChecks,latestTest}=row;
+    group.runs.push({runId,taskId,sha,state,wallMs,impactChecks,latestTest});
+    groups.set(order.orderId,group);
+  }
+  return [...groups.values()];
+}
+
+function showOrder(readings,roots,ids,json) {
+  try {
+    const raw=[...roots].flatMap(root=>readings.tasks(root));
+    const groups=collectOrders(readings,raw,ids,require('./lib/tenonrail-codex-usage.cjs').order);
+    if(json)console.log(JSON.stringify(ids.length===1?groups[0].order:groups));
+    else for(const {order,runs} of groups)console.log('整单 '+order.orderId+' · '+order.requests+' 次请求 · 输入/输出 '+order.inputTokens+'/'+order.outputTokens+
+      ' · 缓存读/写 '+order.cacheReadTokens+'/'+order.cacheWriteTokens+' · 合计 '+order.tokens+' · 同一单号只计一次'+
+      (ids.length>1?' · '+runs.map(row=>row.runId).join(' '):''));
+    return 0;
+  }catch{
+    console.error('整单未验，请在原窗收工后按正式派发号复查。未闭合、多指令或凭据不符均不估算。');
+    return 1;
+  }
+}
+
+// 按发起这次请求的操作分组。工具返回会在后续请求中出现，不能再算一次输入。
+function controlReport(source) {
+  const check=(v,n)=>{if(!v)throw Error('控制回合读数不完整或冲突'+(n?'，第 '+n+' 笔':''));};
+  const count=n=>Number.isSafeInteger(n) && n>=0;
+  const {scope,messages,seconds,records}=source;
+  check(scope==='codex-control-v1' && count(messages) && messages>0 && count(seconds) &&
+    Array.isArray(records) && records.length);
+  const empty=()=>({requests:0,input:0,cache:0,write:0,uncached:0,output:0,total:0});
+  const byKind={exec:empty(),wait:empty(),other:empty(),final:empty()},sum=empty();
+  const top={},warnings=[],keys=new Set();
+  const returns={chars:0,eligible:0,repeated:0,duplicates:0,affected:[]};
+  const fields=['input','cache','write','output','total'];
+  let last=-1,previous,near=0;
+  for(const [i,row] of records.entries()){
+    const n=i+1;
+    check(row && typeof row.key==='string' && /^[a-f0-9]{64}$/.test(row.key) && !keys.has(row.key) &&
+      count(row.ordinal) && row.ordinal>last && typeof row.kind==='string' && Object.hasOwn(byKind,row.kind) &&
+      (row.kind==='final')===(n===records.length),n);
+    keys.add(row.key);
+    last=row.ordinal;
+    check(fields.every(k=>count(row[k])) && row.cache+row.write<=row.input && row.input+row.output===row.total &&
+      Array.isArray(row.cumulative) && row.cumulative.length===fields.length,n);
+    check(typeof row.warning==='boolean' && row.repeated<=row.eligible && row.eligible<=row.chars &&
+      row.duplicates*28<=row.repeated && !!row.duplicates===!!row.repeated,n);
+    for(const k of ['chars','eligible','repeated','duplicates']){
+      check(count(row[k]) && count(returns[k]+row[k]),n);
+      returns[k]+=row[k];
+    }
+    const group=byKind[row.kind];
+    sum.requests++;
+    group.requests++;
+    for(const [j,key] of fields.entries()){
+      sum[key]+=row[key];
+      group[key]+=row[key];
+      check(count(sum[key]) && row.cumulative[j]===sum[key],n);
+    }
+    const uncached=row.input-row.cache;
+    sum.uncached+=uncached;
+    group.uncached+=uncached;
+    if(previous!==undefined && Math.abs(row.cache-previous)<=8)near++;
+    previous=row.input;
+    if(row.warning)warnings.push(n);
+    if(row.repeated)returns.affected.push(n);
+    for(const [name,value] of [['uncached',uncached],['output',row.output]])
+      if(!top[name] || value>top[name].value)top[name]={n,value};
+  }
+  return {scope,messages,seconds,sum,byKind,top,warnings,returns,cacheNearPreviousInput:near};
+}
+
+function controlInput(args) {
+  const get=key=>argvGet(args,key);
+  const file=get('control-file'),digest=get('expect-source'),id=get('control');
+  const snapshot=args.includes('--snapshot'),json=args.includes('--json');
+  const allowed=file?['--control-file','--expect-source','--json']:['--control','--json','--snapshot'];
+  const keys=args.map(arg=>arg.split('=')[0]);
+  if(keys.some(k=>!allowed.includes(k)) || new Set(keys).size!==keys.length ||
+     args.some(a=>a!=='--snapshot' && a!=='--json' && !/^--(?:control|control-file|expect-source)=.+$/.test(a)) ||
+     (snapshot && json) || !(file?(/^[a-f0-9]{64}$/i.test(digest)):id))
+    throw Error('使用 --control=last 或 --control-file=<文件> --expect-source=<SHA256>');
+  if(id==='current'){
+    if(snapshot)throw Error('进行中的回合没有终态快照');
+    const t=require('./lib/tenonrail-codex-usage.cjs').control(id);
+    console.log(json?JSON.stringify(t):'本轮截至当前 '+t.tokens+' token · 未缓存输入 '+t.uncachedInputTokens+
+      ' · 缓存读 '+t.cacheReadTokens+' · 输出 '+t.outputTokens);
+    return 0;
+  }
+  let data;
+  if(file){
+    const stat=fs.lstatSync(file);
+    if(!stat.isFile() || stat.size>16*1024*1024)throw Error('仅接收不超过 16 MiB 的普通快照文件');
+    const bytes=fs.readFileSync(file);
+    if(require('node:crypto').createHash('sha256').update(bytes).digest('hex')!==digest.toLowerCase())
+      throw Error('快照摘要不符');
+    try{data=JSON.parse(bytes.toString('utf8'));}catch{throw Error('快照格式无效');}
+  }else data=require('./lib/tenonrail-codex-usage.cjs').control(id);
+  const report=controlReport(data);
+  report.source=file?'snapshot':'local';
+  if(snapshot || json)console.log(JSON.stringify(snapshot?data:report));
+  else {
+    const {sum:s,top,returns:r,warnings}=report;
+    console.log((file?'离线快照':'本窗已结束回合')+' · '+report.seconds+' 秒 · '+s.requests+' 次请求 · 总量 '+s.total+
+      ' · 输入 '+s.input+'（缓存读/写 '+s.cache+'/'+s.write+'） · 未缓存输入/输出 '+s.uncached+'/'+s.output);
+    console.log('未缓存输入峰值 #'+top.uncached.n+' '+top.uncached.value+' · 输出峰值 #'+top.output.n+' '+top.output.value+
+      ' · 跨次重复长行字符 '+r.repeated+'/'+r.eligible+' · 待核序号 '+(warnings.join(',')||'无'));
+  }
+  return 0;
+}
+
 async function main() {
   const args = process.argv.slice(2);
+  if(args.some(a=>/^--control(?:-file)?(?:=|$)/.test(a)))return controlInput(args);
   const root = repoRoot(args);
   if (args.some(arg=>/^--beat(?:=|$)/.test(arg))) {
     console.error('[BLOCKED] 请用 node scripts/tenonrail-console.cjs 账本馆 --exec token-meter --actor=<编号>');
@@ -398,6 +650,29 @@ async function main() {
     const extra = args.filter(arg => arg.startsWith('--task-root=')).map(arg => arg.slice('--task-root='.length)).filter(Boolean);
     const roots = new Set([root, ...extra].map(base => fs.realpathSync(base)));
     const mode=argvGet(args,'band');
+    if(args.includes('--order')) {
+      if(!runId || args.some(a=>/^--(?:band|summary|impact|project|task|days)(?:=|$)/.test(a)))
+        throw Error('整单按正式派发查询，使用 --tasks --run=<ID> [--run=<ID> ...] --order');
+      const ids=args.flatMap((a,i)=>a==='--run'?[args[i+1]]:a.startsWith('--run=')?[a.slice(6)]:[]);
+      return showOrder(readings,roots,ids,args.includes('--json'));
+    }
+    if(args.includes('--impact')) {
+      if(!runId || args.includes('--summary') || mode) throw Error('逐项复验请单独点名 --run=<ID>');
+      const found=readings.uniqueTasks([...roots].flatMap(base=>readings.tasks(base)),{runId})
+        .filter(t=>t.runId===runId);
+      const item=found.length===1?found[0]:null;
+      const profile=item?.impactProfile;
+      if(!Array.isArray(profile) || !profile.length) {console.error('缺唯一任务或逐项复验记录');return 1;}
+      const timed=profile.filter(p=>Number.isFinite(p.durationMs)&&Number.isSafeInteger(p.startedAtMs)).length;
+      const report={runId,impactMs:item.timings?.impactMs??null,checks:item.impactChecks,timed,profile};
+      if(args.includes('--json'))console.log(JSON.stringify(report));
+      else {
+        console.log(runId+' 影响复验 '+(report.impactMs??'缺证')+'ms · 计时 '+timed+'/'+report.checks+' · 并发耗时不累加');
+        for(const p of profile)console.log([p.name,p.phase,p.kind,p.startedAtMs??'未测',
+          p.durationMs==null?'未测':p.durationMs+'ms',JSON.stringify(p.selection)].join(' '));
+      }
+      return timed===report.checks && timed===profile.length ? 0 : 1;
+    }
     if(mode || argvGet(args,'task') || argvGet(args,'project')) {
       if(args.includes('--summary')) throw Error('单次任务和窗口汇总分开查询');
       const board=readings.readBoard([...roots],{project:argvGet(args,'project'),taskId:argvGet(args,'task'),runId});
@@ -406,17 +681,30 @@ async function main() {
     }
     // 点名时保留同宿主的前后区间用来排除重叠，最后才筛本次派发。
     const raw = [...roots].flatMap(base => readings.tasks(base));
-    const tasks = readings.uniqueTasks(raw,{runId});
+    let tasks = readings.uniqueTasks(raw,{runId});
+    if (argvGet(args,'days')) {
+      const days=Number(argvGet(args,'days')),now=Date.now();
+      if(!Number.isSafeInteger(days)||days<1)throw Error('统计窗口需正整数天数');
+      tasks=tasks.filter(t=>Date.parse(t.at)>=now-days*86400000 && Date.parse(t.at)<=now);
+    }
     if (args.includes('--summary')) {
       const summary = readings.summarizeTasks(tasks);
       if (args.includes('--json')) console.log(JSON.stringify(summary, null, 2));
       else for (const row of summary) {
         console.log(row.kind + ' ' + row.tasks + ' 项 · 耗时中位数 '
-          + (row.elapsedMs.median == null ? '缺证' : row.elapsedMs.median + ' ms') + ' · 成本 USD '
-          + (row.costUsd.total == null ? '缺证' : row.costUsd.total.toFixed(6))
-          + '（' + row.costUsd.observed + '/' + row.tasks + ' 有证）');
+          + (row.elapsedMs.median == null ? '缺证' : row.elapsedMs.median + ' ms')
+          + (row.inputPairs?' · 原件同结果对照 '+row.inputPairs.coldMs.observed+'/'+row.tasks:'')
+          + readings.requestText(row.requests));
       }
       return 0;
+    }
+    if(tasks.some(t=>t.codexLaunch)){
+      const board=readings.taskBoard(tasks);
+      const byId=new Map(board.history.map(b=>[JSON.stringify([b.project,b.taskId,b.runId]),b.codexRequest]));
+      tasks=tasks.map(t=>{
+        const codexRequest=byId.get(JSON.stringify([t.project,t.taskId,t.runId]));
+        return codexRequest?{...t,codexRequest}:t;
+      });
     }
     if (args.includes('--json')) console.log(JSON.stringify(tasks, null, 2));
     else {
@@ -425,9 +713,11 @@ async function main() {
       for (const task of tasks.slice(-20)) {
         console.log(task.runId + ' ' + task.path
           + ' · 命令耗时 ' + known(task.wallMs, ' ms')
-          + ' · Agent 耗时 ' + known(task.host?.agentMs, ' ms')
-          + ' · 输入 / 输出 token ' + known(task.host?.inputTokens) + ' / ' + known(task.host?.outputTokens)
-          + ' · 成本 USD ' + known(task.host?.costUsd)
+          + (task.host?.status==='observed'?' · 宿主样本输入/输出 '+known(task.host.inputTokens)+'/'+known(task.host.outputTokens)
+            +' · 其中缓存读/写 '+known(task.host.cacheReadTokens)+'/'+known(task.host.cacheWriteTokens)
+            +' · Agent 耗时 '+known(task.host.agentMs,' ms'):'')
+          + (task.codexRequest?' · 本窗发起请求输入/输出 '+known(task.codexRequest.inputTokens)+'/'+known(task.codexRequest.outputTokens)
+            +(task.codexRequest.shared?'（共享，勿累加）':''):'')
           + ' · 施工自证 ' + known(task.directChecks, ' 次')
           + ' · 入库复用 ' + known(task.reuse?.rate == null ? null : (task.reuse.rate * 100).toFixed(1), '%')
           + ' · 判据 ' + known(task.latestTest));
@@ -439,10 +729,10 @@ async function main() {
   if (args.indexOf('--report') >= 0) process.exit(runReport(root, args));
 
   console.log(USAGE);
-  process.exit(2);
+  return !args.length || (args.length===1 && args[0]==='--help') ? 0 : 2;
 }
 
-module.exports = { OUT_DIR_REL: OUT_DIR_REL, FILE_PREFIX: FILE_PREFIX, MAX_READ_BYTES: MAX_READ_BYTES, readSlice: readSlice, lastCursor: lastCursor, recordAuthorized, runReport: runReport };
+module.exports = { writerReview, writerSummary, OUT_DIR_REL: OUT_DIR_REL, FILE_PREFIX: FILE_PREFIX, MAX_READ_BYTES: MAX_READ_BYTES, readSlice: readSlice, lastCursor: lastCursor, recordAuthorized, runReport: runReport };
 
 if (require.main === module) main().then(code => { process.exitCode = code; }, error => {
   console.error('[任务读数] ' + error.message);
