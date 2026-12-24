@@ -36,13 +36,13 @@ function behaviorFixture(kind, mode, action) {
   } else {
     window.SdyRandomRoomDoor={part:()=>null,register(){}};
     window.TenonRailAudioAccess={prefetchTrackUrl:()=>Promise.resolve(action==='empty'?'':'sample-url')};
-    window.__tenonrailMiniCore={_nativePlug:()=>action==='absent'?null:{warmOther({trackId,url}) {
+    window.__sdyMiniCore={_nativePlug:()=>action==='absent'?null:{warmOther({trackId,url}) {
       calls.push([trackId,url]);
       return action==='reject'?Promise.reject(Error('warm')):Promise.resolve();
     }}};
   }
   Object.defineProperties(window,{
-    __tenonrailExercise:{value() {
+    __sdyExercise:{value() {
       if (kind==='standby') return window.SdyAudioStandby.warm({id:'sample'},'standby');
       if (action==='throw'||action==='reject') return;
       const sample={
@@ -58,7 +58,7 @@ function behaviorFixture(kind, mode, action) {
       }[action];
       if (receivers.statusBarContrast) receivers.statusBarContrast(sample);
     }},
-    __tenonrailCollect:{value() {
+    __sdyCollect:{value() {
       if (kind==='standby') report.state=window.warmFailPlay;
       return stringify(report);
     }}
@@ -75,15 +75,15 @@ function behaviorWorker() {
     const run=code=>vm.runInContext(code,context,{timeout:150});
     run('('+behaviorFixture.toString()+')('+[kind,mode,action].map(x=>JSON.stringify(x)).join(',')+')');
     program.runInContext(context,{timeout:150});
-    run('__tenonrailExercise()');
-    const capture=run('__tenonrailCollect()');
+    run('__sdyExercise()');
+    const capture=run('__sdyCollect()');
     if (typeof capture!=='string' || capture.length>2048) throw Error('invalid observation');
     results.push(JSON.parse(capture));
   }
   process.stdout.write(JSON.stringify(results));
 }
 
-const NATIVE='mobile/android/app/src/main/java/com/your-project/app/StatusBarPlugin.java';
+const NATIVE='mobile/android/app/src/main/java/com/tenonrail/app/StatusBarPlugin.java';
 const BAR='content/js/tenonrailStatusBar.js';
 // 只认状态栏相关类型、字段、完整方法和所有直接接线。注释和无关下载功能不影响样本。
 // Java 转义和文本块可能改变词法边界，未支持的语法交给独立复审，不执行输入。
@@ -418,7 +418,7 @@ const casesByFile = new Map([
   ['content/js/tenonrailAudioStandby.js',['standby.warm']]
 ]);
 function subjects(project,paths) {
-  if (project!=='your-project') return [];
+  if (project!=='tenonrail') return [];
   return [...new Set(paths.filter(file=>casesByFile.has(file)))].sort();
 }
 
@@ -442,12 +442,44 @@ function observe(file,source) {
   return {file,digest,cases,ok:cases.every(c=>c.ok)};
 }
 
+function readSubject(file) {
+  const pc=require('../../scripts/lib/tenonrail-probe-catalog.cjs');
+  const root=require('node:path').resolve(__dirname,'../..');
+  return require('node:fs').readFileSync(pc.probeFile(root,file),'utf8').replace(/\r\n/g,'\n');
+}
 function beforeDraft(project,paths) {
-  return subjects(project,paths).map(file=>{
-    const pc=require('../../scripts/lib/tenonrail-probe-catalog.cjs');
-    const root=require('node:path').resolve(__dirname,'../..');
-    return observe(file,require('node:fs').readFileSync(pc.probeFile(root,file),'utf8').replace(/\r\n/g,'\n'));
-  });
+  return subjects(project,paths).map(file=>observe(file,readSubject(file)));
+}
+
+// 先从原件确定必须保留的调用，再生成步骤。只读比较，不在此写稿或改产品。
+function planDraft(project,paths) {
+  const behaviors=beforeDraft(project,paths);
+  function check(o) {
+    if (!o?.steps?.length) return o;
+    const touched=subjects(project,o.steps.map(s=>s.file));
+    if (!touched.length) return o;
+    const changes=o.steps.map(s=>({file:s.file,before:s.oldText,after:s.delete?'':s.newText}));
+    const measured=compare(project,changes,readSubject);
+    const lost=[];
+    for (const file of touched) {
+      const prior=behaviors.find(b=>b.file===file);
+      const fact=measured.facts.find(f=>f.behavior===file);
+      if (!prior || !fact || prior.digest!==fact.before.digest) {
+        lost.push(file+' 原件变化或无法复原拟写内容');
+        continue;
+      }
+      for(const c of prior.cases.filter(c=>c.ok)) {
+        if(!fact.after.cases.some(x=>x.probe===c.probe && x.scenario===c.scenario && x.ok &&
+           require('node:util').isDeepStrictEqual(x.expected,c.expected))) lost.push(c.probe+' / '+c.scenario);
+      }
+    }
+    const preservation={files:touched,verified:measured.ok && !lost.length,lost};
+    if (!lost.length) return {...o,preservation};
+    const reason='原有行为未保留或不可核对 '+lost.join('、');
+    return {...o,steps:[],landDraft:[],complete:false,pending:true,stepsReady:false,note:reason,
+      gaps:[{kind:'behavior-regression',reason}],preservation};
+  }
+  return {behaviors,check};
 }
 
 // 交付前比较完整原件与逐块合成的候选。落刀后同样读取实际父提交和子提交再运行一次。
@@ -499,5 +531,5 @@ function keepCalls(text,changes,measured) {
   if (kept.length && kept.length<changes.length && [...affected].every(file=>kept.some(c=>c.file===file))) return kept;
 }
 
-module.exports={sampleAcceptance,subjects,beforeDraft,compare,keepCalls};
+module.exports={sampleAcceptance,subjects,beforeDraft,planDraft,compare,keepCalls};
 
