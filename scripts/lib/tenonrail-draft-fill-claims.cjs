@@ -81,6 +81,11 @@ function fillClaims(src, claimsText, opts) {
   if (/^状态：已开刀/m.test(String(src || ''))) {
     return { src: src, filled: 0, frozen: true, reason: 'C 层状态槽：稿已开刀，冻结拒改' };
   }
+  // 已绑定的稿由中控原话决定「已拍板」，技术清单只能给后续施工步骤提供材料。
+  if (/^<!-- tenonrail-intent |^## 施工依据（技术判断）/m.test(String(src || ''))) {
+    return {src,filled:0,added:0,replaced:0,kept:parseClaimTable(src).length,
+      reason:'原任务已绑定，保留原话。技术清单不写入已拍板，变更要求须沿原任务更新原话版本'};
+  }
   let body = ensureClaimsSection(src);
   const hadBoard = /^## 已拍板/m.test(String(src || ''));
   if (!/^## 已拍板/m.test(body)) {
@@ -522,6 +527,18 @@ function selfCheck() {
   })());
   t('空清单不落笔', fillClaims(skel, '').filled === 0 && fillClaims(skel, '').src === skel);
   t('已开刀冻结', fillClaims(skel.replace('未开刀', '已开刀'), '1. x').frozen === true);
+  {
+    const bound=require('../tenonrail-intent-map.cjs').bind(a.src,
+      {project:'p',taskId:'t',messageId:'m',version:'a'.repeat(64),effective:'保留我的原句 | 不追加别的决定'},'技术依据');
+    const retry='## 施工依据（技术判断）\n1. 换个方法\n2. 新的施工锚';
+    t('有原话版本时复填技术清单不替换或追加用户拍板，整表替换也不越权',
+      [{},{replaceAll:true},{replace:{1:true}}].every(opts=>{
+        const out=fillClaims(bound,retry,opts);
+        return out.src===bound && out.filled===0 && out.kept===1 && out.replaced===0;
+      }));
+    const broken=bound.replace(/^<!-- tenonrail-intent .*$/m,'');
+    t('丢了原话版本标记的施工依据也不得降级成用户拍板',fillClaims(broken,retry).src===broken);
+  }
   t('不编未编号行', fillClaims(skel, '随便写一句').filled === 0);
   /* 2026-11-19 · upsert 三条反锁（事故：追加第 11 条把前 10 条冲掉） */
   const ten = '# t\n状态：未开刀\n\n## 已拍板\n\n| # | 决定 |\n|---|---|\n'
@@ -654,7 +671,89 @@ function applyClaims(planRel, claimsRel, opts) {
   return meta;
 }
 
+// 只构造供后续使用的稿件候选，不写正式稿、套件或产品。
+function firstSlots(bus,basis,triage) {
+  try {
+    const evidence=require('./tenonrail-first-evidence.cjs');
+    const {d,first,orchestration}=evidence.activeSteps(bus,basis,require('./tenonrail-change-decision.cjs').review);
+    const filled=fillFirst(basis,d,orchestration,triage);
+    return evidence.saveSlots(bus.BOOK(),first,filled);
+  }catch(e){return {status:'failed',reason:String(e.reason||e.message||'填槽失败').slice(0,320)};}
+}
+
+// 只呈现本次已复核的选择。重新按接口名字猜一次，会丢掉调用方的归属。
+function decisionBasis(d) {
+  const c=d.chosen;
+  const viable=d.alternatives.filter(a=>!a.counterexamples.length);
+  const selected=viable[0];
+  const split=c.kind==='read-config-by-presence';
+  if(viable.length!==1 || selected.kind!==c.kind ||
+      (split ? selected.ifPresent!==c.ifPresent || selected.otherwise!==c.otherwise :
+        c.kind!=='read-config' || selected.port!==c.port) ||
+      !d.bindings.length || !d.reasons.some(Boolean) || c.defaultWhen!=='absent')
+    throw Error('首稿缺少可核对的读取方案或取舍理由');
+  const route=split?'有 '+c.ifPresent+' 接口时用它，否则用 '+c.otherwise:'复用 '+c.port;
+  const actual=d.bindings.map(b=>b.file+' 用 '+b.port+' 读取 '+b.owner);
+  const rejected=d.alternatives.flatMap(a=>a.counterexamples.map(e=>{
+    const why={'other-project':'归属 '+e.owner,'missing-port':'接口不存在','prior-failure':'已有失败记录'}[e.why];
+    if(!why)throw Error('首稿未识别读取反例');
+    return '不选统一使用 '+e.port+' 的方案，'+e.file+' 中该接口'+why;
+  }));
+  return ['行业最优解对照（当前项目）'+route,...d.reasons,...actual,...rejected,selected.cost.maintenance,
+    '只改 '+c.file+' 中的 '+c.symbol+'，保留调用方和数据文件，不新增依赖',
+    '仅缺少 '+c.key+' 时沿用 '+JSON.stringify(c.fallback)+'，保留空字符串，另一项目不变',
+    '失败时只恢复本次改动，核对原摘要 '+c.restore+' 并复测以上入口'].join('。')+'。';
+}
+
+function firstMaterial(d,o) {
+  const anchor=o.anchors[0];
+  return {technical:decisionBasis(d),claim:'1. 决定 '+d.decisionDigest+'。锚 '+anchor.file+':'+anchor.line};
+}
+
+function fillFirst(basis,d,o,triage) {
+  const root=path.resolve(__dirname,'..','..');
+  const map=require('../tenonrail-intent-map.cjs');
+  if(basis.project!==d.project || basis.taskId!==d.taskId ||
+      basis.version!==d.intentVersion || d.requirements.some(r=>basis.effective.slice(r.start,r.end)!==r.text))
+    throw Error('首件要求与原话不符');
+  const resolved=require('./tenonrail-draft-triage.cjs').resolveSeedGenre(triage,'');
+  if(!resolved.ok)throw Error(resolved.why);
+  const genre=resolved.kind==='快稿'?'快稿':resolved.tier;
+  const shell=require('node:child_process').spawnSync(process.execPath,['scripts/tenonrail-plan-gate.cjs','--shell','--genre='+genre],
+    {cwd:root,timeout:10000,encoding:'utf8',windowsHide:true});
+  if(shell.status!==0)throw Error('首件取骨架失败');
+  const target='docs/wip/_drafts/first-'+d.decisionDigest.slice(0,16)+'.md';
+  const seed=require('./tenonrail-draft-seed.cjs').buildSkeleton({target,genre,shellText:shell.stdout,
+    title:basis.effective,kind:resolved.kind,lane:'日常'});
+  if(!seed.ok)throw Error(seed.why);
+  if(require('./tenonrail-plan-deep-root.cjs').combosCheck(seed.md).length)throw Error('首稿体裁不符');
+  const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'tr-first-fill-'));
+  try{
+    fs.mkdirSync(path.join(tmp,path.dirname(target)),{recursive:true});
+    const plan=path.join(tmp,target),anchor=o.anchors[0];
+    const {technical,claim}=firstMaterial(d,o);
+    const text=claim+'\n\n## 落刀正文\n\n'+o.landDraft.join('\n\n')+'\n';
+    fs.writeFileSync(plan,seed.md+require('./tenonrail-step-ir.cjs').stepsSection(o.steps,{proposed:true}));
+    fs.writeFileSync(path.join(tmp,'claims.md'),text);
+    const meta=applyClaims(target,'claims.md',{root:tmp});
+    if(!meta.landCopied || !meta.derivedProductList?.ok)throw Error(meta.landReason||meta.derivedProductList?.why||'填入正文失败');
+    const md=map.bind(fs.readFileSync(plan,'utf8'),basis,technical);
+    const filled=require('./tenonrail-draft-fill-heart.cjs').fillHeart(md,root,target,{steps:o.steps});
+    const gate=require('./tenonrail-plan-write-shell.cjs').checkWriteDraft(filled.src,o.steps);
+    const check=gate.intent;
+    if(!check.ok||check.version!==basis.version)throw Error('原话核验失败 '+JSON.stringify(check.missing).slice(0,380));
+    if(!gate.ok)throw Error('首稿写完门未通过 '+gate.missing.join('、'));
+    if(filled.unfillable.length || extractLand(filled.src).trim()!==o.landDraft[0].trim())
+      throw Error('填槽后正文或锚点不一致 '+JSON.stringify(filled.unfillable));
+    if(!filled.filled || !filled.ev.hits.some(h=>h.file===anchor.file && h.line===anchor.line && h.text===anchor.text) ||
+      !check.review.facts.some(f=>f.method==='first-replay' && f.decisionDigest===d.decisionDigest))
+      throw Error('填槽未采用本次原件或回放');
+    return {md:filled.src,filled:filled.filled,identity:check.review.identity};
+  }finally{fs.rmSync(tmp,{recursive:true,force:true});}
+}
+
 module.exports = {
+  firstSlots,firstMaterial,
   applyClaims: applyClaims,
   deriveProductList: deriveProductList,
   parseClaimLines: parseClaimLines,
