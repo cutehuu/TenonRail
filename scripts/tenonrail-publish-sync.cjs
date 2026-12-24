@@ -2,7 +2,8 @@
 'use strict';
 /**
  * 发布同步机。以本仓提交生成候选，以目标提交验收。工作区只用于防覆盖。
- * --auto [--dry]   post-commit 增量同步，失败留待续；首次仅建基线
+ * --auto [--dry]   post-commit 增量同步到发布仓本地提交，不推送；失败留待续；首次仅建基线
+ * --push [--dry]   把已同步、已复验的发布仓本地提交显式推到 GitHub；等待口令才执行
  * --sync=<路径> [--push] [--dry]   点名经中控直写、自证并提交；显式推送才上网
  * --status / --list / --self-check
  */
@@ -144,16 +145,21 @@ function syncMessage(descs, fallback) {
 
 function targetPath(rel) {
   const norm = rel.replace(/\\/g,'/');
-  if (LOCAL_ONLY.includes(norm) || !/^(?:scripts\/(?:lib\/)?|adapters\/)[\w.-]+\.cjs$/.test(norm)) return null;
+  const script = /^(?:scripts\/(?:lib\/)?|adapters\/)[\w.-]+\.cjs$/.test(norm);
+  // 2026-12-24：已进入公开仓的回归夹具也要随依赖同步，否则脚本自证会读旧夹具。
+  // 只认公开仓已跟踪的 regression/local、regression/lib，不主动新增产品回归。
+  const fixture = /^regression\/(?:local|lib)\/[\w.-]+\.cjs$/.test(norm);
+  if (LOCAL_ONLY.includes(norm) || (!script && !fixture)) return null;
   const mapped = mapName(norm);
   if (scanSensitive(mapped).length) return null;
+  if (fixture && !fs.existsSync(path.join(TARGET,mapped))) return null;
   return {rel:mapped,abs:path.join(TARGET,mapped)};
 }
 
 // 一次读取一个提交的目录和文本。只接纳已提交的普通脚本，工作区增删不会成为候选。
 function tree(root, head) {
   const files = new Map();
-  for (const row of git(root,['ls-tree','-rz',head,'--','scripts','adapters']).toString().split('\0')) {
+  for (const row of git(root,['ls-tree','-rz',head,'--','scripts','adapters','regression']).toString().split('\0')) {
     const m=/^100(?:644|755) blob ([a-f0-9]+)\t(.+)$/.exec(row);
     if (m && targetPath(m[2])) files.set(m[2],m[1]);
   }
@@ -226,7 +232,7 @@ function commitPublish(item,head) {
   const args=['scripts/tenonrail-console.cjs','改机器件','--exec','--path='+to,
     '--expect-source='+expect,'--why='+describe(from,head)];
   const r=cp.spawnSync(process.execPath,args,{cwd:TARGET,env:childEnv(),input:text,
-    encoding:'utf8',timeout:240000,windowsHide:true,maxBuffer:32*1024*1024});
+    encoding:'utf8',timeout:600000,windowsHide:true,maxBuffer:32*1024*1024});
   const rows=String(r.stdout||'').split(/\r?\n/).filter(s=>s.startsWith('[修改口回执] '));
   const receipt=rows.length===1 ? JSON.parse(rows[0].slice('[修改口回执] '.length)) : null;
   const after=rev(TARGET);
@@ -277,7 +283,7 @@ function recheckImpact(st) {
   if (!Array.isArray(tests) || !tests.length || !tests.every(s=>/^[\w][\w.-]+$/.test(s)))
     throw Error('缺少上次复验明细，请核对提交：'+st.verifyFailed);
   const r=cp.spawnSync(process.execPath,['scripts/tenonrail-red-verify.cjs','--json',...tests],{
-    cwd:TARGET,env:childEnv(),encoding:'utf8',timeout:240000,windowsHide:true,maxBuffer:16*1024*1024});
+    cwd:TARGET,env:childEnv(),encoding:'utf8',timeout:480000,windowsHide:true,maxBuffer:16*1024*1024});
   if (!checkedSuites(tests,r)) throw Error('上次提交的复验未通过：'+tests.join('、'));
 }
 
@@ -340,36 +346,67 @@ function runSync(opts={}) {
   }
   if (auto && st.head!==head) git(SOURCE,['merge-base','--is-ancestor',st.head,head]);
   const changed=auto && st.head!==head ?
-    git(SOURCE,['diff','--name-only','--no-renames','-z',st.head,head,'--','scripts','adapters'])
+    git(SOURCE,['diff','--name-only','--no-renames','-z',st.head,head,'--','scripts','adapters','regression'])
       .toString().split('\0').filter(f=>f && targetPath(f)) : [];
   const rows=select(view,st||{},changed,manual);
+  // 2026-12-24：自动补推按本批 require 依赖拓扑排序，先依赖后调用方；同层新件优先。
+  if (auto) {
+    const rank = r => (r.from.startsWith('scripts/lib/') ? 0 : r.from.startsWith('scripts/') ? 2 : 4) + (r.missing ? 0 : 1);
+    const byTo = new Map(rows.map(r=>[r.to,r]));
+    const deps = new Map(rows.map(r=>[r.to,new Set()]));
+    for (const r of rows) {
+      const base = path.posix.dirname(r.to);
+      for (const m of r.text.matchAll(/require\(\s*['"](\.[^'"]+)['"]\s*\)/g)) {
+        let p = path.posix.normalize(path.posix.join(base,m[1]));
+        if (!path.posix.extname(p)) p += '.cjs';
+        if (p !== r.to && byTo.has(p)) deps.get(r.to).add(p);
+      }
+    }
+    const indeg = new Map([...deps].map(([k,v])=>[k,v.size]));
+    const rdeps = new Map(rows.map(r=>[r.to,[]]));
+    for (const [k,set] of deps) for (const d of set) rdeps.get(d).push(k);
+    const pick = list => list.sort((a,b)=>rank(a)-rank(b)||a.from.localeCompare(b.from));
+    const ready = pick(rows.filter(r=>indeg.get(r.to)===0));
+    const ordered = [];
+    while (ready.length) {
+      const r = ready.shift(); ordered.push(r);
+      for (const nxt of rdeps.get(r.to)) {
+        indeg.set(nxt, indeg.get(nxt)-1);
+        if (indeg.get(nxt)===0) { ready.push(byTo.get(nxt)); pick(ready); }
+      }
+    }
+    const cycle = pick(rows.filter(r=>!ordered.includes(r)));
+    rows.splice(0, rows.length, ...ordered, ...cycle);
+  }
   const files=rows.map(x=>x.from);
   if (!rows.length) {
     if (!opts.dry && auto && st.head!==head)
-      writeState(head,{manualFailures});
+      writeState(head,{manualFailures,pushedHead:st?.pushedHead});
     return {ok:true,mode:'noop',head,files};
   }
-  const push=auto ? !opts.localOnly : !!opts.push;
+  // 2026-12-24 主人令：自动同步与推送拆开——--auto 只同步到发布仓本地，不自动上网；
+  // 只有点名 --sync --push 或显式 --push 才推 GitHub。
+  const push=!auto && !!opts.push;
   const checkpoint={pending:files,fromTarget:st?.fromTarget || view.dst,manualFailures};
   if (st?.ownedHead===view.dst) checkpoint.ownedHead=st.ownedHead;
+  if (st?.pushedHead) checkpoint.pushedHead=st.pushedHead;
   if (st?.verifyFailed)
     Object.assign(checkpoint,{failedAt:st.failedAt,verifyFailed:st.verifyFailed,recheck:st.recheck});
   if (auto && !opts.dry) writeState(st.head,checkpoint);
   try {
-    if (auto && opts.localOnly && !opts.dry) return {ok:true,mode:'queued',head,files,push:false};
     if (!opts.dry) {
       // 不以无关提交覆盖在途失败。复验红即使已经提交也不能靠“字节已齐”自动消掉。
-      if (st?.verifyFailed && (auto || push || st.pending?.includes(manual))) {
+      if (st?.verifyFailed && st?.recheck?.length && (auto || push || st.pending?.includes(manual))) {
         recheckImpact(st);
         delete checkpoint.verifyFailed;
         delete checkpoint.failedAt;
         delete checkpoint.recheck;
       }
-      if (auto && !opts.push) {
+      if (auto) {
         const branch=git(TARGET,['symbolic-ref','--short','HEAD']).toString().trim();
         const tracking=rev(TARGET,'refs/remotes/origin/'+branch);
-        if (tracking!==view.dst && (!st.pending?.length || view.dst!==st.ownedHead || tracking!==st.fromTarget))
-          throw Error('发布仓已有其他本地提交，自动同步保留待办，不代推');
+        // 发布仓允许领先远端（自己已同步待推的本地提交），但不允许与远端分叉。
+        git(TARGET,['merge-base','--is-ancestor',tracking,view.dst]);
       }
     }
     const result=applyRows(rows,{dry:opts.dry,push},{
@@ -392,7 +429,7 @@ function runSync(opts={}) {
       },
       push:()=>pushPublish(),confirm:confirmRemote
     });
-    if (auto && !opts.dry) writeState(head);
+    if (auto && !opts.dry) writeState(head,{manualFailures,pushedHead:st?.pushedHead});
     if (!auto && !opts.dry && st?.manualFailures &&
         Object.keys(st.manualFailures).length!==Object.keys(manualFailures).length)
       writeState(st.head,{...st,manualFailures});
@@ -427,6 +464,25 @@ function sync(opts) {
   const fd=fs.openSync(lock,'wx');
   try { return runSync(opts); }
   finally { fs.closeSync(fd); fs.unlinkSync(lock); }
+}
+// 2026-12-24 主人令：同步只落本地发布仓，推送必须等待显式口令。
+function pushReady(opts={}) {
+  const st=readState();
+  if (!st) throw Error('没有同步记录，不能推送');
+  if (Array.isArray(st.pending) && st.pending.length) throw Error('仍有未同步文件，先完成同步再推送');
+  if (st.verifyFailed) throw Error('发布仓复验未通过，先修复再推送');
+  const head=rev(TARGET);
+  if (opts.dry) return {ok:true,mode:'push',preview:true,head,push:false};
+  fs.mkdirSync(path.dirname(STATE),{recursive:true});
+  const lock=STATE+'.lock';
+  const fd=fs.openSync(lock,'wx');
+  try {
+    const p=pushPublish();
+    if (!p.ok) throw Error('发布仓推送失败，保留本地提交待重试：'+p.tail);
+    confirmRemote(head);
+    writeState(st.head,{...st,pushedHead:head});
+    return {ok:true,mode:'push',head,pushed:true};
+  } finally { fs.closeSync(fd); fs.unlinkSync(lock); }
 }
 function syncOne(rel,opts={}) { return sync({...opts,rel}); }
 function autoSync(opts={}) { return sync({...opts,rel:undefined}); }
@@ -502,6 +558,10 @@ function selfCheck() {
   const all=tree(SOURCE,committed);
   ck('从源提交读取已跟踪脚本和适配器',all.has(self) && all.has('adapters/workbuddy-hooks.cjs') &&
     blobs(SOURCE,new Map([[self,all.get(self)]])).get(self).includes('function syncOne('));
+  const ownText=fs.readFileSync(__filename,'utf8');
+  ck('自动同步只写发布仓本地提交，不自动推送；推送必须显式 --push',
+    ownText.includes('const push=!auto && !!opts.push;') && ownText.includes('function pushReady(') &&
+    ownText.includes("if (auto && argv.includes('--push'))"));
   if (!portable) {
     ck('post-commit挂了自动同步',fs.existsSync(hook) && fs.readFileSync(hook,'utf8').includes(path.basename(self)+'" --auto'));
     const snapshot=inventory();
@@ -524,13 +584,15 @@ function main() {
   if (argv.includes('--list')) {console.log(JSON.stringify(pendingUploads(),null,2));return;}
   const file=argv.find(a=>a.startsWith('--sync='))?.slice(7);
   const auto=argv.includes('--auto');
-  if (!!file===auto || argv.some(a=>!/^--(?:auto|dry|push|init|sync=.+)$/.test(a))) {
-    console.error('用法：--sync=<路径> [--push] [--dry] | --auto [--dry] [--push] | --status | --list | --self-check');
-    process.exitCode=2;return;
-  }
+  const pushOnly=argv.includes('--push') && !auto && !file;
+  const usage=()=>{console.error('用法：--auto [--dry] | --push [--dry] | --sync=<路径> [--push] [--dry] | --status | --list | --self-check');process.exitCode=2;};
+  if (argv.some(a=>!/^--(?:auto|dry|push|init|sync=.+)$/.test(a))) return usage();
+  if (auto && argv.includes('--push')) {console.error('[发布同步机] --auto 只同步到发布仓本地，不推送；推送请显式 --push');process.exitCode=2;return;}
+  if (!auto && !file && !pushOnly) return usage();
+  if (auto && file) return usage();
   if (argv.includes('--init') && (!auto || readState())) throw Error('已有同步点，拒绝跳过待办');
-  const opts={dry:argv.includes('--dry'),push:argv.includes('--push'),localOnly:process.env.TENONRAIL_PUBLISH_LOCAL_ONLY==='1'};
-  const r=auto ? autoSync(opts) : syncOne(file,opts);
+  const opts={dry:argv.includes('--dry'),push:argv.includes('--push')};
+  const r=pushOnly ? pushReady(opts) : auto ? autoSync(opts) : syncOne(file,opts);
   console.log(JSON.stringify(r,null,2));
 }
 if (require.main===module) {
@@ -540,4 +602,4 @@ if (require.main===module) {
     process.exitCode=1;
   }
 }
-module.exports={publishTool,identityOnly,mapName,mapText,mapIdentity,scanSensitive,targetPath,syncOne,status,pendingUploads,pushPublish,autoSync,syncMessage,commitDescriptions,commitPublish,readState,writeState,STATE,FORBIDDEN,LOCAL_ONLY};
+module.exports={publishTool,identityOnly,mapName,mapText,mapIdentity,scanSensitive,targetPath,syncOne,pushReady,status,pendingUploads,pushPublish,autoSync,syncMessage,commitDescriptions,commitPublish,readState,writeState,STATE,FORBIDDEN,LOCAL_ONLY};
