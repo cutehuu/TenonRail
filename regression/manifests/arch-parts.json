@@ -3516,6 +3516,20 @@
         "scripts/lib/tenonrail-dialog-status.cjs"
       ],
       "name": "只改变这个窗口的前景色。"
+    },
+    {
+      "id": "draft-edit",
+      "kind": "part",
+      "machine": "all",
+      "provides": "写稿局部改动。按项目原文生成整行替换，删除必须独立定位到点名的原件。（入口见 scripts/lib/tenonrail-draft-edit.cjs）",
+      "entry": "scripts/lib/tenonrail-draft-edit.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-draft-edit.cjs"
+      ],
+      "name": "写稿局部改动按项目原文生"
     }
   ]
 }
