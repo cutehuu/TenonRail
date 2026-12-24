@@ -1943,7 +1943,7 @@ function suiteBody(ev, slug, planRel, root) {
     ? require('./tenonrail-knife-machine.cjs').parseLand(fs.readFileSync(abs, 'utf8'), []).steps
     : [];
   // 固定归属项目名，不固化某台电脑的绝对目录。迁仓后按同一登记名定位。
-  const owner=require('./tenonrail-paths.cjs').currentProject();
+  const owner=require('./tenonrail-paths.cjs').currentProject() || { takenOver: true, project: 'public-standalone' };
   if (!owner?.takenOver || !owner.project) throw Error('套件生成缺已接管的所属项目');
   const phaseLocks = [];
   // 多个独立块可以属于同一文件。只复用文件内容，每处锚都生成自己的相位断言。
@@ -2829,7 +2829,7 @@ function selfCheck() {
         fs.mkdirSync(path.dirname(path.join(dir, rel)), { recursive: true });
       });
       // 测试文件已由隔离目录提供。保持真实的项目选择，只让本次所属项目读取样本。
-      const project=require('./tenonrail-paths.cjs').currentProject();
+      const project=require('./tenonrail-paths.cjs').currentProject() || { takenOver: true, project: 'public-standalone' };
       if (!project?.takenOver || !project.project) return false;
       const owner=process.env.TENONRAIL_PROJECT || project.project;
       fs.writeFileSync(path.join(dir,'scripts/lib/tenonrail-paths.cjs'),

@@ -3712,6 +3712,56 @@
         "scripts/lib/tenonrail-plan-live.cjs"
       ],
       "name": "活路闸"
+    },
+    {
+      "id": "draft-fill-heart",
+      "kind": "part",
+      "machine": "all",
+      "provides": "写稿语义填槽。用已核实的步骤与原文锚生成语义槽和配套复验。（入口见 scripts/lib/tenonrail-draft-fill-heart.cjs）",
+      "entry": "scripts/lib/tenonrail-draft-fill-heart.cjs",
+      "triggers": "",
+      "events": [],
+      "call": "",
+      "deps": [
+        "regression/lib/product-root.cjs",
+        "scripts/lib/knife-parts/line-drift.cjs",
+        "scripts/lib/tenonrail-draft-anchor-scope.cjs",
+        "scripts/lib/tenonrail-draft-check.cjs",
+        "scripts/lib/tenonrail-draft-route.cjs",
+        "scripts/lib/tenonrail-knife-machine.cjs",
+        "scripts/lib/tenonrail-live-root.cjs",
+        "scripts/lib/tenonrail-machine-ledger.cjs",
+        "scripts/lib/tenonrail-negative-lock-live.cjs",
+        "scripts/lib/tenonrail-paths.cjs",
+        "scripts/lib/tenonrail-plan-deep-root.cjs",
+        "scripts/lib/tenonrail-product-surface.cjs",
+        "scripts/lib/tenonrail-project-git.cjs",
+        "scripts/lib/tenonrail-step-ir.cjs",
+        "scripts/lib/tenonrail-write-retry.cjs",
+        "scripts/tenonrail-ci-subset.cjs",
+        "scripts/tenonrail-drafts-archiver.cjs",
+        "scripts/tenonrail-intent-map.cjs",
+        "scripts/tenonrail-product-lane.cjs"
+      ],
+      "name": "写稿语义填槽",
+      "ir": "目标稿、绑定步骤与原文锚 → 语义槽、复验文件和未填原因",
+      "readFace": "fillHeart 在内存生成语义槽",
+      "writeFace": "applyPlan 非预演且稿未冻结时按原步骤写稿及复验文件",
+      "activation": "写稿机完成机械填槽或按原稿恢复语义填槽时",
+      "callers": [
+        "scripts/lib/tenonrail-draft-ask.cjs#applyAfterFill",
+        "scripts/tenonrail-draft-machine.cjs#applyAfterFill"
+      ],
+      "builtins": [
+        "child_process",
+        "crypto",
+        "fs",
+        "node:crypto",
+        "node:os",
+        "os",
+        "path"
+      ],
+      "selfCheck": "node scripts/lib/tenonrail-draft-fill-heart.cjs --self-check"
     }
   ]
 }
