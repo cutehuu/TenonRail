@@ -71,8 +71,14 @@ function skillOrigin(rows,context,taskId) {
   const task=rows.filter(r=>r.taskId===taskId && r.project===context.project);
   const begin=task.filter(r=>r.kind==='skill-started');
   const end=task.filter(r=>r.kind==='skill-dispatched');
-  if (begin.length!==1 || end.length!==1) return;
-  const start=begin[0], done=end[0];
+  if(!begin.length || begin.length!==end.length)return;
+  if(begin[0].workflow?.route==='machine-analysis' && end[0].phase!=='analyze')
+    return machineOrigin(task,context,begin,end);
+  if(begin.length!==1)return;
+  return oneOrigin(task,context,begin[0],end[0]);
+}
+
+function oneOrigin(task,context,start,done) {
   if (!done.runId || !done.version || !done.action || !['debug','draft'].includes(done.intent)
       || done.machineRoot!==context.machineRoot || done.projectHome!==context.projectHome
       || ['projectHome','machineRoot','request','intent','version'].some(key=>start[key]!==done[key])) return;
@@ -85,6 +91,62 @@ function skillOrigin(rows,context,taskId) {
   const linked=caller?.source==='environment' && ['workbuddy','codex'].includes(caller.host)
     && /^[a-f0-9]{64}$/.test(caller.windowDigest) && require('node:util').isDeepStrictEqual(start.caller,caller);
   return {version,action,intent,runId,exitCode,...(linked?{caller:{source:'environment',host:caller.host,windowDigest:caller.windowDigest}}:{})};
+}
+
+// 同一机器目标按原话重复研判。只在各轮均有唯一派发、读数、终态且互不交错时返回末轮。
+function machineOrigin(task,context,begin,end) {
+  const request=begin[0].request;
+  if(typeof request!=='string')return;
+  const file=require('./tenonrail-task-baseline.cjs').machineTarget(request)?.file;
+  const digest=require('node:crypto').createHash('sha256').update(request||'').digest('hex');
+  let originals;
+  try {originals=require('../tenonrail-intent-map.cjs').revisions(begin[0],{rows:task});}catch{return;}
+  if(!file || originals.length!==1 || originals[0].original!==request ||
+      originals[0].version!==begin[0].intentVersion || originals[0].effective!==request)return;
+  const byRun=new Map(),index=new Map();
+  for(const [i,row] of task.entries()){
+    index.set(row,i);
+    if(!row.runId)continue;
+    if(!byRun.has(row.runId))byRun.set(row.runId,[]);
+    byRun.get(row.runId).push(row);
+  }
+  const history=require('./tenonrail-console-bus.cjs').draftHistory(context.project,begin[0].taskId,task);
+  if(!history)return;
+  const seen=new Set(),attempts=[];
+  let last;
+  for(const [i,start] of begin.entries()){
+    const done=end[i],id=done.runId;
+    if(!id || seen.has(id) || (i && index.get(start)<=index.get(end[i-1])) ||
+       done.phase!=='machine-analysis' || done.delivered!==false || [start,done].some(r=>
+         r.intent!=='draft' || r.request!==request || r.requestDigest!==digest ||
+         r.intentVersion!==begin[0].intentVersion || r.workflow?.route!=='machine-analysis' ||
+         r.workflow.files?.length!==1 || r.workflow.files[0]!==file))return;
+    const run=byRun.get(id);
+    const sequence=run.filter(r=>['dry','task-readings','completed','failed','unconfirmed','preview'].includes(r.kind));
+    const [dry,source,exit]=sequence;
+    if(sequence.length!==3 || dry.kind!=='dry' || dry.decisionFormat!==2 || source.kind!=='task-readings' ||
+       index.get(dry)<=index.get(start) || index.get(exit)>=index.get(done) ||
+       sequence.some(r=>r.intentId!=='draft'||r.actor!=='console'||r.machine!==done.action) ||
+       source.readings?.machineAnalysis?.file!==file || source.readings.machineAnalysis.delivered!==false ||
+       source.readings.exitCode!==done.exitCode)return;
+    last=oneOrigin([start,...sequence,done],context,start,done);
+    if(!last)return;
+    seen.add(id);
+    const attempt={runId:id,exitCode:done.exitCode};
+    if(exit.resultVersion===3 || dry.adoptionFormat===1 && (done.exitCode===0 || source.readings.firstCandidate)) {
+      let result;
+      try{result=history.result(id);}catch{return;}
+      if(result?.format!==3 || result.sha256!==exit.resultDigest ||
+        result.scope.taskId!==done.taskId || result.scope.project!==context.project ||
+        result.scope.decision.intentVersion!==start.intentVersion || result.exitCode!==done.exitCode)return;
+      attempt.resultDigest=result.sha256;
+      attempt.decision=result.scope.decision;
+      attempt.adoption=result.adoption;
+      attempt.behavior=result.behavior;
+    }
+    attempts.push(attempt);
+  }
+  return {...last,attempts,current:history.current};
 }
 
 // 后台压测记在中控派发账。只读出明确任务的进程记录，不把退出码等同于实物验收。
