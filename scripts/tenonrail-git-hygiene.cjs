@@ -198,10 +198,15 @@ function classifyPaths(relPaths) {
   return Object.assign(acc, { scoped: true, scopedN: keys.length });
 }
 
-function classify(opts) {
+// 仍由全树 status 解析重命名、删除和暂存。点名提交只消费本单路径的细分结果，
+// 不给无关改动逐个启动 ls-files 和 diff。全树调用者和清理流程不传第二个参数。
+function classify(opts, named) {
   const entries = statusEntries(undefined, opts);
+  const wanted=named?.length ? new Set(named.map(p=>path.posix.normalize(normRel(p)))) : null;
   const acc = { phantom: [], real: [], untracked: [], staged: [], unknown: [] };
-  entries.forEach(function (e) { pushClassifyEntry(e, acc, opts); });
+  for(const entry of entries) {
+    if(!wanted || wanted.has(path.posix.normalize(normRel(entry.path))))pushClassifyEntry(entry,acc,opts);
+  }
   return acc;
 }
 
