@@ -174,14 +174,20 @@ function main() {
       hitNames.length > 0 && hitNames.length < 707);
     const trail=[];
     const proof=verifyImpactNames(['draft-repair','missing','broken'],'直写者',{
-      verifyInOrder(names,consume) {
+      verifyInOrder(names,consume,discard) {
         trail.push(consume(names[0],{name:'local/draft-repair',ok:false,causes:['夹具读不到']}));
+        discard(names[1],{kind:'green',ok:true,process:{startedAtMs:12,durationMs:3}});
+        discard(names[2],{kind:'broken',ok:false,process:{scope:'batch',durationMs:9}});
         consume(names[1],{kind:'missing',ok:false});
         consume(names[2],{kind:'broken',ok:false});
         return 2;
       },
-      verify(name) { trail.push(name);return {ok:true}; },
-    },()=>({ok:true}));
+      verify(name) { trail.push(name);return {kind:'green',ok:true,process:{startedAtMs:20,durationMs:5}}; },
+    },()=>({ok:true}),new Map([['draft-repair',[{reason:'reads',file:'x'}]]]));
+    ck('复验实耗含修复、预取作废和重跑，不把调度时间或未运行算给单项',
+      proof.profile.length===proof.ran && proof.profile.map(x=>x.phase).join()==='first,rerun,discarded,discarded,rerun,rerun' &&
+      proof.profile[1].selection[0].reason==='reads' && proof.profile[1].durationMs===5 &&
+      proof.profile[2].startedAtMs===12 && proof.profile[3].durationMs===null && proof.profile[4].durationMs===null);
     ck('直写者修后点名重验并废弃旧结果，缺件和进程异常各自保留',
       trail.join()==='draft-repair,invalidate' && proof.reran===3 && proof.ran===6 && proof.brushed===1
       && proof.remaining===2 && proof.recheckSuites.join()==='missing,broken');
@@ -258,20 +264,32 @@ function brushAfter(opts) {
   const base = o.base || 'HEAD~1';
   const changed = o.changed || SCOPE.files(base, { root: ROOT });
   const skipped = [];
-  const names = SCOPE.directReadSuites(changed, loadSuiteLabels(ROOT), skipped);
+  const selections=new Map();
+  const names = SCOPE.directReadSuites(changed, loadSuiteLabels(ROOT), skipped, undefined, selections);
   // 直写者在所有检查及其修复结束后，单独复核写入凭据。
+  const finalCheck='tenonrail-no-handwrite';
   if (who==='直写者' || who==='writer') {
-    const i = names.indexOf('tenonrail-no-handwrite');
+    const i = names.indexOf(finalCheck);
     if (i !== -1) names.splice(i,1);
   }
-  if (!names.includes('tenonrail-no-handwrite')) names.push('tenonrail-no-handwrite');
-  const result = verifyImpactNames(names,who,{verify:VERIFY.verifyAutomatic, verifyInOrder:VERIFY.verifyInOrder});
+  if (!names.includes(finalCheck)) names.push(finalCheck);
+  selections.set(finalCheck,[...(selections.get(finalCheck)||[]),{reason:'writer-proof'}]);
+  const result = verifyImpactNames(names,who,{verify:VERIFY.verifyAutomatic, verifyInOrder:VERIFY.verifyInOrder},
+    autoFix,selections);
   result.skipped = skipped;
   if (skipped.length) result.notes.push('当前项目不适用（未运行）：' + skipped.map(s=>s.name).join('、'));
   return result;
 }
 
-function verifyImpactNames(names,who,probes=VERIFY,repair=autoFix) {
+function verifyImpactNames(names,who,probes=VERIFY,repair=autoFix,selections=new Map()) {
+  // 资源记录与判定分开。调度失败没有单项进程读数，失效的预取也不参与完工判断。
+  const profile=[],invalidated=new Set();
+  function observe(name,row,phase) {
+    if(who!=='直写者' && who!=='writer')return;
+    const p=row.process?.scope==='batch'?null:row.process;
+    profile.push({name,phase,kind:row.kind??'unknown',selection:selections.get(name)??[],
+      startedAtMs:p?.startedAtMs??null,durationMs:p?.durationMs??null});
+  }
   const notes = [];
   const attempts = [];
   function record(name,row,originDigest=null) {
@@ -292,6 +310,7 @@ function verifyImpactNames(names,who,probes=VERIFY,repair=autoFix) {
   let reran = 0;
   const recheckSuites=[];
   function consume(n,red) {
+    observe(n,red,invalidated.has(n)?'rerun':'first');
     if (red.ok) return;
     const first=record(n,red);
     if (red.kind === 'missing' || red.kind === 'broken') {
@@ -306,6 +325,7 @@ function verifyImpactNames(names,who,probes=VERIFY,repair=autoFix) {
       if (r.ok) {
         reran += 1;
         const after=probes.verify(n);
+        observe(n,after,'rerun');
         record(n,after,first);
         if (after.ok) { brushed += 1; notes.push('已刷绿 ' + n); return 'invalidate'; }
         if (after.kind==='missing' || after.kind==='broken') explain(n,after);
@@ -320,12 +340,15 @@ function verifyImpactNames(names,who,probes=VERIFY,repair=autoFix) {
     if (plan.fix==='auto') return 'invalidate';
   }
   if (who==='直写者' || who==='writer') {
-    const discarded=probes.verifyInOrder(names,consume);
+    const discarded=probes.verifyInOrder(names,consume,(name,row)=>{
+      invalidated.add(name);
+      observe(name,row,'discarded');
+    });
     reran+=discarded;
   } else {
     names.forEach(name=>consume(name,probes.verify(name)));
   }
-  return { scanned: names.length, ran: names.length + reran, reran, brushed, remaining, recheckSuites, notes, who, attempts };
+  return { scanned: names.length, ran: names.length + reran, reran, brushed, remaining, recheckSuites, notes, who, attempts, profile };
 }
 
 module.exports = { classify: classify, autoFix: autoFix, RULES: RULES, brushAfter: brushAfter, degradePlan: degradePlan };
