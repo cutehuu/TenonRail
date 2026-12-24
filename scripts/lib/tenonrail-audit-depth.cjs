@@ -91,25 +91,22 @@ function hexagonOf(name, root) {
   const list = Array.isArray(parts.parts) ? parts.parts : [];
   const tools = load("regression/manifests/tenonrail-tools.json") || {};
   const intents = (load("regression/manifests/console-intents.json") || {}).intents || [];
-  const blob = JSON.stringify(parts);
-  /* 2026-12-07 修 #9：原来只读 scripts/<name>.cjs，件在 scripts/lib/ 时读不到源码，
-     SSOT/幂等/Command 全部误判成缺边。加 lib 后备。 */
-  let self = p.join(R, "scripts", want + ".cjs");
-  if (!fsm.existsSync(self)) {
-    const libPath = p.join(R, "scripts", "lib", want + ".cjs");
-    if (fsm.existsSync(libPath)) self = libPath;
-  }
-  let src = "";
-  try { src = fsm.readFileSync(self, "utf8"); } catch (e) { src = ""; }
-  /* 2026-12-07 修歧义：原来判「JSON 里出现过这个名字」，会被别的零件正文提到而误命中
-     （tenonrail-draft-machine 曾被匹配到 repair-draft ⇒ 明明有 ir 却判 N/A）。改为按 entry 的脚本名精确匹配。 */
-  const base = String(want).split("/").pop();
-  const part = list.filter(function (x) {
-    const e = String(x.entry || "").replace(/\\/g, "/");
-    return e.indexOf("scripts/" + base + ".cjs") >= 0 || e.indexOf("scripts/lib/" + base + ".cjs") >= 0 || String(x.id || "") === base;
-  })[0] || null;
-  const intent = intents.filter(function (i) { return String(i.machine || "") === want; })[0] || null;
-  const reg = !!(part || JSON.stringify(tools).indexOf(want) >= 0);
+  // 册号可能省略前缀。只从唯一的单脚本登记还原实际入口，参数、组合入口不作命令执行。
+  const idRows = list.filter(x=>x.id===want);
+  const entry = idRows.length===1 && /^scripts\/(?:lib\/)?[\w.-]+\.cjs$/.test(idRows[0].entry)
+    ? idRows[0].entry : '';
+  const script = entry ? p.posix.basename(entry,'.cjs') : want;
+  let self = entry ? p.join(R,entry) : p.join(R,'scripts',script+'.cjs');
+  const libPath=p.join(R,'scripts','lib',script+'.cjs');
+  if (!entry && !fsm.existsSync(self) && fsm.existsSync(libPath)) self=libPath;
+  let src = '';
+  try { src = fsm.readFileSync(self,'utf8'); } catch {}
+  const part = entry ? idRows[0] : list.find(x=>{
+    const e=String(x.entry || '').replace(/\\/g,'/');
+    return e.includes('scripts/'+script+'.cjs') || e.includes('scripts/lib/'+script+'.cjs') || x.id===script;
+  });
+  const intent = intents.filter(function (i) { return String(i.machine || "") === script; })[0] || null;
+  const reg = !!(part || JSON.stringify(tools).indexOf(script) >= 0);
   const isQuery = src ? !/writeFileSync|appendFileSync|unlinkSync|renameSync/.test(src) : false;
   const hasSelf = /--self-check/.test(src);
   /* 2026-12-07：优先信零件册声明（readFace/writeFace）——有的机器有真实读写分离，
@@ -131,10 +128,10 @@ function hexagonOf(name, root) {
     try { es = fsm.readdirSync(p.join(R, "scripts"), { withFileTypes: true }); } catch (e) { return; }
     es.forEach(function (e) {
       if (!e.isFile() || !/\.(cjs|js|mjs)$/.test(e.name)) return;
-      if (e.name === "tenonrail-" + want + ".cjs") return;
+      if (p.join(R,"scripts",e.name) === self) return;
       let t = "";
       try { t = fsm.readFileSync(p.join(R, "scripts", e.name), "utf8"); } catch (e2) { return; }
-      if (t.indexOf(want) >= 0) nonSuiteInbound += 1;
+      if (t.indexOf(script) >= 0) nonSuiteInbound += 1;
     });
   })();
   const inbound = (function () {
@@ -148,9 +145,9 @@ function hexagonOf(name, root) {
             const q = p.join(x, e.name);
             if (e.isDirectory()) { walk(q); return; }
             if (!/\.(cjs|js|mjs)$/.test(e.name)) return;
-            if (q.replace(/\\/g, "/").indexOf("/scripts/tenonrail-" + want + ".cjs") >= 0) return;
+            if (q === self) return;
             let t = ""; try { t = fsm.readFileSync(q, "utf8"); } catch (e2) { return; }
-            if (t.indexOf(want) >= 0) n += 1;
+            if (t.indexOf(script) >= 0) n += 1;
           });
         })(p.join(R, d));
       });
@@ -294,6 +291,19 @@ function selfCheck() {
   fs.writeFileSync(af, JSON.stringify({ at: now, target: 'x', findings: [], depth: 'full' }) + '\n');
   fs.writeFileSync(sf, '');
   fs.writeFileSync(rf, '');
+  ck('册号与实物共用自检，缺原件不能借同名脚本报绿', (function () {
+    const row={id:'sample',entry:'scripts/lib/tenonrail-sample.cjs',ir:'无（查询型：只读）'};
+    fs.mkdirSync(path.join(d,'scripts/lib'),{recursive:true});
+    fs.mkdirSync(path.join(d,'regression/manifests'),{recursive:true});
+    fs.writeFileSync(path.join(d,'regression/manifests/arch-parts.json'),JSON.stringify({parts:[row]}));
+    fs.writeFileSync(path.join(d,'scripts/sample.cjs'),"console.log('other')");
+    const inspect=name=>hexagonOf(name,d).axes.find(a=>a.axis==='SSOT').ok;
+    if(inspect(row.id))return false;
+    fs.writeFileSync(path.join(d,row.entry),"if(process.argv.includes('--self-check'))console.log('ok')");
+    if(!inspect(row.id)||!inspect('tenonrail-sample'))return false;
+    fs.unlinkSync(path.join(d,row.entry));
+    return !inspect(row.id);
+  })());
   const f = { auditFile: af, stateFile: sf, recheckFile: rf };
 
   /* 2026-12-08：原来写死 DIMENSIONS.length === 15，加了 hexagon 维就红——拿数量当质量。
