@@ -100,6 +100,8 @@ function judgeRun(rel, suite, r, strictName = false) {
   } else if (code === 0) kind = fails.length ? 'green-with-fail-text' : 'green';
   else kind = 'red';
   const ok = kind === 'green' && (!suite || terminal[0].startsWith('[regression] suite OK: '));
+  // 独立公开仓未接管任何产品时，明确报「产品根缺唯一接管项目」的产品套件不适用，不算红。
+  const noProduct = !ok && /产品根缺唯一接管项目/.test(flat) && standalone(require('./lib/tenonrail-project-config.cjs'), process.env);
   // 此函数同时序列化给并行进程。只保留进程分类、数字和输出摘要，异常正文不入账。
   const errorCode = /^[A-Z][A-Z_0-9]{1,63}$/.test(r.error?.code) ? r.error.code : null;
   const signal = /^SIG[A-Z0-9]{1,20}$/.test(r.signal) ? r.signal : null;
@@ -110,10 +112,10 @@ function judgeRun(rel, suite, r, strictName = false) {
     timeoutMs:r.timeoutMs,durationMs:r.durationMs,terminalCount:terminal.length,
     outputDigest:require('node:crypto').createHash('sha256').update(JSON.stringify([out,err])).digest('hex')};
   return {
-    name: rel, kind: kind, red: !ok, ok, process:evidence,
-    exit: code, fails: fails,
+    name: rel, kind: noProduct ? 'green' : kind, red: noProduct ? false : !ok, ok: noProduct || ok, skipped: noProduct ? 'no-product' : undefined, process:evidence,
+    exit: code, fails: noProduct ? [] : fails,
     /* 红因摘要：去掉 [FAIL] 前缀，取前 180 字 */
-    causes: fails.map(function (l) { return l.replace(/^\[FAIL\]\s*/, '').slice(0, 180); }),
+    causes: noProduct ? [] : fails.map(function (l) { return l.replace(/^\[FAIL\]\s*/, '').slice(0, 180); }),
     out: out.slice(0, 2000),
   };
 }
