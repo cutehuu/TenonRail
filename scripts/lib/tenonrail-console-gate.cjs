@@ -21,8 +21,8 @@ const path = require('path');
 const ROOT = path.resolve(__dirname, '..', '..');
 /* 2026-12-06 主人令：派发密钥移出仓库工作树，落到执行者私有 home（不入 git、不在仓里裸放）。
    旧仓库路径只作一次性迁移来源，迁移后不再写回仓库。 */
-const LEGACY_KEY_FILE = path.join(ROOT, '.tenonrail', 'console-key');
-const KEY_FILE = process.env.TENONRAIL_CONSOLE_KEY_FILE || path.join(require('os').homedir(), '.tenonrail', 'console-key');
+const LEGACY_KEY_FILE = path.join(ROOT, '.sdy', 'console-key');
+const KEY_FILE = process.env.TENONRAIL_CONSOLE_KEY_FILE || path.join(require('os').homedir(), '.sdy', 'console-key');
 
 // Git 的首个工作树是主仓。发版入口必须在此读取运行账并执行升号。
 function releaseSource(root = ROOT) {
@@ -117,7 +117,7 @@ function editRequest(root, args) {
 
 // 签名覆盖实际工作树、机器、实参和任务。链内只能继承下面明确描述的子动作。
 function actionEnv(root, runId, machine, args, taskId='',windowClaim) {
-  let cutScope;
+  let cutScope,cutReview;
   if(machine==='tenonrail-kickoff-cut' && taskId) {
     try {
       const plans=args.filter(a=>!a.startsWith('-') || a.startsWith('--plan=')).map(a=>a.replace(/^--plan=/,''));
@@ -126,11 +126,16 @@ function actionEnv(root, runId, machine, args, taskId='',windowClaim) {
       const plan=path.relative(root,path.resolve(root,plans[0])).replace(/\\/g,'/');
       if(!/^docs\/.+\.md$/.test(plan))throw Error('开工稿仅限本仓文档');
       const file=require('./tenonrail-draft-anchor-scope.cjs').localTarget(root,plan);
-      if(fs.existsSync(file)) cutScope=require('../tenonrail-chain-run.cjs').signedCutScope(root,args,taskId);
+      if(fs.existsSync(file)) {
+        const chain=require('../tenonrail-chain-run.cjs');
+        const head=require('./tenonrail-knife-route.cjs').pendingSplitCommit(plan);
+        if(head)cutReview={head,digest:chain.signedCutReview(root,args,taskId,head)};
+        else cutScope=chain.signedCutScope(root,args,taskId);
+      }
     }
     catch(error) { cutScope={error:error.message||'原落刀范围不可核'}; }
   }
-  const data=JSON.stringify({machine,args,taskId,windowClaim,cutScope});
+  const data=JSON.stringify({machine,args,taskId,windowClaim,cutScope,cutReview});
   const signed=issueEnv(runId, editRequest(root,['dispatch',data]));
   return {TENONRAIL_DISPATCH_ACTION:data, TENONRAIL_DISPATCH_PROOF:signed.TENONRAIL_CONSOLE_TOKEN};
 }
@@ -145,6 +150,11 @@ function verifyAction(root, machine, args, env=process.env) {
   if(ctx.cutScope!==undefined && (ctx.machine!=='tenonrail-kickoff-cut' || !ctx.taskId ||
       typeof ctx.cutScope!=='string' || !/^[a-f0-9]{64}$/.test(ctx.cutScope)))
     return no('开工范围凭据不完整');
+  if(ctx.cutReview!==undefined && (ctx.machine!=='tenonrail-kickoff-cut' || machine!==ctx.machine ||
+      !ctx.taskId || ctx.cutScope!==undefined || JSON.stringify(ctx.args)!==JSON.stringify(args) ||
+      ctx.args.some(a=>a.startsWith('--skip-')) ||
+      !/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(ctx.cutReview?.head) || !/^[a-f0-9]{64}$/.test(ctx.cutReview?.digest)))
+    return no('原提交续验仅限原任务与开工参数');
   if(ctx.machine===machine && JSON.stringify(ctx.args)===JSON.stringify(args)) return token;
   /* 2026-12-03 主人令「自然语言说根因就该能写稿」：中控签 --ask=X，写稿机内部展开成
      --seed <稿> --title=X --ver=...（实测签名收的是 --title=<ask全文>，不带 --ask）。
@@ -211,7 +221,7 @@ function verifyDraftRepair(root, plan, env=process.env) {
 function enterAction(root,machine,args,env=process.env,claimRoot=root) {
   const grant=verifyAction(root,machine,args,env);
   if(!grant.ok) return grant;
-  const dir=path.join(claimRoot,'.tenonrail','dispatch-claims');
+  const dir=path.join(claimRoot,'.sdy','dispatch-claims');
   const key=crypto.createHash('sha256').update(JSON.stringify([grant.runId,machine,args])).digest('hex');
   fs.mkdirSync(dir,{recursive:true});
   try { fs.writeFileSync(path.join(dir,key+'.json'),JSON.stringify({runId:grant.runId,machine,at:new Date().toISOString()}),{flag:'wx',mode:0o600,flush:true}); }
@@ -251,10 +261,10 @@ function cleanChildEnv(root, argv, env=process.env) {
 function fingerprint(value){return crypto.createHash('sha256').update(value).digest('hex');}
 function safeRelative(p){
   return typeof p==='string' && p && p.trim()===p && !/[\\:\x00-\x1f]/.test(p) && !path.isAbsolute(p)
-    && path.posix.normalize(p)===p && !/(^|\/)(?:\.{1,2}|\.git|\.tenonrail|\.codex)(\/|$)/i.test(p) && !p.endsWith('/');
+    && path.posix.normalize(p)===p && !/(^|\/)(?:\.{1,2}|\.git|\.sdy|\.codex)(\/|$)/i.test(p) && !p.endsWith('/');
 }
 function contractFiles(root,task){
-  const key=fingerprint(task), dir=path.join(root,'.tenonrail','task-contracts');
+  const key=fingerprint(task), dir=path.join(root,'.sdy','task-contracts');
   return {dir,file:path.join(dir,key+'.json'),slots:path.join(dir,key+'.slots')};
 }
 function contractIdentity(root,contract){
@@ -265,7 +275,7 @@ function contractIdentity(root,contract){
 // 只有一个并发交接/占用能成功，异常退出不会留下半条事件或需手删的锁。
 function windowLog(windowDigest){
   if(!/^[a-f0-9]{64}$/.test(windowDigest))throw Error('缺少可核验宿主窗口');
-  const dir=path.join(ROOT,'.tenonrail','task-windows',windowDigest);
+  const dir=path.join(ROOT,'.sdy','task-windows',windowDigest);
   const state={dir,history:[],live:new Map(),active:null};
   if(!fs.existsSync(dir))return state;
   if(path.relative(dir,fs.realpathSync(dir)))throw Error('窗口权限记录重定向');
@@ -577,6 +587,18 @@ function selfCheck() {
   };
   ck('签字前先拒绝折叠、越界和多份开工稿',invalidPlan(['docs/missing/../alias.md'])
     &&invalidPlan(['--plan=../outside.md'])&&invalidPlan(['docs/a.md','docs/b.md']));
+  const review={head:'a'.repeat(40),digest:'b'.repeat(64)};
+  const reviewArgs=['docs/中文 空格.md'];
+  const checkReview=(machine,args,patch={})=>{
+    const data=JSON.stringify({machine:'tenonrail-kickoff-cut',args:reviewArgs,taskId:'task',cutReview:review,...patch});
+    const env=issueEnv('bound',editRequest(ROOT,['dispatch',data]));
+    return verifyAction(ROOT,machine,args,{...env,TENONRAIL_DISPATCH_ACTION:data,TENONRAIL_DISPATCH_PROOF:env.TENONRAIL_CONSOLE_TOKEN}).ok;
+  };
+  ck('原提交只续验，不能补交付、带写权、换稿或跳过刀测',
+    checkReview('tenonrail-kickoff-cut',reviewArgs) && !checkReview('tenonrail-draft-machine',['--deliver',...reviewArgs]) &&
+    !checkReview('tenonrail-kickoff-cut',reviewArgs,{cutScope:review.digest}) && !checkReview('tenonrail-kickoff-cut',['docs/b.md']) &&
+    !checkReview('tenonrail-kickoff-cut',reviewArgs,{taskId:''}) && !checkReview('tenonrail-kickoff-cut',reviewArgs,{cutReview:{}}) &&
+    !checkReview('tenonrail-kickoff-cut',[...reviewArgs,'--skip-test'],{args:[...reviewArgs,'--skip-test']}));
   const changedScope={...cutAction,TENONRAIL_DISPATCH_ACTION:JSON.stringify({...JSON.parse(cutAction.TENONRAIL_DISPATCH_ACTION),cutScope:'0'.repeat(64)})};
   ck('原派发签字覆盖执行范围，不允许事后另补或改写',!verifyAction(ROOT,'tenonrail-kickoff-cut',['docs/中文 空格.md'],changedScope).ok);
   ck('跨机器只准交付同一稿，原项目动作和派发一致', verifyAction(ROOT,'tenonrail-draft-machine',['--deliver','docs/中文 空格.md'],cutAction).ok
