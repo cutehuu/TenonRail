@@ -11,7 +11,81 @@ const path = require('path');
 const ROOT = path.join(__dirname, '..', '..');
 const reg = require(path.join(ROOT, 'scripts', 'lib', 'tenonrail-part-registry.cjs'));
 
+function directLinks(pass) {
+  const fs=require('node:fs');
+  const auto=require('../../scripts/lib/tenonrail-part-auto-register.cjs');
+  const wiring=require('../../scripts/tenonrail-wiring.cjs');
+  const routes=require('../../scripts/lib/tenonrail-router-registry.cjs').deriveRoutes();
+  const book='regression/manifests/arch-parts.json';
+  const all=JSON.parse(fs.readFileSync(path.join(ROOT,book),'utf8')).parts;
+  const rows=all.filter(p=>['config-readers','change-analysis','part-links'].includes(p.id));
+  const analysis=rows.find(p=>p.id==='change-analysis'),reader=rows.find(p=>p.id==='config-readers');
+  const fields=rows.length===3 && rows.every(p=>p.activation && p.callers?.length &&
+    p.selfCheck==='node '+p.entry+' --self-check' && !p.call && !routes.some(r=>r.id==='part:'+p.id));
+  pass('内部直调可查，不派生成独立命令',fields);
+  if(!fields)return;
+  const caller='scripts/lib/tenonrail-draft-analyze.cjs';
+  pass('写稿分析与配置来源有真实调用方，自检里的样本不计依赖',
+    analysis.callers.includes(caller+'#forDraft') && analysis.deps.includes(reader.entry) &&
+    reader.callers.includes(analysis.entry+'#readers') && reader.deps.length===0 &&
+    reader.builtins.includes('node:child_process'));
+  const replay=auto.apply(rows.map(p=>p.entry),{dryRun:true});
+  pass('重核已登记的来源无待写项',replay.ok && replay.done.length===0);
+  const tmp=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'registration-'));
+  const file=rel=>path.join(tmp,rel);
+  const children=all.filter(p=>analysis.deps.includes(p.entry)&&p.activation);
+  const links=require('../../scripts/lib/tenonrail-part-links.cjs');
+  const connected=links.connectedParts(all,analysis);
+  const subset=[...connected];
+  pass('沿依赖和调用方补齐隔离册，内件不派生独立路由',children.includes(reader) &&
+    children.every(p=>p.callers?.some(s=>s.startsWith(analysis.entry+'#')) &&
+      p.selfCheck==='node '+p.entry+' --self-check' && !p.call && !routes.some(r=>r.id==='part:'+p.id)));
+  const check=()=>wiring.checkRepo(tmp);
+  try{
+    fs.mkdirSync(path.dirname(file(book)),{recursive:true});
+    const save=parts=>fs.writeFileSync(file(book),JSON.stringify({parts}));
+    save(subset);
+    for(const rel of new Set(subset.flatMap(p=>[p.entry,...p.deps,...p.callers.map(edge=>edge.split('#')[0])]))){
+      fs.mkdirSync(path.dirname(file(rel)),{recursive:true});
+      fs.writeFileSync(file(rel),fs.readFileSync(path.join(ROOT,rel)));
+    }
+    pass('真实调用及依赖齐全',check().ok);
+    const evidence=all.find(p=>p.id==='first-evidence');
+    if(evidence)save(subset.filter(p=>p!==evidence));
+    pass('仅漏登读取口的间接调用方也能定位',connected.has(evidence) &&
+      check().breaks.some(b=>b.target===evidence.entry && b.kind==='part-links'));
+    save([]);
+    const unlisted=check().breaks;
+    pass('从源码反查整组漏登',subset.every(p=>unlisted.some(b=>b.target===p.entry && b.kind==='part-links')));
+    save(subset);
+    const before=fs.readFileSync(file(caller),'utf8');
+    const changed=before.replace(/\.forDraft\s*\(/, '.wrongMethod(');
+    fs.writeFileSync(file(caller),changed+'\n// '+before.split('\n').find(l=>l.includes('.forDraft(')));
+    pass('同文件错方法，注释保留原调用也报断线',changed!==before &&
+      check().breaks.some(b=>b.where===analysis.id && b.why?.includes(caller+'#forDraft')));
+    fs.writeFileSync(file(caller),before);
+    for(const child of subset)for(const edge of child.callers){
+      if(edge===caller+'#forDraft')continue;
+      const [owner,method]=edge.split('#');
+      const original=fs.readFileSync(file(owner),'utf8');
+      const {call,altered}=links.disconnect(owner,child.entry,method,original);
+      fs.writeFileSync(file(owner),altered+'\n// '+call);
+      pass('断开内部调用须点名 '+edge,altered!==original &&
+        check().breaks.some(b=>b.where===child.id && b.why?.includes(edge)));
+      fs.writeFileSync(file(owner),original);
+    }
+    save([...subset.filter(p=>p!==analysis),{...analysis,deps:analysis.deps.map(d=>d===reader.entry ? caller : d)}]);
+    pass('同数换入存在的依赖也报错',check().breaks.some(b=>b.where===analysis.id && b.why?.includes('deps')));
+    save(subset);
+    fs.unlinkSync(file(reader.entry));
+    pass('移走读取归属，必须指出依赖它的分析入口',check().breaks.some(b=>b.where===analysis.id && b.why?.includes(reader.entry)));
+    fs.writeFileSync(file(reader.entry),fs.readFileSync(path.join(ROOT,reader.entry)));
+    pass('恢复实物和原册后同一检查通过',check().ok);
+  }finally{fs.rmSync(tmp,{recursive:true,force:true});}
+}
+
 function run() {
+  require('../lib/product-root.cjs').productRoot(ROOT); // 独立公开仓未接管产品时由套件运行器按不适用跳过
   const lines = [];
   const results = [];
   const regSrc = require('fs').readFileSync(path.join(ROOT, 'scripts', 'lib', 'tenonrail-part-registry.cjs'), 'utf8');
@@ -19,6 +93,7 @@ function run() {
     results.push({ name: name, ok: !!ok });
     lines.push((ok ? '[OK] ' : '[FAIL] ') + name + (detail ? '　' + detail : ''));
   }
+  directLinks(pass);
   const r = reg.check();
   pass('全盘真扫（含 lib 子目录，非空扫恒绿）', r.scanned > 900 && r.scanLibCount > 100,
     'scanned=' + r.scanned + ' lib=' + r.scanLibCount);
