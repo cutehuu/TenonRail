@@ -1141,9 +1141,11 @@ function inspect(md, root, prepared) {
   if (!bad && waiting.some(j=>/^content\/(?:.+\.js|version-lists\/(?:js-[^/]+|manifest)\.php)$/i.test(j.step.file || ''))) {
     let phase='依赖图';
     try {
-      const product=require('../../regression/lib/product-root.cjs').productRoot(ROOT);
-      // 自验的临时根不能拿现场产品来测。
-      if (path.resolve(root)===path.resolve(product)) {
+      let product='';
+      try { product=require('../../regression/lib/product-root.cjs').productRoot(ROOT); }
+      catch (e) { if (!/产品根缺唯一接管项目/.test(e.message)) throw e; }
+      // 自验的临时根不能拿现场产品来测；独立仓无产品根时同样跳过。
+      if (product && path.resolve(root)===path.resolve(product)) {
         const pendingFiles=prepared || {};
         waiting.forEach(j=>mutate(j.step,pendingFiles,root));
         const graph=require('../tenonrail-dep-graph.cjs').previewCut(root,pendingFiles);
