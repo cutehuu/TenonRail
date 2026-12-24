@@ -30,12 +30,22 @@ function readAll(root) {
 function record(file, ms, result, opts) {
   const o = opts || {};
   const row = {
+    id: 'suite-runlog:' + require('node:crypto').randomUUID(),
     at: o.at || new Date().toISOString(),
     file: String(file || ''),
     ms: Math.max(0, Math.round(Number(ms) || 0)),
     result: String(result || 'ok'),
     scene: String(o.scene || 'manual'),
     head: o.head || '',
+    project: o.project || null,
+    taskId: o.taskId || null,
+    runId: o.runId || null,
+    parentRunId: o.parentRunId || null,
+    machineVersion: o.machineVersion || null,
+    productVersion: o.productVersion || null,
+    candidateDigest: o.candidateDigest || null,
+    environment: o.environment || null,
+    firstOrRepeat: o.firstOrRepeat || null,
   };
   if (!row.file) return { ok: false, why: '套件名非空' };
   try {
@@ -180,6 +190,10 @@ function selfCheck() {
     ep.count === 2 && ep.measured === 1 && ep.fallback === 1 && ep.lastMs > 0 && /秒/.test(ep.human.last));
   const fr = freshness(['a-heart', 'b-heart', 'nope'], tmp, { now: Date.parse('2026-11-26T10:03:30.000Z') });
   add('新鲜度：刚跑的绿可跳、缺史的必跑', fr.canSkip.indexOf('a-heart') >= 0 && fr.mustRun.indexOf('nope') >= 0);
+  const same = () => record('same-tick', 0, 'red', { root: tmp, at: t0, scene: 'test' });
+  const a = same(), b = same();
+  add('同毫秒的两个反例各有运行号，两个失败均入史', a.ok && b.ok && a.row.id && b.row.id &&
+    a.row.id !== b.row.id && history('same-tick',tmp).results.red === 2);
   return { ok: checks.every(function (c) { return c.ok; }), checks: checks };
 }
 
@@ -195,3 +209,4 @@ if (require.main === module) {
   }
   console.log('套件运行账：record(写) / history(查) / estimate(预测) / freshness(新鲜度) / --self-check');
 }
+
