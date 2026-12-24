@@ -203,7 +203,7 @@ ck('事实入口：TENONRAIL_ASK_CLAIMS 直通填槽器，机器不编目标字�
   (function () {
     const a = String(fs.readFileSync(path.join(ROOT, 'scripts/lib/tenonrail-draft-ask.cjs'), 'utf8'));
     const m = String(fs.readFileSync(path.join(ROOT, 'scripts/tenonrail-draft-machine.cjs'), 'utf8'));
-    return /\bTENONRAIL_ASK_CLAIMS\b/.test(a)
+    return /\b(?:SDY|TENONRAIL)_ASK_CLAIMS\b/.test(a)
       && (/fillCell\(\{[^}]*claims:\s*claimsRel/.test(a)
         || /fillArgs\.push\('--claims='\s*\+\s*claimsRel/.test(a))
       && /--claims=/.test(m)
@@ -220,8 +220,11 @@ if (productChecks) ck('分析器统帅：纯中文需求靠标识符也能定位
     const r = an.analyze({ ask: '修 tenonrailProfileView.js 的刷新卡片冻结：refreshProfile 收到 data.unknown 时重试',
       target: 'content/js/tenonrailProfileView.js', files: ['content/js/tenonrailProfileView.js'] });
     const o = r.orchestration || {};
-    return (o.anchors || []).length >= 1 && o.complete === true
-      && /unknown/.test((o.anchors[0] || {}).text || '');
+    return (o.anchors || []).length >= 1 && o.anchorsComplete === true
+      && /unknown/.test((o.anchors[0] || {}).text || '')
+      && o.complete === o.stepsReady && (o.complete === true
+        ? o.steps.length > 0 && o.gaps.length === 0 && o.steps.every(step=>step.newText?.trim())
+        : o.complete === false && o.steps.length === 0 && o.gaps.some(g=>g.kind==='missing-replacement'));
   })(),
   '防：统帅退化成占位符拍板，人肉手抄现网原文');
 /* 2026-11-27 主人裁决修正：收工账照记（观测），但**进化机不接在收工处**——
@@ -1390,7 +1393,7 @@ ck('落刀正文 isPath 认 mobile',
   '防：Android 主题刀全文路径被当成不是路径');
 const KNIFE = require(path.join(ROOT, 'scripts/lib/tenonrail-knife-machine.cjs'));
 ck('安卓 Java 刀要同笔升壳号',
-  KNIFE.needsShellBump(['mobile/android/app/src/main/java/com/your-project/app/MainActivity.java']) === true
+  KNIFE.needsShellBump(['mobile/android/app/src/main/java/com/tenonrail/app/MainActivity.java']) === true
     && KNIFE.needsShellBump(['includes/tenonrail_listing_free.php']) === false,
   '防：升壳号甩到 apply 之后被判手落刀');
 const PLACE = require(path.join(ROOT, 'scripts/tenonrail-docs-place.cjs'));
@@ -1578,7 +1581,7 @@ console.log('');
    *     落刀机也不问一句就按稿写产品——11-19/20 两次绕道根都在这里。
    * 法：--deliver 绿了出凭据（含稿内容 sha），落刀 --apply 只认凭据。 */
   const rcptLib = require('../../scripts/lib/tenonrail-deliver-receipt.cjs');
-  const relT = 'docs/wip/_receipt-suite-' + process.pid + '-' + require('node:crypto').randomUUID() + '.md';
+  const relT = 'docs/wip/_receipt-suite-' + process.pid + '.md';
   const absT = path.join(ROOT, relT);
   fs.writeFileSync(absT, '# t\n\n## 落刀正文\n\nx\n', 'utf8');
   ck('凭据：没交付过就不给过（落刀前置第一道）', rcptLib.verify(relT).ok === false, '');
@@ -1620,10 +1623,7 @@ console.log('');
     fs.writeFileSync(absT, after.replace('换成B', '换成C'));
     ck('换行兼容后，实际换文一字变化仍拒续签', !rcptLib.resign(relT).ok, '');
   } finally {
-    for (const file of [stateFile, absT, rcptLib.receiptPath(relT)]) {
-      try { fs.unlinkSync(file); } catch (e) { if (e.code !== 'ENOENT') throw e; }
-      if (fs.existsSync(file)) throw Error('写稿凭据测试文件未清理：' + path.basename(file));
-    }
+    for (const file of [stateFile, absT, rcptLib.receiptPath(relT)]) fs.rmSync(file, { force: true });
   }
   const relS = 'docs/wip/_stamp-suite-' + process.pid + '.md';
   const absS = path.join(ROOT, relS);
@@ -1717,6 +1717,37 @@ console.log('');
         !map.assess(valid,{...key,taskId:'other'}).ok &&
         !map.assess(valid.replace('| 1 | '+source,'| 1 | 根因已确认'),key).ok &&
         !map.assess(valid.replace(/<!-- tenonrail-intent .* -->/,''),key).ok,'逐字回读');
+      const target='content/feed.js';
+      const {landText}=require('../../scripts/lib/tenonrail-draft.cjs');
+      const scope=require('../../scripts/lib/tenonrail-draft-anchor-scope.cjs');
+      const knife=require('../../scripts/lib/tenonrail-knife-machine.cjs');
+      const duplicate=valid+'\n换成：\n'+fence+'\nconst pageSize = 12;\n'+fence+'\n';
+      const malformed=map.assess(duplicate,key);
+      ck('落刀解析已报错，复审不得只认最后一个换成栏',knife.parseLand(duplicate,[]).problems.length>0 &&
+        !malformed.ok && !malformed.review && malformed.missing.some(s=>s.includes('落刀正文')),'同一原文追加两次换成');
+      const wider=valid.replace('。原文：','，全 3 处。原文：');
+      ck('单处原话不能借用多处执行次数',knife.parseLand(wider,[]).steps[0]?.count===3 &&
+        !map.assess(wider,key).ok && !map.assess(valid.replace('const pageSize = 8;',''),key).ok,'次数与空原文');
+      const guard='regression/local/paging.cjs';
+      const loss=map.assess(valid+'\n'+landText(guard,'assert(pageSize===12);','（整段删除）',2)+'\n',key);
+      ck('删保护测试不能用产品改对的结果抵消',!loss.ok && loss.review?.findings.some(x=>x.includes(guard) && x.includes('断言')),'缺独立反例');
+      const pair=valid+'\n'+landText(target,'const limit = 7;','const limit = 11;',2)+'\n';
+      const merged=map.reviewBlocks('## 落刀正文\n\n'+landText(target,
+        'const pageSize = 8;\nconst limit = 7;','const pageSize = 12;\nconst limit = 11;',1));
+      const split=map.reviewBlocks(pair);
+      ck('两处替换按原范围还原，合法合块及明确删除不误判',
+        split.length===2 && merged.length===1 && ['before','after'].every(k=>merged[0][k]===split.map(b=>b[k]).join('\n')) &&
+        map.reviewBlocks('## 落刀正文\n\n'+landText(target,'const limit = 7;','（整段删除）',1))[0].after==='' &&
+        !map.assess(valid.replace('const pageSize = 12;',''),key).ok && !map.assess(body,key).review,'空目标和待补稿没有实物复审');
+      const actual=knife.parseLand(pair,[]).steps;
+      const matches=steps=>{
+        try {return scope.exactSteps(pair,steps,[],[target])?.length===2;}
+        catch(e){if(!/已审/.test(e.message))throw e;return false;}
+      };
+      ck('同文件两块都要按各自原文交接，漏块和错换均拒绝',
+        actual.length===2 && matches(actual) && !matches(actual.slice(0,1)) &&
+        !matches(actual.map((step,i)=>({...step,newText:actual[1-i].newText}))) &&
+        map.assess(valid,key).review?.identity===receipt.review.identity,'逐块核原文、目标、恢复');
       const oldText='文档版本：2026-12-15\n## 已拍板\n| 1 | 整页同步淡入到顶部 |\n';
       for(const genre of ['快稿：小改','快稿：发版阻断','体裁：子稿']) {
         const src=genre+'\n'+oldText;
