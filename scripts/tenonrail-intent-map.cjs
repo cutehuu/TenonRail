@@ -321,11 +321,12 @@ function bind(md,r,technical) {
   if (prev===null || secOf(md,SECTION)!==null || /<!-- tenonrail-intent /.test(md)) throw Error('原话对照必须由受理时生成一次');
   const quoted=cell(r.effective);
   const inspectable=cell(translate(r.effective));
+  const order=require('./lib/tenonrail-step-ir.cjs').orderRef(md.replace(/\r\n/g,'\n'));
   const parts=['## 已拍板','| # | 决定 |','|---|---|','| 1 | '+quoted+' |','',
     '## 原话对照','<!-- tenonrail-intent '+JSON.stringify(identity(r))+' -->',
     '| # | 主人原话 | 我的翻译 | 落点 | 验收断言 |','|---|---|---|---|---|',
     '| 1 | '+quoted+' | '+inspectable+' | 落刀正文全部块 | 按原话版本 '+r.version+' 对比改前、改后与实物 |','',
-    '## 施工依据（技术判断）',cell(technical),prev.trim().replace('| # | 决定 |','| # | 施工锚及取舍 |'),''];
+    '## 施工依据（技术判断）',cell(technical),...(order?[order]:[]),prev.trim().replace('| # | 决定 |','| # | 施工锚及取舍 |'),''];
   return md.replace(/^## 已拍板\r?\n[\s\S]*?(?=^## |(?![\s\S]))/m,()=>parts.join('\n')+'\n');
 }
 function assess(md,key,plan) {
@@ -337,6 +338,38 @@ function assess(md,key,plan) {
       review:r.review,
       missing:r.gaps.map(g=>'原话对照 '+g.item)};
   } catch(e) { return {checked:false,ok:false,missing:['原话对照未完成 '+e.message]}; }
+}
+
+// 复审和落刀签发必须逐字使用同一份差异。新建件没有原文，不能由替换块推断。
+function reviewBlocks(md) {
+  const source=md.replace(/\r\n/g,'\n');
+  const blocks=require('./lib/tenonrail-draft-route.cjs').draftLiteralBlocks(source);
+  const {steps,problems}=require('./lib/tenonrail-knife-machine.cjs').parseLand(source,[]);
+  // 待补的稿可继续填写，inspect 不为它签发实物复审回执。
+  if (blocks.some(b=>b.pending.length) && !steps.some(s=>s.op==='write-new')) return blocks;
+  if (problems.length) throw Error('落刀正文无法还原：'+problems.join('、'));
+  const seen=new Set();
+  let next=0;
+  // 正文按实际执行顺序回读。只比总数会漏掉同文件错换和额外的执行次数。
+  const reviewed=steps.map(step=>{
+    if (step.op==='write-new') {
+      const after=step.body.endsWith('\n')?step.body:step.body+'\n';
+      return {file:step.file,before:null,after,op:'write-new',pending:[]};
+    }
+    const b=blocks[next++];
+    if (!b || seen.has(b.number) || !b.before?.trim() || step.op!=='replace' ||
+        b.file!==step.file || b.before!==step.oldText || (step.count??1)!==1)
+      throw Error('落刀正文原文、文件、编号或执行次数不一致，块 '+(b?.number??next));
+    seen.add(b.number);
+    if (b.after===undefined && step.newText==='' && /[（(]\s*整段删除\s*[）)]\s*$/.test(step.from))
+      return {...b,after:''};
+    if (!b.after?.trim() || b.after!==step.newText)
+      throw Error('落刀正文缺替换内容或目标不一致，块 '+b.number);
+    return b;
+  });
+  if (next!==blocks.length) throw Error('落刀正文有未还原的替换块');
+  require('./lib/tenonrail-step-ir.cjs').verifyOrder(source,reviewed);
+  return reviewed;
 }
 
 function inspect(md,key,plan) {
@@ -439,10 +472,12 @@ function inspect(md,key,plan) {
 
   let review;
   if (basis && !gaps.length) {
-    const blocks=require('./lib/tenonrail-draft-route.cjs').draftLiteralBlocks(md);
+    let blocks=[];
+    try { blocks=reviewBlocks(md); }
+    catch (e) { gaps.push({n:0,item:e.message}); }
     // 未填完只允许补字。交付必须包含已完成的独立复审。
-    if (!blocks.some(b=>b.pending.length)) {
-      review=require('./tenonrail-review-chain.cjs').reviewIntent(basis,blocks);
+    if (!gaps.length && !blocks.some(b=>b.pending.length)) {
+      review=require('./tenonrail-review-chain.cjs').reviewIntent(basis,blocks,{plan,source:md});
       if (review?.ok!==true || review.version!==basis.version || !review.identity)
         gaps.push({n:0,item:'实物复审未过 '+(review?.findings?.join('、')||'缺复审回执')});
     }
@@ -468,7 +503,7 @@ function selfCheck() {
     '## 原话对照', '',
     '| # | 主人原话 | 我的翻译 | 落点 | 验收断言 |',
     '|---|---|---|---|---|',
-    '| 1 | 站长侧「付费开关」，绿色胶囊，圆点在左 | admin.php 那行文字改成「付费开关」，挂 .tenonrail-switch：开=绿 #07c160、圆点 translateX(20px) | docs/鲁班锁技术手册.md、scripts/tenonrail-intent-map.cjs | 套件锁 aria-checked 与 translateX |',
+    '| 1 | 站长侧「付费开关」，绿色胶囊，圆点在左 | admin.php 那行文字改成「付费开关」，挂 .tenonrail-switch：开=绿 #07c160、圆点 translateX(20px) | docs/硬编码清单-2026-12-08.md、scripts/tenonrail-intent-map.cjs | 套件锁 aria-checked 与 translateX |',
     ''].join('\n');
   t('原话逐字＋名字留存＋外观词全覆盖 ⇒ 绿', inspect(okMd).gaps.length === 0);
 
@@ -490,7 +525,7 @@ function selfCheck() {
 
   t('落点写了个不存在的文件 ⇒ 红（路径要真）', (function () {
     /* 2026-12-08 册外修绿：绿例落点改用机器仓实存件（md 才在判据的扩展名表内），负例同步换成同一件的错误路径。 */
-    const bad = okMd.replace('docs/鲁班锁技术手册.md', 'docs/not-exist.md');
+    const bad = okMd.replace('docs/硬编码清单-2026-12-08.md', 'docs/not-exist.md');
     return inspect(bad).gaps.some(function (g) { return /落点不存在于磁盘/.test(g.item); });
   })());
 
@@ -558,6 +593,6 @@ function main() {
   process.exit(r.gaps.length ? 1 : 0);
 }
 
-module.exports = { failureClause,constraints,differences,simpleInstruction,translate,assess,bind,identity,capture,sourceVersion,revisions,draftBasis,digest,scope, inspect: inspect, selfCheck: selfCheck, LOOK_WORDS: LOOK_WORDS, SECTION: SECTION };
+module.exports = { reviewBlocks,failureClause,constraints,differences,simpleInstruction,translate,assess,bind,identity,capture,sourceVersion,revisions,draftBasis,digest,scope, inspect: inspect, selfCheck: selfCheck, LOOK_WORDS: LOOK_WORDS, SECTION: SECTION };
 
 if (require.main === module) main();
