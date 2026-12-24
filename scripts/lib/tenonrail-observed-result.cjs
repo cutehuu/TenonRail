@@ -20,6 +20,8 @@ function item(plan,rule,origin){
   let receipt,measurements;
   try{
     if(!origin)return missing('缺登记的独立观察端');
+    if(origin.skipped||['skipped','not-applicable'].includes(origin.status))
+      return missing('必需观察不能通过跳过或声明不适用来核销');
     check(origin.operator===operator&&operator!==plan.scope.writer,'观察者不匹配');
     const raw=origin.read();
     check(Buffer.isBuffer(raw)&&sha(raw)===origin.sha256,'原件缺失或字节不符');
@@ -49,7 +51,11 @@ function outcome(plan,readers,effects){
   const failed=must.filter(r=>r.status==='failed').map(r=>r.id);
   const behavior=failed.length?'failed':missing.length?'unverified':'passed';
   const state=violations.length||plan.mode==='deliver'&&failed.length?'failed':missing.length?'unverified':'completed';
-  const report={identity:plan.identity,mode:plan.mode,behavior,state,facts,failed,missing,violations,effects:[...effects]};
+  // 受理范围决定分母。耗时是已核实原件的观察时长之和，不能代替并行任务的墙钟耗时。
+  const coverage={required:must.length,measured:must.length-missing.length,
+    passed:must.filter(r=>r.status==='passed').length,
+    elapsedMs:must.reduce((sum,r)=>sum+(r.sha256?r.end-r.at:0),0)};
+  const report={identity:plan.identity,mode:plan.mode,behavior,state,facts,failed,missing,coverage,violations,effects:[...effects]};
   return {...report,sha256:digest(report)};
 }
 module.exports={outcome,status};
