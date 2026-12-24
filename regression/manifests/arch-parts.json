@@ -3572,6 +3572,20 @@
         "scripts/lib/tenonrail-first-evidence.cjs"
       ],
       "name": "首件采用核对按原任务和运"
+    },
+    {
+      "id": "module-impact",
+      "kind": "part",
+      "machine": "all",
+      "provides": "模块调用影响。写稿时分别链接现状与拟改正文，找出会失去导出的调用方，不执行产品代码。（入口见 scripts/lib/tenonrail-module-impact.cjs）",
+      "entry": "scripts/lib/tenonrail-module-impact.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-module-impact.cjs"
+      ],
+      "name": "找出会失去导出的调用方"
     }
   ]
 }
