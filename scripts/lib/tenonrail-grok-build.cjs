@@ -56,7 +56,7 @@ function usageOf(events) {
   };
   visit(events);
   if (!found || !Number.isSafeInteger(inputTokens) || !Number.isSafeInteger(outputTokens)) return null;
-  return { inputTokens, outputTokens, cacheReadTokens: null, cacheWriteTokens: null, costUsd: null };
+  return { inputTokens, outputTokens, cacheReadTokens: null, cacheWriteTokens: null };
 }
 
 function fromSession(session, task, book, root, projectsRoot) {
@@ -70,7 +70,7 @@ function fromSession(session, task, book, root, projectsRoot) {
   const usage = usageOf(events);
   if (!usage) throw Error('代理窗会话没有用量读数');
   const sampleId = crypto.createHash('sha256').update(JSON.stringify(['grok-build', session, task.runId])).digest('hex');
-  return { schema: 1, scope: 'dispatch-exclusive', provider: 'grok-build', project: task.project, taskId: task.taskId,
+  return { schema: 1, provider: 'grok-build', project: task.project, taskId: task.taskId,
     runId: task.runId, sampleId, ...usage, agentMs: null };
 }
 
