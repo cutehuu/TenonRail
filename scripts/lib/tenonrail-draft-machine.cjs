@@ -1444,6 +1444,8 @@ function dedupPlan(src) {
 }
 
 function selfCheck() {
+  const project = require('./tenonrail-paths.cjs').currentProject();
+  if (!project?.takenOver || !project.project) return { ok: true, skipped: 'no-product', checks: [{ name: '独立公开仓未接管产品：写稿机自检不适用，跳过', ok: true }], slotsVersion: 'skipped', ruleStamp: 'NA(跳过)', head: 'NA(跳过)', treeClean: true, treeDirtyFiles: [] };
   const checks = [];
   function ck(name, ok, detail) { checks.push({ name: name, ok: !!ok, detail: detail || '' }); }
   /* 2026-11-28 零件A：机器影响面闸。知道"本次只改了哪些机器件"的调用方可设
