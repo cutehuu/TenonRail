@@ -31,7 +31,7 @@ const ROOTS = [
   { p: '.cursor/', flag: '规则/缓存' },
   { p: '.build/', flag: '构建缓存' },
   { p: '.cache/', flag: '缓存' },
-  { p: '.tenonrail/', flag: '机器状态' },
+  { p: '.sdy/', flag: '机器状态' },
   { p: '_archive/', flag: '归档暂存' },
   { p: '.ota-history/', flag: '本机 OTA 回滚归档与检查点' },
 ];
@@ -155,7 +155,7 @@ function splitPlan() {
     return fs.existsSync(dir) && fs.statSync(dir).isDirectory() && !path.relative(fs.realpathSync(dir),path.join(project,item.name));
   }).map(item=>'/'+item.name+'/');
   const records='/docs/plan-exec/发布记录/';
-  const generated=['/.page-history/','/mobile/www/app/your-project/','/docs/wip/*-check3.lock','/docs/wip/*-gap3.lock',
+  const generated=['/.page-history/','/mobile/www/app/tenonrail/','/docs/wip/*-check3.lock','/docs/wip/*-gap3.lock',
     '/docs/wip/__selftest-tmp/','/docs/wip/*.md.state.json',
     '/docs/wip/_*.log',...['deploy-20*.stdout.txt','deploy-20*.log','.deploy-state.json','.deploy-latest','.qa-gates.json','.knife-shell-note.json'].map(f=>records+f)];
   // 只处理原来就在两仓的同名同字节副本，绝不忽略整个 docs/、下一份新文档、未归档草稿或判据。
@@ -182,10 +182,10 @@ function splitPlan() {
   plan(ROOT,links.concat(generated,rules));
   const local=[records+'.knife-shell-note.json'];
   // 拆仓补归档仅保留原提交对应的本地副本。内容变更或新路径不参与排除。
-  if (selected.project==='your-project') {
+  if (selected.project==='tenonrail') {
     const index='docs/历史方案/鲁班锁拆仓归档-鲁班锁-cbef5348.json';
     const catalog=JSON.parse(git(ROOT,['show','HEAD:'+index]));
-    const archive=path.join(ROOT,'.tenonrail/product-history/tenonrail',catalog.source+'.git.zip');
+    const archive=path.join(ROOT,'.sdy/product-history/tenonrail',catalog.source+'.git.zip');
     const crypto=require('node:crypto');
     if (catalog.project!==selected.project || catalog.source!=='cbef534833fa7454368404945a16c039a4dc5964'
         || catalog.count!==242 || catalog.count!==catalog.entries.length
