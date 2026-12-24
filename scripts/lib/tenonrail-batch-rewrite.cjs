@@ -178,7 +178,8 @@ function selfCheck() {
   const failed=submit([script],[],'test',{machineEdit:()=>original});
   ck('已入库后复验失败保留原派发、提交、失败码',exitOf(failed)===3 &&
     failed.receipts[0].runId==='r' && failed.receipts[0].sha==='abcd123' && failed.receipts[0].remaining===1);
-  ck('ROOT 指向仓根', path.basename(ROOT) === 'TenonRail');
+  ck('ROOT 指向仓根', path.resolve(ROOT) === path.resolve(__dirname, '..', '..') &&
+    fs.existsSync(path.join(ROOT, 'scripts')) && fs.existsSync(path.join(ROOT, 'adapters')));
   return { ok: t.every(function (x) { return x.ok; }), checks: t };
 }
 
