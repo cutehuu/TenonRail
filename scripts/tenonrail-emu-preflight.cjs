@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 'use strict';
-const SDY_HOST = require('./lib/tenonrail-project-config.cjs').host();
+const TENONRAIL_HOST = require('./lib/tenonrail-project-config.cjs').host();
 /* AVD 预检：启动/等 boot、eth0、guest 网络；失败退 2。只接 E2E，不接 ota。 */
 const path = require('path');
 const cp = require('child_process');
@@ -11,8 +11,8 @@ const ADB = process.env.ANDROID_HOME
 const EMU = process.env.ANDROID_HOME
   ? path.join(process.env.ANDROID_HOME, 'emulator', 'emulator.exe')
   : 'G:\\Android\\Sdk\\emulator\\emulator.exe';
-const AVD = process.env.SDY_AVD || 'tenonrail-pixel6-api34';
-const SERIAL = process.env.SDY_EMU_SERIAL || 'emulator-5554';
+const AVD = process.env.TENONRAIL_AVD || 'tenonrail-pixel6-api34';
+const SERIAL = process.env.TENONRAIL_EMU_SERIAL || 'emulator-5554';
 
 function run(cmd, args, timeout) {
   return cp.spawnSync(cmd, args, { encoding: 'utf8', timeout: timeout || 20000 });
@@ -74,7 +74,10 @@ async function main() {
   const ip = hasDevice ? String(adb(['shell', 'ip', 'addr', 'show', 'eth0']).stdout || '') : '';
   const eth0 = parseEth0(ip);
   const route = hasDevice ? ensureRoute() : { ok: false, repaired: false, route: '' };
-  const ncCmd = "printf 'GET ' + require('./lib/tenonrail-project-config.cjs').get(undefined,'server.webBase') + '/version_sample-project.php HTTP/1.0\\r\\nHost: " + SDY_HOST + "\\r\\n\\r\\n' | nc -w 6 " + SDY_HOST + " 80 | head -1";
+  const webBase = require('./lib/tenonrail-project-config.cjs').get(undefined, 'server.webBase');
+  if (typeof webBase !== 'string' || !/^(?:\/[A-Za-z0-9._~-]+)*\/?$/.test(webBase)
+      || !/^[A-Za-z0-9][A-Za-z0-9.-]*$/.test(TENONRAIL_HOST)) throw Error('非法的项目版本地址');
+  const ncCmd = "printf 'GET " + webBase.replace(/\/$/, '') + "/version_tenonrail.php HTTP/1.0\\r\\nHost: " + TENONRAIL_HOST + "\\r\\n\\r\\n' | nc -w 6 " + TENONRAIL_HOST + " 80 | head -1";
   const guest = hasDevice ? String(adb(['shell', ncCmd], 20000).stdout || '').trim() : '';
   const net = /HTTP\/1\.[01] (200|301|302)/.test(guest);
   const f = { device: hasDevice, boot: boot === '1', eth0: eth0, net: net, route: route.ok, guest: guest.slice(0, 48) };
