@@ -146,7 +146,7 @@ function syncMessage(descs, fallback) {
 
 function targetPath(rel,{allowMissingLib=false}={}) {
   const norm = rel.replace(/\\/g,'/');
-  const script = /^(?:scripts\/(?:lib\/)?|adapters\/)[\w.-]+\.cjs$/.test(norm);
+  const script = /^(?:scripts\/(?:lib\/)?[\w.-]+\.cjs|scripts\/lib\/[\w.-]+\.ps1|adapters\/[\w.-]+\.cjs)$/.test(norm);
   // 2026-12-24：已进入公开仓的回归夹具也要随依赖同步，否则脚本自证会读旧夹具。
   // regression/local 不主动新增产品套件；regression/lib 仅允许由已选同步件的真实 require 闭包补入。
   const fixture = /^regression\/(?:local|lib)\/[\w.-]+\.cjs$/.test(norm);
