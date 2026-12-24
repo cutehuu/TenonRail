@@ -197,7 +197,7 @@ function canReuseProduct(expected,changed,head) {
 // 只接依赖、补丁、函数规模和行数均不变的既有 JS 文件。其他变动须先具备本项目的派生账。
 function independentCut(root,files,product) {
   const paths=require('./tenonrail-paths.cjs'), selected=paths.currentProject();
-  if (!selected || selected.project==='your-project' || !files.some(f=>f.startsWith('content/'))) return null;
+  if (!selected || selected.project==='tenonrail' || !files.some(f=>f.startsWith('content/'))) return null;
   const graph=require('../tenonrail-dep-graph.cjs');
   const profile=graph.registeredGraph();
   if (!profile || profile.project!==selected.project || path.relative(root,paths.projectHome()))
@@ -587,10 +587,19 @@ function collectCutLedger(files,sync) {
   files.push(rel);
 }
 
+function draftFiles(planRel,files) {
+  const own=new Set([norm(planRel),reviewRel(planRel),receiptRel(planRel)]);
+  return files.filter(file=>own.has(file));
+}
+
 function runCommit(planRel, phase, opts) {
   opts = opts || {};
   const col = phase === 'write' ? collectWriteFiles(planRel) : collectCutFiles(planRel);
   if (!col.ok) return col;
+  if (phase==='write' && opts.draftOnly) {
+    // 单入口的套件已由登记口独立入库，不能捎带其他窗口改过的脚本和共享账。
+    col.files=draftFiles(planRel,col.files);
+  }
   if (opts.dryRun) {
     return { ok: true, dryRun: true, files: col.files, phase: phase };
   }
@@ -665,6 +674,28 @@ function commitAfterDeliver(planRel, opts) {
   return runCommit(planRel, 'write', opts);
 }
 
+// 只在本次盖章后调用。遇到已入库的同一份稿可复读，不凭收口的 skipped 判定完成。
+function commitStampedDraft(planRel) {
+  const plan=norm(planRel);
+  if(!/^docs\/wip\/_drafts\/[^/:\r\n\0]+\.md$/.test(plan))
+    return {ok:false,why:'自动收口须指向本次在途稿'};
+  const rec=require('./tenonrail-deliver-receipt.cjs');
+  try {
+    const proof=rec.read(plan);
+    if(!proof || proof.plan!==plan || proof.deliverable!==true || proof.exitCode!==0 ||
+       !proof.draftSha || rec.shaOfText(fs.readFileSync(abs(plan),'utf8'))!==proof.draftSha)
+      return {ok:false,why:'交付原稿和本次凭据不符'};
+    const result=commitAfterDeliver(plan,{draftOnly:true});
+    if(!result.ok)return result;
+    const blob=spawnSync('git',['--no-replace-objects','show','HEAD:'+plan],
+      {cwd:ROOT,encoding:'utf8',maxBuffer:16*1024*1024,windowsHide:true});
+    if(blob.status!==0 || rec.shaOfText(blob.stdout)!==proof.draftSha ||
+        rec.shaOfText(fs.readFileSync(abs(plan),'utf8'))!==proof.draftSha)
+      return {ok:false,why:'已入库稿件与交付回执不一致'};
+    return result;
+  } catch(error){return {ok:false,why:error.message};}
+}
+
 function commitAfterKnife(planRel, opts) {
   return runCommit(planRel, 'cut', opts);
 }
@@ -677,6 +708,11 @@ function selfCheck() {
     if (!cond) ok = false;
   }
   pass('commitAfterDeliver', typeof commitAfterDeliver === 'function');
+  const draft='docs/wip/_drafts/example.md',own=[draft,reviewRel(draft),receiptRel(draft)];
+  pass('自动交付只点名同一稿及随稿件，不夹带共享账或其他脚本',
+    JSON.stringify(draftFiles(draft,[...own,'docs/wip/other-review.md','docs/wip/_机器写账.jsonl',
+      'scripts/example.cjs','regression/run.cjs']))===JSON.stringify(own) &&
+    !commitStampedDraft('docs/wip/_drafts/../other.md').ok);
   pass('commitAfterKnife', typeof commitAfterKnife === 'function');
   pass('拆仓落刀不把产品路径和隐含的壳号镜像送入机器仓',
     ['includes/tenonrail_app_version.php','mobile/android/app/build.gradle','content/js/config.js']
@@ -785,6 +821,7 @@ module.exports = {
   collectWriteFiles: collectWriteFiles,
   collectCutFiles: collectCutFiles,
   commitAfterDeliver: commitAfterDeliver,
+  commitStampedDraft,
   commitAfterKnife: commitAfterKnife,
   runCommit: runCommit,
   reviewRel: reviewRel,

@@ -3642,6 +3642,20 @@
         "scripts/lib/tenonrail-machine-ledger.cjs"
       ],
       "name": "机器写账"
+    },
+    {
+      "id": "plan-commit",
+      "kind": "part",
+      "machine": "all",
+      "provides": "实施方案 · 交付／落刀后自动点名入库（入口见 scripts/lib/tenonrail-plan-commit.cjs）",
+      "entry": "scripts/lib/tenonrail-plan-commit.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-plan-commit.cjs"
+      ],
+      "name": "实施方案"
     }
   ]
 }
