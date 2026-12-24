@@ -40,7 +40,7 @@ function taskFor(kind) {
   const traps = TRAPS[k] || TRAPS['通用改动'];
   return [
     '【改动任务指令 · 开工前必读】类型：' + k,
-    '目标：先说清这次正确的产出长什么样（不是先动手）。',
+    '目标：先确定调用方、必须保留的成功和拒绝行为及交接证据，再选择改法。',
     '反例（上次就是这么错的，照着防）：',
   ].concat(traps.map(function (t, i) { return '  ' + (i + 1) + '. ' + t; })).concat([
     '实施步骤（照做，不跳步）：',
@@ -83,6 +83,115 @@ function structureReview(root,rel,before,content) {
   } catch {return {state:'unverified'};}
 }
 
+// 只将固定样本和一版源码交给子进程。原件和候选分进程执行，不共享模块缓存、凭据或磁盘。
+function replay(source,contract) {
+  const worker=(observe,rel)=>{
+    const vm=require('node:vm'),path=require('node:path');
+    const text=require('node:fs').readFileSync(0,'utf8');
+    const script=new vm.Script(text);
+    function load(inputs,platform=process.platform,env={}) {
+      const paths=platform==='win32'?path.win32:path;
+      const module={exports:{}};
+      const read=name=>{
+        if(name==='path'||name==='node:path')return paths;
+        if(Object.hasOwn(inputs,name))return inputs[name];
+        throw Error('未提供的依赖 '+name);
+      };
+      const file=path.resolve(rel);
+      script.runInNewContext({module,exports:module.exports,require:read,__filename:file,__dirname:path.dirname(file),
+        Buffer:{from:value=>Buffer.from(value)},performance:{now:()=>performance.now()},
+        process:{platform,env,cwd:()=>process.cwd()}},{timeout:500});
+      return module.exports;
+    }
+    process.stdout.write(JSON.stringify(observe(load)));
+  };
+  const result=require('node:child_process').spawnSync(process.execPath,
+    ['--permission','-e','('+worker.toString()+')('+contract.observe.toString()+','+JSON.stringify(contract.file)+')'],
+    {input:source,env:{},timeout:6000,maxBuffer:65536,encoding:'utf8',windowsHide:true});
+  if(result.status!==0)throw Error('原行为回放未完成 '+(result.error?.code || result.status));
+  return JSON.parse(result.stdout);
+}
+function matchedBehavior(contract,source) {
+  if(!contract.observe)return [];
+  const observed=replay(source,contract);
+  const equal=require('node:util').isDeepStrictEqual;
+  return Object.keys(contract.expected).filter(name=>equal(observed[name],contract.expected[name]));
+}
+function compareBehavior(contract,before,content) {
+  const original=matchedBehavior(contract,before),candidate=matchedBehavior(contract,content);
+  const cases=Object.keys(contract.expected).map(name=>({name,
+    before:original.includes(name),after:candidate.includes(name)}));
+  for(const edge of contract.links||[]){
+    const {linkState}=require('./tenonrail-part-links.cjs');
+    const oldState=linkState(contract.file,before,edge),state=linkState(contract.file,content,edge);
+    const expected=edge.interrupt?'checked':'connected';
+    cases.push({name:'直调 '+edge.target+'#'+edge.method,before:oldState===expected,
+      after:state===expected,oldState,state});
+  }
+  return {file:contract.file,callers:contract.callers,cases,
+    status:cases.length && cases.every(c=>c.after)?'passed':'failed'};
+}
+
+// 保护内容归原版调用方的判据所有，外带正文、理由和静态审查档位均不能指定或撤掉。
+function preservationPlan(rel,root=ROOT) {
+  let contract;
+  switch (rel) {
+    case 'scripts/lib/tenonrail-machine-edit.cjs':
+      contract=require('./tenonrail-batch-rewrite.cjs').preservation;break;
+    case 'scripts/tenonrail-chain-run.cjs':
+      contract=require('../../regression/local/kickoff-cut.cjs').landingPreservation;break;
+    case 'scripts/lib/tenonrail-draft-analyze.cjs':
+      contract=require('../../regression/local/draft-route.cjs').analysisPreservation;break;
+    case 'scripts/lib/tenonrail-draft-route.cjs':
+      contract=require('../../regression/local/draft-route.cjs').literalPreservation;break;
+    case 'scripts/lib/tenonrail-draft-ask.cjs':
+      contract=require('../../regression/local/debug-handoff.cjs').preservation;break;
+    case 'scripts/lib/tenonrail-knife-route.cjs':
+      contract=require('../../regression/local/knife-route.cjs').preservation;break;
+    case 'scripts/lib/tenonrail-kickoff-cut.cjs':
+      contract=require('../../regression/local/kickoff-cut.cjs').preservation;break;
+    default:contract=null;
+  }
+  const links=require('./tenonrail-part-links.cjs').linkPlan(root,rel);
+  if(contract===null)return links.length?{file:rel,expected:{},callers:[],links}:null;
+  if(contract?.file!==rel || !contract.callers?.length || !Object.keys(contract.expected||{}).length ||
+      typeof contract.observe!=='function')throw Error('缺原件行为样本 '+rel);
+  return {...contract,links};
+}
+
+function machineCallers(root,rel,callers,notVerified) {
+  if (root && /^(?:scripts|regression)\/[\w./-]+\.cjs$/.test(rel)) {
+    const found = require('node:child_process').spawnSync('git',
+      ['grep','-n','-F','-e',path.posix.basename(rel),'--','scripts/*.cjs','regression/*.cjs'],
+      {cwd:root,encoding:'utf8',windowsHide:true,timeout:2000,maxBuffer:1024*1024});
+    if (found.status === 0) {
+      for (const row of found.stdout.split(/\r?\n/)) {
+        const match = /^([^:]+):(\d+):\s*(?!\s|\/\/|\*).*?\brequire\(['"](\.[^'"]+)['"]\)/.exec(row);
+        if (match && match[1] !== rel && path.posix.join(path.posix.dirname(match[1]),match[3]) === rel)
+          callers.push(match[1]+':'+match[2]);
+      }
+    } else if (found.status !== 1) notVerified.push('调用方索引不可用');
+  }
+}
+
+// 此处没有候选输入。原件摘要沿用 --expect-source，正式写入仍重新读取并独立回放。
+function beforeEdit(root,rel) {
+  if(!/^(?:scripts|regression)\/[\w./-]+\.cjs$/.test(rel))return null;
+  const file=require('./tenonrail-draft-anchor-scope.cjs').localTarget(root,rel);
+  const bytes=fs.readFileSync(file);
+  const expectSource=require('node:crypto').createHash('sha256').update(bytes).digest('hex');
+  const callers=[],notVerified=['动态调用和未列出的行为未核实'];
+  machineCallers(root,rel,callers,notVerified);
+  if(!callers.length)notVerified.push('未定位其他文件的直接调用方');
+  const contract=preservationPlan(rel,root);
+  const preserved=contract?matchedBehavior(contract,bytes.toString('utf8')):[];
+  const drift=contract?Object.keys(contract.expected).filter(k=>!preserved.includes(k)):[];
+  const links=(contract?.links||[]).map(edge=>({...edge,
+    state:require('./tenonrail-part-links.cjs').linkState(rel,bytes.toString('utf8'),edge)}));
+  if(!contract?.observe)notVerified.push('未登记同输入行为样本，仅有静态线索');
+  return {file:rel,expectSource,callers,links,handoffs:contract?.callers||[],preserved,drift,notVerified};
+}
+
 function implementationPlan({ root, rel, before, content, why, depth = process.env.TENONRAIL_IMPLEMENTATION_REVIEW }) {
   const mode = reviewMode(depth);
   const notVerified = ['动态调用、跨宿主及未点名的行为未验证'];
@@ -96,18 +205,7 @@ function implementationPlan({ root, rel, before, content, why, depth = process.e
   const prior = new Set(old.map(line=>line.trim()));
   const after = content.split(/\r?\n/);
   const callers = [], existing = [], standard = [], platform = [], dependencies = [], added = [];
-  if (root && /^(?:scripts|regression)\/[\w./-]+\.cjs$/.test(rel)) {
-    const found = require('node:child_process').spawnSync('git',
-      ['grep','-n','-F','-e',path.posix.basename(rel),'--','scripts/*.cjs','regression/*.cjs'],
-      {cwd:root,encoding:'utf8',windowsHide:true,timeout:2000,maxBuffer:1024*1024});
-    if (found.status === 0) {
-      for (const row of found.stdout.split(/\r?\n/)) {
-        const match = /^([^:]+):(\d+):\s*(?!\s|\/\/|\*).*?\brequire\(['"](\.[^'"]+)['"]\)/.exec(row);
-        if (match && match[1] !== rel && path.posix.join(path.posix.dirname(match[1]),match[3]) === rel)
-          callers.push(match[1]+':'+match[2]);
-      }
-    } else if (found.status !== 1) notVerified.push('调用方索引不可用');
-  }
+  machineCallers(root,rel,callers,notVerified);
   // 产品调用只列显式引用的文件和行，不把注释、同名局部变量当作跨文件调用。
   if(root && /^content\/js\/[\w./-]+\.js$/.test(rel)) {
     const symbols=[...new Set(old.map(line=>/^\s*(?:global|window|globalThis)\.(\w+)\s*=(?!=)/.exec(line)?.[1]).filter(Boolean))].slice(0,4);
@@ -248,7 +346,25 @@ function reviewChecks() {
 }
 
 function selfCheck() {
+  const contract=preservationPlan('scripts/lib/tenonrail-kickoff-cut.cjs');
+  const current=require('node:fs').readFileSync(require('node:path').resolve(__dirname,'../..',contract.file),'utf8');
+  const broken=compareBehavior(contract,current,current+'\nmodule.exports.validateCutEvidence=()=>true;');
+  const basis=beforeEdit(ROOT,contract.file);
+  const draftChecks=['analyze','route'].map(part=>{
+    const spec=preservationPlan('scripts/lib/tenonrail-draft-'+part+'.cjs');
+    const src=require('node:fs').readFileSync(require('node:path').resolve(__dirname,'../..',spec.file),'utf8');
+    const result=compareBehavior(spec,src,src+'\n');
+    return [spec.file+' 写前保留原行为',result.status==='passed' && result.cases.every(c=>c.before)];
+  });
   const cases = [
+    ...draftChecks,
+    ['改前取同一原件和交接，旧回放与写前结果相符',
+      basis.expectSource===require('node:crypto').createHash('sha256').update(current).digest('hex') &&
+      basis.handoffs.length>0 && !basis.drift.length && basis.preserved.length===broken.cases.length &&
+      broken.cases.every(c=>c.before && basis.preserved.includes(c.name))],
+    ['开工复核与刀测原例可重放，错误接受零断言和错提交均可识别',
+      broken.status==='failed' && broken.cases.every(c=>c.before) &&
+      ['wrongHead','noAssertions'].every(n=>broken.cases.some(c=>c.name===n&&!c.after))],
     ...reviewChecks(),
     ['机器件模具覆盖调用方、退役与正反例', /调用方/.test(taskFor('机器件改动'))
       && /恢复点/.test(taskFor('机器件改动')) && /同一个真实用例/.test(taskFor('机器件改动'))],
@@ -273,4 +389,4 @@ function main() {
   return 0;
 }
 if (require.main === module) process.exit(main());
-module.exports = { taskFor, kinds, selfCheck, TRAPS, implementationPlan, implementationReceipt, reviewChecks, reviewMode, draftImplementation };
+module.exports = { taskFor, kinds, selfCheck, TRAPS, beforeEdit, preservationPlan, compareBehavior, implementationPlan, implementationReceipt, reviewChecks, reviewMode, draftImplementation };
