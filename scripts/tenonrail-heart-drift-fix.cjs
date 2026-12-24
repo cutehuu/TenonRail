@@ -27,7 +27,7 @@ const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
 const DIR = path.join(ROOT, 'regression', 'local');
-const PROD = /^(content|api|includes|mobile|pay)\//;
+const PROD = /^(content|api|includes|mobile|pay|download)\//;
 
 /* 与 local/heart-drift 同一条解析口径（判据与修法用同一份事实，不各写一套） */
 const { findAsserts } = require('../regression/local/heart-drift.cjs');
