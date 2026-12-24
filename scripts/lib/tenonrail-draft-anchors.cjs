@@ -223,8 +223,17 @@ function fillBareQuotes(src, rootRel) {
   const lines = String(src || '').replace(/\r\n/g, '\n').split('\n');
   const edits = [];
   const skipped = [];
+  // 绑定后的两节逐字来自中控。引文只写到施工锚，原话中的路径仍参与审计。
+  const original = new Set();
+  if (/^<!-- tenonrail-intent /m.test(src)) {
+    let preserve = false;
+    lines.forEach((line,i) => {
+      if (/^##\s+/.test(line)) preserve = /^##\s+(?:已拍板|原话对照)\s*$/.test(line);
+      if (preserve) original.add(i+1);
+    });
+  }
   (audit.anchors || []).forEach(function (a) {
-    if (a.status !== 'bare') return;
+    if (a.status !== 'bare' || original.has(a.mdLine)) return;
     const bodyPath = anchorPath(root, a.file);
     let body = null;
     try {
