@@ -3614,6 +3614,20 @@
         "scripts/lib/tenonrail-task-baseline.cjs"
       ],
       "name": "任务改前基线派发前按实际"
+    },
+    {
+      "id": "machine-pack",
+      "kind": "part",
+      "machine": "all",
+      "provides": "机器打包 —— 把仓打成可分发的「机器包」（入口见 scripts/tenonrail-machine-pack.cjs）",
+      "entry": "scripts/tenonrail-machine-pack.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/tenonrail-machine-pack.cjs"
+      ],
+      "name": "机器打包"
     }
   ]
 }
