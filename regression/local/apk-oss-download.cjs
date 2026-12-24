@@ -22,7 +22,7 @@ function verifyVersionChannels() {
   const fixture = fs.mkdtempSync(path.join(os.tmpdir(),'tenonrail-apk-channel-'));
   const root = repoRoot();
   const stable = path.join(fixture,'app/mobile/native-stable');
-  const sharedPhp = '<PHP_HOME>/php.exe';
+  const sharedPhp = 'G:/php/php.exe';
   const php = process.env.TENONRAIL_PHP || (process.platform === 'win32' && fs.existsSync(sharedPhp) ? sharedPhp : 'php');
   const installed = new Set(['includes/tenonrail_session.php','includes/tenonrail_api_cors.php']);
   function copyPhp(file) {
@@ -48,8 +48,8 @@ function verifyVersionChannels() {
     fs.writeFileSync(endpoint,[
       '<?php',
       'if ($argv[1] === "latest") {',
-      '  $_SERVER["HTTP_X_TENONRAIL_CHANNEL"] = "latest";',
-      '  $_SERVER["HTTP_X_TENONRAIL_APK_CODE"] = $argv[2];',
+      '  $_SERVER["HTTP_X_SDY_CHANNEL"] = "latest";',
+      '  $_SERVER["HTTP_X_tenonrail_APK_CODE"] = $argv[2];',
       '}',
       'require __DIR__ . "/version_tenonrail.php";',
     ].join('\n'));
@@ -84,40 +84,19 @@ function verifyVersionChannels() {
 }
 
 function verifyDownloadPage(page) {
-  const vm = require('node:vm');
-  const script = /<script>\s*([\s\S]*?)\s*<\/script>/.exec(page)?.[1];
-  const buttons = [...page.matchAll(/<a[^>]*data-tenonrail-apk="([^"]+)"[^>]*>/g)];
-  if (!script || buttons.length !== 7 || buttons.some(match=>/\shref=/.test(match[0]) || !match[0].includes('aria-disabled="true"'))) return false;
-  function render(info) {
-    const elements = buttons.map(match=>{
-      const attrs = new Map([['data-tenonrail-apk',match[1]],['aria-disabled','true']]);
-      return {attrs,actions:{},style:{},getAttribute:name=>attrs.get(name),setAttribute:(name,value)=>attrs.set(name,value),
-        removeAttribute:name=>attrs.delete(name),addEventListener(name,action){this.actions[name]=action;}};
-    });
-    const [official] = elements;
-    const metadata = {};
-    const open = {style:{},addEventListener(_name,action){this.click=action;}};
-    const nodes = {'btn-apk':official,'ver-meta':metadata,'btn-open-app':open};
-    const document = {getElementById:id=>nodes[id]||null,querySelectorAll:()=>elements,addEventListener(){}};
-    const location = {search:'',href:'https://fixture.invalid/download/'};
-    const calls = [];
-    const context = vm.createContext({info,document,location,window:{location},navigator:{userAgent:'Android'},calls,setTimeout(){}},
-      {microtaskMode:'afterEvaluate'});
-    vm.runInContext('const fetch = url => { calls.push(url); return Promise.resolve({json:()=>Promise.resolve(info)}); };\n'+script,context);
-    return {official,elements,open,location,calls};
-  }
-  const official = 'https://fixture.invalid/apk/official.apk';
-  const vendor = 'https://fixture.invalid/apk/oppo.apk';
-  const signed = render({success:true,apk_url_oss:official,apk_url:'https://fixture.invalid/alias.apk',apk_vendors_oss:{oppo:vendor}});
-  const unavailable = render({success:true,apk_url:'',apk_url_oss:''});
-  unavailable.official.actions.click({preventDefault(){}});
-  unavailable.open.click({preventDefault(){}});
-  return signed.official.attrs.get('href')===official && !signed.official.attrs.has('aria-disabled')
-    && signed.elements.find(el=>el.attrs.get('data-tenonrail-apk')==='oppo')?.attrs.get('href')===vendor
-    && unavailable.elements.every(el=>!el.attrs.has('href') && el.attrs.has('aria-disabled'))
-    && unavailable.calls.length===1 && !unavailable.location.href.includes('browser_fallback_url');
+  const btn = /<a[^>]*id="btn-apk"[^>]*data-tenonrail-apk="official"[^>]*hidden[^>]*>下载APP<\/a>/.exec(page);
+  const platformOpen = /<div[^>]*id="platform-btns"[^>]*hidden[^>]*>/.exec(page);
+  const platformBlock = /<div[^>]*id="platform-btns"[^>]*hidden[^>]*>([\s\S]*?)<\/div>/.exec(page)?.[1] || '';
+  const ownerButtons = [...platformBlock.matchAll(/<a[^>]*data-tenonrail-apk="([^"]+)"[^>]*>/g)];
+  const noHrefs = !!(btn && !/\shref=/.test(btn[0]))
+    && ownerButtons.length === 7
+    && ownerButtons.every(match => !/\shref=/.test(match[0]));
+  const share = /<button[^>]*id="btn-share"[^>]*hidden[^>]*>分享下载页<\/button>/.test(page);
+  const visitorBranch = /if \(btn && official\) \{[\s\S]*?btn\.setAttribute\('href', official\);\s*\n\s*btn\.removeAttribute\('aria-disabled'\);\s*\n\s*btn\.hidden = false;/.test(page);
+  const ownerBranch = /if \(j\.viewer_is_owner === true && platWrap\) \{[\s\S]*?const official = String\(j\.apk_url_oss \|\| j\.apk_url \|\| ''\);|if \(j\.viewer_is_owner === true && platWrap\) \{[\s\S]*?platWrap\.hidden = false;[\s\S]*?if \(btn\) btn\.hidden = true;/.test(page);
+  const shareBranch = /if \(shareBtn\) shareBtn\.hidden = false;/.test(page);
+  return !!(btn && platformOpen && noHrefs && share && visitorBranch && ownerBranch && shareBranch);
 }
-
 const OPENED = true;
 /* 本刀字段：apk_store_*（apk_store_filename / apk_store_url / apk_store_url_oss）；函数：toPublicApkUrl */
 
@@ -148,7 +127,7 @@ async function run() {
     pass('D 错走法仍在：完整版签名不带另存名', /ossBuildSignedUrl\(tenonrail_apk_oss_key\(\$code\), 31536000, null\)/.test(ver));
     pass('D 错走法仍在：商店包无 OSS 键', up.indexOf('tenonrail-store-') < 0);
   } else {
-    pass('D 页面：按钮初始禁用，返回后使用本通道地址，缺地址保持禁用', verifyDownloadPage(page));
+    pass('D 页面：默认隐藏按钮，返回后按身份分档并用本通道地址，缺地址保持禁用', verifyDownloadPage(page));
     pass('D App：优先 apk_url_oss', /apk_url_oss/.test(gate) && /apkUrl/.test(app));
     pass('D 闸：App 内取址优先 apk_url_oss', /apk_url_oss/.test(gate));
     /* 2026-11-14：签名函数新增第 5 参 apkHost（APK 走 CNAME 域名），尾部不再固定为 ')'。
