@@ -9,9 +9,15 @@
  *     负向 `=== -1` 是故意"不许存在"的负锁，不算）；
  *   - 与基线 `regression/manifests/anchor-rot-baseline.json` 比：**只许减不许增**；
  *   - 基线里的每一条都记明 suite→目标→字面，缩小了就下调基线（`--rebase`）。
+ *
+ * 读盘根（2026-12-20 修）：目标文件必须走与被测套件一致的 `baseFor` 解析。
+ *   套件 `read()` 对 docs/ 走 baseFor → 产品根；本函数旧版直接拼 ROOT → 机器仓旧副本，
+ *   与套件读的不是同一份，会把现网仍在的有效口径误判成腐烂锚（a12/a15/a7b 5 条）。
  */
 const fs = require('fs');
 const path = require('path');
+const baseFor = require('../lib/product-root.cjs').baseFor;
+const repoRoot = require('../lib/repo-root.cjs').repoRoot;
 
 const ROOT = path.join(__dirname, '..', '..');
 const BASE_REL = 'regression/manifests/anchor-rot-baseline.json';
@@ -20,7 +26,7 @@ const SUITE_DIR = path.join(ROOT, 'regression', 'local');
 function key(r) { return r.suite + '|' + r.target + '|' + r.literal; }
 
 function readRel(rel) {
-  try { return fs.readFileSync(path.join(ROOT, rel), 'utf8'); } catch (e) { return null; }
+  try { return fs.readFileSync(path.join(baseFor(repoRoot(), rel), rel.replace(/\//g, path.sep)), 'utf8'); } catch (e) { return null; }
 }
 
 function aliases(src) {
@@ -42,6 +48,12 @@ function inAlternativeChain(src, idx) {
   const rest = after.slice(lineEnd + 1);
   const nextLine = String(rest.split('\n').filter(function (l) { return l.trim(); })[0] || '').trim();
   return /^\|\|/.test(nextLine);
+}
+
+// 只认一元否定，双重否定仍是正向检查。
+function negativeUse(prefix) {
+  const ops=prefix.match(/(?:!\s*)+$/)?.[0];
+  return !!ops && ops.replace(/\s/g,'').length%2===1;
 }
 
 function scan() {
@@ -71,6 +83,7 @@ function scan() {
         out.push({ suite: rel, target: target, literal: literal.slice(0, 90) });
       }
       while ((m = reIncl.exec(src))) {
+        if (m[1]==='includes' && negativeUse(src.slice(0,m.index))) continue;
         const literal = m[2];
         if (targetSrc.indexOf(literal) >= 0) continue;
         if (inAlternativeChain(src, m.index)) { alternatives += 1; continue; }
@@ -93,6 +106,8 @@ function run() {
     results.push({ name: name, ok: !!ok });
     lines.push((ok ? '[OK] ' : '[FAIL] ') + name + (detail ? '　' + detail : ''));
   }
+  pass('否定引用不要求存在，普通及双重否定仍须存在',
+    negativeUse('value && ! ') && !negativeUse('value && ') && !negativeUse('value && !!'));
   const rows = scan();
   const base = readBase();
   if (!base) {
