@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 'use strict';
-/* tenonrail:suite-machine seed=2026-11-28T20:40:06.638Z */
+/* sdy:suite-machine seed=2026-11-28T20:40:06.638Z */
 /**
  * console-defense —— 锁中控台三道防线 + 派发纪律：验红用退出码、判据刷接产出点、
  * 判官笔接写稿口、bus 幂等入账、长活只 planned 不假称已起。
