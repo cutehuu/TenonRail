@@ -50,15 +50,19 @@ function gitHead(root) {
   return require('node:child_process').execFileSync('git', ['rev-parse', 'HEAD'], {cwd:root, encoding:'utf8'}).trim();
 }
 function readRestoredCommit(root, rel, content) {
+  return matchingCommit(root,rel,content,false)?.sha || '';
+}
+function matchingCommit(root,rel,content,missing) {
   const cp = require('node:child_process');
   const head = cp.spawnSync('git', ['rev-parse','--verify','HEAD'], {cwd:root,encoding:'utf8',windowsHide:true});
   if (head.status !== 0) return '';
   const sha = head.stdout.trim();
-  const blob = cp.spawnSync('git', ['cat-file','blob',sha+':'+rel], {cwd:root,windowsHide:true,maxBuffer:16*1024*1024});
+  const blob = cp.spawnSync('git', ['--no-replace-objects','cat-file','blob',sha+':'+rel], {cwd:root,windowsHide:true,maxBuffer:16*1024*1024});
   if (blob.status !== 0 || !blob.stdout.equals(Buffer.from(content))) return '';
   const status = cp.spawnSync('git',['--no-optional-locks','--literal-pathspecs','status','--porcelain=v1',
-    '--untracked-files=all','--ignored=matching','--',rel],{cwd:root,encoding:'utf8',windowsHide:true});
-  return status.status === 0 && !status.stdout.trim() && gitHead(root) === sha ? sha : '';
+    '-z','--untracked-files=all','--ignored=matching','--',rel],{cwd:root,encoding:'utf8',windowsHide:true});
+  if(status.status!==0 || status.stdout!==(missing?' D '+rel+'\0':'') || gitHead(root)!==sha)return;
+  return {sha,source:blob.stdout.toString('utf8')};
 }
 
 function exclusiveRecord(file, row) {
@@ -285,7 +289,7 @@ function rollbackWrite(root, rel, abs, before, submitted) {
   }
 }
 
-function updateSuiteRail(root, rels, testAdapter) {
+function updateSuiteRail(root, rels, testAdapter, journal) {
   // Existing suite edits may change the rail's static read fallback.
   const injected = !!(testAdapter && testAdapter.rail && typeof testAdapter.writeIfChanged === 'function');
   if ((!injected && path.resolve(root) !== ROOT)
@@ -299,13 +303,16 @@ function updateSuiteRail(root, rels, testAdapter) {
   const rail = injected ? testAdapter.rail : require('../tenonrail-ship-rail.cjs');
   const abs = path.join(root, rail.OUT_REL);
   const before = fs.readFileSync(abs, 'utf8');
+  const resumed=journal?.linked(rail.OUT_REL,abs);
   const plan = rail.writePlan(JSON.parse(before));
-  if (!plan.changed) return null;
+  if (resumed && plan.changed) throw Error('中断后派生表重新计算不一致，保留现场');
+  if (!plan.changed) return resumed || null;
   const diff = require('node:child_process').spawnSync('git', ['status', '--porcelain', '--', rail.OUT_REL],
     { cwd: root, encoding: 'utf8' });
   if (diff.status !== 0 || diff.stdout.trim() || fs.readFileSync(abs, 'utf8') !== before) {
     throw new Error('三轨表已有他窗改动，源稿和派生表均保留原件');
   }
+  journal?.link(rail.OUT_REL,before,JSON.stringify(plan.payload,null,2)+'\n');
   if (injected) testAdapter.writeIfChanged(rail.OUT_REL, plan.payload);
   else require('./tenonrail-derived-pen.cjs').writeIfChanged(rail.OUT_REL, plan.payload);
   return { rel: rail.OUT_REL, abs, before, submitted: JSON.stringify(plan.payload, null, 2) + '\n' };
@@ -314,7 +321,8 @@ function updateSuiteRail(root, rels, testAdapter) {
 /* commit --only 的钩子拿到的是临时索引。直写时先请原登记器产出，
    只将实际改过的登记文件交给同一轮自证、点名和有条件回滚。 */
 function linkRegistrations(root, file, linked, afterCommit) {
-  if (path.resolve(root) !== ROOT || !/^scripts\/(?:lib\/)?tenonrail-[^/]+\.cjs$/.test(file)) return;
+  const registry = require('./tenonrail-part-registry.cjs');
+  if (path.resolve(root) !== ROOT || !registry.scriptEntry(file)) return;
   const parts = require('./tenonrail-part-auto-register.cjs');
   const tools = require('./tenonrail-tool-register.cjs');
   const ledger = require('./tenonrail-machine-ledger.cjs');
@@ -322,7 +330,8 @@ function linkRegistrations(root, file, linked, afterCommit) {
   const partsPlan = parts.apply([file], {dryRun:true});
   if (!partsPlan.ok) {
     // 老内件有且仅有一个顶层调用方时，沿用登记处的正式归属判断。
-    const internal = require('./tenonrail-part-registry.cjs').check().internal.some(item=>item.file===file);
+    const internal = !partsPlan.failed.some(item=>/登记冲突/.test(item.why)) &&
+      registry.check().internal.some(item=>item.file===file);
     if (!internal) throw Error(partsPlan.failed[0]?.why || '零件登记预演失败');
   }
   if (partsPlan.done.length) plans.push({
@@ -400,7 +409,7 @@ function registerTrackedSuite(root,rel,expected,dryRun,io={}) {
   const spawn = io.spawn || require('node:child_process').spawnSync;
   const result = spawn(process.execPath,['scripts/tenonrail-suite-count.cjs','--add',rel],{
     cwd:root,encoding:'utf8',windowsHide:true,maxBuffer:8*1024*1024,
-    env:{...process.env,SDY_REGISTRY_SYNC_INNER:'1'},
+    env:{...process.env,TENONRAIL_REGISTRY_SYNC_INNER:'1'},
   });
   const output = String(result.stdout || '')+'\n'+String(result.stderr || '');
   if (result.status !== 0) return {ok:false,code:'suite-registration',why:output.trim().slice(-1700)};
@@ -507,15 +516,42 @@ function pickMode(o) {
  *   - 写盘失败 / 收口失败且未出提交 → 全部回滚原字节；
  *   - 逐件自证由调用方负责（返回 verify:'caller'），修改口只保证写盘/记账/一次提交。
  */
-function machineEditBatch(input) {
-  return finishEdit(applyBatch(input),input);
+function unchangedHead(root,base) {
+  try { return gitHead(root)===base; } catch { return false; }
 }
-function applyBatch(input) {
-  const o = input || {};
-  const root = o.root || ROOT;
+function matchesBatch(root,written,linked) {
+  const matches=(rel,content)=>readSource(ownFile(root,rel))?.equals(Buffer.from(content));
+  try { return written.every(p=>matches(p.rel,p.content)) && (!linked || matches(linked.rel,linked.submitted)); }
+  catch { return false; }
+}
+function machineEditBatch(input) {
+  return applyBatch(input,ROOT,opts=>require('./tenonrail-edit-tail.cjs').sealGrayEdit(opts));
+}
+
+const batchJournal=require('./tenonrail-batch-journal.cjs');
+// 两个入口都按改前登记检查。批量先读齐原件，重入时沿用在途前像，不让同批改册掩盖漏项。
+function runnerProblem(root,rel,before,content,items=[]) {
+  const name=p=>process.platform==='win32'?p.toLowerCase():p;
+  if (name(rel)!=='regression/run.cjs' || before===null) return;
+  try {
+    const file='regression/ci-subset.json';
+    const entry=items.find(p=>name(p.rel)===file);
+    const raw=entry?entry.before:readSource(ownFile(root,file));
+    if (raw===null) throw Error('缺改前登记册');
+    const missing=droppedRegisteredSuites(before.toString(),content,JSON.parse(raw.toString('utf8')));
+    if (missing.length)
+      return {ok:false,code:'suite-registry-lost',why:'候选跑器删除仍在册的套件：'+missing.join('、')};
+  } catch (error) {
+    return {ok:false,code:'suite-registry-unreadable',why:'套件登记不可核对：'+error.message};
+  }
+}
+function planBatch(o,root) {
   const items = Array.isArray(o.items) ? o.items : [];
   if (!items.length) return { ok: false, code: 'batch-empty', why: '批量至少一件' };
-  const plan0 = [], keys=new Set();
+  let prior;
+  try { prior=batchJournal.pending(root,items.map(it=>norm(it.path))); }
+  catch (error) {return {ok:false,code:'batch-pending',why:error.message};}
+  const plan0 = [], keys=new Set(), sources=[];
   for (const it of items) {
     const rel = norm(it.path);
     const key=process.platform==='win32'?rel.toLowerCase():rel;
@@ -526,44 +562,107 @@ function applyBatch(input) {
     if (!/^(?:regression|docs)\//.test(rel)) {
       return { ok: false, code: 'batch-scope', why: '批量只受理 regression/ 与 docs/（scripts/ 走单件口保留在途记录）：' + rel };
     }
-    let abs,before;
-    try { abs=ownFile(root,rel);before=readSource(abs); }
-    catch (error) {return {ok:false,code:'batch-scope',why:error.message};}
+    if (typeof it.content!=='string' || !it.content.trim()) return {ok:false,code:'empty-content',path:rel,why:'批量改件不落空壳'};
+    let abs,before,placed;
+    try {
+      abs=ownFile(root,rel);
+      ({before,placed}=batchJournal.source(prior,rel,readSource(abs),it.content));
+    } catch (error) {return {ok:false,code:prior?'batch-pending':'batch-scope',why:error.message};}
     if (Object.hasOwn(it,'expectSource')) {
       if (!/^(?:absent|[a-f0-9]{64})$/.test(it.expectSource || ''))
         return {ok:false,code:'source-invalid',why:'批量前像须为完整 SHA256 或 absent'};
       const mismatch=sourceConflict(before,it.expectSource);
       if (mismatch) return {...mismatch,path:rel};
     }
-    const content = String(it.content);
+    sources.push({path:rel,expectSource:sourceId(before)});
+    const content = it.content;
     if (before !== null && before.toString('utf8') === content) continue;
     const problem = syntaxProblem(rel, content);
     if (problem) return problem;
-    plan0.push({ rel: rel, abs: abs, before: before, content: content, existed: before !== null });
+    plan0.push({rel,abs,before,content,placed,existed:before!==null});
   }
+  if (prior && !batchJournal.matches(root,o,plan0,prior))
+    return {ok:false,code:'batch-pending',why:'原批次、项目或候选集合不符，保留现场'};
+  for (const p of plan0) {
+    const loss=runnerProblem(root,p.rel,p.before,p.content,plan0);
+    if (loss) return {...loss,path:p.rel};
+  }
+  return {ok:true,plan0,prior,sources};
+}
+function applyBatch(o={},targetRoot,sealAt) {
+  const root=o.root || ROOT;
+  const plan=planBatch(o,root);
+  if (!plan.ok) return plan;
+  const {plan0,prior,sources}=plan;
+  if (o.dryRun) return {ok:true,dryRun:true,changed:!!plan0.length,files:plan0.map(p=>p.rel),sources,pending:prior?.row.id};
   if (!plan0.length) return { ok: true, changed: false, files: [], verify: 'caller' };
+  if (path.resolve(root)!==targetRoot) return {ok:false,code:'batch-root',why:'批量写入和提交必须属于同一工作树'};
 
   const ledger = require('./tenonrail-machine-ledger.cjs');
   const staged = ledger.stagedEntries(root);
   if (!staged || staged.length) return { ok: false, code: 'index-busy', why: '暂存面非空，等当前提交结束' };
 
+  let tx,result;
+  try {
+    tx=batchJournal.open(root,o,plan0,prior,gitHead(root),exclusiveRecord);
+    const raw=writeBatch(o,root,plan0,tx,sealAt,ledger);
+    result=finishEdit(prior?{...raw,recovered:tx.id}:raw,o);
+  } catch (error) {
+    result={ok:false,code:'batch-pending',why:'批量现场保留，请按原批重入。'+error.message};
+  }
+  if (!tx) return result;
+  try {
+    const restored=!result.committed && !['batch-pending','batch-unverified'].includes(result.code) &&
+      plan0.every(p=>sourceId(readSource(ownFile(root,p.rel)))===sourceId(p.before));
+    tx.close(result.committed || restored);
+  } catch (error) {
+    return {...result,ok:false,code:'batch-cleanup',why:(result.why || '')+' 结束批量记录失败。'+error.message};
+  }
+  return result;
+}
+
+function writeBatch(o,root,plan0,tx,sealAt,ledger) {
+  const {id:batchId,base}=tx;
+  const files=plan0.map(p=>p.rel);
+  if (!unchangedHead(root,base)) {
+    const rail=tx.existingLink(root);
+    if (rail) files.push(rail.rel);
+    const actual=require('./tenonrail-machine-commit.cjs').readBatchCommit(root,base,batchId,files);
+    if (actual.state!=='committed' || !matchesBatch(root,plan0,rail))
+      return {ok:false,code:'batch-unverified',why:'改前提交已变化，未确认原批，保留现场'};
+    if (!tx.receipt(actual.sha)) return {ok:false,changed:true,committed:true,files,sha:actual.sha,
+      code:'seal-unverified',why:'已确认原批提交，缺收口回执，未重复落盘或补签'};
+    return {ok:true,changed:true,files,sha:actual.sha,seal:{ok:true,sha:actual.sha,source:'batch-receipt'},verify:'caller'};
+  }
   const written = [];
   try {
     for (const p of plan0) {
+      if (p.placed) {
+        if (!matchesBatch(root,[p])) throw Error('恢复时已写目标又有变化 '+p.rel);
+        written.push(p);
+        recordApply(root,p.rel);
+        continue;
+      }
       if (!p.existed) fs.mkdirSync(path.dirname(p.abs), { recursive: true });
       // 一批中第二件也可能在第一件落盘期间被改。每件换入前复核初读字节。
       if (sourceConflict(readSource(ownFile(root,p.rel)),sourceId(p.before))) throw Error('批量前像已变 '+p.rel);
+      tx.writing(p);
       ledger.replaceTrackedText(p.abs,p.before===null?null:p.before.toString('utf8'),p.content);
       written.push(p);
       recordApply(root, p.rel);
     }
   } catch (eW) {
+    if (!unchangedHead(root,base)) return {ok:false,code:'batch-unverified',why:'写入中断且提交状态已变或不可读，保留现场'};
     const restored=written.map(p=>rollbackWrite(root,p.rel,p.abs,p.before,p.content));
     return {ok:false,code:'write-fail',why:'批量落盘失败：'+String(eW?.message || eW)+' '+restored.join('，')};
   }
 
+  return sealBatch(o,root,written,files,tx,sealAt);
+}
+
+function sealBatch(o,root,written,files,tx,sealAt) {
+  const {id:batchId,base}=tx;
   let seal, linked;
-  const files=plan0.map(p=>p.rel);
   const undoBatch = () => {
     const notes=[];
     for (const p of written) notes.push(rollbackWrite(root,p.rel,p.abs,p.before,p.content));
@@ -572,24 +671,29 @@ function applyBatch(input) {
   };
   try {
     // 所有套件写完才推导一次，原件、轨道表同笔收口，未提交时一并还原。
-    linked=updateSuiteRail(root,files);
+    linked=updateSuiteRail(root,files,null,tx);
     if (linked) files.push(linked.rel);
-    seal = require('./tenonrail-edit-tail.cjs').sealGrayEdit({
+    if (!unchangedHead(root,base) || !matchesBatch(root,written,linked))
+      throw Error('提交前批量目标或版本发生变化');
+    seal = sealAt({
       files,
       allowMachineDocs: true,
       source: 'machine-edit:batch:' + String(o.why || '').slice(0, 80),
-      message: '机器件批量修改口（' + plan0.length + ' 件）：' + String(o.why || '').slice(0, 60),
+      message: '机器件批量修改口（' + written.length + ' 件）：' + String(o.why || '').slice(0, 60)
+        + '\n\nTenonRail-Batch: '+batchId,
       /* 2026-12-10 主人令（先迁移再修）：批量口的「逐件自证由调用方负责」本来就有 requireVerify
          开关，但没透传 ⇒ 红件一定卡在 verify。透传后，调用方必须自己证明**红进红出**
          （迁移前就红、迁移后仍红），绿的变红仍然要拒。 */
       requireVerify: o.requireVerify === false ? false : undefined,
     });
   } catch (eS) {
-    return { ok: false, code: 'seal-error', why: '收口抛错：' + String((eS && eS.message) || eS) + '，' + undoBatch() };
+    seal={ok:false,code:'seal-error',why:'收口抛错：'+String(eS?.message || eS)};
   }
-  if (seal.ok && (!seal.sha || seal.skipped) && !o.selfTest)
-    seal={...seal,ok:false,code:'seal-unverified',why:'批量改件未收到有效提交凭据'};
-  if (!seal.ok && !seal.sha) {
+  const actual=require('./tenonrail-machine-commit.cjs').readBatchCommit(root,base,batchId,files);
+  if (actual.state==='unknown') return {ok:false,code:'batch-unverified',files,
+    why:'无法确认本批提交，保留现场，禁止按未提交重写。'+actual.why};
+  if (actual.state==='unchanged') {
+    if (!seal || seal.ok || seal.sha) seal={...seal,ok:false,sha:'',code:'seal-unverified',why:'未产生本批提交'};
     const restoration=undoBatch();
     /* 把红件名单交回调用方：批量编排器据此剔红重提，而不是整批作废重来。 */
     const bad = Array.isArray(seal.fails) ? seal.fails.map(function (s) {
@@ -597,7 +701,13 @@ function applyBatch(input) {
     }).filter(function (s) { return /^regression\//.test(s); }) : [];
     return { ok: false, code: seal.code || 'seal-fail', why: (seal.why || '收口红')+'，'+restoration, seal: seal, fails: bad };
   }
-  if (!seal.ok) return {ok:false,code:seal.code || 'seal-fail',why:seal.why || '已入库但收口回执异常',sha:seal.sha,files,seal};
+  if (!seal?.ok || seal.skipped || !/^[0-9a-f]{7,40}$/.test(seal.sha || '') ||
+      !actual.sha.startsWith(seal.sha) || !matchesBatch(root,written,linked)) {
+    const why='本批已入库，收口未验，保留提交及现场。'+(seal?.why || '回执或原件不符');
+    return {ok:false,changed:true,committed:true,code:seal?.code || 'seal-unverified',why,sha:actual.sha,
+      files,seal:{...seal,ok:false,sha:actual.sha}};
+  }
+  tx.sealed(actual.sha);
   return {
     ok: true,
     changed: true,
@@ -632,9 +742,9 @@ function machineEdit(input={}) {
 function applyEdit(o, mark, started) {
   // 施工与收口不能被外部环境关闭。只允许显式预览免写。
   const root = o.root || ROOT;
-  delete process.env.SDY_EDIT_TAIL_OFF;
-  delete process.env.SDY_NO_MACHINE_COMMIT;
-  process.env.SDY_EDIT_GUARD = 'enforce';
+  delete process.env.TENONRAIL_EDIT_TAIL_OFF;
+  delete process.env.TENONRAIL_NO_MACHINE_COMMIT;
+  process.env.TENONRAIL_EDIT_GUARD = 'enforce';
   const requested = norm(o.path);
   const rel = requested ? path.posix.normalize(requested) : '';
   if(requested!==rel)return {ok:false,code:'target-scope',why:'目标必须使用原始规范路径'};
@@ -666,6 +776,13 @@ function applyEdit(o, mark, started) {
   const ctx = {o, root, rel, abs, expected, content, thinkingGuide, mark, started};
   const prepared = prepareCandidate(ctx);
   mark('prepareMs');
+  if (o.dryRun) {
+    const received=typeof content==='string'?sourceId(Buffer.from(content)):null;
+    const reply={...prepared,received};
+    if (/^[a-f0-9]{64}$/.test(o.firstObservation || '') && prepared.ok && prepared.changed && received)
+      reply.observation=sourceId(JSON.stringify([o.firstObservation,rel,expected,received]));
+    return reply;
+  }
   if (!prepared.ready) return prepared;
   return writeCandidate(ctx, prepared);
 }
@@ -765,18 +882,8 @@ function prepareCandidate(ctx) {
   const stale = sourceConflict(source, expected);
   if (stale) return stale;
   const before = source === null ? null : source.toString('utf8');
-  if (rel === 'regression/run.cjs' && before !== null) {
-    let missing;
-    try {
-      const book = JSON.parse(fs.readFileSync(path.join(root, 'regression', 'ci-subset.json'), 'utf8'));
-      missing = droppedRegisteredSuites(before, content, book);
-    } catch (error) {
-      return { ok: false, code: 'suite-registry-unreadable', why: '套件登记不可核对：' + error.message };
-    }
-    if (missing.length) {
-      return { ok: false, code: 'suite-registry-lost', why: '候选跑器删除仍在册的套件：' + missing.join('、') };
-    }
-  }
+  const loss=runnerProblem(root,rel,before,content);
+  if (loss) return loss;
   if (before === content) {
     const status = require('node:child_process').spawnSync('git',
       ['--literal-pathspecs', 'status', '--porcelain=v1', '--untracked-files=all', '--ignored=matching', '--', rel],
@@ -789,21 +896,39 @@ function prepareCandidate(ctx) {
     return { ok: true, changed: false, why: '内容无变化，不落盘（幂等）' };
   }
 
+  const mold=require('./tenonrail-change-mold.cjs');
+  let protection;
+  try { protection=mold.preservationPlan(rel,root); }
+  catch (error) {return {ok:false,code:'behavior-unverified',why:error.message};}
   const problem = syntaxProblem(rel, content);
   if (problem) return problem;
-  if (before === null && /^scripts\/(?:lib\/)?tenonrail-[^/]+\.cjs$/.test(rel)) {
+  if (before === null && require('./tenonrail-part-registry.cjs').scriptEntry(rel)) {
     const meta = require('./tenonrail-part-auto-register.cjs').previewCandidate(rel, content);
     if (!meta.ok) return {ok:false, code:'part-description', why:meta.why};
   }
   try { inspectSelfCheck(rel, content); }
   catch (error) { console.warn('[自检体检] 未能分析自检 ' + error.message); }
   const diff = describeChange(rel, before, content);
-  // 取舍记录只读原件与候选，不创建未完成任务单，不影响授权与收口。
-  const mold = require('./tenonrail-change-mold.cjs');
   const plan = mold.implementationPlan({root,rel,before,content,why:o.why});
+  let restore;
+  if (protection) {
+    try {
+      // 缺失原件仅能按同一提交完整恢复。改前行为取自 Git，不能让候选自证。
+      if(before===null){
+        restore=expected==='absent' && matchingCommit(root,rel,content,true);
+        if(!restore)return {ok:false,code:'behavior-unverified',why:'保护件缺失，只能点名恢复已提交的原字节 '+rel};
+      }
+      plan.preservation=mold.compareBehavior(protection,restore?.source ?? before,content);
+    } catch (error) {
+      return {ok:false,code:'behavior-unverified',why:'写前无法复核 '+rel+' '+error.message};
+    }
+    const failed=plan.preservation.cases.filter(c=>!c.after);
+    if (plan.preservation.status!=='passed') return {ok:false,code:'behavior-regression',
+      why:rel+' 未保留原行为 '+failed.map(c=>c.name).join('、'),preservation:plan.preservation};
+  }
   if (o.dryRun) return { ok: true, changed: true, dryRun: true, diff: diff, thinkingGuide: thinkingGuide,
     implementation:mold.implementationReceipt(plan,null,null,['仅预览，未落盘']) };
-  return {ready:true, source, before, diff, plan};
+  return {ready:true, source, before, diff, plan,restoreHead:restore?.sha};
 }
 
 function writeCandidate(ctx, prepared) {
@@ -819,6 +944,8 @@ function writeCandidate(ctx, prepared) {
       const file = transactionPath(root, rel);
       const row = {id:require('node:crypto').randomUUID(), pid:process.pid, rel, head:gitHead(root),
         before:source?.toString('base64') ?? null, beforeId:sourceId(source), afterId:sourceId(Buffer.from(content))};
+      if(prepared.restoreHead && row.head!==prepared.restoreHead)
+        return {ok:false,code:'source-changed',why:'恢复原件前提交已变化'};
       try { exclusiveRecord(file,row); }
       catch (error) {
         if (error.code !== 'EEXIST') throw error;
@@ -847,6 +974,8 @@ function writeCandidate(ctx, prepared) {
   
     if (source === null && expected === 'absent') {
       const restoredHead = readRestoredCommit(root,rel,content);
+      if(prepared.restoreHead && restoredHead!==prepared.restoreHead)
+        return {ok:false,code:'recovery-pending',why:'恢复后版本或原件已变化，保留现场，不创建新提交'};
       if (restoredHead) {
         committed = true;
         return {ok:true,changed:true,restoredHead,files:[rel],thinkingGuide,
@@ -959,10 +1088,10 @@ function verifyCandidate(ctx, prepared, sealed) {
     band: bandOf(started) };
 }
 
-// 直接调用保留旧 Band 字段。没有签名派发的调用不认领任何宿主用量。
+// 没有签名派发的直接调用不认领任何宿主用量。
 function bandOf(t0) {
   return {project:null,taskId:null,runId:null,commandMs:Math.round(performance.now()-t0),
-    agentMs:null,inputTokens:null,outputTokens:null,tokens:null,cost:null,reuse:null,latestTest:null,
+    agentMs:null,inputTokens:null,outputTokens:null,tokens:null,cacheReadTokens:null,cacheWriteTokens:null,reuse:null,latestTest:null,
     coldHot:null,note:'commandMs 为本次命令实耗，宿主用量须按原派发归账'};
 }
 function checkWritePolicy(ck, os) {
@@ -1170,6 +1299,82 @@ function checkRail(ck, os) {
     && droppedRegisteredSuites(latest, latest + '\n' + older, subset).length === 0);
 }
 
+function checkBatchRestart(ck,{root,items,bound,base,names,file}) {
+  const child=require('node:child_process').spawnSync(process.execPath,['-e',[
+    "const fs=require('node:fs'),journal=require(process.argv[1]),plan=JSON.parse(process.argv[2]);",
+    "const put=(file,data)=>{fs.mkdirSync(require('node:path').dirname(file),{recursive:true});",
+    "fs.writeFileSync(file,JSON.stringify(data),{flag:'wx'});};",
+    "for(const p of plan)p.before=fs.readFileSync(p.rel);",
+    "const tx=journal.open(process.cwd(),{},plan,null,process.argv[3],put);",
+    "tx.writing(plan[0]);fs.writeFileSync(plan[0].rel,plan[0].content);process.exit(81);"
+  ].join('\n'),require.resolve('./tenonrail-batch-journal.cjs'),
+    JSON.stringify(items.map(p=>({rel:p.path,content:p.content}))),base],{cwd:root,windowsHide:true});
+  const interrupted=machineEditBatch({root,items:bound,dryRun:true});
+  const partial=machineEditBatch({root,items:bound.slice(0,1),dryRun:true});
+  ck('前进程退出后预演仍以原批为准，拒绝只取已写的一件',child.status===81 && interrupted.pending &&
+    interrupted.files.length===2 && partial.code==='batch-pending' && readSource(file(0)).toString()===items[0].content);
+  fs.writeFileSync(file(1),'other');
+  let submitted=false;
+  const conflict=applyBatch({root,items:bound},root,()=>{submitted=true;});
+  ck('中断后另一窗口已改未写件时整批保留',conflict.code==='batch-pending' && !submitted &&
+    readSource(file(0)).toString()===items[0].content && readSource(file(1)).toString()==='other');
+  fs.writeFileSync(file(1),'b');
+  const original=fs.statSync(file(0),{bigint:true});
+  const replay=applyBatch({root,items:bound},root,({files})=>{
+    const current=fs.statSync(file(0),{bigint:true});
+    submitted=files.join()===names.join() && original.ino===current.ino &&
+      original.mtimeNs===current.mtimeNs && items.every((p,i)=>readSource(file(i)).toString()===p.content);
+    return {ok:false,code:'fixture-fail'};
+  });
+  ck('重入只补未写件，同批收口失败时恢复原字节并清理在途',submitted && replay.code==='fixture-fail' &&
+    replay.recovered===interrupted.pending && !batchJournal.pending(root,names) &&
+    bound.every((p,i)=>sourceId(readSource(file(i)))===p.expectSource));
+}
+
+function checkBatchRecovery(ck, os) {
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),'tenonrail-batch-recovery-'));
+  const git=(...args)=>require('node:child_process').execFileSync('git',
+    ['-c','user.name=fixture','-c','user.email=fixture@example.invalid','-c','core.autocrlf=false',...args],
+    {cwd:root,windowsHide:true,encoding:'utf8',stdio:['ignore','pipe','pipe']}).trim();
+  const names=['docs/a.md','docs/b.md'], file=i=>path.join(root,names[i]);
+  const items=names.map((p,i)=>({path:p,content:'new'+i+'\n'}));
+  try {
+    fs.mkdirSync(path.join(root,'docs'));
+    fs.writeFileSync(file(0),'old\r\n');fs.writeFileSync(file(1),'b');
+    git('init','-q');git('add','--',...names);git('commit','-qm','initial','--only','--',...names);
+    const base=git('rev-parse','HEAD');
+    const before=machineEditBatch({root,items,dryRun:true});
+    const bound=items.map((item,i)=>({...item,expectSource:before.sources?.[i]?.expectSource}));
+    ck('批量预演返回逐件原件身份，工作区与提交不动',before.ok && before.dryRun && before.files.length===2 &&
+      bound.every((item,i)=>item.expectSource===sourceId(readSource(file(i)))) && git('status','--porcelain')==='');
+    fs.writeFileSync(file(1),'other');
+    ck('预演后他窗改第二件，整批拒写',machineEditBatch({root,items:bound}).code==='source-changed' &&
+      readSource(file(0)).equals(Buffer.from('old\r\n')) && readSource(file(1)).toString()==='other');
+    fs.writeFileSync(file(1),'b');
+    ck('异根写入不能交本仓提交',machineEditBatch({root,items}).code==='batch-root');
+    const reject=applyBatch({root,items:bound},root,()=>({ok:true,sha:base}));
+    ck('伪成功回执不冒领原 HEAD，未提交还原两件原字节',reject.code==='seal-unverified' &&
+      git('rev-parse','HEAD')===base && bound.every((p,i)=>sourceId(readSource(file(i)))===p.expectSource));
+    checkBatchRestart(ck,{root,items,bound,base,names,file});
+    const lost=applyBatch({root,items:bound},root,({message,files})=>{
+      git('commit','-qm',message,'--only','--',...files);
+      throw Error('回执丢失');
+    });
+    const sha=git('rev-parse','HEAD');
+    ck('真提交后丢回执保留实物，未验不签收也不重复写',!lost.ok && lost.committed && lost.sha===sha && sha!==base &&
+      !machineEditBatch({root,items}).changed && machineEditBatch({root,items:bound}).code==='source-changed' &&
+      git('rev-parse','HEAD')===sha && items.every((p,i)=>readSource(file(i)).toString()===p.content));
+    const wrong=applyBatch({root,items:[{path:names[0],content:'other\n'}]},root,({files})=>{
+      git('commit','-qm','other batch','--only','--',...files);
+      return {ok:true,sha:git('rev-parse','HEAD')};
+    });
+    ck('同路径同正文的他批提交不冒认也不回滚',wrong.code==='batch-unverified' && !wrong.committed &&
+      readSource(file(0)).toString()==='other\n');
+  } finally {
+    if (path.dirname(root)===os.tmpdir()) fs.rmSync(root,{recursive:true,force:true});
+  }
+}
+
 function checkTrackedSuite(ck, os) {
   {
     const fixture = fs.mkdtempSync(path.join(os.tmpdir(),'tenonrail-track-restore-'));
@@ -1181,8 +1386,18 @@ function checkTrackedSuite(ck, os) {
       ['-c','user.name=fixture','-c','user.email=fixture@example.invalid',...args],{cwd:fixture,encoding:'utf8'}).trim();
     try {
       fs.mkdirSync(path.dirname(abs),{recursive:true});fs.writeFileSync(abs,original);
-      git('init','-q');git('add','--',rel);git('commit','-qm','tracked');
+      const route='scripts/lib/tenonrail-knife-route.cjs',copy=path.join(fixture,route);
+      const text=fs.readFileSync(path.join(ROOT,route),'utf8').replace(/\r\n/g,'\n');
+      fs.mkdirSync(path.dirname(copy),{recursive:true});fs.writeFileSync(copy,text);
+      git('init','-q');git('add','--',rel,route);git('commit','-qm','tracked');
       const head = git('rev-parse','HEAD');
+      fs.unlinkSync(copy);
+      const recover=content=>machineEdit({root:fixture,path:route,expectSource:'absent',content,selfTest:true});
+      const wrong=recover(text+' ');
+      ck('保护件恢复不允许夹带修改',wrong.code==='behavior-unverified' && !fs.existsSync(copy));
+      const match=recover(text);
+      ck('保护件从提交重放原行为后原样恢复，不产生新提交',match.ok && match.restoredHead===head &&
+        git('rev-parse','HEAD')===head && fs.readFileSync(copy,'utf8')===text);
       ck('恢复已提交原件只认可 Git 原字节', readRestoredCommit(fixture,rel,original+' ') === '');
       fs.unlinkSync(abs);
       const restored = machineEdit({path:rel,root:fixture,expectSource:'absent',content:original,
@@ -1223,6 +1438,17 @@ function checkTrackedSuite(ck, os) {
       const repeated = registerTrackedSuite(fixture,rel,identity,false,{spawn(){invoked++;return {status:1};}});
       ck('套件登记只委派既有产出端，双账入库，重跑零写',receipt.ok && receipt.seal.sha===git('rev-parse','HEAD') &&
         repeated.ok && !repeated.changed && invoked===1);
+      const note={path:'docs/not-written.md',content:'note'};
+      const loss={path:'regression/run.cjs',content:"'use strict';"};
+      const drop={path:'regression/ci-subset.json',content:'{"incloud":[],"localOnly":[]}'};
+      const attempt=(items,dryRun)=>machineEditBatch({root:fixture,items,dryRun});
+      const originalRunner=fs.readFileSync(runner,'utf8');
+      ck('单件与批量同拒漏挂，不受同批改册顺序影响，首件零写',
+        machineEdit({...loss,root:fixture,dryRun:true}).code==='suite-registry-lost' &&
+        [[note,loss],[note,drop,loss],[loss,drop]].every(items=>[true,false].every(dry=>
+          attempt(items,dry).code==='suite-registry-lost')) &&
+        !fs.existsSync(path.join(fixture,note.path)) && git('status','--porcelain')==='');
+      ck('保留登记引用的批量改动仍能预演',attempt([note,{...loss,content:originalRunner+'\n'}],true).ok);
     } finally {
       if (path.dirname(fixture)===os.tmpdir()) fs.rmSync(fixture,{recursive:true,force:true});
     }
@@ -1280,6 +1506,16 @@ function checkSingleEdit(ck, os) {
       selfTest: true, expectSource: 'absent' });
     ck('拟新建时发现同名现件则拒绝覆盖', reserved.code === 'source-changed');
 
+    const route='scripts/lib/tenonrail-knife-route.cjs',copy=path.join(d,route);
+    const routeSource=fs.readFileSync(path.join(ROOT,route),'utf8');
+    fs.writeFileSync(copy,routeSource);
+    const probe=content=>machineEdit({root:d,path:route,content,dryRun:true});
+    const broken=probe(routeSource+'\nmodule.exports.checkMove=()=>({ok:true});\n');
+    const good=probe(routeSource+'\n');
+    ck('写前用同一批刀测输入识别错误放行，原件不变，等价候选仍可交付预演',
+      broken.code==='behavior-regression' && broken.preservation.cases.some(c=>c.before&&!c.after) &&
+      good.ok && good.implementation?.preservation?.status==='passed' &&
+      fs.readFileSync(copy,'utf8')===routeSource);
     /* 变异自证：归属过滤失效时，产品件应被拒的断言翻假 */
     const mutant = 'content/js/a.js';
     ck('变异自证：产品件路径确实不在灰区',
@@ -1300,7 +1536,7 @@ function selfCheck() {
   const os = require('os');
   const checks = [];
   function ck(n, ok) { checks.push({ name: n, ok: !!ok }); }
-  for (const group of [checkWritePolicy, checkRecoveryAndGuide, checkRail, checkTrackedSuite, checkSingleEdit]) group(ck, os);
+  for (const group of [checkWritePolicy, checkRecoveryAndGuide, checkRail, checkBatchRecovery, checkTrackedSuite, checkSingleEdit]) group(ck, os);
   return { ok: checks.every(function (c) { return c.ok; }), checks: checks };
 }
 
@@ -1336,7 +1572,7 @@ if (require.main === module) {
       process.exit(7);
     }
     runId = v.runId;
-    // --task-id 由中控签入本次动作，不能用可能继承自上层的 SDY_TASK_ID。
+    // --task-id 由中控签入本次动作，不能用可能继承自上层的 TENONRAIL_TASK_ID。
     const signedTask = JSON.parse(process.env.TENONRAIL_DISPATCH_ACTION).taskId;
     if (typeof signedTask === 'string' && signedTask.trim()) {
       taskId = signedTask;
@@ -1469,7 +1705,7 @@ if (require.main === module) {
       console.error('[修改口读数] 未能保存：' + error.message);
     }
     const handoffFailed=()=>{ if (sha&&taskId&&project)resultCode=editExit(r)||3; };
-    if (process.env.SDY_NO_WORK_REPORT !== '1') {
+    if (process.env.TENONRAIL_NO_WORK_REPORT !== '1') {
       const signals = [];
       if (!r.ok && r.code !== 'ledger-fail' && r.code !== 'seal-error') {
         signals.push({kind:'tool-anomaly',target:rel,text:'改件未完成（'+(r.code || 'unknown')+'）：'+String(r.why || '').slice(0,240)});
