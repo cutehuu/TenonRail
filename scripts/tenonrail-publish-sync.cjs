@@ -57,6 +57,7 @@ function writeState(head, more={}) {
 
 
 const LOCAL_ONLY = [];
+const PUBLIC_FORK_FROZEN = new Set();
 const identityRules = [[2,"af4f472116795e85b832633db24667476084a8072589dba29500b7721ab34210","乙项目"],[10,"96b421d3e66f762737b7721ef5a9101148ef9f4c920fc78e3bc09c84a2986da6","example.invalid"],[9,"771f1feeebba325cf02403f4aa0b8879efb9dcac21f87ed3e08bd49b0a1fda4f","tenonrail"],[22,"87b2c9901c5c020e520107aa063aad6ec96902d33226ae532787ba7454de6f6f","storage.example.invalid"]];
 const registrations = require("./lib/tenonrail-project-config.cjs").registry().projects;
 const FORBIDDEN = [...new Set(registrations.filter(p=>p.takenOver).flatMap(p=>[p.projectHome,p.server?.host]).filter(Boolean))];
@@ -143,16 +144,17 @@ function syncMessage(descs, fallback) {
 }
 
 
-function targetPath(rel) {
+function targetPath(rel,{allowMissingLib=false}={}) {
   const norm = rel.replace(/\\/g,'/');
   const script = /^(?:scripts\/(?:lib\/)?|adapters\/)[\w.-]+\.cjs$/.test(norm);
   // 2026-12-24：已进入公开仓的回归夹具也要随依赖同步，否则脚本自证会读旧夹具。
-  // 只认公开仓已跟踪的 regression/local、regression/lib，不主动新增产品回归。
+  // regression/local 不主动新增产品套件；regression/lib 仅允许由已选同步件的真实 require 闭包补入。
   const fixture = /^regression\/(?:local|lib)\/[\w.-]+\.cjs$/.test(norm);
-  if (LOCAL_ONLY.includes(norm) || (!script && !fixture)) return null;
+  const missingLibAllowed = allowMissingLib && /^regression\/lib\//.test(norm);
+  if (LOCAL_ONLY.includes(norm) || PUBLIC_FORK_FROZEN.has(norm) || (!script && !fixture)) return null;
   const mapped = mapName(norm);
   if (scanSensitive(mapped).length) return null;
-  if (fixture && !fs.existsSync(path.join(TARGET,mapped))) return null;
+  if (fixture && !fs.existsSync(path.join(TARGET,mapped)) && !missingLibAllowed) return null;
   return {rel:mapped,abs:path.join(TARGET,mapped)};
 }
 
@@ -192,7 +194,7 @@ function inventory(head=rev(SOURCE)) {
     const {rel:to}=targetPath(from);
     const text=from===self ? publishTool(raw) : mapText(raw);
     const leaks=scanSensitive(text);
-    items.push({from,to,text,leaks,missing:!b.has(to),same:b.get(to)===text});
+    items.push({from,to,text,raw,leaks,missing:!b.has(to),same:b.get(to)===text});
   }
   return {head,dst,items};
 }
@@ -303,6 +305,56 @@ function select(view,st,changed,manual) {
   }
   return rows;
 }
+function relativeRegressionLibRequires(from,text) {
+  const base=path.posix.dirname(from.replace(/\\/g,'/'));
+  const deps=new Set();
+  for (const m of String(text).matchAll(/require\(\s*['"](\.[^'"]+)['"]\s*\)/g)) {
+    let rel=path.posix.normalize(path.posix.join(base,m[1]));
+    if (!path.posix.extname(rel)) rel+='.cjs';
+    if (/^regression\/lib\/[\w.-]+\.cjs$/.test(rel)) deps.add(rel);
+  }
+  return [...deps];
+}
+// 只沿本批已选文件的相对 require 闭包补缺失的 regression/lib；不扫描全仓、不补 regression/local。
+function expandRegressionLibDeps(head,view,seedRows,readRaw) {
+  const readSource=readRaw || (rel => git(SOURCE,['show',`${head}:${rel}`]).toString('utf8'));
+  const byFrom=new Map(view.items.map(item=>[item.from,item]));
+  const seedRaw=new Map(seedRows.map(row=>[row.from,row.raw]));
+  const visited=new Set();
+  const added=[];
+  const queue=seedRows.map(row=>row.from);
+  while(queue.length) {
+    const from=queue.shift();
+    if (visited.has(from)) continue;
+    visited.add(from);
+    let raw=byFrom.get(from)?.raw;
+    if (raw===undefined) raw=seedRaw.get(from);
+    if (raw===undefined) {
+      try { raw=readSource(from); } catch { continue; }
+    }
+    for (const dep of relativeRegressionLibRequires(from,raw)) {
+      if (visited.has(dep)) continue;
+      const target=targetPath(dep,{allowMissingLib:true});
+      if (!target) continue;
+      const known=byFrom.get(dep);
+      if (known) { queue.push(dep); continue; }
+      if (fs.existsSync(target.abs)) { queue.push(dep); continue; }
+      let depRaw;
+      try { depRaw=readSource(dep); } catch { continue; }
+      const text=mapText(depRaw);
+      const leaks=scanSensitive(text);
+      if (leaks.length) throw Error('依赖脱敏扫描拒绝：'+dep);
+      if (view.items.some(item=>item.to===target.rel))
+        throw Error('依赖映射到重复发布路径：'+target.rel);
+      const row={from:dep,to:target.rel,text,raw:depRaw,leaks,missing:true,same:false,dependencyOnly:true};
+      view.items.push(row);
+      byFrom.set(dep,row);
+      added.push(row);
+      queue.push(dep);
+    }
+  }
+  return added;
+}
 function applyRows(rows,opts,ops) {
   const writes=[], pending=rows.map(r=>r.from);
   if (opts.dry) return {ok:true,preview:true,files:pending,write:rows.filter(r=>!r.same).map(r=>r.to),push:false};
@@ -349,8 +401,9 @@ function runSync(opts={}) {
     git(SOURCE,['diff','--name-only','--no-renames','-z',st.head,head,'--','scripts','adapters','regression'])
       .toString().split('\0').filter(f=>f && targetPath(f)) : [];
   const rows=select(view,st||{},changed,manual);
-  // 2026-12-24：自动补推按本批 require 依赖拓扑排序，先依赖后调用方；同层新件优先。
-  if (auto) {
+  rows.push(...expandRegressionLibDeps(head,view,rows));
+  // 2026-12-24：本批 require 依赖拓扑排序，先依赖后调用方；同层新件优先。点名补仓同样需要。
+  {
     const rank = r => (r.from.startsWith('scripts/lib/') ? 0 : r.from.startsWith('scripts/') ? 2 : 4) + (r.missing ? 0 : 1);
     const byTo = new Map(rows.map(r=>[r.to,r]));
     const deps = new Map(rows.map(r=>[r.to,new Set()]));
@@ -602,4 +655,4 @@ if (require.main===module) {
     process.exitCode=1;
   }
 }
-module.exports={publishTool,identityOnly,mapName,mapText,mapIdentity,scanSensitive,targetPath,syncOne,pushReady,status,pendingUploads,pushPublish,autoSync,syncMessage,commitDescriptions,commitPublish,readState,writeState,STATE,FORBIDDEN,LOCAL_ONLY};
+module.exports={publishTool,identityOnly,mapName,mapText,mapIdentity,scanSensitive,targetPath,relativeRegressionLibRequires,expandRegressionLibDeps,syncOne,pushReady,status,pendingUploads,pushPublish,autoSync,syncMessage,commitDescriptions,commitPublish,readState,writeState,STATE,FORBIDDEN,LOCAL_ONLY,PUBLIC_FORK_FROZEN};
