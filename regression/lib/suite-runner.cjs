@@ -13,6 +13,67 @@ function sanitize(value) {
   return (codec.redactEvidence || codec.redact)(value);
 }
 
+// 执行前固定应有的比较。逐套独占一次记录，不从返回对象、旧回执或打印行补录。
+const contracts=new Map([
+  ['local/crash-log-accept-freeze', {
+    calls:0, directory:true, header:true, options:true
+  }]
+]);
+
+function startAssertions(name,file) {
+  const identity=String(file||'').replace(/\\/g,'/').replace(/^\.\//,'').replace(/\.cjs$/,'');
+  const key=contracts.has(identity)?identity:name;
+  const expected=contracts.get(key);
+  if(!expected)return null;
+  const owner='regression/'+key+'.cjs';
+  const seen=new Map(),errors=new Set();
+  if(name!==key || identity && identity!==key)errors.add('断言套件名称与登记文件不一致');
+  let closed=false;
+  function equal(id,actual,wanted) {
+    if(closed)return false;
+    if(typeof id!=='string' || !Object.hasOwn(expected,id) || seen.has(id) || wanted!==expected[id] ||
+        typeof actual!==typeof wanted || !(typeof actual==='boolean'||Number.isSafeInteger(actual))) {
+      errors.add('未登记、重复或预期不符的断言');
+      return false;
+    }
+    const here={};
+    Error.captureStackTrace(here,equal);
+    const caller=String(here.stack).split('\n')[1]?.replace(/\\/g,'/')||'';
+    const offset=caller.lastIndexOf('/'+owner+':');
+    const location=offset<0?'':caller.slice(offset+1).replace(/\)$/,'');
+    if(!/:\d+:\d+$/.test(location)){
+      errors.add('断言缺本套件执行位置');
+      return false;
+    }
+    const ok=Object.is(actual,wanted);
+    seen.set(id,{id,expected:wanted,actual,ok,location});
+    return ok;
+  }
+  function finish() {
+    closed=true;
+    const records=[...seen.values()];
+    const missing=Object.keys(expected).filter(id=>!seen.has(id));
+    if(missing.length)errors.add('缺少实测断言 '+missing.join(','));
+    return {source:errors.size?'incomplete':'executed',required:Object.keys(expected).length,
+      executed:records.length,passed:records.filter(r=>r.ok).length,records,errors:[...errors]};
+  }
+  return {equal,finish};
+}
+
+// 登记套件的兼容行只由本次比较产生。旧失败仍有否决权，成功文字不能抵消缺测或失败。
+function assertionLines(raw,meter) {
+  const evidence=meter.finish();
+  const messages=(raw.lines||[]).map(String);
+  const failures=messages.filter(s=>/^\[FAIL\]/.test(s));
+  const lines=evidence.records.map(row=>{
+    const why=!row.ok && failures.shift();
+    return (row.ok?'[OK] ':'[FAIL] ')+row.id+' expected='+row.expected+
+      ' actual='+row.actual+' '+row.location+(why?' '+why.slice(6).trim():'');
+  });
+  lines.push(...failures,...messages.filter(s=>!/^\[(OK|PASS|FAIL)\]/.test(s)));
+  return {lines,evidence};
+}
+
 function onlyKey(s) {
   return String(s || '').trim().toLowerCase()
     .replace(/^regression\//, '')
@@ -59,16 +120,21 @@ function filterOnly(suites, only) {
 // 一把套件只归一一次。异常、超时、无凭据是执行结果，不是执行过的断言。
 function executionError(status, message, original) {
   const clean = require('../../scripts/lib/tenonrail-redact.cjs').redact(sanitize(message).replace(/^\[FAIL\]\s*/, '').replace(/[\r\n]+/g,' '));
-  const failure={ok:false, status, lines:['[FAIL] '+clean], asserts:0, passed:0, failures:['[FAIL] '+clean]};
+  const failure={ok:false,status,evidence:{source:'unverified',executed:0,passed:0},lines:['[FAIL] '+clean], asserts:0, passed:0, failures:['[FAIL] '+clean]};
   // 只供同次子进程取证。原文不进入结果对象的展开、序列化或日志。
   return Object.defineProperty(failure,'exceptionText',{value:String(original || message)});
 }
 
 function normalizeResult(raw) {
+  return normalize(raw,null);
+}
+
+function normalize(raw,meter) {
   if (!raw || typeof raw.ok !== 'boolean' || (raw.lines != null && !Array.isArray(raw.lines))) {
     return executionError('missing', 'suite returned empty or invalid result');
   }
-  const lines = (raw.lines || []).map(String);
+  const {lines,evidence}=meter ? assertionLines(raw,meter) :
+    {lines:(raw.lines||[]).map(String),evidence:{source:'legacy-lines',executed:0,passed:0}};
   // 旧形可只交失败标签。同一失败兼交 lines、fails、detail 时以逐条断言为准。
   const label = s => String(s).replace(/^\[FAIL\]\s*/, '').trim();
   const failures = lines.filter(s=>/^\[FAIL\]/.test(s));
@@ -86,17 +152,17 @@ function normalizeResult(raw) {
     return /^\[(OK|PASS|FAIL)\]/.test(line);
   }).length;
   const passed=asserts-failures.length;
-  const missing=!asserts || !raw.ok && !failures.length
+  const missing=!!evidence.errors?.length || !asserts || !raw.ok && !failures.length
     || (typeof raw.fails==='number' && raw.fails>failures.length)
     || (Array.isArray(raw.fails) && raw.fails.some(f=>typeof f!=='string' || !label(f)));
   if (missing) {
-    const reason='[FAIL] '+(asserts?'缺失败断言明细':'零断言，缺执行凭据');
+    const reason='[FAIL] '+(evidence.errors?.join('、') || (asserts?'缺失败断言明细':'零断言，缺执行凭据'));
     lines.push(reason);
     failures.push(reason);
   }
   const ok=raw.ok && !missing && !failures.length;
   const status=missing?'missing':ok?'passed':'failed';
-  const result={ok,status,asserts,passed,lines,failures};
+  const result={ok,status,asserts,passed,lines,failures,evidence};
   if (!ok) {
     // detail/异常对象可能比标题更完整。只补充错误原文，绝不增加断言或改写 07 的验收标签。
     const extra=[raw.detail,raw.error?.stack || raw.error?.message || raw.error,raw.stderr];
@@ -109,13 +175,13 @@ function normalizeResult(raw) {
 // 保持历史 name/ok 回执字节不变。新明细与它同号、同名、同序，静默运行只省略成功正文。
 function suiteDetails(id, results) {
   const scrub=require('../../scripts/lib/tenonrail-redact.cjs').redact;
-  return {id,suites:results.map(({name,ok,status,asserts,passed,failures})=>({
-    name,ok,status,asserts,passed,
+  return {id,suites:results.map(({name,ok,status,asserts,passed,failures,evidence})=>({
+    name,ok,status,asserts,passed,evidence,
     failures:failures.map(s=>scrub(sanitize(s).replace(/\s*[\r\n]+\s*/g,' ').trim()))
   }))};
 }
 
-function withTimeout(p, ms, name) {
+function withTimeout(p, ms, name, meter) {
   const limit = ms > 0 ? ms : DEFAULT_TIMEOUT_MS;
   return new Promise(function (resolve) {
     var settled = false;
@@ -126,7 +192,7 @@ function withTimeout(p, ms, name) {
     }, limit);
     Promise.resolve(p).then(function (r) {
       if (settled) return;
-      const normalized=normalizeResult(r);
+      const normalized=normalize(r,meter);
       settled = true;
       clearTimeout(t);
       resolve(normalized);
@@ -150,6 +216,7 @@ async function runSuites(suites, ctx) {
   const allLines = [];
   const failNames = [];
   const list = suites || [];
+  const shared=ctx;
   // 独立 fd 仅本轮使用。嵌套调用、子孙输出、套件自己的日志均不作取证来源。
   const id=process.env.TENONRAIL_CLEAN_CHUNK_RECEIPT;
   const capture=id && process.env.TENONRAIL_CLEAN_CAPTURE==='3'
@@ -179,7 +246,9 @@ async function runSuites(suites, ctx) {
          记账失败不挡套件结果——它是观测，不是闸。 */
       const runT0 = Date.now();
       try {
-        result = await withTimeout(suite.run(ctx), timeoutMs, name);
+        const meter=startAssertions(name,suite.__file);
+        const ctx=meter ? {...shared,assertEqual:meter.equal} : shared;
+        result = await withTimeout(suite.run(ctx), timeoutMs, name, meter);
       } catch (e) {
         result = executionError('exception', 'uncaught: '+(e?.message || String(e)),e?.stack);
       } finally {
@@ -224,6 +293,13 @@ async function runSuites(suites, ctx) {
     }
   }
 
+  // 保留旧接口的行数及退出码。真实比较只来自当轮执行记录。
+  const measured=allLines.filter(s=>s.evidence.source==='executed');
+  const executed=allLines.reduce((n,s)=>n+s.evidence.executed,0);
+  const passed=allLines.reduce((n,s)=>n+s.evidence.passed,0);
+  const legacy=allLines.filter(s=>s.evidence.source==='legacy-lines').length;
+  console.log('[regression] observations executed='+executed+' passed='+passed+
+    ' legacySuites='+legacy+' unverifiedSuites='+(list.length-legacy-measured.length)+' (suite asserts/pass include display lines)');
   if (failNames.length) {
     console.log('[regression] FAIL list (' + failNames.length + '): ' + failNames.join(', '));
   }
