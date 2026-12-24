@@ -57,13 +57,19 @@ function readJson(rel, load = read) { try { return JSON.parse(load(rel)); } catc
  */
 const RULES = [
   {
-    id: 'cli-tool', re: /^scripts\/tenonrail-[a-z0-9-]+\.cjs$/,
+    id: 'machine-entry', re: /^scripts\/(?:sdy|tenonrail)-[a-z0-9-]+-machine\.cjs$/,
+    where: ['arch-parts.json（kind=machine）', 'tenonrail-tools.json（顶层工具册）', '对应分册手册'],
+    judge: ['scripts/tenonrail-part-catalog.cjs --scan --write', 'scripts/tenonrail-tool-registry.cjs --check'],
+    why: '整机入口既算零件又算工具，两册都要在',
+  },
+  {
+    id: 'cli-tool', re: /^scripts\/(?:sdy|tenonrail)-[a-z0-9-]+\.cjs$/,
     where: ['tenonrail-tools.json（顶层工具册）', 'sweep-hosts.json（若写盘需 attach 清扫）', '总纲 §1b.2（若是整机/零件）'],
     judge: ['scripts/tenonrail-tool-registry.cjs --check', 'scripts/tenonrail-sweep-hosts.cjs --check'],
     why: '顶层 CLI 必须进工具册；写盘的要挂清扫钩子',
   },
   {
-    id: 'lib-part', re: /^scripts\/lib\/tenonrail-[a-z0-9-]+\.cjs$/,
+    id: 'lib-part', re: /^scripts\/lib\/(?:sdy|tenonrail)-[a-z0-9-]+\.cjs$/,
     where: ['arch-parts.json（零件册，含 name/deps/triggers）', '总纲 §1b.2 工具与零件（项数+表格行）', '所属机器的分册手册接入节'],
     judge: ['regression/local/arch-parts-sync.cjs', 'scripts/tenonrail-part-catalog.cjs --match=<能力>'],
     why: 'lib 零件必须进零件册＋四处同笔（表/1b.2/总纲/分册），否则没人知道它存在、也没人调用',
@@ -74,18 +80,12 @@ const RULES = [
     judge: ['scripts/tenonrail-suite-count.cjs --add <path>（一键写全）', 'scripts/tenonrail-suite-count.cjs --check'],
     why: '套件三道账有全仓最健全的双向判据，--add 一键写全；漏登记（孤儿）必红',
   },
-  {
-    id: 'machine-entry', re: /^scripts\/tenonrail-[a-z0-9-]+-machine\.cjs$/,
-    where: ['arch-parts.json（kind=machine）', 'tenonrail-tools.json（顶层工具册）', '对应分册手册'],
-    judge: ['scripts/tenonrail-part-catalog.cjs --scan --write', 'scripts/tenonrail-tool-registry.cjs --check'],
-    why: '整机入口既算零件又算工具，两册都要在',
-  },
 ];
 
 /** 不该登记的显式豁免（带理由；无理由不算）。 */
 const EXEMPT = [
   { re: /^regression\/local\/_.*\.cjs$/, why: '下划线开头=内部夹具/临时件，不是登记套件' },
-  { re: /^scripts\/lib\/tenonrail-[a-z0-9-]+-lib\.cjs$/, why: '纯库(-lib 后缀)由调用方登记，不作为独立零件' },
+  { re: /^scripts\/lib\/(?:sdy|tenonrail)-[a-z0-9-]+-lib\.cjs$/, why: '纯库(-lib 后缀)由调用方登记，不作为独立零件' },
 ];
 
 /**
@@ -109,9 +109,34 @@ function classify(rel) {
   const p = String(rel || '').replace(/\\/g, '/').replace(/^\.\//, '');
   for (let i = 0; i < EXEMPT.length; i += 1) if (EXEMPT[i].re.test(p)) return { id: 'exempt', rel: p, why: EXEMPT[i].why, where: [], judge: [] };
   for (let i = 0; i < RULES.length; i += 1) if (RULES[i].re.test(p)) {
+    if (p.startsWith('scripts/tenonrail-')) {
+      return {id:RULES[i].id,rel:p,why:'新前缀的顶层工具和机器按职责进入零件册，宿主钩子由配置认领',
+        where:['arch-parts.json（工具或机器）','sweep-hosts.json（若写盘需 attach 清扫）','总纲 §1b.2','所属分册手册'],
+        judge:['scripts/lib/tenonrail-part-registry.cjs --check','scripts/tenonrail-part-catalog.cjs --match=<能力>']};
+    }
     return { id: RULES[i].id, rel: p, why: RULES[i].why, where: RULES[i].where.slice(), judge: RULES[i].judge.slice() };
   }
   return { id: 'other', rel: p, why: '非零件落点（配置/手册/产品件），无需零件登记', where: [], judge: [] };
+}
+
+function scriptEntry(file) {
+  return ['lib-part','machine-entry','cli-tool'].includes(classify(file).id);
+}
+function partId(file) {
+  return path.basename(file,'.cjs').replace(/^(?:sdy|tenonrail)-/,'');
+}
+function entryPaths(part) {
+  return String(part.entry||'').match(/(?:scripts|adapters)\/[\w./-]+\.cjs/g)||[];
+}
+function registrationIdentity(file,requested,parts) {
+  const owner=parts.find(p=>entryPaths(p).includes(file));
+  const id=requested || owner?.id || partId(file);
+  const conflict=parts.find(p=>p.id===id&&!entryPaths(p).includes(file));
+  if (conflict || (owner && owner.id!==id)) {
+    const other=conflict||owner;
+    return {ok:false,why:'登记冲突：'+file+' 拟用 '+id+'，在册 '+other.id+' → '+other.entry,changed:[]};
+  }
+  return {ok:true,id,registered:!!owner};
 }
 
 /** 全盘扫描 scripts/ 与 regression/local/ 下的 .cjs，返回文件列表。 */
@@ -136,6 +161,16 @@ function scanFiles() {
 
 /** 某文件是否被任一登记册认领（文本出现其路径或 basename）。 */
 function claimed(file, load = read) {
+  if (/^scripts\/(?:lib\/)?tenonrail-/.test(file)) {
+    const parts=readJson(REG.archParts,load)?.parts||[];
+    if (parts.some(p=>entryPaths(p).includes(file))) return true;
+    // 钩子由宿主配置直接接线，不因换前缀另造 CLI。
+    if (file.endsWith('-hook.cjs')) {
+      const hooks=readJson('config/archon-hooks.json',load)?.hooks||{};
+      return Object.values(hooks).some(rows=>Array.isArray(rows)&&rows.some(r=>r.command==='node '+file));
+    }
+    return readJson(REG.tools,load)?.tools?.[file]?.status==='active';
+  }
   const base = path.basename(file);
   return Object.keys(REG).some(function (k) {
     const body = load(REG[k]);
@@ -158,7 +193,7 @@ function scanRegistration(source) {
     return body;
   }
   const files = scanFiles();
-  const top = files.filter(f => /^scripts\/tenonrail-[^/]*\.cjs$/.test(f)).map(f => path.basename(f));
+  const top = files.filter(f=>scriptEntry(f)&&path.posix.dirname(f)==='scripts').map(f=>path.basename(f));
   const orphans = [];
   const covered = [];
   const internal = [];
@@ -168,7 +203,8 @@ function scanRegistration(source) {
     if (claimed(f, load)) { covered.push(f); return; }
     /* 单 owner 的内部 lib：机器判豁免（有引用证据），不进孤儿红；多 owner 共享仍报 */
     const owners = internalLibOwners(f, top, load);
-    if (c.id === 'lib-part' && owners.length === 1) {
+    // 声明了实际调用方的共享库须能从册反查。仅按顶层脚本数会漏掉库内第二个调用方。
+    if (c.id === 'lib-part' && owners.length === 1 && !require('./tenonrail-part-links.cjs').declared(load(f))) {
       internal.push({ file: f, owner: owners[0] });
       return;
     }
@@ -202,7 +238,7 @@ function scanRegistration(source) {
  * 按机器给指路（归哪台要人判，不硬写）。幂等：已登记则不重复；默认 dry-run。
  * @param {{file:string,name:string,provides:string,machine?:string,id?:string}} input
  */
-function writeRegistration(files) {
+function writeRegistration(files,root=ROOT) {
   const wg = require('./tenonrail-release-write-guard.cjs').check();
   if (wg.blocked) throw new Error(wg.why);
   const ledger = require('./tenonrail-machine-ledger.cjs');
@@ -215,31 +251,69 @@ function writeRegistration(files) {
       created.push(f);
       fs.writeFileSync(f.abs, f.next, 'utf8');
       const expected = ledger.hashOfText(f.next);
-      const saved = ledger.record(ROOT, 'apply', f.rel, { machine: 'tenonrail-part-registry' });
-      if (saved?.hash !== expected || ledger.hashOfFile(ROOT, f.rel) !== expected) {
+      const saved = ledger.record(root, 'apply', f.rel, { machine: 'tenonrail-part-registry' });
+      if (saved?.hash !== expected || ledger.hashOfFile(root, f.rel) !== expected) {
         throw new Error('零件登记缺写后物证：' + f.rel);
       }
     }
   } catch (cause) {
+    const failures=[];
     for (const f of created.reverse()) {
-      if (!fs.existsSync(f.abs) || fs.readFileSync(f.abs, 'utf8') !== f.next) continue;
-      if (f.original === null) fs.unlinkSync(f.abs);
-      else {
-        fs.writeFileSync(f.abs, f.original, 'utf8');
-        ledger.record(ROOT, 'apply', f.rel, { machine: 'tenonrail-part-registry', why: '登记撤回' });
-      }
+      try {
+        const actual=fs.existsSync(f.abs)?fs.readFileSync(f.abs,'utf8'):null;
+        if(actual===f.original)continue;
+        if(actual!==f.next)throw Error('原件已另改，保留现场');
+        if(f.original===null)fs.unlinkSync(f.abs);
+        else {
+          fs.writeFileSync(f.abs,f.original,'utf8');
+          const restored=ledger.record(root,'apply',f.rel,{
+            machine:'tenonrail-part-registry',why:'write-rollback',reason:'登记撤回'
+          });
+          if(restored?.hash!==ledger.hashOfText(f.original) || ledger.hashOfFile(root,f.rel)!==restored.hash)
+            throw Error('恢复后凭据与原件不符');
+        }
+      } catch(error) {failures.push(f.rel+' '+error.message);}
     }
+    if(failures.length)throw Error(cause.message+'；登记恢复未核实：'+failures.join('、'),{cause});
     throw cause;
   }
+}
+
+function insertManual(doc,{name,id,machine,entry:file,provides},table) {
+  const headM = doc.match(/### 1b\.2 工具与零件（(\d+) 项）/);
+  if (headM) {
+    doc = doc.replace(headM[0], '### 1b.2 工具与零件（' + (Number(headM[1]) + 1) + ' 项）');
+    const row = table?.[0] ?? '| ' + name + ' `' + id + '` | ' + machine + ' | `' + file + '` | — | ✅ | ' + provides.slice(0, 42) + ' |';
+    const lines = doc.split(/\r?\n/);
+    let lastTbl = -1;
+    let inSec = false;
+    lines.forEach(function (L, i) {
+      if (/^### 1b\.2/.test(L)) { inSec = true; return; }
+      if (inSec && /^#### |^## /.test(L)) inSec = false;
+      if (inSec && /^\|/.test(L) && !/^\| ---/.test(L)) lastTbl = i;
+    });
+    if (lastTbl >= 0) { lines.splice(lastTbl + 1, 0, row); doc = lines.join('\n'); }
+    const shortRow = table?.[1] ?? '| `' + id + '` | ' + machine + ' | ' + provides.slice(0, 30) + ' |';
+    const shortAnchor = '| `part-duplicate` | all | 重复造轮子举报（provides 相似即报） |';
+    if (doc.indexOf(shortAnchor) >= 0) doc = doc.replace(shortAnchor, shortAnchor + '\n' + shortRow);
+    if(lastTbl<0||!doc.includes(shortRow))throw Error('总纲登记表或简表缺锚，原件保留');
+  }
+  if(!headM)throw Error('总纲缺零件登记节，原件保留');
+  return doc;
+}
+
+function hasDirectLinks(file,src=read(file)) {
+  return file.startsWith('scripts/lib/') && (require('./tenonrail-part-links.cjs').declared(src) ||
+    !!readJson(REG.archParts)?.parts?.some(row=>row.entry===file && row.activation));
 }
 
 function register(input, opts) {
   const o = input || {};
   const file = String(o.file || '').replace(/\\/g, '/').replace(/^\.\//, '');
-  if (!/^scripts\/(lib\/)?tenonrail-.*\.cjs$|^regression\/local\/[a-z0-9-]+\.cjs$/.test(file)) {
-    return { ok: false, why: '非零件路径（' + (file || '空') + '）：只登记 scripts 下的 tenonrail-*.cjs 或 regression/local 套件', changed: [] };
+  const category=classify(file).id;
+  if (!scriptEntry(file) && category!=='suite') {
+    return {ok:false,why:'非零件路径（'+(file||'空')+'）：只登记两种前缀的脚本或本地套件',changed:[]};
   }
-  const id = String(o.id || path.basename(file, '.cjs').replace(/^tenonrail-/, ''));
   const name = String(o.name || '').trim();
   const provides = String(o.provides || '').trim();
   if (!name || !/[\u4e00-\u9fff]/.test(name)) return { ok: false, why: '缺全中文展示名 name（判据⑦硬要求）', changed: [] };
@@ -247,10 +321,24 @@ function register(input, opts) {
   const write = !!(opts && opts.write);
   const changed = [];
   const archPath = path.join(ROOT, REG.archParts);
-  const arch = readJson(REG.archParts) || { updated: '', parts: [] };
-  const already = arch.parts.some(function (p) { return p.id === id || p.entry === file; });
-  const suite = /^regression\/local\//.test(file);
-  if (already) {
+  const partsBefore=read(REG.archParts);
+  const arch=readJson(REG.archParts,()=>partsBefore);
+  if (!Array.isArray(arch?.parts)) return {ok:false,why:'零件册无法核对，保留原件',changed:[]};
+  const identity=registrationIdentity(file,o.id,arch.parts);
+  if (!identity.ok) return identity;
+  const {id}=identity;
+  const suite=category==='suite';
+  const prior=arch.parts.find(p=>p.id===id);
+  let links;
+  if (!suite && file.startsWith('scripts/lib/')) {
+    const src=write ? read(file) : opts?.source ?? read(file);
+    if (prior?.activation || require('./tenonrail-part-links.cjs').declared(src)) {
+      if (prior && prior.entry!==file) return {ok:false,why:'直调登记须为单一库文件 '+file,changed:[]};
+      try {links=require('./tenonrail-part-links.cjs').describe(ROOT,file,src);}
+      catch(error){return {ok:false,why:error.message,changed:[]};}
+    }
+  }
+  if (identity.registered && !links) {
     return { ok: true, skipped: true, why: '已在 arch-parts 在册（' + id + '），不重复登记；套件另走 tenonrail-suite-count --add',
       changed: [] };
   }
@@ -259,7 +347,8 @@ function register(input, opts) {
       why: '套件走三道账：node scripts/tenonrail-suite-count.cjs --add ' + file + '（自动写 ci-subset/labels/run.cjs，比手工准）',
       changed: [] };
   }
-  const kind = /-machine\.cjs$/.test(file) ? 'machine' : 'part';
+  const kind = category==='machine-entry' ? 'machine' :
+    category==='cli-tool' && file.startsWith('scripts/tenonrail-') ? 'tool' : 'part';
   const machine = String(o.machine || (kind === 'machine' ? id.replace(/^tenonrail-/, '').replace(/-machine$/, '') : 'all'));
   /* events：结构化事件订阅（调度处按它在事件点自动调 entry）——"登记即用"的落点。
      校验事件 id 必须注册在 dispatch.EVENTS，不认识的事件不许写（防拼错永远不被调）。 */
@@ -270,37 +359,28 @@ function register(input, opts) {
     const bad = events.filter(function (e) { return !dispatch.EVENTS[e]; });
     if (bad.length) return { ok: false, why: '未注册事件 ' + bad.join(',') + '（先往 dispatch.EVENTS 加）', changed: [] };
   }
-  const entry = { id: id, kind: kind, machine: machine, provides: provides, entry: file,
+  const entry = prior ? {...prior, name, provides} : { id: id, kind: kind, machine: machine, provides: provides, entry: file,
     triggers: String(o.triggers || '见分册手册；需要时 --match 查询本册'),
     events: events, call: o.call ? String(o.call) : '',
     deps: Array.isArray(o.deps) ? o.deps : [file], name: name };
+  if(links)Object.assign(entry,links);
+  const archDocRel='docs/鲁班锁技术手册.md';
+  const archDoc=path.join(manualRoot(),archDocRel);
+  let docBefore,doc;
+  if(write || prior){
+    docBefore=fs.readFileSync(archDoc,'utf8');
+    try {
+      doc=prior ? require('./tenonrail-part-links.cjs').refresh(docBefore,entry) :
+        insertManual(docBefore,entry,links && require('./tenonrail-part-links.cjs').rows(entry));
+    } catch(error){return {ok:false,why:error.message,changed:[]};}
+    if(prior && doc===docBefore && JSON.stringify(entry)===JSON.stringify(prior))
+      return {ok:true,skipped:true,entry,changed:[]};
+  }
   if (write) {
-    arch.parts.push(entry);
+    if(prior)Object.assign(prior,entry);
+    else arch.parts.push(entry);
     arch.updated = new Date().toISOString().slice(0, 10);
-    const partsBefore = fs.existsSync(archPath) ? fs.readFileSync(archPath, 'utf8') : null;
-    /* 总纲 1b.2：标题项数 +1，表尾加一行，简表加一行 */
-    const archDocRel = 'docs/鲁班锁技术手册.md';
-    const archDoc = path.join(manualRoot(), 'docs', path.basename(archDocRel));
-    const docBefore = fs.readFileSync(archDoc, 'utf8');
-    let doc = docBefore;
-    const headM = doc.match(/### 1b\.2 工具与零件（(\d+) 项）/);
-    if (headM) {
-      doc = doc.replace(headM[0], '### 1b.2 工具与零件（' + (Number(headM[1]) + 1) + ' 项）');
-      const row = '| ' + name + ' `' + id + '` | ' + machine + ' | `' + file + '` | — | ✅ | ' + provides.slice(0, 42) + ' |';
-      const lines = doc.split(/\r?\n/);
-      let lastTbl = -1;
-      let inSec = false;
-      lines.forEach(function (L, i) {
-        if (/^### 1b\.2/.test(L)) { inSec = true; return; }
-        if (inSec && /^#### |^## /.test(L)) inSec = false;
-        if (inSec && /^\|/.test(L) && !/^\| ---/.test(L)) lastTbl = i;
-      });
-      if (lastTbl >= 0) { lines.splice(lastTbl + 1, 0, row); doc = lines.join('\n'); }
-      const shortRow = '| `' + id + '` | ' + machine + ' | ' + provides.slice(0, 30) + ' |';
-      const shortAnchor = '| `part-duplicate` | all | 重复造轮子举报（provides 相似即报） |';
-      if (doc.indexOf(shortAnchor) >= 0) doc = doc.replace(shortAnchor, shortAnchor + '\n' + shortRow);
-      changed.push('总纲 1b.2', '总纲简表');
-    }
+    if(doc!==docBefore)changed.push('总纲 1b.2','总纲简表');
     require('./tenonrail-router-registry.cjs').projectPublicIntents('parts', arch);
     writeRegistration([
       { rel: REG.archParts, abs: archPath, original: partsBefore, next: JSON.stringify(arch, null, 2) + '\n' },
@@ -310,7 +390,7 @@ function register(input, opts) {
   } else {
     changed.push('arch-parts.json（预览）', '总纲 1b.2（预览）', '总纲简表（预览）');
   }
-  return { ok: true, write: write, entry: entry, changed: changed,
+  return { ok: true, write: write, entry: entry, refreshed:!!prior, changed: changed,
     subscribed: events.length ? events : [],
     next: '第四处：把 ' + file + ' 写进所属机器的分册手册接入节（归哪台机要人判）；再跑 part-registry --check 与 part-duplicate --provides 自查'
       + (events.length ? '；已订阅事件 ' + events.join(',') + '，机器在这些事件点会自动调它（node scripts/lib/tenonrail-part-dispatch.cjs --event=<id> --fire）' : '') };
@@ -430,9 +510,32 @@ function renderWhere(c) {
   ].join('\n');
 }
 
+function rollbackProof(){
+  const root=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'tr-register-'));
+  try{
+    const rel='regression/manifests/arch-parts.json',abs=path.join(root,rel);
+    fs.mkdirSync(path.dirname(abs),{recursive:true});
+    const original='{"parts":[]}';
+    fs.writeFileSync(abs,original);
+    try {
+      writeRegistration([{rel,abs,original,next:'{"parts":[{}]}'},
+        {rel:'docs/manual.md',abs:path.join(root,'docs/manual.md'),original:'missing',next:'new'}],root);
+      return false;
+    } catch(error){
+      const ledger=require('./tenonrail-machine-ledger.cjs');
+      const rows=ledger.readLedger(root).filter(r=>r.path===rel);
+      return error.message==='登记原件已被另一窗口更新：docs/manual.md' &&
+        fs.readFileSync(abs,'utf8')===original && rows.length===2 &&
+        rows[0].hash!==rows[1].hash && rows[1].why==='write-rollback' &&
+        rows[1].hash===ledger.hashOfText(original);
+    }
+  }finally{fs.rmSync(root,{recursive:true,force:true});}
+}
+
 function selfCheck() {
   const t = [];
   function ck(n, ok) { t.push({ name: n, ok: !!ok }); }
+  ck('第二件失效时保留原始失败，登记册恢复及写账均可核实',rollbackProof());
   ck('决策表覆盖四类零件', ['cli-tool', 'lib-part', 'suite', 'machine-entry']
     .every(function (id) { return RULES.some(function (r) { return r.id === id; }); }));
   const lib = classify('scripts/lib/tenonrail-foo.cjs');
@@ -459,8 +562,17 @@ function selfCheck() {
   ck('下一次全盘核对重新取证并检出新增幽灵', changed.ghosts.some(g => g.file === missing) && !changed.ok);
   ck('全盘核真扫 lib（不是空扫恒绿）',
     realCheck.scanned > 900 && realCheck.scanLibCount > 100);
-  ck('单 owner 内部库有豁免证据', realCheck.internal.length > 0
-    && realCheck.internal.every(function (x) { return x.owner && x.file; }));
+  ck('单 owner 内部库有豁免证据', realCheck.internal.every(function (x) { return x.owner && x.file; })
+    && (realCheck.internal.length > 0 || realCheck.covered > 0));
+  for (const prefix of ['tenonrail-','tenonrail-']) {
+    const path='scripts/lib/'+prefix+'registration-probe.cjs';
+    const sample={file:path,name:'登记路径验证',provides:'验证前缀兼容'};
+    const preview=register(sample,{});
+    ck(prefix+'登记、分类与豁免一致',preview.ok && preview.entry?.id==='registration-probe' &&
+      classify(path).id==='lib-part' && classify('scripts/'+prefix+'sample-machine.cjs').id==='machine-entry' &&
+      classify('scripts/'+prefix+'sample.cjs').id==='cli-tool' && classify(path.replace('.cjs','-lib.cjs')).id==='exempt');
+    ck(prefix+'同号异路径拒绝',!register({...sample,id:'part-registry'},{}).ok);
+  }
   /* 自动登记：dry-run 不写真盘、幂等、拒无中文名 */
   const dry = register({ file: 'scripts/lib/tenonrail-dryrun-probe.cjs', name: '干跑探测', provides: '只测登记不落盘' }, {});
   ck('register dry-run 不落盘', dry.ok === true && dry.write !== true && /预览/.test(JSON.stringify(dry.changed)));
@@ -488,7 +600,7 @@ function selfCheck() {
   return { ok: t.every(function (x) { return x.ok; }), checks: t };
 }
 
-module.exports = { ROOT: ROOT, RULES: RULES, EXEMPT: EXEMPT, classify: classify, scanFiles: scanFiles, rename: rename,
+module.exports = { hasDirectLinks, scriptEntry, partId, entryPaths, registrationIdentity, ROOT: ROOT, RULES: RULES, EXEMPT: EXEMPT, classify: classify, scanFiles: scanFiles, rename: rename,
   claimed: claimed, check: check, register: register, recall: recall, tagTriggers: tagTriggers,
   renderWhere: renderWhere, selfCheck: selfCheck, runRegistration, syncScannedCatalog };
 
@@ -544,8 +656,7 @@ function runRegistration(argv) {
     }
     if (!project && !isTag) {
       const file = argv.find(a=>a.startsWith(fromSource?'--from-source=':'--register=')).split('=').slice(1).join('=');
-      if (!/^scripts\/(?:lib\/)?tenonrail-[\p{L}\p{N}_.-]+\.cjs$/u.test(file)
-          && !/^regression\/local\/[a-zA-Z0-9_.-]+\.cjs$/.test(file)) reason('登记对象必须是本项目内的零件或套件');
+      if (classify(file).rel!==file || (!scriptEntry(file) && classify(file).id!=='suite')) reason('登记对象必须是本项目内的零件或套件');
       const dest=path.join(ROOT,file);
       if (!fs.existsSync(dest) || path.relative(path.join(fs.realpathSync(ROOT),file),fs.realpathSync(dest))) reason('登记对象缺失或重定向');
       const version = require('node:child_process').spawnSync('git',['cat-file','blob','HEAD:'+file],{cwd:ROOT,encoding:'utf8',windowsHide:true,maxBuffer:16*1024*1024});
