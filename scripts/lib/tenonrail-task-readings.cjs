@@ -7,7 +7,7 @@ const cp = require('node:child_process');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const BOOK = 'docs/_机器账本/册/console-dispatch.jsonl';
-const USAGE_FIELDS = ['inputTokens', 'outputTokens', 'cacheReadTokens', 'cacheWriteTokens', 'costUsd', 'agentMs'];
+const USAGE_FIELDS = ['inputTokens', 'outputTokens', 'cacheReadTokens', 'cacheWriteTokens', 'agentMs'];
 const isRun = value => typeof value === 'string' && /^[A-Za-z0-9._-]{8,180}$/.test(value);
 
 function summarizeEdit(result, verification, wallMs, root = ROOT) {
@@ -33,6 +33,7 @@ function summarizeEdit(result, verification, wallMs, root = ROOT) {
     wallMs, sha: sha || null, paths: files.length, changes,
     directChecks: verified?.ran ?? null, impactChecks: affected ?? null,
     impactReruns: result.brush?.reran ?? null,
+    ...(result.brush?.profile?.length ? {impactProfile:result.brush.profile} : {}),
     ...(verification?.attempts?.length ? {impactAttempts:verification.attempts} : {}),
     ...(verification?.status==='red' && verification.remaining>0 && result.brush?.recheckSuites?.length===verification.remaining
       ? {recheckSuites:result.brush.recheckSuites.slice(),remaining:verification.remaining} : {}),
@@ -42,48 +43,49 @@ function summarizeEdit(result, verification, wallMs, root = ROOT) {
     latestTest: verification?.status==='unverified' ? 'missing' : ['red','clear'].includes(verification?.status) ? verification.status
       : verified?.ok === false ? 'red' : (verified?.ran > 0 ? 'clear' : 'missing'),
     host: { status: 'missing', inputTokens: null, outputTokens: null, cacheReadTokens: null,
-      cacheWriteTokens: null, agentMs: null, costUsd: null },
+      cacheWriteTokens: null, agentMs: null },
   };
 }
 
-function normalizeUsage(row) {
+function normalizeUsage(row, archived=false) {
+  // 旧账只回读有效字段。新导入不接受声明范围，项目、任务和终态仍逐一核实。
+  if (!archived && row && Object.hasOwn(row,'scope')) return null;
   if (!row || row.schema !== 1 || !isRun(row.runId) || !isRun(row.sampleId)
       || !['claude-code', 'codex','workbuddy','grok-build'].includes(row.provider)) return null;
   const values = {};
   for (const field of USAGE_FIELDS) {
     const value = row[field];
     if (value == null) { values[field] = null; continue; }
-    if (typeof value !== 'number' || value < 0 || !Number.isFinite(value)
-        || (field !== 'costUsd' && !Number.isSafeInteger(value))) return null;
+    if (!Number.isSafeInteger(value) || value < 0) return null;
     values[field] = value;
   }
   if (Object.values(values).every(v => v === null)) return null;
   const sample = { schema: 1, runId: row.runId, sampleId: row.sampleId, provider: row.provider, ...values };
   if(row.provider==='workbuddy'){
     const {credits,sessionDigest,timeBasis,toolMs,modelCalls,hostTest}=row;
-    if(row.scope!=='dispatch-exclusive'||![row.sampleId,sessionDigest].every(s=>typeof s==='string' && /^[a-f0-9]{64}$/.test(s))
+    if(![row.sampleId,sessionDigest].every(s=>typeof s==='string' && /^[a-f0-9]{64}$/.test(s))
         || (credits!==null && !(Number.isFinite(credits)&&credits>=0)) || timeBasis!=='host-turn-span'
-        || values.costUsd!==null || !Number.isSafeInteger(toolMs)||toolMs<0||values.agentMs==null||toolMs>values.agentMs
+        || !Number.isSafeInteger(toolMs)||toolMs<0||values.agentMs==null||toolMs>values.agentMs
         || !Number.isSafeInteger(modelCalls)||modelCalls<1||![null,'clear'].includes(hostTest)) return null;
     Object.assign(sample,{credits,sessionDigest,timeBasis,toolMs,modelCalls,hostTest});
   }
-  if (row.scope===undefined) return sample;
-  if (row.scope!=='dispatch-exclusive' || ![row.taskId,row.project].every(id=>
+  if (row.project===undefined && row.taskId===undefined && row.provider!=='workbuddy') return sample;
+  if (![row.taskId,row.project].every(id=>
       typeof id==='string' && id.trim() && id.length<=200 && !/[\x00-\x1f]/.test(id))
       || values.inputTokens==null || values.outputTokens==null
       || (values.cacheReadTokens??0)+(values.cacheWriteTokens??0)>values.inputTokens
       || !Number.isSafeInteger(values.inputTokens+values.outputTokens)) return null;
-  return {...sample,scope:row.scope,project:row.project,taskId:row.taskId};
+  return {...sample,project:row.project,taskId:row.taskId};
 }
 
 function usageMatches(usage, task) {
-  return usage.scope==='dispatch-exclusive' && (usage.runId===task.runId && usage.project===task.project && usage.taskId===task.taskId
+  return !!usage.taskId && !!usage.project && (usage.runId===task.runId && usage.project===task.project && usage.taskId===task.taskId
     && ['completed','failed'].includes(task.state));
 }
 
-// 两份独占回执只能保留其中信息更全的一份，不拼接不同样本，也不覆盖零值。
+// 两份同源回执只能保留其中信息更全的一份，不拼接不同样本，也不覆盖零值。
 function compareUsage(prior,next) {
-  if (!prior || !next || ['project','taskId','runId','scope','provider','sampleId'].some(k=>prior[k]!==next[k])) return 'conflict';
+  if (!prior || !next || ['project','taskId','runId','provider','sampleId'].some(k=>prior[k]!==next[k])) return 'conflict';
   let more=false, less=false;
   for (const key of [...USAGE_FIELDS,'credits','sessionDigest','timeBasis','toolMs','modelCalls','hostTest']) {
     if (prior[key]===next[key]) continue;
@@ -105,6 +107,14 @@ function readBook(file, strict=false) {
 }
 
 // 只配对同一派发的唯一开始与结束。父进程、子过程各自保留时窗，不相加。
+function inputPair(start) {
+  if(!start.coldHot)return {};
+  try {
+    const sample=require('../tenonrail-band-coldhot.cjs').verified(start);
+    if(sample)return {coldHot:sample};
+  } catch {}
+  return {coldHotIssue:'输入对照缺失或不一致'};
+}
 function dispatchSpans(rows) {
   const spans = new Map(), starts = new Map(), ends = new Map(), invalid = new Set();
   for (const row of rows) {
@@ -123,7 +133,8 @@ function dispatchSpans(rows) {
             && a.machine==='tenonrail-part-catalog' && b.machine===a.machine)
         || !(Date.parse(a.at)<=Date.parse(b.at))) continue;
     spans.set(id,{project:a.project,taskId:a.taskId,kind:a.intentId,runId:id,from:a.at,at:b.at,
-      state:b.kind,exitCode:b.exitCode,dispatchMs:Date.parse(b.at)-Date.parse(a.at)});
+      state:b.kind,exitCode:b.exitCode,dispatchMs:Date.parse(b.at)-Date.parse(a.at),
+      ...inputPair(a),...(a.codexLaunch?{codexLaunch:a.codexLaunch}:{})});
   }
   return spans;
 }
@@ -137,7 +148,7 @@ function projectRows(rows) {
     if (span && ((row.project && row.project!==span.project) || (row.taskId && row.taskId!==span.taskId)
         || (row.intentId && row.intentId!==span.kind))) continue;
     // 派发身份不允许由用量正文自报，只有配对的终态能核定归属。
-    const {host,interval,legacyUsage,project,taskId,state,from,dispatchMs,runId,at,kind,path:ignored,...actual}=row.readings;
+    const {host,interval,legacyUsage,codexLaunch,coldHot,coldHotIssue,codexRequest,project,taskId,state,from,dispatchMs,runId,at,kind,path:ignored,...actual}=row.readings;
     tasks.set(row.runId,{...actual,runId:row.runId,at:row.at,path:row.path,kind:row.intentId||'machine',host:{status:'missing'}});
   }
   for(const id of duplicate) tasks.delete(id);
@@ -149,12 +160,12 @@ function projectRows(rows) {
   const seen = new Map(), legacy = new Set();
   for (const row of rows) {
     if (row.kind !== 'task-usage') continue;
-    const usage = normalizeUsage(row.usage);
+    const usage = normalizeUsage(row.usage,true);
     const task = usage && tasks.get(usage.runId);
     if (!task || row.runId!==usage.runId || row.project && row.project!==task.project
         || row.taskId && row.taskId!==task.taskId) continue;
-    // 旧账只留在原阶段的历史明细。不能占用终态样本位，也不能冒充独占用量。
-    if (!usage.scope) {
+    // 缺项目及任务的旧记录仅作历史明细，不占用终态样本位。
+    if (!usage.taskId) {
       const id=usage.provider+'/'+usage.sampleId;
       if (task.state && task.host.status==='missing' && !task.legacyUsage && !legacy.has(id)) { task.legacyUsage=usage; legacy.add(id); }
       continue;
@@ -276,11 +287,15 @@ function summarizeTasks(rows) {
       median: !observed.length ? null : observed.length % 2 ? observed[midpoint] : (observed[midpoint - 1] + observed[midpoint]) / 2 };
   }
   return [...groups].map(([kind, samples]) => ({ kind, tasks: samples.length,
+    ...(kind==='draft'||kind==='machine'?{
+      inputPairs:{scope:'dispatch-input',coldMs:stats(samples,t=>t.coldHot?.coldMs),hotMs:stats(samples,t=>t.coldHot?.hotMs),
+        latest:samples.filter(t=>t.coldHot).sort((a,b)=>a.coldHot.at.localeCompare(b.coldHot.at)).at(-1)?.coldHot??null,
+        failed:samples.filter(t=>t.coldHotIssue).length}}:{}),
+    requests:requestSummary(samples),
     elapsedMs: stats(samples, task => task.wallMs), claimsBytes: stats(samples, task => task.claimsBytes),
     directChecks: stats(samples, task => task.directChecks), impactChecks: stats(samples, task => task.impactChecks),
-    reuse: stats(samples, task => task.reuse?.rate), costUsd: stats(samples, task => task.host?.costUsd),
+    reuse: stats(samples, task => task.reuse?.rate),
     workbuddyCredits: stats(samples, task => task.host?.credits),
-    inputTokens: stats(samples, task => task.host?.inputTokens), outputTokens: stats(samples, task => task.host?.outputTokens),
     agentMs: stats(samples, task => task.host?.agentMs),
     verification: { clear: samples.filter(task => task.latestTest === 'clear').length,
       red: samples.filter(task => task.latestTest === 'red').length,
@@ -288,11 +303,25 @@ function summarizeTasks(rows) {
   }));
 }
 
+// 汇总只对已核实的请求去重。跨工种共享的同一次请求不能用两个工种的总数相加。
+function requestSummary(samples) {
+  const {codex}=taskBoard(samples);
+  const {observed,linked=0,distinct=0,requests=[]}=codex||{};
+  return {scope:'model-request',linked,distinct,missing:samples.length-linked,
+    shared:requests.filter(r=>r.shared).length,observed:observed??null};
+}
+function requestText(q) {
+  if(!q)return '';
+  const n=k=>q.observed?.[k]??'缺证';
+  return ' · Codex 发起请求 '+q.distinct+' 次，关联 '+q.linked+'/'+(q.linked+q.missing)+
+    '，输入/输出 '+n('inputTokens')+'/'+n('outputTokens')+'，其中缓存读/写 '+n('cacheReadTokens')+'/'+n('cacheWriteTokens')+
+    '，共享 '+q.shared+' 次，不跨工种相加';
+}
 // 只保留累计量与样本身份的摘要，不保存宿主原文及会话名称。
 function usageInterval(source, prior) {
   const sha=v=>require('node:crypto').createHash('sha256').update(JSON.stringify(v)).digest('hex');
   const end=r=>sha([r.uuid,r.usage.input_tokens,r.usage.output_tokens,r.usage.cache_read_input_tokens,
-    r.usage.cache_creation_input_tokens,r.total_cost_usd]);
+    r.usage.cache_creation_input_tokens]);
   return {session:sha(source.session_id),from:prior?end(prior):null,to:end(source)};
 }
 
@@ -345,8 +374,8 @@ async function importUsageRows(text, root, interval, native) {
     }
     const used = new Map();
     for (const row of book) {
-      const sample=row.kind==='task-usage' && normalizeUsage(row.usage);
-      if (sample?.scope) used.set(sample.provider+'/'+sample.sampleId,row.runId);
+      const sample=row.kind==='task-usage' && normalizeUsage(row.usage,true);
+      if (sample?.taskId) used.set(sample.provider+'/'+sample.sampleId,row.runId);
     }
     const outcome = { imported: 0, reused: 0, rejected: [] };
     for (const [index, line] of text.split(/\r?\n/).entries()) {
@@ -359,7 +388,6 @@ async function importUsageRows(text, root, interval, native) {
       }
       const task = usage && byRun.get(usage.runId);
       if (!task || !project || task.project!==project) { outcome.rejected.push({ line: index + 1, reason: 'invalid-or-unknown-run' }); continue; }
-      if (!usage.scope) { outcome.rejected.push({line:index+1,reason:'dispatch-exclusive-required'}); continue; }
       if (!usageMatches(usage,task) || !(Date.parse(task.at)<=Date.now())) { outcome.rejected.push({line:index+1,reason:'wrong-dispatch-owner'}); continue; }
       if (task.host?.status==='conflict') { outcome.rejected.push({line:index+1,reason:'conflicting-final-reading'}); continue; }
       const reason=intervalError(book,usage,interval);
@@ -383,8 +411,8 @@ async function importUsageRows(text, root, interval, native) {
   } finally { await release(); }
 }
 
-const WB_USAGE='账本馆 --exec task-usage --import-workbuddy=<会话号> --run=<派发> --task=<任务> --project=<项目> --scope=dispatch-exclusive。只接所属项目单次中控调用和唯一终态。计费单位为宿主积分，Agent 用时为该回合首尾事件之差，含工具。';
-const CLAUDE_USAGE='账本馆 --exec task-usage --import-claude-result=<JSON> --run=<ID> --project=<项目> --task=<任务> --scope=dispatch-exclusive 加 --fresh-session 或 --prior-result=<同会话前一份JSON>。只接收独占结果，缓存读写须有明确数值。';
+const WB_USAGE='账本馆 --exec task-usage --import-workbuddy=<会话号> --run=<派发> --task=<任务> --project=<项目>。只接所属项目单次中控调用和唯一终态。计费单位为宿主积分，Agent 用时为该回合首尾事件之差，含工具。';
+const CLAUDE_USAGE='账本馆 --exec task-usage --import-claude-result=<JSON> --run=<ID> --project=<项目> --task=<任务> 加 --fresh-session 或 --prior-result=<同会话前一份JSON>。缓存读写须有明确数值。';
 
 function claudeResult(source, runId, opts = {}) {
   const read = value => value?.type === 'result' && isRun(value.uuid) && isRun(value.session_id);
@@ -402,7 +430,6 @@ function claudeResult(source, runId, opts = {}) {
   };
   const got = source.usage || {};
   const old = prior?.usage || {};
-  if (opts.scope!=='dispatch-exclusive') throw Error('必须声明本结果只计该派发并已扣除子项');
   const count = field => {
     const n=difference(got[field],old[field]);
     if (n!=null && (!Number.isSafeInteger(got[field]) || prior && !Number.isSafeInteger(old[field])))
@@ -411,12 +438,11 @@ function claudeResult(source, runId, opts = {}) {
   };
   const input=count('input_tokens'), cacheReadTokens=count('cache_read_input_tokens'), cacheWriteTokens=count('cache_creation_input_tokens');
   const sample = normalizeUsage({schema:1, runId, sampleId:source.uuid, provider:'claude-code',
-    scope:opts.scope,project:opts.project,taskId:opts.taskId,
+    project:opts.project,taskId:opts.taskId,
     inputTokens:[input,cacheReadTokens,cacheWriteTokens].includes(null)?null:input+cacheReadTokens+cacheWriteTokens,
     outputTokens:count('output_tokens'),cacheReadTokens,cacheWriteTokens,
-    costUsd:difference(source.total_cost_usd, prior?.total_cost_usd),
     agentMs:source.duration_ms});
-  if (!sample) throw new Error('Claude Code 没有可验证的用量数值');
+  if (!sample?.taskId) throw new Error('Claude Code 没有可验证的用量数值');
   return sample;
 }
 
@@ -440,17 +466,15 @@ async function importAuthorized(args, env) {
     const grok=inputArg.startsWith('--import-grok-build=');
     const arg=key=>options.find(v=>v.startsWith('--'+key+'='))?.slice(key.length+3);
     native={provider:grok?'grok-build':'workbuddy',session:inputArg.slice(grok?'--import-grok-build='.length:'--import-workbuddy='.length),project:arg('project'),taskId:arg('task'),runId:arg('run')};
-    if(options.length!==4 || !native.project || !native.taskId || !isRun(native.runId)
-        || arg('scope')!=='dispatch-exclusive') throw Error(WB_USAGE);
+    if(options.length!==3 || !native.project || !native.taskId || !isRun(native.runId)) throw Error(WB_USAGE);
   } else if(inputArg.startsWith('--import-claude-result=')) {
     const arg=key=>options.find(v=>v.startsWith('--'+key+'='))?.slice(key.length+3);
     const fresh=options.includes('--fresh-session'), previous=arg('prior-result');
-    if (options.length!==5 || fresh===!!previous || !arg('run') || !arg('project') || !arg('task')
-        || arg('scope')!=='dispatch-exclusive') throw Error(CLAUDE_USAGE);
+    if (options.length!==4 || fresh===!!previous || !arg('run') || !arg('project') || !arg('task')) throw Error(CLAUDE_USAGE);
     const prior=fresh?null:JSON.parse(inputPath(previous));
     const source=JSON.parse(inputPath(inputArg.slice('--import-claude-result='.length)));
     text=JSON.stringify(claudeResult(source,
-      arg('run'),{fresh,prior,project:arg('project'),taskId:arg('task'),scope:arg('scope')}));
+      arg('run'),{fresh,prior,project:arg('project'),taskId:arg('task')}));
     interval=usageInterval(source,prior);
   } else {
     throw Error('用法为账本馆 --exec task-usage --import-task-usage=<JSONL>，或 '+CLAUDE_USAGE+' 代理窗用 --import-grok-build=<会话号>，参数与 WorkBuddy 相同。');
@@ -577,7 +601,7 @@ function performanceReadings(report, archive, {productFiles, deliveredBy, cutCom
     && ms(cut.to,publish[0].from)!==null && ms(report.to,chain[0].to)!==null
     && report.stages.every(t=>t.state==='completed' && t.exitCode===0 || t.kind==='draft' && t.state==='waiting-literal')
     && !report.supervision.length && !report.verificationUpgrades.length && !report.unpaired.length
-    && !report.usageCoverage.openBindings.length;
+    && !report.openBindings.length;
   return {productFiles,cutMs,cutBudgetMs,cutWithinBudget,releaseMs,releaseBudgetMs,releaseWithinBudget,
     cutCommit,firstDispatchDirect:direct,receiptsAgree,archiveIdentity:bound,archivedCoverage:covered};
 }
@@ -608,50 +632,6 @@ function originalCut(report, status, rows) {
     && tasks.some(t=>r.runId===t.runId && r.at>=t.from && r.at<=t.to));
   return {productFiles:r.stdout.split('\0').filter(Boolean).length,cutCommit:commit,
     deliveredBy:plans.length===1 && deliveries.length===1 && plans[0].at<=deliveries[0].at ? deliveries[0].runId:null};
-}
-
-
-// 一个样本只认一个宿主派发。窗口累计、包含子过程的读数、漏报都不参与独占合计。
-// inputTokens 使用宿主导出的完整输入量，缓存读写仅作分项，不能再加一遍。
-function exclusiveUsage(rows, stages, unpaired, openBindings) {
-  const target = new Map(stages.map(s=>[s.runId,s]));
-  const owners = new Map(), accepted = new Map(), conflicts = new Set();
-  for (const r of rows) {
-    if (r.kind!=='task-usage') continue;
-    const item = normalizeUsage(r.usage);
-    const stage = target.get(r.runId);
-    if (item && !item.scope) continue; // 与投影一致，旧记录仅供回看
-    if (item) {
-      const key = item.provider+'/'+item.sampleId;
-      const prior = owners.get(key);
-      if (prior && prior!==r.runId) { conflicts.add(prior); conflicts.add(r.runId); }
-      owners.set(key,r.runId);
-    }
-    if (!stage) continue;
-    if (!item || item.runId!==r.runId || item.scope!=='dispatch-exclusive'
-        || r.taskId!==stage.taskId || r.project!==stage.project || !usageMatches(item,stage)
-        || !(Date.parse(r.at)>=Date.parse(stage.to))
-        || !['equal','less'].includes(compareUsage(stage.usage,item))) {
-      conflicts.add(r.runId);
-      continue;
-    }
-    accepted.set(r.runId,stage.usage);
-  }
-  const missing = stages.filter(s=>conflicts.has(s.runId) || !accepted.has(s.runId)).map(s=>s.runId);
-  const complete = stages.length>0 && !missing.length && !unpaired.length && !openBindings.length;
-  const total = field => {
-    let n=0;
-    for (const u of accepted.values()) {
-      n+=u[field];
-      if (!Number.isSafeInteger(n)) return null;
-    }
-    return complete ? n : null;
-  };
-  const inputTokens=total('inputTokens'), outputTokens=total('outputTokens');
-  const taskTokens=inputTokens!=null && outputTokens!=null && Number.isSafeInteger(inputTokens+outputTokens)
-    ? inputTokens+outputTokens : null;
-  return {taskTokens,usageCoverage:{expected:stages.length,observed:stages.length-missing.length,missing,
-    openBindings,complete:taskTokens!==null,inputTokens,outputTokens}};
 }
 
 // 原诊断先入分册、旧投影中断时，中控会在交件启动后重送。双册没有原件仍保留缺证。
@@ -1108,53 +1088,65 @@ function releaseProfile(rows,status,archive) {
     ...own.filter(r=>r.kind==='release-product-assigned' && !children.has(r.childTaskId)).map(r=>r.runId),
     ...[...supervisors].filter(id=>!stages.some(t=>t.runId===id)),
   ];
-  const measured = exclusiveUsage(rows,stages,unpaired,openBindings);
   return {project,taskId,runId,digest,state:outcome.state,branch:control?.branch || null,from:start.at,to:parent.at,
     wallToReleaseMs:through-Date.parse(start.at),releaseDispatches:own.filter(releaseLaunch).length,
     stages:stages.map(t=>literalWait(rows,t)?{...t,state:'waiting-literal',rawState:t.state,rawExitCode:t.exitCode}:t),
-    unpaired,rounds,usageSource:'explicit-import-only',...measured,
+    unpaired,rounds,openBindings,
     verificationUpgrades:stages.filter(t=>upgrades.has(t.runId)).map(t=>({runId:t.runId,...upgrades.get(t.runId),
       usage:t.usage,dispatchMs:t.dispatchMs,commandMs:t.commandMs})),
     supervision:stages.filter(t=>t.supervised).map(t=>({runId:t.runId,usage:t.usage,...workflow.evidence.get(t.runId)}))};
 }
 
-// 主动查询和交件共用一份读数。宿主统计只能来自本项目、本单、本派发独占的终态样本。
+// 宿主样本只在匹配的终态明细展示。跨派发可能重叠，整单由宿主回合单独核对。
 function taskBand({project,taskId,runId,readings={},state,kind,at,dispatchMs}) {
   const sample=readings.host?.status==='observed' ? normalizeUsage(readings.host) : null;
-  const h=sample?.scope==='dispatch-exclusive' && usageMatches(sample,{project,taskId,runId,state}) ? sample : null;
+  const h=sample && usageMatches(sample,{project,taskId,runId,state}) ? sample : null;
   const test=readings.latestTest??h?.hostTest;
+  // 直写者即时回执尚无终态。仅展示本次派发传入的原件对照，持久视图仍从原受理行重建。
+  if(!state && runId && runId===process.env.TENONRAIL_CONSOLE_RUNID && !kind) {
+    try {
+      const {intentId,coldHot,baselineRef}=JSON.parse(process.env.TENONRAIL_MACHINE_ROUTE);
+      if(intentId==='machine')readings={...readings,...inputPair({project,taskId,runId,intentId,coldHot,baselineRef})};
+    } catch {}
+  }
   const wb=h?.provider==='workbuddy';
   return {project:project||null,taskId:taskId||null,runId:runId||null,kind:kind||null,state:state||null,at:at||null,
     elapsedMs:readings.elapsedMs??null,commandMs:readings.wallMs??(wb?h.toolMs:null),dispatchMs:dispatchMs??null,agentMs:h?.agentMs??null,
-    inputTokens:h?.inputTokens??null,outputTokens:h?.outputTokens??null,tokens:h ? h.inputTokens+h.outputTokens : null,
-    cost:wb?h.credits:h?.costUsd??null,currency:wb?'WorkBuddy credits':'USD',provider:h?.provider??null,sampleId:h?.sampleId??null,
+    ...(h?{inputTokens:h.inputTokens,outputTokens:h.outputTokens,tokens:h.inputTokens+h.outputTokens}:{}),
+    ...(wb?{workbuddyCredits:h.credits}:{}),provider:h?.provider??null,sampleId:h?.sampleId??null,
     ...(h?{cacheReadTokens:h.cacheReadTokens,cacheWriteTokens:h.cacheWriteTokens}:{}),
     ...(wb?{timeBasis:h.timeBasis,commandBasis:readings.wallMs==null?'host-single-tool-span':'command',modelCalls:h.modelCalls,toolMs:h.toolMs,sessionDigest:h.sessionDigest}:{}),
+    coldHot:readings.coldHot??null,...(readings.coldHotIssue?{coldHotIssue:readings.coldHotIssue}:{}),
     reuse:readings.reuse??null,latestTest:['clear','red'].includes(test)?test:null,
     changes:readings.changes??null,claimsBytes:readings.claimsBytes??null,sha:readings.sha??null,
     implementation:readings.implementation??null,
     ...(state==='planned'?{launchState:'unconfirmed'}:{}),
-    note:wb?'独占回合，Agent 计时取宿主首尾时间，含工具。积分按实读，不换算美元':state==='planned'?'仅见派发计划，启动未确认，不计运行时长，缺少独占用量'
-      :h?'本派发独占样本，未提供的字段保留为空':'缺少本派发独占用量，命令耗时和派发耗时单列'};
+    note:state==='planned'?'仅见派发计划，启动未确认，不计运行时长'
+      :wb?'Agent 计时取宿主首尾时间，含工具。积分按实读':h?'宿主原始样本，跨派发不累加':'命令耗时和派发耗时单列'};
 }
 
 // 跨根翻阅同一本账的副本只算一次。只允许相同的读数由缺证升级至有证，冲突时不可静默覆盖。
 function taskBoard(rows,{project,taskId,runId}={}) {
-  const history=uniqueTasks(rows,{project,taskId,runId}).map(row=>taskBand({...row,readings:row}))
-    .sort((a,b)=>(a.at||'').localeCompare(b.at||''));
+  const matched=uniqueTasks(rows,{project,taskId,runId});
+  const history=matched.map(row=>taskBand({...row,readings:row}));
+  let codex;
+  if(matched.some(r=>r.codexLaunch)) {
+    try { codex=require('./tenonrail-codex-usage.cjs').attach(matched,history); }
+    catch { codex={scope:'model-request',runs:matched.length,linked:0,distinct:0,observed:{tokens:null},requests:[],status:'unavailable'}; }
+  }
+  history.sort((a,b)=>(a.at||'').localeCompare(b.at||''));
   const current=history.at(-1)??null;
   if (taskId && new Set(history.map(b=>b.project)).size>1) throw Error('不同项目有同名任务，请指明 --project');
   const same=!!current?.taskId && !!current.project && history.every(b=>b.project===current.project && b.taskId===current.taskId);
   const sum=f=>{
     if (!same || !history.every(b=>b[f]!=null)) return null;
     const total=history.reduce((a,b)=>a+b[f],0);
-    return (f==='cost'?Number.isFinite(total):Number.isSafeInteger(total)) ? (f==='cost' && current.currency==='WorkBuddy credits'?Number(total.toPrecision(14)):total) : null;
+    if(f==='workbuddyCredits')return Number.isFinite(total)?Number(total.toPrecision(14)):null;
+    return Number.isSafeInteger(total)?total:null;
   };
-  return {history,current,coverage:{runs:history.length,exclusive:history.filter(b=>b.sampleId).length,
-      complete:history.filter(b=>b.sampleId && b.agentMs!=null && b.cost!=null).length},
-    total:same?{agentMs:sum('agentMs'),inputTokens:sum('inputTokens'),outputTokens:sum('outputTokens'),
-      costUsd:history.every(b=>b.currency==='USD')?sum('cost'):null,
-      ...(history.some(b=>b.provider==='workbuddy')?{workbuddyCredits:history.every(b=>b.provider==='workbuddy')?sum('cost'):null}:{} )}:null,
+  return {history,current,...(codex?{codex}:{}),coverage:{runs:history.length},
+    total:same?{commandMs:sum('commandMs'),agentMs:sum('agentMs'),
+      ...(history.some(b=>b.provider==='workbuddy')?{workbuddyCredits:sum('workbuddyCredits')}:{})}:null,
     review:current?.sha && /^[0-9a-f]{7,40}$/.test(current.sha)
       ? ['git','show','--stat','--patch',current.sha] : current ? ['node','scripts/tenonrail-audit-machine.cjs','--audit'] : null};
 }
@@ -1178,7 +1170,7 @@ function liveRows(rows,now=Date.now()) {
   }
   for(const [runId,r] of starts) {
     if(finished.has(runId) || !Number.isFinite(Date.parse(r.at)) || Date.parse(r.at)>now) continue;
-    const fields={runId,taskId:r.taskId,project:r.project,kind:r.intentId,from:r.at,at:r.at,
+    const fields={...inputPair(r),runId,taskId:r.taskId,project:r.project,kind:r.intentId,from:r.at,at:r.at,
       state:active.has(runId)?'running':r.kind,elapsedMs:now-Date.parse(r.at)};
     // 长活先路由、后接单。无同派发接单证据，不能从计划推算运行时长或认定已停。
     if(fields.state==='planned') Object.assign(fields,{elapsedMs:null,wallMs:null});
@@ -1202,18 +1194,27 @@ function displayBoard(board,mode,json) {
     const elapsed=b.elapsedMs==null?'':' · 已过 '+v(b.elapsedMs,'ms');
     const status=b.launchState==='unconfirmed'?'planned（启动未确认）':b.state;
     console.log([b.project,b.taskId,b.runId,status].map(x=>x||'无记录').join(' / ')+elapsed+
-      (b.commandBasis==='host-single-tool-span'?' · 单命令工具 ':' · 命令 ')+v(b.commandMs,'ms')+' · Agent '+v(b.agentMs,'ms')+' · 输入/输出 '+v(b.inputTokens)+'/'+v(b.outputTokens)
-      +(b.provider==='workbuddy'?' · 计时含工具 · 积分 ':' · USD ')+v(b.cost)+' · 复用 '+v(b.reuse?.rate)+' · 测试 '+v(b.latestTest));
+      (b.commandBasis==='host-single-tool-span'?' · 单命令工具 ':' · 命令 ')+v(b.commandMs,'ms')
+      +(b.sampleId?' · 宿主样本输入/输出 '+v(b.inputTokens)+'/'+v(b.outputTokens)
+        +' · 缓存读/写 '+v(b.cacheReadTokens)+'/'+v(b.cacheWriteTokens)+' · Agent '+v(b.agentMs,'ms'):'')
+      +(b.provider==='workbuddy'?' · 计时含工具 · 积分 '+v(b.workbuddyCredits):'')+' · 复用 '+v(b.reuse?.rate)+' · 测试 '+v(b.latestTest)
+      +(b.coldHot?' · 原件首读/复读 '+b.coldHot.coldMs.toFixed(3)+'/'+b.coldHot.hotMs.toFixed(3)+'ms':''));
+  }
+  if(board.codex) {
+    const {linked,runs,distinct,observed}=board.codex;
+    console.log('Codex 发起请求 '+distinct+' 次 · 关联派发 '+linked+'/'+runs+
+      ' · 已核 token '+v(observed.tokens)+'（含缓存） · 输入/输出 '+v(observed.inputTokens)+'/'+v(observed.outputTokens)+
+      ' · 缓存读/写 '+v(observed.cacheReadTokens)+'/'+v(observed.cacheWriteTokens)+' · 共享请求去重，不跨工种相加');
   }
   if(mode==='full' && board.review) console.log('复核 '+board.review.join(' '));
 }
-module.exports = { CLAUDE_USAGE, uniqueTasks, liveRows, taskBand, taskBoard, readBoard, displayBoard, summarizeEdit, normalizeUsage, projectRows, importAuthorized, claudeResult, tasks, summarizeTasks, releaseCoverage, releaseReadings, releaseProfile };
+module.exports = { CLAUDE_USAGE, requestText, requestSummary, uniqueTasks, liveRows, taskBand, taskBoard, readBoard, displayBoard, summarizeEdit, normalizeUsage, projectRows, importAuthorized, claudeResult, tasks, summarizeTasks, releaseCoverage, releaseReadings, releaseProfile };
 if (require.main===module && process.argv.length===2) {
   console.log('node scripts/lib/tenonrail-task-readings.cjs --release=<已归档的中控派发号> | --self-check');
   console.log(CLAUDE_USAGE);
   console.log(WB_USAGE);
-  console.log('taskTokens 统计原任务截至该派发终态的输入与输出，包含早期失败。每个阶段均须有宿主独立计量。');
-  console.log('账本馆 --exec task-usage --import-task-usage=<JSONL> 接收 schema=1、provider、sampleId、project、taskId、runId、scope=dispatch-exclusive、inputTokens（含缓存）、outputTokens。父项扣除子项，缺值不可填零。');
+  console.log('完整回合用 node scripts/tenonrail-token-meter.cjs --tasks --run=<派发号> --order --json，按 orderId 去重。');
+  console.log('账本馆 --exec task-usage --import-task-usage=<JSONL> 接收 schema=1、provider、sampleId、project、taskId、runId、inputTokens（含缓存）、outputTokens。仅供明细核对，缺值不可填零。');
 }
 if (require.main===module && process.argv.length===3 && process.argv[2].startsWith('--release=')) {
   try { console.log(JSON.stringify(releaseReadings(process.argv[2].slice(10)),null,2)); }
@@ -1259,7 +1260,7 @@ function selfCheck() {
   }
   {
     const sample={schema:1,provider:'codex',runId:'console-live-01',sampleId:'fixture-01',taskId:'band',project:'p',
-      scope:'dispatch-exclusive',inputTokens:16,outputTokens:4,costUsd:0,agentMs:15};
+      inputTokens:16,outputTokens:4,agentMs:15};
     const rec={project:'p',taskId:'band',runId:sample.runId,intentId:'machine',at:'2026-01-01T00:00:00Z'};
     const open=[{...rec,kind:'dry'},{...rec,kind:'running'}];
     const start=taskBoard(liveRows(open,Date.parse(rec.at)+60)).current;
@@ -1274,52 +1275,71 @@ function selfCheck() {
     const ended=open.concat([{...rec,kind:'task-readings',readings:{wallMs:70,latestTest:'clear',reuse:{rate:0.6}}},
       {...rec,kind:'completed',at:'2026-01-01T00:00:01Z'}]);
     const host={...rec,at:ended.at(-1).at,kind:'task-usage',usage:sample};
-    const opts={fresh:true,scope:sample.scope,project:rec.project,taskId:rec.taskId};
-    const source={type:'result',session_id:'session-01',uuid:'sample-01',total_cost_usd:1.5,duration_ms:17,
+    const ref={sha256:'a'.repeat(64)},items=[{file:'scripts/example.cjs',sha256:'b'.repeat(64)}];
+    const pair=require('../tenonrail-band-coldhot.cjs').measured(rec,ref.sha256,{items,ms:2},()=>items.slice());
+    const paired=projectRows([{...ended[0],baselineRef:ref,coldHot:pair},...ended.slice(1)]);
+    const wrong=projectRows([{...ended[0],baselineRef:ref,coldHot:{...pair,project:'other'}},
+      {...details,readings:{coldHot:pair}},finished]);
+    ck('原件对照只取同任务受理行，错项目不能用后到读数补认',taskBoard(paired).current.coldHot===pair &&
+      summarizeTasks(paired)[0].inputPairs.hotMs.observed===1 && !taskBoard(wrong).current.coldHot);
+    const opts={fresh:true,project:rec.project,taskId:rec.taskId};
+    const source={type:'result',session_id:'session-01',uuid:'sample-01',duration_ms:17,
       usage:{input_tokens:3,output_tokens:2,cache_read_input_tokens:10,cache_creation_input_tokens:2}};
     const first=claudeResult(source,sample.runId,opts);
-    const delta=claudeResult({...source,uuid:'sample-02',total_cost_usd:2,duration_ms:13,
+    const delta=claudeResult({...source,uuid:'sample-02',duration_ms:13,
       usage:{...source.usage,input_tokens:8,cache_read_input_tokens:15,output_tokens:5}},
       sample.runId,{...opts,fresh:false,prior:source});
-    const next={...source,uuid:'sample-02',total_cost_usd:2,usage:{...source.usage,input_tokens:8,cache_read_input_tokens:15,output_tokens:5}};
-    const last={...next,uuid:'sample-03',total_cost_usd:3};
+    const next={...source,uuid:'sample-02',usage:{...source.usage,input_tokens:8,cache_read_input_tokens:15,output_tokens:5}};
+    const last={...next,uuid:'sample-03'};
     const interval=usageInterval(source), sequence=[{...host,usage:first,interval},{...host,usage:delta,interval:usageInterval(next,source)}];
     const third={...first,sampleId:last.uuid}, verdict=(prev)=>intervalError(sequence,third,usageInterval(last,prev));
     ck('会话续接只认最近累计量，原笔可重导，不许跨段重算或篡改前值',
       !intervalError([],delta,usageInterval(next,source)) && !intervalError(sequence,first,interval)
-      && !verdict(next) && verdict(source) && verdict(null) && verdict({...next,total_cost_usd:1.75})
+      && !verdict(next) && verdict(source) && verdict(null)
+      && verdict({...next,usage:{...next.usage,input_tokens:7}})
       && intervalError(sequence,first,usageInterval({...source,session_id:'other-session'})));
     ck('原生单回合逐步复算及交叉归属反例',require('./tenonrail-workbuddy-usage.cjs').selfCheck().ok);
     const wb={...sample,provider:'workbuddy',sampleId:'b'.repeat(64),sessionDigest:'c'.repeat(64),
-      timeBasis:'host-turn-span',credits:0,costUsd:null,toolMs:4,modelCalls:2,hostTest:'clear'};
+      timeBasis:'host-turn-span',credits:0,toolMs:4,modelCalls:2,hostTest:'clear'};
     const wbRows=[...ended,{...host,usage:wb}];
     const native=taskBoard(liveRows(wbRows));
-    ck('积分实测零与美元未提供分列，原生计时和重导去重',native.current.cost===0 && native.total.costUsd===null
+    ck('宿主积分实测零与原生计时和重导去重',native.current.workbuddyCredits===0 && native.current.agentMs===15
       && native.total.workbuddyCredits===0 && native.current.toolMs===4 && native.current.latestTest==='clear'
-      && taskBoard(liveRows([...wbRows,wbRows.at(-1)])).coverage.exclusive===1
-      && !normalizeUsage({...wb,costUsd:0}) && !normalizeUsage({...wb,toolMs:16})
+      && taskBoard(liveRows([...wbRows,wbRows.at(-1)])).history.length===1
+      && !normalizeUsage({...wb,toolMs:16})
       && compareUsage(wb,{...wb,credits:1})==='conflict');
-    const old={...host,usage:{...first,scope:undefined}}, fresh={...host,usage:first};
+    const nativeSummary=summarizeTasks(projectRows(wbRows))[0];
+    ck('汇总按原派发分开宿主积分和发起请求',nativeSummary.workbuddyCredits.total===0 &&
+      !('inputTokens' in nativeSummary) && nativeSummary.requests.observed===null && nativeSummary.requests.linked===0);
+    const old={...host,usage:{...first,project:undefined,taskId:undefined}}, fresh={...host,usage:first};
     const band=(...events)=>taskBoard(projectRows([...ended,...events])).current;
-    ck('旧账只作历史明细，独占结果回读不被旧样本挡住，缓存单计',band(old).tokens===null
-      && band(old,fresh,fresh).tokens===17 && band(fresh,old).agentMs===17 && band(fresh).cost===1.5
-      && delta.inputTokens===10 && delta.outputTokens===3 && delta.costUsd===0.5 && delta.agentMs===13);
+    ck('旧账只作历史明细，同源样本回读不被旧样本挡住，缓存单计',band(old).tokens==null
+      && band(old,fresh,fresh).tokens===17 && band(fresh,old).agentMs===17 && band(fresh).cacheReadTokens===10
+      && delta.inputTokens===10 && delta.outputTokens===3 && delta.cacheReadTokens===5 && delta.agentMs===13);
     const bad=(src,options)=>{try {claudeResult(src,sample.runId,options);} catch {return true;} return false;};
-    ck('无独占声明、漏缓存、串会话或负累计拒收',bad(source,{...opts,scope:undefined})
+    ck('缺任务、漏缓存、串会话或负累计拒收',bad(source,{...opts,taskId:undefined})
       && bad({...source,usage:{...source.usage,cache_read_input_tokens:null}},opts)
       && bad(source,{...opts,fresh:false,prior:{...source,uuid:'sample-03',session_id:'session-02'}})
-      && bad({...source,total_cost_usd:-1},opts));
-    ck('错归属、无终态、拒派、早于终态均不签收',band({...fresh,at:rec.at}).tokens===null
-      && band({...fresh,taskId:'other'}).tokens===null && band({...fresh,usage:{...first,project:'other'}}).tokens===null
+      && bad({...source,usage:{...source.usage,output_tokens:-1}},opts));
+    ck('错归属、无终态、拒派、早于终态均不签收',band({...fresh,at:rec.at}).tokens==null
+      && band({...fresh,taskId:'other'}).tokens==null && band({...fresh,usage:{...first,project:'other'}}).tokens==null
       && !usageMatches(first,rec) && !usageMatches(first,{...rec,state:'denied'}) && !usageMatches(old.usage,finished));
     const a=liveRows(ended), b=liveRows(ended.concat(host,host));
-    const partial=liveRows([...ended,{...host,usage:{...sample,costUsd:null,agentMs:null}}]);
+    const partial=liveRows([...ended,{...host,usage:{...sample,agentMs:null}}]);
     const oldWindow=liveRows(open,Date.parse(rec.at)+60);
     const replay=[...oldWindow,...partial,...b];
-    ck('原派发只有 token 时不报完整，补齐费用和用时后旧窗口不重复计',
-      taskBoard(partial).coverage.complete===0 && [replay,replay.slice().reverse()].every(recs=>{
+    ck('写稿和直写的宿主样本只按输入与输出相加，缓存分项单列，缺少时间仍有用量',
+      ['draft','machine'].every(intentId=>{
+        const values={...sample,cacheReadTokens:11,cacheWriteTokens:1};
+        const rows=ended.map(row=>({...row,intentId})), usage={...host,intentId,usage:values};
+        const board=taskBoard(liveRows([...rows,usage,usage]));
+        return !('tokens' in board.total) && board.current.tokens===20 && board.current.cacheReadTokens===11 &&
+          board.current.cacheWriteTokens===1 && board.history.length===1 && board.current.kind===intentId;
+      }) && taskBoard(partial).current.tokens===20);
+    ck('原派发只有 token 时单列缺少的时间，补齐用时后旧窗口不重复计',
+      taskBoard(partial).current.agentMs===null && [replay,replay.slice().reverse()].every(recs=>{
         const board=taskBoard(recs);
-        return board.coverage.runs===1 && board.coverage.complete===1 && board.current.cost===0
+        return board.coverage.runs===1 && board.current.tokens===20
           && board.current.agentMs===15 && uniqueTasks(recs).length===1;
       }));
     const historic={...b[0],host:{...b[0].host,cacheReadTokens:3}};
@@ -1331,28 +1351,36 @@ function selfCheck() {
     const link=(from,to)=>({session:'a'.repeat(64),from:from.repeat(64),to:to.repeat(64)});
     const seg1={...b[0],host:{...b[0].host,provider:'claude-code'},interval:link('b','c')};
     const seg2={...second,interval:link('c','d')};
-    ck('跨根同会话前后两段可逆序合账，同一段只计一次',
-      taskBoard([seg2,seg1,seg2]).total.inputTokens===32);
-    const maxed=[seg1,seg2].map(r=>({...r,host:{...r.host,inputTokens:Number.MAX_SAFE_INTEGER-10,costUsd:Number.MAX_VALUE}}));
-    ck('跨派发用量越界不提供近似合计',taskBoard(maxed).total.inputTokens===null
-      && taskBoard(maxed).total.costUsd===null && summarizeTasks(maxed)[0].inputTokens.total===null);
+    const segments=taskBoard([seg2,seg1,seg2]);
+    ck('跨根同会话前后两段可逆序回读，同段只列一次，禁止按派发加总 token',
+      segments.history.length===2 && segments.history.every(b=>b.inputTokens===16)
+      && Object.keys(segments.total).every(key=>!key.toLowerCase().includes('token')));
+    const maxed=[seg1,seg2].map(r=>({...r,host:{...r.host,inputTokens:Number.MAX_SAFE_INTEGER-10}}));
+    ck('跨派发用量越界不提供近似合计',!('tokens' in taskBoard(maxed).total) &&
+      !('inputTokens' in summarizeTasks(maxed)[0]) && !normalizeUsage({...sample,inputTokens:Number.MAX_SAFE_INTEGER}));
 
     const board=taskBoard([...a,...b,...b],{taskId:'band',project:'p'}), c=board.current;
-    ck('终态读数与历史同源，跨根去重，已测零费用保留',board.history.length===1 && c.commandMs===70 && c.agentMs===15
-      && c.tokens===20 && c.cost===0 && c.dispatchMs===1000 && c.latestTest==='clear' && c.reuse.rate===0.6 && board.total.agentMs===15);
-    ck('缺证与串任务不得拿命令代宿主',taskBoard(a).total.costUsd===null
-      && taskBoard([{...b[0],taskId:'other'}]).current.tokens===null
-      && taskBoard([{...b[0],host:{...b[0].host,scope:undefined}}]).current.agentMs===null
-      && taskBoard([...b,{...a[0],runId:'console-live-02'}]).total.inputTokens===null);
+    ck('终态读数与历史同源，跨根去重，合计按输入与输出计算',board.history.length===1 && c.commandMs===70 && c.agentMs===15
+      && c.tokens===20 && board.total.commandMs===70 && c.dispatchMs===1000 && c.latestTest==='clear' && c.reuse.rate===0.6 && board.total.agentMs===15);
+    ck('缺证与串任务不得拿命令代宿主',taskBoard(a).current.tokens==null
+      && taskBoard([{...b[0],taskId:'other'}]).current.tokens==null
+      && taskBoard([{...b[0],host:{...b[0].host,taskId:undefined,project:undefined}}]).current.agentMs===null
+      && !('inputTokens' in taskBoard([...b,{...a[0],runId:'console-live-02'}]).total));
     const sampleImpl={mode:'light',choice:'existing',tests:{checks:'passed'},notVerified:['未验宿主']};
     const incomplete=summarizeEdit({seal:{verify:{ok:true,ran:1}}},{status:'unverified'},10);
     if (!incomplete.impactIncomplete || incomplete.latestTest!=='missing') throw Error('不可用直接自检替代缺失的连带复验');
     const edit=summarizeEdit({implementation:sampleImpl},{status:'clear'},65);
+    const profile=[{name:'one',phase:'first',kind:'green',startedAtMs:1000,durationMs:3,selection:[{reason:'reads',file:'x'}]}];
+    const timed=summarizeEdit({brush:{profile,ran:1,reran:0}},{status:'clear'},65);
+    ck('复验逐项实耗保留入选依赖，不替代失败凭据或补造旧账',
+      timed.impactProfile?.[0]?.durationMs===3 && timed.impactProfile[0].selection[0].file==='x' &&
+      timed.latestTest==='clear' && !timed.impactAttempts && !edit.impactProfile);
     const conflict={...host,usage:{...sample,inputTokens:24}};
     const clashed=order=>{try {taskBoard(projectRows([...ended,...order]));} catch(e){return /读数冲突/.test(e.message);}return false;};
     ck('同账两份终值相异时不取第一份，顺序互换仍拒绝',clashed([host,conflict]) && clashed([conflict,host]));
     const merged=uniqueTasks([...a,...b,...a]);
-    ck('原始任务明细和汇总同样按派发去重并保留独占读数',merged.length===1 && summarizeTasks(merged)[0].inputTokens.total===16);
+    ck('原始任务明细去重，不作工种用量合计',merged.length===1 && merged[0].host.inputTokens===16
+      && !('inputTokens' in summarizeTasks(merged)[0]) && Object.keys(board.coverage).join()==='runs');
     const display=taskBand({project:rec.project,taskId:rec.taskId,runId:rec.runId,readings:edit});
     ck('直写即时读数与终态审查同源，宿主用量不从改法推断',display.implementation===sampleImpl
       && display.commandMs===65 && display.agentMs===null && display.latestTest==='clear'
@@ -1361,7 +1389,7 @@ function selfCheck() {
     const accepted={...plan,kind:'running',at:'2026-01-01T00:00:01Z'};
     const orphan=(extra=[],ms=60000)=>taskBoard(liveRows([plan,...extra],Date.parse(plan.at)+ms),{runId:plan.runId}).current;
     const uncertain=t=>t?.state==='planned' && t.launchState==='unconfirmed' && t.elapsedMs===null
-      && t.commandMs===null && t.dispatchMs===null && t.agentMs===null && t.cost===null;
+      && t.commandMs===null && t.dispatchMs===null && t.agentMs===null && t.tokens==null;
     ck('仅有计划不计时，不推定停止，孤立命令读数不作启动凭据',uncertain(orphan([],1))
       && uncertain(orphan([{...details,runId:plan.runId,intentId:plan.intentId}],86400000)));
     ck('串单、跨项目、错意图及时间倒挂的接单不能启动计时',[
@@ -1374,8 +1402,8 @@ function selfCheck() {
     ck('并发和原派发续接保留真实计时，不代另一计划确认启动',live.history.length===2
       && siblingLive?.state==='running' && siblingLive.elapsedMs===3000 && uncertain(live.history.find(t=>t.runId===plan.runId)));
     const mixed=taskBoard([...b,...liveRows([plan])]);
-    ck('同任务另单有实测用量也不销计划缺证，原计划有终态可结算',mixed.coverage.runs===2 && mixed.coverage.exclusive===1
-      && mixed.total.agentMs===null && mixed.total.costUsd===null && mixed.total.inputTokens===null
+    ck('同任务另单有实测用量也不销计划缺证，原计划有终态可结算',mixed.coverage.runs===2
+      && mixed.history.filter(r=>r.sampleId).length===1 && mixed.total.agentMs===null && !('tokens' in mixed.total)
       && orphan([{...accepted,kind:'completed'}]).dispatchMs===1000);
     const refused=rows=>{try {taskBoard(rows);return false;}catch{return true;}};
     ck('旧窗口错起点、跨根缓存分歧、分叉及不连续的累计区间均拒绝',
@@ -1543,7 +1571,7 @@ function selfCheck() {
     const at=n=>new Date(n).toISOString(), sha='a'.repeat(64), revision='007';
     const stage=(kind,from,to)=>({kind,runId:kind,from:at(from),to:at(to),state:'completed',exitCode:0});
     const profile={taskId:'t',project:'p',state:'completed',runId:'release',from:at(0),to:at(2100000),releaseDispatches:1,branch:'direct',
-      supervision:[],verificationUpgrades:[],unpaired:[],usageCoverage:{openBindings:[]},
+      supervision:[],verificationUpgrades:[],unpaired:[],openBindings:[],
       stages:[stage('chain',0,2100050),stage('debug',0,20),stage('debug',20,21),stage('draft',20,40),
         stage('cut',40,300000),stage('release',300000,2100000)],
       rounds:[{roundId:'r',revision,product:'p',machine:'m',packageSha256:sha,apkSha256:sha,
@@ -1575,7 +1603,7 @@ function selfCheck() {
     ck('超时、重派、监督施工和独立升级不充当首发达标',
       get({...profile,to:at(2100001)}).releaseWithinBudget===false && [ {releaseDispatches:2},
         {rounds:[...profile.rounds,...profile.rounds]}, {supervision:[{}]}, {verificationUpgrades:[{}]},
-        {usageCoverage:{openBindings:['unknown']}}, {stages:profile.stages.slice(1)} ]
+        {openBindings:['unknown']}, {stages:profile.stages.slice(1)} ]
         .every(delta=>!get({...profile,...delta}).firstDispatchDirect));
     ck('覆盖缺证、版本错配、回读未核对均保留缺口',
       get().receiptsAgree && get().archivedCoverage && !get({...profile,rounds:[{...profile.rounds[0],coverage:null}]}).archivedCoverage
