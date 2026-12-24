@@ -25,7 +25,9 @@ const CHAIN_REDS = path.join(ROOT, 'regression', 'manifests', 'ship-chain-reds.j
 const SUB = path.join(ROOT, 'regression', 'ci-subset.json');
 const HANDBOOK = 'docs/鲁班锁-发版机技术手册-2026-11-18.md';
 function vueHome() {
-  return path.join(require('../regression/lib/product-root.cjs').baseFor(ROOT,'tools'), 'tools', 'vue-home');
+  let base = ROOT;
+  try { base = require('../regression/lib/product-root.cjs').baseFor(ROOT, 'tools'); } catch {}
+  return path.join(base, 'tools', 'vue-home');
 }
 const JSDOM = path.join(vueHome(), 'node_modules', 'jsdom');
 const DISPATCH_RETIRED = path.join(ROOT, 'docs', 'wip', '_派单通道.retired');
