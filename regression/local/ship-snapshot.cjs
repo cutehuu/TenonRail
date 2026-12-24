@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 'use strict';
-/* tenonrail:suite-machine repaired=2026-11-21T10:52:56.124Z */
+/* sdy:suite-machine repaired=2026-11-21T10:52:56.124Z */
 /** 快照发版第二段：发版窗 startHead、cleanFresh 口径 */
 const fs = require('fs');
 const path = require('path');
@@ -80,7 +80,7 @@ function proveRunArchive(sealTerminalRun,sealFailedRuns) {
     const dispatchPath=path.join(tmp,'docs/_机器账本/册/console-dispatch.jsonl');
     fs.mkdirSync(path.dirname(dispatchPath),{recursive:true});
     const at='2026-12-10T11:00:00Z';
-    const oldPlan={kind:'planned',intentId:'release',runId:stopped.consoleRunId,project:'your-project',taskId:'old-task',at};
+    const oldPlan={kind:'planned',intentId:'release',runId:stopped.consoleRunId,project:'tenonrail',taskId:'old-task',at};
     const newPlan={...oldPlan,runId:failed.consoleRunId,taskId:'store-task'};
     const cancel={kind:'skill-cancelled',taskId:oldPlan.taskId,project:oldPlan.project,at};
     const terminal={...oldPlan,kind:'failed',exitCode:6};
@@ -346,7 +346,6 @@ function run() {
   const relCommit = read('scripts/tenonrail-release-commit.cjs');
   pass('发版收口提交带 TENONRAIL_DEPLOY_COMMIT_DURING_SHIP=1（过自己的发版互斥）',
     /TENONRAIL_DEPLOY_COMMIT_DURING_SHIP:\s*'1'/.test(relCommit));
-  // 绑定关系属于产品提交，下面把真实读取入口与双仓冻结放在同一项验证。
   pass('发版只读快照库', fs.existsSync(path.join(ROOT, 'scripts/lib/tenonrail-ship-read-snapshot.cjs')));
   pass('repo-root 认 TENONRAIL_SHIP_READ_ROOT', read('regression/lib/repo-root.cjs').indexOf('TENONRAIL_SHIP_READ_ROOT') > 0);
   const rr = require(path.join(ROOT, 'regression/lib/repo-root.cjs'));
