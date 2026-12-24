@@ -252,7 +252,41 @@ function verifiedClockHead(io = { run, commitVia, knownStamp:knownVirusStamp }, 
   return { ok: true, head, updated: before !== head };
 }
 
-function unshippedShellCode(st, lastOkHead, io = run) {
+// 旧入口可能已提交升号，却因没有任务身份在 begin 前退出。续发必须点名原派发并核原件，不能据当前版本猜。
+function unopenedShell(runId,previous,lastApkProductHead) {
+  const bus=require('./lib/tenonrail-console-bus.cjs');
+  const view=bus.runStatus(runId);
+  if (!/^console-\d+-[a-f0-9]+$/.test(runId) || previous?.state!=='ok' || previous.consoleRunId===runId ||
+      previous.shipProductHead!==lastApkProductHead || !/^[a-f0-9]{40}$/.test(lastApkProductHead || '') ||
+      view.runs.length || view.shellBumps.length || view.lifecycle.map(r=>r.kind).join()!=='planned,running,failed' ||
+      view.lifecycle.at(-1).exitCode!==3 || [view.dispatchProblems,view.archiveProblems].some(b=>b.readError||b.damagedLines.length)) return null;
+  const {home,productHead}=shellBumpHeads();
+  const book=bus.inspect();
+  const [start,active,end]=book.rows.filter(r=>r.runId===runId && ['planned','running','failed'].includes(r.kind));
+  const file=path.join(home,'.tmp','tenonrail-console-jobs',runId+'.log');
+  if (book.readError || book.damagedLines.length || start?.releaseAction!=='升号发版' ||
+      [start,active,end].some(r=>!r || r.intentId!=='release' || r.taskId || r.project) ||
+      active.log!==file || end.log!==file || active.pid!==end.pid || fs.realpathSync.native(file)!==file) return null;
+  const logText=fs.readFileSync(file,'utf8');
+  if (!logText.includes('原发版任务与项目未通过派发核对，不能开轮') || !logText.includes('TENONRAIL_RELEASE_STATE')) return null;
+  const git=(...args)=>require('./lib/tenonrail-project-git.cjs').gitAt(home,['--no-replace-objects',...args]);
+  const parent=git('show','-s','--format=%P',productHead).stdout.trim();
+  const proof=verifiedCommittedShell(parent,productHead);
+  const shipped=git('show',lastApkProductHead+':mobile/android/app/build.gradle');
+  const code=Number(proof?.code);
+  const at=Date.parse(require('./lib/tenonrail-shell-fingerprint.cjs').readBase(ROOT)?.at);
+  if (!proof || !(Date.parse(active.at)<=at && at<=Date.parse(end.at)) ||
+      git('merge-base','--is-ancestor',lastApkProductHead,parent).status!==0 || shipped.status!==0 ||
+      Number(/^\s*versionCode\s+(\d+)/m.exec(shipped.stdout)?.[1])!==code-1 ||
+      !logText.includes('起链前已升壳号：'+(code-1)+' → '+code+'（快照将钉新号）')) return null;
+  return proof;
+}
+
+function unshippedShellCode(st, baseline, io = run) {
+  // 双仓的 build.gradle 只在产品仓读取，基线必须指向上一次已上传 APK 的产品提交。
+  const lastOkHead = typeof baseline === 'string' ? baseline
+    : st?.shipProductHead && st.shipProductHead !== st.shipReadHead
+      ? baseline?.lastApkProductHead : baseline?.lastOkHead;
   if (!st || st.state !== 'failed' || st.preset !== 'store' || !lastOkHead
       || !/^[0-9a-f]{7,40}$/i.test(lastOkHead)
       || ['apk_upload', 'publish_ota', 'upload_fast'].some(id => st.effects && st.effects[id])) return '';
@@ -323,7 +357,7 @@ function startRound(presetName, runId, admittedHead, retry = {}) {
 
 // 写入和回读须使用同一发行版的交接目录。
 function repairRoot(root) {
-  return path.join(root, '.tenonrail', 'release-repairs');
+  return path.join(root, '.sdy', 'release-repairs');
 }
 
 async function startRepairRound(proof, previousRun, consoleRunId, preset, admitted, io = {}) {
@@ -1125,6 +1159,87 @@ async function prepareFirstRetainedOta(state, runId, baseline, otaGuardRefused) 
   return deployState.prepareRecoveredOta(request,{runId,strict:true,otaGuardRefused});
 }
 
+// 旧网页轮会携带新 native 清单但没有 publish_ota。仅原派发补齐同号、缺失的站点副本。
+// 不覆盖已有包。只补当前清单缺少的包引用，不动 OSS、稳定通道或 APK，仍走原复验。
+async function completeWebZip(state,original,frozen) {
+  const request = state.effects.upload_fast.request;
+  if (state.preset!=='web_fast' || state.effects.upload_fast.phase!=='confirmed' ||
+      !state.steps.some(step=>step.id==='verify' && step.status==='error')) return;
+  const revision = request.revision;
+  const folder = path.join(frozen,'app/mobile/native');
+  const manifest = JSON.parse(fs.readFileSync(path.join(folder,'manifest.json'),'utf8'));
+  if (manifest.zip_sha256 || manifest.zip_url || manifest.zip_url_oss) return;
+  if (!original || original.runId!==state.runId || original.consoleRunId!==state.consoleRunId ||
+      original.taskId!==state.taskId || original.project!==state.project || state.project!=='tenonrail' ||
+      original.shipIdentity?.snapshotHead!==state.shipReadHead || original.shipIdentity.productHead!==state.shipProductHead ||
+      original.effects?.upload_fast?.receipt?.packageSha256!==request.sha256 || String(manifest.revision)!==revision)
+    throw Error('原轮网页包与快照不一致');
+  const base = releaseBase();
+  if (base!==require('./lib/tenonrail-project-config.cjs').get(undefined,'server.verifyBase').replace(/\/+$/,'')) throw Error('站点地址不符');
+  const rel = 'app/mobile/native/'+revision+'.zip';
+  const inspect = await fetch(base+'/'+rel,{method:'HEAD',redirect:'error',signal:AbortSignal.timeout(20000)});
+  if (![200,404].includes(inspect.status)) throw Error('站点同号包状态未知，保留原件');
+  const receipt = await require('./upload-native-deploy-fast.cjs').inspectDeployedPackage(request);
+  if (receipt?.phase!=='active' || receipt.success!==true || receipt.package_sha256!==request.sha256 ||
+      String(receipt.revision)!==revision) throw Error('站点未确认本轮部署包，拒绝补件');
+  const equal = require('node:util').isDeepStrictEqual;
+  const checkActive = async ()=>{
+    if (require('./lib/tenonrail-console-bus.cjs').releaseCancelled(state.consoleRunId) ||
+        !equal(manifest,await currentLatestManifest()))
+      throw Error('原任务取消或公开清单已变化，停止补件');
+  };
+  require('./mobile-native-ota-index.cjs').assertManifestMatchesDisk(folder,manifest,'原轮网页副本');
+  const site = require('./deploy-sftp.cjs');
+  const env = site.loadSiteDeployEnv();
+  const remote = site.remoteForFtpRel(env,rel);
+  const nonce = require('node:crypto').randomUUID();
+  const tmp = remote+'.'+nonce+'.tmp';
+  const local = path.join(require('node:os').tmpdir(),'web-archive-'+nonce+'.zip');
+  try {
+    const packed = require('./ota-oss-pack.cjs').writeOtaZip(folder,manifest,local);
+    const updated = {...manifest,zip_url:base+'/'+rel,zip_sha256:packed.sha256,zip_bytes:packed.bytes};
+    if (inspect.status===200 && equal(updated,await currentLatestManifest())) return;
+    await checkActive();
+    await site.withSftp(env,async sftp=>{
+      const op = key=>require('node:util').promisify(sftp[key].bind(sftp));
+      if (inspect.status===404) {
+        try {
+          await op('lstat')(remote);
+          throw Error('站点已有同号文件，拒绝覆盖');
+        } catch (error) { if (error.code!==2) throw error; }
+        await site.sftpPut(sftp,local,tmp);
+        try {
+          const bytes = await op('readFile')(tmp);
+          if (bytes.length!==packed.bytes || require('node:crypto').createHash('sha256').update(bytes).digest('hex')!==packed.sha256)
+            throw Error('暂存的同号包与冻结产物不一致');
+          await checkActive();
+          await op('ext_openssh_hardlink')(tmp,remote);
+        } finally { await op('unlink')(tmp); }
+      }
+      const readback = await fetch(updated.zip_url,{redirect:'error',signal:AbortSignal.timeout(90000)});
+      if (readback.status!==200 || Number(readback.headers.get('content-length'))!==packed.bytes ||
+          require('node:crypto').createHash('sha256').update(Buffer.from(await readback.arrayBuffer())).digest('hex')!==packed.sha256)
+        throw Error('同号包实际下载与原轮冻结产物不符，不更新清单');
+      const target = site.remoteForFtpRel(env,'app/mobile/native/manifest.json');
+      const staged = target+'.'+nonce+'.tmp';
+      const next = Buffer.from(JSON.stringify(updated,null,2)+'\n');
+      await op('writeFile')(staged,next,{flag:'wx',mode:0o644});
+      try {
+        if (!(await op('readFile')(staged)).equals(next)) throw Error('清单暂存不符');
+        await checkActive();
+        if (!(await op('lstat')(target)).isFile() || !equal(JSON.parse(await op('readFile')(target)),manifest))
+          throw Error('远端清单已变化，保留原件');
+        await op('ext_openssh_rename')(staged,target);
+      } catch (error) {
+        await op('unlink')(staged).catch(()=>{});
+        throw error;
+      }
+    });
+    if (!equal(updated,await currentLatestManifest())) throw Error('清单更新后公开地址待核对');
+    log('原轮补齐站点 '+rel+' bytes='+packed.bytes+' sha256='+packed.sha256);
+  } finally { if (fs.existsSync(local)) fs.unlinkSync(local); }
+}
+
 async function finishRetainedStore(runId) {
   let state = deployState.readState({ strict: true });
   const dir = path.join(ROOT, 'docs', 'plan-exec', '发布记录');
@@ -1190,6 +1305,7 @@ async function finishRetainedStore(runId) {
     if (!applied.ok) return applied;
   }
   const latest = deployState.readState({ strict: true });
+  await completeWebZip(latest,original,retained.frozen);
   const verified = verifyRecoveredRelease(latest, latest.effects.upload_fast.receipt);
   if (!verified.ok) return verified;
   const closed = deployState.acceptOnlineReadback(verified, { runId, strict: true });
@@ -1375,6 +1491,13 @@ async function main() {
   const repairOwnRound = bindReleaseRepair(process.argv.slice(2));
   const decideLib = require('./lib/tenonrail-release-decide.cjs');
   const intent = process.argv.slice(2).join(' ').trim() || '发版';
+  if (['发版','打壳发版','热更发版','升号发版'].includes(intent)) {
+    const bus=require('./lib/tenonrail-console-bus.cjs');
+    const bound=deployState.releaseBinding(consoleRunId,bus.inspect(),require('./lib/tenonrail-paths.cjs').currentProject()?.project);
+    if (!bound || bound.taskId!==admissionTask) {
+      log('发版任务或接管项目缺少一致派发，未升号'); process.exitCode=7; return;
+    }
+  }
   /* 2026-11-29 产生端根治：旧版把任何参数（--dry/--help/乱输）都 join 成 intent 交给
      decide()，而 decide 对未知文本 fail-open 当"发版"——实测连踩三次误起发版（预读命令
      变成真发版）。正路：白名单严格校验，未知口令拒绝（exit 2），绝不启动发版。
@@ -1776,12 +1899,27 @@ async function main() {
     }
     const previousRun = st && st.runId;
     if (round === 1 && intent === '发版') {
-      carryShell = unshippedShellCode(st, lastOkHead);
-      if (carryShell) {
-        preset = 'store';
-        admittedProductHead = st.shipProductHead && st.shipProductHead !== st.shipReadHead
-          ? st.shipProductHead : '';
-        log('沿用已入库但未开始上传的壳号 ' + carryShell + '，本轮完整打包发版');
+      if (admissionTask!==consoleRunId && /^console-\d+-[a-f0-9]+$/.test(admissionTask)) {
+        const proof=unopenedShell(admissionTask,st,baselines.lastApkProductHead);
+        if (!proof || (admittedProductHead && admittedProductHead!==proof.productHead) ||
+            require('./lib/tenonrail-shell-version.cjs').hasReleaseShell(ROOT)) {
+          log('未开轮的原提交无法核对，保留现场，不再升号'); process.exitCode=7; return;
+        }
+        carryShell=proof.code;
+        preset='store';
+        admittedProductHead=proof.productHead;
+        require('./lib/tenonrail-console-bus.cjs').record({kind:'release-shell-bump-verified',intentId:'release',
+          taskId:admissionTask,project:require('./lib/tenonrail-paths.cjs').currentProject().project,
+          runId:consoleRunId,fromProductHead:proof.fromProductHead,productHead:proof.productHead,original:admissionTask});
+        log('按未开轮派发和版本提交复验通过，沿用 '+carryShell);
+      } else {
+        carryShell = unshippedShellCode(st, baselines);
+        if (carryShell) {
+          preset = 'store';
+          admittedProductHead = st.shipProductHead && st.shipProductHead !== st.shipReadHead
+            ? st.shipProductHead : '';
+          log('沿用已入库但未开始上传的壳号 ' + carryShell + '，本轮完整打包发版');
+        }
       }
     }
     {
@@ -1943,7 +2081,7 @@ async function main() {
 }
 
 /* 未捕获异常才是真坏（1）。红、超时、被挡都有自己的码，见 scripts/lib/tenonrail-exit-codes.cjs。 */
-module.exports = { repairSummary, retainedOtaGuardRefused, interruptedCloseout, interruptedRepairRound, resumeInterruptedRepair, bindReleaseRepair, repairAdmission, bumpBeforeShip, runShellBumpWorker, verifiedCommittedShell, verifiedClockHead, startRepairRound, unshippedShellCode, retainedUploadIntent, recoveredStoreProof, recoveredShipIdentity, recoveryIdentityDisposition, backupSiteRevision, recoverSiteTransport, prepareRetainedOtaInputs, verifyReleaseSite, recoverOwnFailedRelease };
+module.exports = { unopenedShell, repairSummary, retainedOtaGuardRefused, interruptedCloseout, interruptedRepairRound, resumeInterruptedRepair, bindReleaseRepair, repairAdmission, bumpBeforeShip, runShellBumpWorker, verifiedCommittedShell, verifiedClockHead, startRepairRound, unshippedShellCode, retainedUploadIntent, recoveredStoreProof, recoveredShipIdentity, recoveryIdentityDisposition, backupSiteRevision, recoverSiteTransport, prepareRetainedOtaInputs, verifyReleaseSite, recoverOwnFailedRelease };
 if (require.main === module) main().catch(function (e) {
   console.error('[release-auto] ' + ((e && e.message) || e));
   if (e && e.stack) console.error(String(e.stack).split(/\r?\n/).slice(1, 4).join('\n'));
