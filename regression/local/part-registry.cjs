@@ -85,7 +85,10 @@ function directLinks(pass) {
 }
 
 function run() {
-  require('../lib/product-root.cjs').productRoot(ROOT); // 独立公开仓未接管产品时由套件运行器按不适用跳过
+  try { require('../lib/product-root.cjs').productRoot(ROOT); } catch (e) {
+    if (/产品根缺唯一接管项目/.test(e.message)) return { name: 'local/part-registry', ok: true, lines: ['[OK] 独立公开仓未接管产品：产品套件不适用，跳过'] };
+    throw e;
+  }
   const lines = [];
   const results = [];
   const regSrc = require('fs').readFileSync(path.join(ROOT, 'scripts', 'lib', 'tenonrail-part-registry.cjs'), 'utf8');
