@@ -154,7 +154,7 @@ function selfCheck() {
   pass('resolveClaimsForPlan', typeof resolveClaimsForPlan === 'function');
   pass('runSupervisorRound', typeof runSupervisorRound === 'function');
   /* 2026-12-08：夹具目录承载 claims 映射 —— 自检不再依赖仓里某份具体稿是否还在。 */
-  const _cxDir = path.join(process.env.TENONRAIL_SELFTEST_ROOT || '<MACHINE_ROOT>-probe', '.claims-fixture');
+  const _cxDir = path.join(process.env.TENONRAIL_SELFTEST_ROOT || path.join(require('os').tmpdir(), 'tenonrail-probe'), '.claims-fixture');
   fs.mkdirSync(_cxDir, { recursive: true });
   fs.writeFileSync(path.join(_cxDir, '_claims-pair.json'), JSON.stringify({ 'docs/wip/_drafts/网页四修-Hero展开与开关-2026-11-21.md': 'docs/wip/_claims-四修.md' }), 'utf8');
   const c = resolveClaimsForPlan('docs/wip/_drafts/网页四修-Hero展开与开关-2026-11-21.md', _cxDir);
