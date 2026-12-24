@@ -23,11 +23,17 @@ function headSha() {
   } catch (e) { return ''; }
 }
 
+function needsProductTest(md) {
+  if (/本刀产品文件清单[：:]\s*无/.test(md)) return false;
+  if (require('./tenonrail-knife-machine.cjs').productFiles(md).some(require('./tenonrail-product-surface.cjs').isDraftProductPath)) return true;
+  // 旧稿可能没有结构化清单，保留原来会触发测试的范围。
+  return /(content|api|includes|mobile|pay)\/[^\s、,]+/.test(md);
+}
+
 function hasProductSurface(planRel) {
   try {
     const md = fs.readFileSync(abs(planRel), 'utf8');
-    if (/本刀产品文件清单[：:]\s*无/.test(md)) return false;
-    return /(content|api|includes|mobile|pay)\/[^\s、,]+/.test(md);
+    return needsProductTest(md);
   } catch (e) { return false; }
 }
 
@@ -226,7 +232,10 @@ function selfCheck() {
   process.env.TENONRAIL_FROM_KNIFE_TESTER = '1';
   pass('测试器可调起维修稿模板', typeof repair.buildRepairMarkdown({}) === 'string');
   delete process.env.TENONRAIL_FROM_KNIFE_TESTER;
-  pass('hasProductSurface 读清单', typeof hasProductSurface === 'function');
+  pass('隐私政策两版均按清单执行刀测', ['legal/privacy.html','legal/paid/privacy.html'].every(
+    file=>needsProductTest('本刀产品文件清单：'+file+'。')));
+  pass('无产品面和旧产品稿分开处理', !needsProductTest('本刀产品文件清单：无\n参考 content/a.js') &&
+    needsProductTest('content/a.js') && !needsProductTest('本刀产品文件清单：scripts/x.cjs'));
   return { ok: ok, lines: lines };
 }
 
