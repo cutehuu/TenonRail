@@ -27,7 +27,12 @@ function snapshot(target) {
   } finally { fs.closeSync(descriptor); }
 }
 
-function cutBinding({project,taskId,plan,home,md,head,book,st}) {
+function reviewedChanges(md) {
+  return require('../tenonrail-intent-map.cjs').reviewBlocks(md)
+    .map(({file,before,after,op})=>op==='write-new'?{file,before,after,op}:{file,before,after});
+}
+
+function cutBinding({project,taskId,plan,home,md,head,book,st},reviewHead) {
   const map=require('../tenonrail-intent-map.cjs'), scope=require('./tenonrail-draft-anchor-scope.cjs');
   if(!project || !taskId || !/^[a-f0-9]{40,64}$/.test(head) || book.readError || book.damagedLines.length)
     throw Error('缺项目、原任务、基准提交或派发凭据');
@@ -41,8 +46,7 @@ function cutBinding({project,taskId,plan,home,md,head,book,st}) {
   // 新签发不能用“当前”目录替代原话受理时的目录。无版本的在途旧式流程还须有当时的受理基准。
   boundary.checkAt(basis ? basis.order : accepted.order, project, home, head);
   if (accepted.order) boundary.checkAt(accepted.order, project, home, head);
-  const blocks=require('./tenonrail-draft-route.cjs').draftLiteralBlocks(md)
-    .map(({file,before,after})=>({file,before,after}));
+  const blocks=reviewedChanges(md);
   const identity=map.digest([project,taskId,basis?.version,blocks]);
   const tags=Array.from(md.matchAll(/^<!-- tenonrail-intent ([^\r\n]+) -->$/gm));
   if(basis) {
@@ -73,7 +77,8 @@ function cutBinding({project,taskId,plan,home,md,head,book,st}) {
   boundary.checkFiles(basis ? basis.order : accepted.order,project,home,targets);
   if (basis && accepted.order) boundary.checkFiles(accepted.order,project,home,targets);
   const limits=basis && require('./tenonrail-intent-policy.cjs').evaluate(basis,targets);
-  const source=require('./tenonrail-debug-handoff.cjs').verifyDebugDraft(st,own,accepted,blocks.map(c=>c.file));
+  const review=reviewHead===undefined ? undefined : {head:reviewHead,base:head};
+  const source=require('./tenonrail-debug-handoff.cjs').verifyDebugDraft(st,own,accepted,blocks.map(c=>c.file),review);
   const names=new Set();
   const snapshots=files.map(file=>{
     const alias=file.toLowerCase();
@@ -83,12 +88,19 @@ function cutBinding({project,taskId,plan,home,md,head,book,st}) {
     return [file,snapshot(target)];
   });
   return map.digest([project,fs.realpathSync.native(home),taskId,plan,accepted?.runId,st.dispatching?.at,
-    head,basis?.version,accepted.order,identity,limits,input?.sha256,...(source?[source]:[]),snapshots,require('./tenonrail-deliver-receipt.cjs').landBodyOf(md),
+    head,...(review?[review]:[]),basis?.version,accepted.order,identity,limits,input?.sha256,...(source?[source]:[]),snapshots,require('./tenonrail-deliver-receipt.cjs').landBodyOf(md),
     require('./tenonrail-step-ir.cjs').readSteps(md),engine.parseMachineSteps(md).steps]);
 }
 
 function checkCutBinding(push) {
   const map=require('../tenonrail-intent-map.cjs');
+  const source=['## 落刀正文','','全文 `content/first.js`','','```','const first = true;','```',''].join('\n');
+  const shaped=reviewedChanges(source);
+  push('新建件签发保留动作、空前像、全文和末行换行',shaped.length===1 &&
+    shaped[0].op==='write-new' && shaped[0].before===null && shaped[0].after==='const first = true;\n');
+  const change={file:'content/first.js',before:null,after:'const first = true;\n',op:'write-new'};
+  push('新建件签发摘要与复审一致，改正文必须失效',map.digest(shaped)===map.digest([change]) &&
+    map.digest(shaped)!==map.digest(reviewedChanges(source.replace('true','false'))));
   const home=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'tr-cut-scope-'));
   const file='content/entry.js',plan='docs/wip/_drafts/bound.md',project='p',taskId='cut-test';
   const base={project,taskId},head='1'.repeat(40);
