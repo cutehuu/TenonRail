@@ -1660,7 +1660,7 @@ function checkPlan(relOrAbs, mode) {
       { re: /#full-btn-favorite i/, name: '随机页必须写收藏 i 加大' },
       { re: /SdyRandomWebFog\.activate/, name: '随机页必须写网页雾当时取 activate' },
       { re: /hostH|canvasN/, name: '随机页必须写雾 hostH/canvasN 层字段' },
-      { re: /__tenonrailHoldMiniBar/, name: '随机页必须写不唤迷你条' },
+      { re: /__sdyHoldMiniBar/, name: '随机页必须写不唤迷你条' },
       { re: /position:\s*static/, name: '随机页互动条须 static 不能 relative+bottom 上移' },
       { re: /约占总宽|占总高|在唱片下/, name: '随机页参考图必须有元件相对位置' },
       { re: /ui-miss/, name: '随机页必须写布局错位 ui-miss' },
@@ -1671,7 +1671,7 @@ function checkPlan(relOrAbs, mode) {
       { re: /min\(72vw, 280px\)/, name: '随机页必须抄网页 --fp-vinyl min(72vw, 280px)' },
       { re: /color: #fff/, name: '随机页必须抄网页标题/时间 color: #fff' },
       { re: /3\.5px solid #fff/, name: '随机页必须抄网页播放圈 3.5px solid #fff' },
-      { re: /sdy_native_cloud_sleep/, name: '随机页定时须抄网页 pill（sdy_native_cloud_sleep）' },
+      { re: /tenonrail_native_cloud_sleep/, name: '随机页定时须抄网页 pill（tenonrail_native_cloud_sleep）' },
       { re: /padding-top: 12px/, name: '随机页唱片须在关闭下一行（.full-stage padding-top: 12px）' },
       { re: /position:\s*static/, name: '随机页运控须 position static 才能让进度在播放钮上' }
     ].forEach(function (item) {
