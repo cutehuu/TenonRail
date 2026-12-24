@@ -3404,6 +3404,20 @@
         "scripts/lib/tenonrail-product-gate.cjs"
       ],
       "name": "产品仓准入闸"
+    },
+    {
+      "id": "static-delivery",
+      "kind": "part",
+      "machine": "all",
+      "provides": "静态正文直传（入口见 scripts/lib/tenonrail-static-delivery.cjs）",
+      "entry": "scripts/lib/tenonrail-static-delivery.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-static-delivery.cjs"
+      ],
+      "name": "静态正文直传"
     }
   ]
 }
