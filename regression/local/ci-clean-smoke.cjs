@@ -183,10 +183,10 @@ async function run() {
     const archive=[{...p,consoleRunId:p.runId,runId:'round',shipIdentity:{snapshotHead:head,productHead:product},
       steps:[{id:'qa_local',ms:2000,status:'ok'}],qaCoverage:coverage}];
     const profile=meter.releaseProfile([...window,usage,usage],receipt,archive);
-    pass('嵌套指令不叠加墙钟。监督按单用量单列，缺独立宿主样本不推算总量',
+    pass('嵌套指令不叠加墙钟，监督保留明细，不按派发推算总量',
       profile.wallToReleaseMs===2000 && profile.stages.length===2 && profile.releaseDispatches===1
       && profile.rounds[0].coverage.executed===1 && profile.supervision.length===1
-      && profile.supervision[0].usage.inputTokens===9 && profile.taskTokens===null
+      && profile.supervision[0].usage.inputTokens===9 && !('taskTokens' in profile)
       && !meter.releaseProfile([...window,{...usage,runId:p.runId}],receipt,archive).supervision[0].usage
       && !meter.releaseProfile(window,receipt,[{...archive[0],taskId:undefined}]).rounds[0].coverage);
     const second={...usage,runId:p.runId,usage:{...sample,runId:p.runId}};
@@ -197,49 +197,51 @@ async function run() {
       && !meter.releaseProfile([...window,{...usage,project:'foreign'}],receipt,archive).supervision[0].usage);
     const bill=(span,sampleId,inputTokens,outputTokens)=>({
       at,kind:'task-usage',project:span.project,taskId:span.taskId,runId:span.runId,
-      usage:{schema:1,provider:'codex',scope:'dispatch-exclusive',project:span.project,taskId:span.taskId,
+      usage:{schema:1,provider:'codex',project:span.project,taskId:span.taskId,
         runId:span.runId,sampleId,inputTokens,outputTokens,cacheReadTokens:inputTokens}});
     const parentBill=bill(p,'parent-event',20,3), writerBill=bill(child,'writer-event',9,2);
     const measured=(...more)=>meter.releaseProfile([...window,...more],receipt,archive);
     const complete=measured(parentBill,writerBill,writerBill);
-    pass('同任务完整独占样本只数输入和输出，缓存、重复导入和监督明细不另加',
-      complete.taskTokens===34 && complete.usageCoverage.complete && complete.usageCoverage.observed===2
-      && complete.usageCoverage.inputTokens===29 && complete.usageCoverage.outputTokens===5
-      && complete.supervision.length===1 && complete.supervision[0].usage.outputTokens===2
-      && measured(bill(p,'parent-zero',0,0),bill(child,'child-zero',0,0)).taskTokens===0);
-    pass('缺少阶段、旧式无独占声明、跨项目和同样本冲突不核总量',
-      measured(writerBill).taskTokens===null && measured(parentBill,usage).taskTokens===null
-      && measured(parentBill,{...writerBill,project:'other'}).taskTokens===null
-      && measured(parentBill,bill(child,'parent-event',1,1)).taskTokens===null
-      && measured(parentBill,writerBill,bill(child,'writer-event',15,1)).taskTokens===null
-      && measured(parentBill,writerBill,bill({...child,taskId:'another',runId:'console-foreign'},'writer-event',9,2)).taskTokens===null);
+    const writer=r=>r.supervision.find(t=>t.runId===child.runId)?.usage;
+    pass('同源样本只展示一份，缓存不叠加，监督与阶段明细一致',
+      !('taskTokens' in complete) && !('usageCoverage' in complete) && complete.openBindings.length===0
+      && complete.stages.length===2 && complete.supervision.length===1 && writer(complete).outputTokens===2
+      && writer(complete).inputTokens===9 && writer(complete).cacheReadTokens===9
+      && writer(measured(bill(p,'parent-zero',0,0),bill(child,'child-zero',0,0))).inputTokens===0);
+    pass('缺阶段样本仍有质量读数，跨项目和同样本冲突不冒充有效回执',
+      measured(writerBill).rounds[0].coverage.executed===1 && !writer(measured(parentBill,{...writerBill,project:'other'}))
+      && !writer(measured(parentBill,bill(child,'parent-event',1,1)))
+      && !writer(measured(parentBill,writerBill,bill(child,'writer-event',15,1)))
+      && !('taskTokens' in measured(parentBill,writerBill,bill({...child,taskId:'another',runId:'console-foreign'},'writer-event',9,2))));
     pass('派发归属、输入输出缺项、小数和整数越界各自拒绝',
       !meter.normalizeUsage({...writerBill.usage,taskId:''}) && !meter.normalizeUsage({...writerBill.usage,outputTokens:null})
       && !meter.normalizeUsage({...writerBill.usage,inputTokens:1.5}) && !meter.normalizeUsage({...writerBill.usage,scope:'inclusive'})
       && !meter.normalizeUsage({...writerBill.usage,inputTokens:Number.MAX_SAFE_INTEGER})
       && !meter.normalizeUsage({...writerBill.usage,cacheReadTokens:10})
-      && measured(parentBill,{...writerBill,at:old}).taskTokens===null
-      && measured(bill(p,'unsafe-sum',Number.MAX_SAFE_INTEGER,0),writerBill).taskTokens===null
-      && measured(parentBill,{...writerBill,usage:{...writerBill.usage,taskId:'other'}}).taskTokens===null);
+      && !writer(measured(parentBill,{...writerBill,at:old}))
+      && !('taskTokens' in measured(bill(p,'unsafe-sum',Number.MAX_SAFE_INTEGER,0),writerBill))
+      && !writer(measured(parentBill,{...writerBill,usage:{...writerBill.usage,taskId:'other'}})));
     const earlier={...p,runId:'console-earlier'};
     const previous=[{...earlier,kind:'planned',at:old},{...earlier,kind:'failed',at:old,exitCode:1}];
     const earlierBill=bill(earlier,'older-failure',2,3);
     const retries=(...extra)=>meter.releaseProfile([...previous,...window,parentBill,writerBill,...extra],receipt,archive);
     const retried=retries(earlierBill);
-    pass('重派保留同任务早期失败消耗，缺原轮样本、未交接子单或未配对过程不能报总量',
-      retried.releaseDispatches===2 && retried.taskTokens===39 && retries().taskTokens===null
-      && measured(parentBill,writerBill,{...p,at,kind:'release-product-assigned',childTaskId:'unverified'}).taskTokens===null
-      && measured(parentBill,writerBill,{...child,at,kind:'dry',runId:'console-orphan'}).taskTokens===null
-      && measured(parentBill,writerBill,{...child,at,kind:'completed',runId:'missing-start'}).taskTokens===null);
+    pass('重派保留早期失败，未交接子单或未配对阶段仍须上报',
+      retried.releaseDispatches===2 && retried.stages.find(t=>t.runId===earlier.runId)?.usage.inputTokens===2
+      && retries().stages.some(t=>t.runId===earlier.runId && t.state==='failed' && !t.usage)
+      && measured(parentBill,writerBill,{...p,at,kind:'release-product-assigned',childTaskId:'unverified'}).openBindings.includes(p.runId)
+      && measured(parentBill,writerBill,{...child,at,kind:'dry',runId:'console-orphan'}).unpaired.includes('console-orphan')
+      && measured(parentBill,writerBill,{...child,at,kind:'completed',runId:'missing-start'}).unpaired.includes('missing-start'));
     const productStage={...child,runId:'console-product',taskId:'product-subtask',intentId:'chain'};
     const productReceipt={...receipt,outcome:{...receipt.outcome,control:{writerRuns:[child.runId],
       productRepairs:[{childTaskId:productStage.taskId,childRunId:productStage.runId}]}}};
     const sub=(...extra)=>meter.releaseProfile([...window,parentBill,writerBill,{...productStage,at:startedAt,kind:'dry'},
       {...productStage,at,kind:'completed',exitCode:0},...extra],productReceipt,archive);
     const subBill=bill(productStage,'product-event',5,1);
-    pass('产品子单只按原派发已核对的亲属关系计量，父子共用一个样本拒绝计总量',
-      sub(subBill).taskTokens===40 && sub().taskTokens===null && sub(subBill).supervision.length===2
-      && sub(bill(productStage,'parent-event',5,1)).taskTokens===null);
+    pass('子单按交接核验，父子共用样本拒绝认领，缺样本不改变监督范围',
+      sub(subBill).supervision.length===2 && sub().supervision.length===2
+      && sub(subBill).supervision.some(t=>t.runId===productStage.runId && t.usage?.inputTokens===5)
+      && !sub(bill(productStage,'parent-event',5,1)).stages.some(t=>t.usage?.sampleId==='parent-event'));
     const invalid=rows=>{try{meter.releaseProfile(rows,receipt,archive);return false;}catch{return true;}};
     pass('同号多次终态、结束串项目、没有开始时间均不能核算',
       invalid([...window,window.at(-1)]) && invalid([...window.slice(0,-1),{...window.at(-1),project:'foreign'}])
@@ -257,7 +259,7 @@ async function run() {
   pass('C15 清单件漏跑红', judge({ version: 1, head: 'deadbeef', total: 400, ran: 400, pass: 400, fail: [], skipped: 1, uncovered: ['a'], extra: [], chunks: 7 }).length > 0);
   pass('C16 实跑少于清单红', judge({ version: 1, head: 'deadbeef', total: 400, ran: 390, pass: 390, fail: [], skipped: 0, uncovered: [], extra: [], chunks: 7 }).length > 0);
   pass('C17 skipped 与 uncovered 不符红', judge({ version: 1, head: 'deadbeef', total: 400, ran: 400, pass: 400, fail: [], skipped: 1, uncovered: [], extra: [], chunks: 7 }).length > 0);
-  pass('C18 清单展开行可解析', smoke.listNames('noise\nTENONRAIL_LIST=["local/a","local/b"]\n').join(',') === 'local/a,local/b' && smoke.listNames('noise only').length === 0);
+  pass('C18 清单展开行可解析', smoke.listNames('noise\nSDY_LIST=["local/a","local/b"]\n').join(',') === 'local/a,local/b' && smoke.listNames('noise only').length === 0);
   pass('C19 覆盖按归一后精确相等', smoke.uncoveredOf([], ['x']).join(',') === 'x' && smoke.uncoveredOf(['locks/debt-freeze'], ['debt-freeze']).length === 0 && smoke.uncoveredOf(['regression/local/a.cjs'], ['a']).length === 0 && smoke.uncoveredOf(['local/lazy-lists-moments'], ['moments']).length === 1);
   pass('C20 覆盖归一与 filterOnly 同形', smoke.uncoveredOf(['local/foo'], ['Foo']).length === 0 && smoke.uncoveredOf(['locks/foo'], ['local/foo.cjs']).length === 0);
   pass('C4 假失败红', judge({ version: 1, head: 'deadbeef', total: 400, fail: ['x'], chunks: 2 }).length > 0);
