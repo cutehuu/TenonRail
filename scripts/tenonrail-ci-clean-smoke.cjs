@@ -695,7 +695,7 @@ function onlyKey(s) {
 }
 function listNames(out) {
   const text = String(out || '').replace(/\r/g, '');
-  const m = /^TENONRAIL_LIST=(.+)$/m.exec(text);
+  const m = /^(?:TENONRAIL|SDY)_LIST=(.+)$/m.exec(text);
   if (!m) return [];
   try {
     const arr = JSON.parse(m[1]);
