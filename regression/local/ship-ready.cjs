@@ -19,11 +19,8 @@ function good() {
   };
 }
 function read(rel) { return fs.readFileSync(path.join(baseFor(repoRoot(), rel), rel), 'utf8'); }
-/* 2026-12-10（读法过期）：反证册在 docs/wip/_int/，机器仓无此文件（拆家后归产品仓）⇒
-   read() 直读 ENOENT 被吞成 null，R26/R35/R36/R38/R39/R40 集体假红。改走文档回落（与 cut-retro-loop 同口径）。 */
-const { readDocsMd } = require('../../scripts/lib/tenonrail-docs-rel.cjs');
-const LEDGER_REL = 'docs/wip/_int/_counterproof-ledger.json';
-function readLedger() { try { return JSON.parse(readDocsMd(LEDGER_REL, repoRoot())); } catch (e) { return null; } }
+// 和实际发版调用的反证执行入口同源，机器仓缺失时仍判红。
+function readLedger() { return JSON.parse(read('regression/counterproof/_int/_counterproof-ledger.json')); }
 function checkKeepsetCustody() {
   const assert = require('node:assert/strict');
   const keepset = require('../../scripts/tenonrail-ota-keepset-refresh.cjs');
@@ -283,35 +280,25 @@ async function run() {
     && orch2.indexOf("gate('rollback-shadow'") >= 0
     && orch2.indexOf("gate('vue-budget'") >= 0);
 
-  /* MICRO-DOWN（2026-11-11）：微信内下载只能走应用宝微下载，且必须「兜底在前、SDK 只做增强」。
-     这条钉的是四个会让它比现状更差的错法（反证 docs/wip/_int/_micro-down-counterproof.cjs 17 条）。 */
+  /* DOWNLOAD-CONTRACT（2026-12-23 改版，2026-12-24 同步判据）：
+     下载页已按主人决定丢弃应用宝微下载，微信内改为引导浮层；消费端仍必须守住新契约，不能长回旧写法。 */
   const dlHtml = read('download/index.html');
-  pass('R35 微信内微下载：href 兜底在前／版本接口不许覆盖回 apk 直链／企微与小程序不跳／不用 onclick 覆盖',
-    dlHtml.indexOf('a.app.qq.com/o/simple.jsp?pkgname=com.tenonrail.app') >= 0
-    && dlHtml.indexOf('channel=') >= 0 && dlHtml.indexOf('download_page') >= 0
-    && dlHtml.indexOf('if (!env.wechat)') >= 0
-    && dlHtml.indexOf('env.wxwork') >= 0 && dlHtml.indexOf('env.mini') >= 0
-    && dlHtml.indexOf("addEventListener('click'") >= 0
-    && !/\.onclick\s*=/.test(dlHtml)
-    && (function () {
-      try {
-        return ((readLedger() || {}).active || [])
-          .some(function (x) { return x.file === '_micro-down-counterproof.cjs'; });
-      } catch (eLed) { return false; }
-    })());
+  pass('R35 下载页微信内走引导浮层：丢弃应用宝微下载，提示在浏览器中打开，不覆盖 onclick',
+    dlHtml.indexOf('id="wx-guide"') >= 0
+    && dlHtml.indexOf('在浏览器中打开') >= 0
+    && dlHtml.indexOf("wxGuide.className = 'wx-guide is-on'") >= 0
+    && dlHtml.indexOf('inWeChatOrQq') >= 0
+    && dlHtml.indexOf('jumpMicroDownURL') < 0
+    && !/\.onclick\s*=/.test(dlHtml));
 
-  /* DEEP-LINK（2026-11-11）：网页拼的 intent 必须与壳注册的 filter 是同一套。
-     踩过的现场：share.js 打 scheme=https + host=share，壳只注册 tenonrail://vip，
-     点了必然失败且静默（用户只看到「点了没反应，一秒后掉下载页」）。
-     判据不写死协议字符串，而是要求「网页里存在与 manifest 同值的 scheme」＋反证在册。 */
+  /* DEEP-LINK（2026-11-11）：分享页拼的 intent 必须与壳注册的 filter 是同一套。
+     2026-12-23 下载页改版后，下载页不再发 intent；深链契约仍由 share.js 承载。 */
   const dlShare = read('share/share.js');
-  pass('R36 深链一致：分享页/下载页的 intent scheme 与壳 manifest 同值、回落判切走、反证在册',
+  pass('R36 深链一致：分享页 intent scheme 与壳 manifest 同值、回落判切走、反证在册',
     dlShare.indexOf('#Intent;scheme=tenonrail;package=com.tenonrail.app') >= 0
     && dlShare.indexOf('intent://vip?') >= 0
     && dlShare.indexOf("addEventListener('visibilitychange'") >= 0
-    && dlHtml.indexOf('#Intent;scheme=tenonrail;package=com.tenonrail.app') >= 0
     && dlShare.indexOf('#Intent;scheme=https') < 0
-    && dlHtml.indexOf('#Intent;scheme=https') < 0
     && (function () {
       try {
         return ((readLedger() || {}).active || [])
