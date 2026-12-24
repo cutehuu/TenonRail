@@ -3586,6 +3586,20 @@
         "scripts/lib/tenonrail-module-impact.cjs"
       ],
       "name": "找出会失去导出的调用方"
+    },
+    {
+      "id": "part-links",
+      "kind": "part",
+      "machine": "all",
+      "provides": "零件直调登记。核实库内直接调用、源码依赖和自检方式，向零件册与手册提供同一份记录。（入口见 scripts/lib/tenonrail-part-links.cjs）",
+      "entry": "scripts/lib/tenonrail-part-links.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-part-links.cjs"
+      ],
+      "name": "源码依赖和自检方式"
     }
   ]
 }
