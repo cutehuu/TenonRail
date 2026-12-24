@@ -162,6 +162,8 @@ function copyRuntime(root,fixture,entries,{stubs={},suiteData=false,strict=false
     const links=/\b(?:require(?:\.resolve)?\s*\(\s*|import\s*\(\s*|(?:from|import)\s*)['"](\.{1,2}\/[\w./-]+)['"]/g;
     for (const [,request] of text.matchAll(links)) {
       const base=path.posix.join(path.posix.dirname(rel),request);
+      // 在册演练自己建立缺件清单，禁止把宿主的真清单装入或替换它。
+      if (suiteData && base === 'regression/ci-subset.json') continue;
       if (base.startsWith('../') || privatePath(base) || strict&&base.endsWith('.json')&&!allowed.test(base)) throw Error('隔离引用越界 '+rel+' → '+request);
       // 清单生成器枚举 local 里的套件，测试输入由该夹具创建，不能混入主仓用例。
       if (suiteData&&base.startsWith('regression/local/')) continue;
