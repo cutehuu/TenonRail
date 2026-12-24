@@ -98,7 +98,7 @@ async function producerTrial() {
       const fromCut=process.env.TENONRAIL_TEST_ISOLATED_PROFILE==='product-successor';
       const accepted=env.TENONRAIL_SHIP_EXPECT_PRODUCT_HEAD;
       if (fromCut) {
-        const proof=JSON.parse(fs.readFileSync(path.join(root,'.tenonrail','release-repairs',old.runId,'handoff.json'),'utf8'));
+        const proof=JSON.parse(fs.readFileSync(path.join(root,'.sdy','release-repairs',old.runId,'handoff.json'),'utf8'));
         assert.equal(proof.version,3);
         assert.equal(proof.productRepair.fromProductHead,old.shipProductHead);
         assert.equal(proof.productRepair.productHead,accepted);
@@ -106,7 +106,7 @@ async function producerTrial() {
       } else assert.equal(accepted,old.shipProductHead);
       if (process.env.TENONRAIL_TEST_ISOLATED_PROFILE==='supervised-interrupted') {
         const interrupted=path.join(path.dirname(root),'after-handoff');
-        const handoff=fs.readFileSync(path.join(root,'.tenonrail','release-repairs',old.runId,'handoff.json'),'utf8');
+        const handoff=fs.readFileSync(path.join(root,'.sdy','release-repairs',old.runId,'handoff.json'),'utf8');
         if (!fs.existsSync(interrupted)) {
           fs.writeFileSync(interrupted,handoff,{flag:'wx'});
           process.exit(1);
@@ -166,7 +166,7 @@ async function producerTrial() {
     cases[1]=['domain-deps-home','H6 声明与现扫一致'];
   }
   if (hearts || productTrial) {
-    assert.equal(paths.currentProject().project,'your-project');
+    assert.equal(paths.currentProject().project,'tenonrail');
     assert.equal(git(product,'status','--porcelain','--untracked-files=no'),'');
     if (git(product,'rev-parse','HEAD')!==childProduct) git(product,'switch','--detach',childProduct);
     assert.equal(git(product,'show','-s','--format=%P',childProduct),parentProduct);
@@ -674,7 +674,7 @@ async function producerTrial() {
       assert.throws(()=>releaseCutInput({...st,...change}),/没有同任务同提交的原刀/);
   }
   const producerHead=git(machine,'rev-parse','HEAD');
-  const dir=file('.tenonrail/release-repairs/'+run);
+  const dir=file('.sdy/release-repairs/'+run);
   const read=name=>JSON.parse(fs.readFileSync(path.join(dir,name+'.json'),'utf8'));
   assert.equal(fs.existsSync(path.join(dir,'handoff.json')),false);
   Object.assign(process.env,keyEnv);
@@ -769,7 +769,7 @@ async function producerTrial() {
         const result=cp.spawnSync(process.execPath,input,{cwd:machine,windowsHide:true,encoding:'utf8',
           env:{...process.env,TENONRAIL_TEST_BREAK_CHILD:wrong==='stop'?'1':'0'},timeout:960000,maxBuffer:12*1024*1024});
         if (result.status!==(wrong==='stop'?0:wrong?7:0)) {
-          const logs=file('.tenonrail/console-jobs');
+          const logs=file('.sdy/console-jobs');
           const feedback=fs.existsSync(logs)?fs.readdirSync(logs).filter(s=>s.startsWith(id))
             .map(s=>fs.readFileSync(path.join(logs,s),'utf8').slice(-620)):[];
           const reasons=(String(result.stdout)+'\n'+String(result.stderr)).split(/\r?\n/).filter(l=>/\[FAIL\]|\[做不到\]|error|拒绝|停：|不符|未确认|未绿|未通过|找不到|异常|必须由在途/.test(l));
@@ -852,7 +852,7 @@ async function producerTrial() {
         '--task-id='+task+(wrong==='task'?'-other':''),...(wrong==='unbound'?[]:['--repair-order='+(wrong==='order'?'0'.repeat(64):fix.order.anchor)]),
         '--path='+(wrong==='path'?'scripts/tenonrail-release-auto.cjs':rel),'--file='+proposal,'--expect-source='+digest,'--why=按进化机原单恢复跨步传值 '+fn],
         {cwd:machine,windowsHide:true,encoding:'utf8',timeout:420000,maxBuffer:4*1024*1024});
-      const logs=path.join(machine,'.tenonrail','console-jobs');
+      const logs=path.join(machine,'.sdy','console-jobs');
       const details=()=>[result.error?.message,String(result.stdout).slice(-620),String(result.stderr).slice(-360),
         fs.existsSync(logs) && fs.readdirSync(logs).filter(s=>s.startsWith(id)).map(s=>fs.readFileSync(path.join(logs,s),'utf8').slice(-510))].join(' ');
       if (wrong) assert.equal(result.status,7,details());
@@ -1341,6 +1341,10 @@ function verifySuiteReplays(pass,check) {
 }
 
 async function run() {
+  try { require('../lib/product-root.cjs').productRoot(repoRoot()); } catch (e) {
+    if (/产品根缺唯一接管项目/.test(e.message)) return { name: 'local/release-selfheal-verify', ok: true, lines: ['[OK] 独立公开仓未接管产品：产品套件不适用，跳过'] };
+    throw e;
+  }
   const ROOT = repoRoot();
   const lines = []; let ok = true;
   function pass(name, cond, detail) {
@@ -1868,7 +1872,7 @@ async function run() {
         reds:[{step:'qa_local',gate:'suite:stock-total',message:'one suite contains two source failures'}]};
       let proposedCount=0;
       const written=[];
-      const batch={...work,dir:path.join(machine,'.tenonrail','release-repairs'),proposeInferred(source,scope,failures){
+      const batch={...work,dir:path.join(machine,'.sdy','release-repairs'),proposeInferred(source,scope,failures){
         proposedCount++;
         if(!failures.includes('[FAIL] '+scope.function+'('))throw Error('原红没有定位到该函数');
         if(process.env.TENONRAIL_TEST_INSTALLED_LOCAL_AUTHOR==='1')return evo.proposeLocalExpression(source,scope,failures);
@@ -2385,7 +2389,9 @@ async function run() {
         return fs.readFileSync(p,...args);
       };
       const deps={fs:io,path,crypto:require('node:crypto'),child_process:{},
-        './lib/tenonrail-project-config.cjs':{host:()=>'fixture.invalid',get:(_n,k)=>{if(k!=='server.webBase') throw Error(k);return '/fixture';}},'./lib/tenonrail-build-stamp.cjs':{buildStamp:()=>1},
+        /* 2026-12-20：产品 page-build/content-export-html 已改用 config.get(undefined,'server.webBase')，
+           旧 stub 只有 host() ⇒ require(...).get is not a function，整个 trial 连锁失败被 ro-guard who 错误掩盖。 */
+        './lib/tenonrail-project-config.cjs':{host:()=>'fixture.invalid',get:(_n,k)=>k==='server.webBase'?'/fixture':'fixture'},'./lib/tenonrail-build-stamp.cjs':{buildStamp:()=>1},
         './lib/tenonrail-machine-books.cjs':{},'./lib/tenonrail-suite-count-lib.cjs':{},'./ota-history.cjs':{},
         './lib/tenonrail-release-env.cjs':{applyMaintenanceEnv(){}},'./lib/tenonrail-deploy-state.cjs':{
           readState:()=>({shipReadHead:frozen.TENONRAIL_SHIP_READ_HEAD,steps:[{id:'qa_local',status:'ok'}]})},
@@ -2397,9 +2403,12 @@ async function run() {
           {filename,timeout:3000});
         return module.exports;
       }
-      // 守卫与受控脚本同属本轮冻结副本，使用该树的真实模块身份核验。
+      // The machine guard is already installed when the separate snapshot is loaded.
+      /* 2026-12-20：ro-guard 12-18 加了 who 必填且须在 ROOT/scripts/ 在册。
+         夹具把产品脚本挂 frozen/ 下，原来把 guard 单独挂 machine/ 导致所有 caller 都不在册。
+         改为 guard 与产品脚本同挂 frozen/，__filename 天然在册，不必逐个传 who。 */
       deps['./lib/tenonrail-ro-guard.cjs']=load('scripts/lib/tenonrail-ro-guard.cjs',undefined,root);
-      deps['./lib/tenonrail-ro-guard.cjs'].install(undefined,path.join(root,'scripts','lib','tenonrail-ro-guard.cjs'));
+      deps['./lib/tenonrail-ro-guard.cjs'].install(undefined, path.join(root,'scripts','lib','tenonrail-ro-guard.cjs'));
       assert.equal(load(ready,old?.[ready]).cleanOnly().fresh,true);
       const product=deps['../regression/lib/product-root.cjs']=load('regression/lib/product-root.cjs');
       for (const name of ['lib/tenonrail-version-js-files','content-export-html','inject-ota-runtime-into-bundle',
@@ -2417,10 +2426,8 @@ async function run() {
         assert.equal(fs.statSync(input).mode&0o222,0);
         if (old) {
           assert.equal(fs.statSync(target).mode&0o222,0);
-          if (process.platform==='win32') {
-            assert.equal(failure?.code,'EPERM');assert.equal(failure.path,target);
-            assert.equal(fs.readFileSync(target,'utf8'),'source');
-          }
+          assert.equal(failure?.code,'EPERM');assert.equal(failure.path,target);
+          assert.equal(fs.readFileSync(target,'utf8'),'source');
           return;
         }
         assert.ok(fs.statSync(target).mode&0o200);
