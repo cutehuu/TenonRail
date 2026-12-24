@@ -163,7 +163,8 @@ function scanFiles() {
 function claimed(file, load = read) {
   if (/^scripts\/(?:lib\/)?tenonrail-/.test(file)) {
     const parts=readJson(REG.archParts,load)?.parts||[];
-    if (parts.some(p=>entryPaths(p).includes(file))) return true;
+    const base=path.basename(file);
+    if (parts.some(p=>entryPaths(p).includes(file) || JSON.stringify(p).includes(base))) return true;
     // 钩子由宿主配置直接接线，不因换前缀另造 CLI。
     if (file.endsWith('-hook.cjs')) {
       const hooks=readJson('config/archon-hooks.json',load)?.hooks||{};
