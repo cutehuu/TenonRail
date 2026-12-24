@@ -29,7 +29,7 @@ const STATE = path.join(ROOT, 'docs', 'wip', '_链位.json');
 const MAX_ROUNDS = Math.max(1, Number(process.env.TENONRAIL_CHAIN_MAX_ROUNDS) || 2);
 
 function taskStateFile(project, taskId) {
-  return path.join(ROOT, '.tenonrail', 'chain', crypto.createHash('sha256').update(JSON.stringify([project,taskId])).digest('hex')+'.json');
+  return path.join(ROOT, '.sdy', 'chain', crypto.createHash('sha256').update(JSON.stringify([project,taskId])).digest('hex')+'.json');
 }
 
 function readState(file = STATE) {
@@ -54,7 +54,7 @@ function resolveRel(rel, mustExist) {
 function candidateSession(binding,probes) {
   const proof=require('./lib/tenonrail-candidate-evidence.cjs');
   const owner=proof.identity(binding);
-  const file=path.join(ROOT,'.tenonrail','chain','candidates',owner+'.json');
+  const file=path.join(ROOT,'.sdy','chain','candidates',owner+'.json');
   const prior=()=>{
     if (!fs.existsSync(file)) return;
     const prev=readState(file);
@@ -941,7 +941,33 @@ function deliveryReady(receipt,plan,scope,move,report) {
   throw Error(output+' '+(issue?.text || '进化机交接凭据缺失，核对原稿'));
 }
 
-function finishDraft(plan, changes, dispatch, scope) {
+// --ask 可能只差原话复审，此时稿仍是 seeded。不能重复交付，把等待变成撤稿修机。
+function reviewedDraftCommand(source,plan,scope,accepted,edits,route) {
+  const wait=accepted?.reviewPending;
+  if (!wait) return '--deliver';
+  const current=require('./tenonrail-intent-map.cjs').assess(source,scope,plan);
+  const review=current.review;
+  if (accepted.plan!==plan || accepted.project!==scope.project || accepted.taskId!==scope.taskId ||
+      accepted.delivered!==false || edits.length || !current.checked || !review ||
+      ![wait.sha256,wait.version,wait.identity].every(x=>/^[a-f0-9]{64}$/.test(x)) ||
+      current.sha256!==wait.sha256 || current.version!==wait.version ||
+      review.version!==wait.version || review.identity!==wait.identity)
+    throw Error('待复审原稿、原话或差异已变，保留原稿');
+  if (current.ok===false && review.ok===false && review.needsReview===true &&
+      current.missing?.length===1 && review.findings?.length===1) {
+    console.error('[走链机] 待独立复审，原稿未交付 '+wait.identity);
+    return null;
+  }
+  if (current.ok!==true || review.ok!==true || review.needsReview || current.missing?.length || review.findings?.length)
+    throw Error('原稿另有未通过项，不能按单一待复审续办');
+  // 复审已过也必须走原状态允许的入口，填槽成功仍由写稿机交付和入库。
+  const move=route.checkMove(plan,'deliver');
+  if (move.ok) return '--deliver';
+  if (move.state==='seeded' && route.checkMove(plan,'fill').ok) return '--fill';
+  throw Error('复审后原稿状态不允许续办');
+}
+
+function finishDraft(plan, changes, dispatch, scope, accepted) {
   const ready=()=>require('./lib/tenonrail-knife-route.cjs').checkMove(plan,'open').ok;
   if (!changes.length && ready()) return true;
   const absolute=resolveRel(plan,true);
@@ -950,6 +976,8 @@ function finishDraft(plan, changes, dispatch, scope) {
   const edits=draftEdits(scoped,changes);
   if (!edits.length && ready()) return true;
   const route=require('./lib/tenonrail-draft-route.cjs');
+  const command=reviewedDraftCommand(source,plan,scope,accepted,edits,route);
+  if (!command) return false;
   let expected=source;
   for (const edit of edits) {
     const updated=route.replaceDraftLiteral(expected===source?scoped:expected,edit.block,edit.text,edit.before);
@@ -961,7 +989,7 @@ function finishDraft(plan, changes, dispatch, scope) {
     if (!receipt.ok || !receipt.confirmed || fs.readFileSync(absolute,'utf8')!==updated.source) return false;
     expected=updated.source;
   }
-  const receipt=dispatch('写稿',['--deliver','--plan='+plan]);
+  const receipt=dispatch('写稿',[command,'--plan='+plan]);
   return deliveryReady(receipt,plan,scope,require('./lib/tenonrail-knife-route.cjs').checkMove,
     require('./tenonrail-evolution-machine.cjs').workflowEvent);
 }
@@ -1105,7 +1133,7 @@ function pendingSwap(saved,accepted,own) {
 // 新版排障交接中，断点保存主人原话，--ask 另含目标、取证和修法。重写须复用两者。
 // 只从原任务封存输入重建。旧断点直接存完整交接句，继续按原句派发。
 // 签发与落盘读取同一份交付意图。开工只会翻状态和重钉引文，不能改动授权字面。
-function signedCutScope(root,args,taskId) {
+function cutInput(root,args,taskId) {
   const plans=args.filter(a=>!a.startsWith('-') || a.startsWith('--plan=')).map(a=>a.replace(/^--plan=/,''));
   if(plans.length!==1)return;
   const plan=path.relative(root,path.resolve(root,plans[0])).replace(/\\/g,'/');
@@ -1121,8 +1149,26 @@ function signedCutScope(root,args,taskId) {
   const home=require('./lib/tenonrail-intent-boundary.cjs').registered(project);
   const git=require('./lib/tenonrail-project-git.cjs').gitAt(home,['--no-replace-objects','rev-parse','HEAD']);
   if(git.status!==0)throw Error('落刀基准提交不可读');
-  return cutBinding({project,taskId,plan,home,md,head:git.stdout.trim(),
-    book:require('./lib/tenonrail-console-bus.cjs').inspect(),st:readState(taskStateFile(project,taskId))});
+  return {project,taskId,plan,home,md,head:git.stdout.trim(),
+    book:require('./lib/tenonrail-console-bus.cjs').inspect(),st:readState(taskStateFile(project,taskId))};
+}
+function signedCutScope(root,args,taskId) {
+  const input=cutInput(root,args,taskId);
+  return input && cutBinding(input);
+}
+
+// 只续验已落提交。写入口仍按当前 HEAD 签发，不接受父提交或这份续验摘要。
+function signedCutReview(root,args,taskId,expected) {
+  const input=cutInput(root,args,taskId);
+  if(!input || input.head!==expected)throw Error('续验产品提交已变化');
+  const {project,plan,home,head,st}=input,rec=interruptedCut(plan);
+  if(st.project!==project || st.taskId!==taskId || st.dispatching?.hop!=='draft->cut' ||
+      st.dispatching.plan!==plan || !rec?.consoleRunId ||
+      !require('./lib/tenonrail-kickoff-cut.cjs').sameAppliedReceipt(plan,home,taskId,rec,head))
+    throw Error('未核实原派发与已落提交全文');
+  const parent=require('./tenonrail-intent-map.cjs').draftBasis(input.md,{project,taskId},plan).order.base;
+  const scope=cutBinding({...input,head:parent},head);
+  return require('./tenonrail-intent-map.cjs').digest(['cut-review',head,rec.consoleRunId,input.md,scope]);
 }
 
 function boundDraftAnchors({project,taskId},ask) {
@@ -1197,6 +1243,9 @@ function resumeDraft({accepted,changes,project,taskId,projectHome,dispatch,bus,k
   if (!issue) return {plan,changes};
   const route=require('./lib/tenonrail-knife-route.cjs');
   if (route.pendingSplitCommit(plan)) return {plan,changes:[]};
+  if (issue.stage==='cut' && !pending && !changes.length && route.appliedOf(plan) &&
+      require('./lib/tenonrail-kickoff-cut.cjs').canResumeReceipt(plan,taskId,issue.sourceRunId) &&
+      route.checkMove(plan,'open').ok) return {plan,changes:[]};
   if (route.appliedOf(plan) || require('./lib/tenonrail-draft-route.cjs').stateFromLedger(plan)==='landed')
     throw Error('已有落刀实物，禁止撤稿重写，请核查原刀回执');
   const book=bus.inspect();
@@ -1382,7 +1431,7 @@ function observedTask(origin,registration,readers,effects) {
 }
 
 function confirmedBehavior(st,artifact) {
-  if (!st.intent?.facts?.some(f=>f.behavior)) return true;
+  if (!st.intent?.facts?.some(f=>f.behavior || replayFact(f))) return true;
   if (currentIntent({...st,artifact})) return true;
   const output='[FAIL] 写稿交付后未通过落刀路由 原行为与实物不符 '+artifact.productHead;
   const event=require('./tenonrail-evolution-machine.cjs').workflowEvent({
@@ -1391,13 +1440,43 @@ function confirmedBehavior(st,artifact) {
   return false;
 }
 
-function landedIntent(st,proof,source) {
+// 回放由原话复审按当前实物重算，不产生双审临时提交。再核原刀、父提交、文件集合和每一处差异。
+function replayFact(fact) {
+  return fact?.method==='first-replay' || fact?.method==='module-export' ||
+    fact?.method==='behavior' && fact.behavior==='android-dialog-status';
+}
+function landedReplay(st,review,artifact,base,blocks,git) {
+  const fact=review.facts[0];
+  if (!artifact || !require('node:util').isDeepStrictEqual(artifact,st.artifact) ||
+      review.facts.length!==1 || !replayFact(fact) || fact.identity!==review.identity ||
+      fact.version!==st.intent.version || !require('node:util').isDeepStrictEqual(review.facts,st.intent.facts) ||
+      !/^[a-f0-9]{40,64}$/.test(base)) return false;
+  const head=artifact.productHead,names=blocks.map(c=>c.file).sort();
+  if (fact.method==='behavior') {
+    if (!/^[a-f0-9]{64}$/.test(fact.input) || !Array.isArray(fact.trace) ||
+        names.length<2 || fact.trace.length!==2*(names.length-1) ||
+        names.filter(n=>n.endsWith('/styles.xml')).length!==names.length-1 ||
+        !names.some(n=>n.endsWith('.java')))return false;
+  } else if (blocks.length!==1) return false;
+  if (new Set(names).size!==names.length || git('show','-s','--format=%P',head).trim()!==base ||
+      git('diff','--no-renames','--name-only','-z',base,head,'--')!==names.join('\0')+'\0')return false;
+  return blocks.every(({file,before,after})=>{
+    if(!before || !after || before===after)return false;
+    const original=git('show',base+':'+file),actual=git('show',head+':'+file);
+    if(original.split(before).length!==2 || original.replace(before,()=>after)!==actual)return false;
+    if(fact.method!=='module-export')return true;
+    const hash=text=>crypto.createHash('sha256').update(text.replace(/\r\n/g,'\n')).digest('hex');
+    return /^content\/[\w./-]+\.js$/.test(file) && hash(original)===fact.original && hash(actual)===fact.candidate;
+  }) && (fact.method!=='first-replay' || !!fact.runId &&
+    [fact.archive,fact.replay,fact.decisionDigest].every(x=>/^[a-f0-9]{64}$/.test(x)));
+}
+
+function landedIntent(st,proof,source,basis) {
   const fact=proof.review?.facts?.find(f=>f.identity===proof.review.identity);
-  if (!fact || !st.artifact?.productHead) return !st.intent?.facts?.some(f=>f.receipt || f.behavior);
+  const replay=replayFact(fact) || st.intent?.facts?.some(replayFact);
+  if (!fact || !st.artifact?.productHead) return !replay && !st.intent?.facts?.some(f=>f.receipt || f.behavior);
   const old=st.intent?.facts?.find(f=>f.identity===fact.identity);
   const head=st.artifact.productHead;
-  if (!old || old.head!==fact.head || old.receipt && old.receipt!==fact.receipt ||
-      ![head,fact.base,fact.head].every(x=>/^[a-f0-9]{40}$/.test(x))) return false;
   const root=require('./lib/tenonrail-paths.cjs').projectHome();
   const git=(...args)=>{
     const r=require('./lib/tenonrail-project-git.cjs').gitAt(root,['--no-replace-objects',...args]);
@@ -1405,6 +1484,13 @@ function landedIntent(st,proof,source) {
     return r.stdout;
   };
   const blocks=require('./lib/tenonrail-draft-route.cjs').draftLiteralBlocks(source);
+  if (replay) {
+    const {plan,runId}=st.artifact;
+    const saved=runId && cutArtifact(st.taskId,st.project,plan,root,{runId});
+    return landedReplay(st,proof.review,saved,basis?.order?.base,blocks,git);
+  }
+  if (!old || old.head!==fact.head || old.receipt && old.receipt!==fact.receipt ||
+      ![head,fact.base,fact.head].every(x=>/^[a-f0-9]{40}$/.test(x))) return false;
   const names=[...new Set(blocks.map(c=>c.file))].sort();
   const behavior=require('../regression/lib/probe-behavior.cjs');
   const watched=behavior.subjects(st.project,names);
@@ -1438,7 +1524,7 @@ function verifyIntentTask(taskId) {
     throw Error('原任务已取消或缺落刀终态');
   const source=fs.readFileSync(resolveRel(plan,true),'utf8'),proof=map.assess(source,st,plan);
   if (!proof.ok || proof.version!==basis.version || proof.review?.identity!==st.intent.identity ||
-      !landedIntent(st,proof,source)) throw Error('原稿、复审差异与实物不一致');
+      !landedIntent(st,proof,source,basis)) throw Error('原稿、复审差异与实物不一致');
   const result={...map.identity(basis),identity:proof.review.identity,plan,runId,productHead,cutDigest,facts:proof.review.facts};
   if (st.pos==='release') {
     const row=st.history.findLast(h=>h.act==='completed' && h.hop==='release');
@@ -1471,7 +1557,8 @@ function currentIntent(st) {
     const body=fs.readFileSync(resolveRel(plan,true),'utf8');
     const proof=map.assess(body,st,plan);
     return proof.ok && proof.version===current.version && proof.review?.identity===st.intent.identity
-      && (!st.artifact?.productHead || landedIntent(st,proof,body));
+      && (st.artifact?.productHead ? landedIntent(st,proof,body,current) :
+        st.pos==='draft' || !st.intent.facts?.some(replayFact));
   } catch { return false; }
 }
 
@@ -1601,7 +1688,9 @@ function cmdFinish(args) {
         st.finishInput=sealInput(project,taskId,{...st.finishInput.body,changes,rewrite});
         writeState(st,file);
       }});
-    if (!finishDraft(draft.plan,draft.changes,dispatch,{taskId,project})) return 3;
+    const receipt=rows().findLast(r=>r.kind==='draft-accepted');
+    if (!receipt || receipt.plan!==draft.plan) return blocked('交付前受理稿已变化');
+    if (!finishDraft(draft.plan,draft.changes,dispatch,{taskId,project},receipt)) return 3;
     if (draft.issue && ['restore','ask'].includes(draft.issue.stage)) {
       const verified=require('./tenonrail-evolution-machine.cjs').workflowEvent({
         stage:draft.issue.stage,project,taskId,plan:draft.plan,runId:draft.rewriteRunId,code:0});
@@ -1687,6 +1776,17 @@ function selfCheck() {
     const rejects=(source,task,mode='',commit=base)=>{
       try {reviewTicket(prev,source,task,'second',mode,commit);return false;}catch{return true;}
     };
+    {
+      const digest='a'.repeat(64), file='content/example.js';
+      const fact={method:'first-replay',runId:'draft',version:'v',identity:'i',archive:digest,replay:digest,decisionDigest:digest};
+      const review={identity:'i',facts:[fact]}, artifact={productHead:'c'.repeat(40),cutDigest:digest};
+      const st={intent:{version:'v',facts:[fact]},artifact}, changes=[{file,before:'old',after:'new'}];
+      const check=(r=review,a=artifact,text='new!',paths=file+'\0')=>landedReplay(st,r,a,base,changes,
+        (cmd,ref)=>cmd==='diff'?paths:ref==='-s'?base:ref===base+':'+file?'old!':text);
+      push('首件回放按原刀提交核验，拒绝串回放、换刀、缺凭据、额外文件和多改一字',
+        check() && !check({...review,facts:[{...fact,runId:'foreign'}]}) && !check(review,{...artifact,cutDigest:'wrong'})
+        && !check(review,null) && !check(review,artifact,'new!','other\0'+file+'\0') && !check(review,artifact,'new?'));
+    }
     push('涉及登记行为，缺双审或落刀提交均不能复用原回执',
       !landedIntent({intent:{facts:[{behavior:'content/js/tenonrailAudioStandby.js'}]}},{review:{facts:[]}},''));
     push('待审期间保留原始输入，原号续接不能换稿、串单、升权或漂移',
@@ -1834,7 +1934,7 @@ function selfCheck() {
     releaseReceipt(recovered,productHead) && !releaseReceipt(recovered,'b'.repeat(40))
     && !releaseReceipt({...recovered,runs:[{...recoveredRow,recovery:null}]},productHead)
     && !releaseReceipt({...recovered,runs:[{...recoveredRow,onlineRevision:'2'}]},productHead));
-  const source=['## 落刀正文 <!-- tenonrail:fill -->','块 1（拍板 1）：`content/a.js`。原文：','```','var a = 0;','```',
+  const source=['## 落刀正文 <!-- sdy:fill -->','块 1（拍板 1）：`content/a.js`。原文：','```','var a = 0;','```',
     '换成：','```','【待填】','```','块 2（拍板 2）：`content/a.js`。原文：','```','var b = 0;','```',
     '换成：','```','【待填】','```'].join('\n');
   const changes=[{file:'content/a.js',before:'var b = 0;',after:'var b = 2;'},
@@ -1965,7 +2065,7 @@ function selfCheck() {
     const q=String.fromCharCode(96),f=q.repeat(3);
     const blocks=anchors.map((a,i)=>['块 '+(i+1)+'（拍板 '+(i+1)+'）：'+q+file+q+'。原文：','',f,a.quote,f,'','换成：','',f,'【待填】',f].join('\n'));
     const ir=anchors.map(a=>({op:'replace',file,oldText:a.quote,newText:'',isNew:false,needle:a.quote,className:''}));
-    const md=['## 落刀正文','',...blocks.flatMap(b=>[b,'']),'## 步骤 <!-- tenonrail:ir -->','',f+'json',JSON.stringify(ir),f].join('\n');
+    const md=['## 落刀正文','',...blocks.flatMap(b=>[b,'']),'## 步骤 <!-- sdy:ir -->','',f+'json',JSON.stringify(ir),f].join('\n');
     const claim='最后写入：'+file+':2 '+q+'record();'+q;
     const run=(c,m=md,out=old.replace('cancel','stop'))=>{
       try{return splitReadback(m,require('./lib/tenonrail-draft-route.cjs').draftLiteralBlocks(m),anchors,c,change,old,out);}
@@ -2021,7 +2121,7 @@ function main() {
   return 2;
 }
 
-module.exports = { observationPlan, confirmObservations, observedTask, advanceActions, candidateSession, signedCutScope, boundDraftAnchors, approvedLiteralSource, verifyIntentTask, prepareReviewedInput, finishInput, checkCandidate, currentIntent, cutArtifact, productGrant, productAuthority, productDebugEvidence, bindProductRepair, continueAfterRepair, resumeDraft, rewriteChanges, readState, writeState, nextHop, cmdStatus, cmdRun, cmdReset, selfCheck, settleRelease, MAX_ROUNDS };
+module.exports = { finishDraft, observationPlan, confirmObservations, observedTask, advanceActions, candidateSession, signedCutScope, signedCutReview, boundDraftAnchors, approvedLiteralSource, verifyIntentTask, prepareReviewedInput, finishInput, checkCandidate, currentIntent, cutArtifact, productGrant, productAuthority, productDebugEvidence, bindProductRepair, continueAfterRepair, resumeDraft, rewriteChanges, readState, writeState, nextHop, cmdStatus, cmdRun, cmdReset, selfCheck, settleRelease, MAX_ROUNDS };
 if (require.main === module) Promise.resolve(main()).then(code=>{ process.exitCode=code; },error=>{
   console.error('[走链机] '+error.message);
   process.exitCode=1;
