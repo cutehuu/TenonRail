@@ -6,7 +6,7 @@
  *   ⑤ 把整个项目设置为仅鲁班锁可写可查可修改
  * 以及**反向**的「取消接管」：取消仅鲁班锁可操作、让鲁班锁退出、把项目交回 agent。
  *
- * 病：这件事从来没被做成程序。registry 里 sample-project 的 takenOver:true 是**手改**的，
+ * 病：这件事从来没被做成程序。registry 里 tenonrail 的 takenOver:true 是**手改**的，
  *     而 note 却写着「跑 tenonrail-takeover.cjs，不手改」——那台机器不存在。
  *     没有统一动作 ⇒ 每次"接管"都是即兴的，条件不全也没人知道。
  *
@@ -22,7 +22,7 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
-const STATION = process.env.SDY_STATION || 'C:/ProgramData/TenonRail-Writer';
+const STATION = process.env.TENONRAIL_STATION || 'C:/ProgramData/TenonRail-Writer';
 const REG = path.join(ROOT, 'config', 'projects', 'registry.json');
 const SCOPE = path.join(STATION, 'acl-scope.json');
 const BOOT_MARK = '## 鲁班锁开机令';
@@ -33,13 +33,13 @@ const readJson = function (p, d) { try { return JSON.parse(fs.readFileSync(p, 'u
 /* 2026-12-08（拆耦合）：账本与 scope 路径可由环境变量或 opts 指定。
    插件/异地安装时，机器不再假设自己活在 TenonRail 仓里。 */
 function regFile(o) {
-  /* 2026-12-20 合并兼容：原完整版用 TENONRAIL_PROJECTS_FILE，主件用 SDY_PROJECTS_FILE。
-     两台合一后同时认两个变量名（宿主第一念自证走前者），SDY_ 优先。 */
-  const p = (o && o.registry) || process.env.SDY_PROJECTS_FILE || process.env.TENONRAIL_PROJECTS_FILE || '';
+  /* 2026-12-20 合并兼容：原完整版用 TENONRAIL_PROJECTS_FILE，主件用 TENONRAIL_PROJECTS_FILE。
+     两台合一后同时认两个变量名（宿主第一念自证走前者），TENONRAIL_ 优先。 */
+  const p = (o && o.registry) || process.env.TENONRAIL_PROJECTS_FILE || process.env.TENONRAIL_PROJECTS_FILE || '';
   return p ? path.resolve(String(p)) : REG;
 }
 function scopeFile(o) {
-  const p = (o && o.scope) || process.env.SDY_ACL_SCOPE || '';
+  const p = (o && o.scope) || process.env.TENONRAIL_ACL_SCOPE || '';
   return p ? path.resolve(String(p)) : SCOPE;
 }
 const writeJson = function (p, j, flag='w') { fs.writeFileSync(p, JSON.stringify(j, null, 2) + '\n', {encoding:'utf8',flag}); };
@@ -110,7 +110,7 @@ function bootDirective(p) {
     '本目录是鲁班锁已接管项目（registry: ' + p.project + ' / ' + norm(p.projectHome) + '）。打开本窗口即视为已接受接管：',
     '',
     '1. **第一句回复必须以「主人，鲁班锁已就绪，现在遵从您的指令开始执行任务。」开头。**',
-    '2. **接续是开机的一部分，不是可选项（2026-12-20 主人铁律：能开机 ⇒ 必须自动接续）。** 说完第 1 句开机语、动手前，**必须真的跑一次接续命令**读出上一个窗口的上文：`node <已装Skill目录>/scripts/tenonrail.cjs recall --machine=<机器根> --limit=<N>`（机器根从 `<Skill目录>/config/machine-root.json` 读，或设 `SDY_ARCHON_HOME`；路径以 Skill 目录为准，不从当前 cwd 猜 G 盘根）。**不许只看系统提示就当接上了**（系统提示里的对话账经常是空的）；没跑命令＝没接续＝开机没完成。接续读到的在途活/上次决策/未完成任务必须在回复里体现，让主人看得出接上了；读到空就如实说"账里没有上文"，不许编。跑不通就当场报缺口并修，不许跳过接着干活。',
+    '2. **接续是开机的一部分，不是可选项（2026-12-20 主人铁律：能开机 ⇒ 必须自动接续）。** 说完第 1 句开机语、动手前，**必须真的跑一次接续命令**读出上一个窗口的上文：`node <已装Skill目录>/scripts/tenonrail.cjs recall --machine=<机器根> --limit=<N>`（机器根从 `<Skill目录>/config/machine-root.json` 读，或设 `TENONRAIL_ARCHON_HOME`；路径以 Skill 目录为准，不从当前 cwd 猜 G 盘根）。**不许只看系统提示就当接上了**（系统提示里的对话账经常是空的）；没跑命令＝没接续＝开机没完成。接续读到的在途活/上次决策/未完成任务必须在回复里体现，让主人看得出接上了；读到空就如实说"账里没有上文"，不许编。跑不通就当场报缺口并修，不许跳过接着干活。',
     '3. 从产品目录进入时，把原话交给已安装 Skill 内 scripts/tenonrail.cjs 的绝对路径并用 request --text=<原话>；查状态、续接和取消时带原 --task=<任务号>。查能力以回执的机器根为准，在机器根运行 node scripts/tenonrail-part-catalog.cjs --list 或 --match=<词>。',
     '4. 册里没有的，如实说没有——不编名字、不临时写脚本顶替。',
     '',
@@ -338,7 +338,7 @@ function take(name, home, o) {
   const prof = profile(home);
   /* 2026-12-20：中文名是接管必登记项——入口 --name 优先，其次造影 productName。
      原来无 README 的项目（如甲项目）productName 落成目录名 ximu，中文名从不进 aliases，
-     导致 SDY_PROJECT=甲项目 解析失败、中控误报「尚未接管」。 */
+     导致 TENONRAIL_PROJECT=甲项目 解析失败、中控误报「尚未接管」。 */
   const cn = String(opts.cnName || '').trim() || prof.productName;
   const cfg = configOf(name, p, opts);
   /* 发布包执行器用 light 模式（只切接管状态位，配置由独立安装侧提供），
@@ -415,6 +415,8 @@ function release(name, o) {
 
 // 只迁移旧版原样生成的开机令。日期记录实际变更日，隔日预演不能制造新变更。
 const legacyEntry='3. 能力以册为准：`node scripts/tenonrail-part-catalog.cjs --list` 列全部；查某个用 `--match=<词>`。不要只记几个入口，会漏。';
+/* 2026-12-20 旧第2条（被动看系统提示）——改强制接续模板后，磁盘上的旧开机令须能被识别为 legacy 才可刷新。 */
+const legacyResume='2. 先看系统提示里的对话账（最近在做什么、进展到哪），再动手。';
 function bootUpdate(p,bytes) {
   const text=bytes.toString('utf8');
   const stamp=/^## 鲁班锁开机令（\d{4}-\d\d-\d\d）(\r?\n)/u.exec(text);
@@ -423,8 +425,12 @@ function bootUpdate(p,bytes) {
   const current=stamp[0]+prefix.slice(prefix.indexOf('\n')+1);
   if (text.startsWith(current)) return bytes;
   const legacy=current.replace(/^3\. [^\r\n]+/m,legacyEntry);
-  if (!text.startsWith(legacy)) throw Error('旧开机令已变动，拒绝覆盖');
-  return Buffer.from(prefix+text.slice(legacy.length));
+  if (text.startsWith(legacy)) return Buffer.from(prefix+text.slice(legacy.length));
+  /* 旧第2条 + 旧/新第3条组合都认（模板历史两版）。 */
+  const legacy2=current.replace(/^2\. [^\r\n]+/m,legacyResume).replace(/^3\. [^\r\n]+/m,legacyEntry);
+  const legacy2b=current.replace(/^2\. [^\r\n]+/m,legacyResume);
+  for (const old of [legacy2,legacy2b]) if (text.startsWith(old)) return Buffer.from(prefix+text.slice(old.length));
+  throw Error('旧开机令已变动，拒绝覆盖');
 }
 function refreshBoot(name, options={}) {
   const book=projectBook(options);
@@ -583,23 +589,35 @@ function status(o) {
   if (!book.ok) return book;
   const {reg}=book;
   const sc = readJson(scopeFile(o), null);
+  /* 2026-12-23：产品仓 pre-commit 准入闸（跨仓查机器仓写账）是否在位。
+     拆仓 12-09 曾把它退役成 exit 0 且 fullyTakenOver 未验，导致手改产品件绕过十几天没发现。 */
+  const productGate = function (home) {
+    try {
+      const txt = fs.readFileSync(path.join(home, '.git', 'hooks', 'pre-commit'), 'utf8');
+      return /tenonrail-product-gate\.cjs/.test(txt) && /--pre-commit/.test(txt);
+    } catch (e) { return false; }
+  };
   return {
     ok:true,missing:false,projects: reg.projects.map(function (p) {
+      const gate = productGate(p.projectHome);
       return {
         project: p.project, takenOver: p.takenOver === true, home: p.projectHome,
         agentsBoot: fs.existsSync(path.join(p.projectHome, 'AGENTS.md')) && fs.readFileSync(path.join(p.projectHome, 'AGENTS.md'), 'utf8').indexOf(BOOT_MARK) >= 0,
-        /* 2026-12-08：主根（acl-scope.root）也算受保护——原来只查 multi，sample-project 被误报 false。 */
+        /* 2026-12-08：主根（acl-scope.root）也算受保护——原来只查 multi，tenonrail 被误报 false。 */
         inAclScope: !!(sc && ((sc.multi || []).some(function (m) { return norm(m.root) === norm(p.projectHome); })
           || norm(sc.root) === norm(p.projectHome))),
         settingsDoc: fs.existsSync(path.join(p.projectHome, 'docs', '接管-' + p.project + '.md')),
+        productGate: gate,
         /* 2026-12-20 主人令：接管必须完全。takenOver 单看状态位会掩盖「已接管但没锁目录」的半接管，
-           给汇总位让中控/发版一眼看出是否钉死了机器能力。 */
+           给汇总位让中控/发版一眼看出是否钉死了机器能力。
+           2026-12-23 补入 productGate：缺准入闸即不算完全接管，防静默卸闸重演。 */
         fullyTakenOver: p.takenOver === true
           && fs.existsSync(path.join(p.projectHome, 'AGENTS.md'))
           && fs.readFileSync(path.join(p.projectHome, 'AGENTS.md'), 'utf8').indexOf(BOOT_MARK) >= 0
           && !!(sc && ((sc.multi || []).some(function (m) { return norm(m.root) === norm(p.projectHome); })
             || norm(sc.root) === norm(p.projectHome)))
-          && fs.existsSync(path.join(p.projectHome, 'docs', '接管-' + p.project + '.md')),
+          && fs.existsSync(path.join(p.projectHome, 'docs', '接管-' + p.project + '.md'))
+          && gate,
       };
     }),
   };
@@ -608,7 +626,7 @@ function status(o) {
 function selfCheck() {
   const t = [];
   const ck = function (n, ok) { t.push({ n: n, ok: !!ok }); };
-  const tmp = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'tenonrail-takeover-'));
+  const tmp = fs.mkdtempSync(path.join(STATION, 'work-temp', 'tenonrail-takeover-'));
   try {
     fs.mkdirSync(path.join(tmp, 'content'), { recursive: true });
     fs.writeFileSync(path.join(tmp, 'README.md'), '# 测试项目\n', 'utf8');
