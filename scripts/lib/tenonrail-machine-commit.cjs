@@ -108,6 +108,32 @@ function commitMachineEdit(opts) {
   return res;
 }
 
+// 收口进程可能在 commit 之后、打印回执之前退出。只有原 HEAD 未动才允许还原。
+function readBatchCommit(root, base, batchId, files) {
+  const git=(...args)=>cp.execFileSync('git',['--no-optional-locks','--literal-pathspecs',...args],
+    {cwd:root,windowsHide:true,encoding:'utf8',stdio:['ignore','pipe','pipe'],maxBuffer:16*1024*1024});
+  try {
+    const [sha,parent,body,...paths]=git('log','-1','--no-renames','--format=%H%x00%P%x00%B',
+      '--name-only','-z','HEAD').split('\0');
+    if (!/^[a-f0-9]{40}$/.test(sha)) throw Error('无法识别 HEAD');
+    if (sha===base) return {state:'unchanged'};
+    const expected=new Set(files);
+    if (!batchId || parent!==base || !body.trimEnd().endsWith('\nTenonRail-Batch: '+batchId))
+      throw Error('父提交或批次不符');
+    if (paths.pop()!=='' || paths.length!==expected.size || !paths[0]?.startsWith('\n'))
+      throw Error('提交件数不符');
+    paths[0]=paths[0].slice(1);
+    if (!paths.every(rel=>expected.delete(rel))) throw Error('提交路径不符');
+    // 以 Git 的换行规则对照实际文件。分段传递，避免大量点名路径超出 Windows 命令行长度。
+    for (let i=0;i<files.length;i+=64)
+      git('diff','--quiet','--no-ext-diff',sha,'--',...files.slice(i,i+64));
+    if (git('rev-parse','HEAD').trim()!==sha) throw Error('核对期间 HEAD 再次变化');
+    return {state:'committed',sha};
+  } catch (error) {
+    return {state:'unknown',why:String(error.message).split('\n')[0].slice(0,200)};
+  }
+}
+
 function selfCheck() {
   const src = require('fs').readFileSync(__filename, 'utf8');
   return {
@@ -125,5 +151,6 @@ module.exports = {
   BYPASS_SHIP: BYPASS_SHIP,
   machineCommitWhitelistIds: MACHINE_COMMIT_WHITELIST,
   commitMachineEdit: commitMachineEdit,
+  readBatchCommit,
   selfCheck: selfCheck,
 };
