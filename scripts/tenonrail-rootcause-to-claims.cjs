@@ -56,6 +56,26 @@ function blockClaims(t, files, anchors, created) {
   return rows;
 }
 
+// 一段原文只交一块。按产品件顺序回读整段，限定目录不能丢失同组的其他主题。
+function groupAnchors(files,group,cited,read) {
+  const anchors=[];
+  for(const file of files){
+    const same=cited.filter(a=>a.file===file);
+    const action=group.get(file);
+    if(!action){anchors.push(...same);continue;}
+    if(same.some(a=>!action.anchors.some(p=>a.line===p.line && a.text===p.text)))
+      return {why:'引文与本组改动位置不符 '+file};
+    const source=read(file).replace(/\r\n/g,'\n'),old=action.oldText;
+    const at=source.indexOf(old);
+    if(!old || at<0 || at!==source.lastIndexOf(old) || (at && source[at-1]!=='\n') ||
+        (source[at+old.length] && source[at+old.length]!=='\n'))return {why:'原文版本已变化 '+file};
+    const line=source.slice(0,at).split('\n').length,rows=old.split('\n');
+    if(action.anchors.some(p=>rows[p.line-line]?.trim()!==p.text))return {why:'引文已移位 '+file};
+    anchors.push({file,line,text:rows[0].trim(),verified:true});
+  }
+  return {anchors};
+}
+
 /** 从根因文本产合规拍板清单（纯函数，喂夹具测） */
 function convert(text, opts) {
   const t = String(text || '');
@@ -141,6 +161,9 @@ function convert(text, opts) {
     if (!(n > 0) || !lines[n - 1]) return null;
     return { file: file, line: n, text: lines[n - 1].trim().slice(0, 160) };
   }
+  // 资源限定目录可能只覆盖部分主题。按同一组文件解析，在各自的主题声明上取锚。
+  const group=bound ? new Map() : analyzeForNew.requestedAndroidEdits(t,files);
+  for(const action of group.values())if(action.gap)return {ok:false,why:action.gap.reason,rel:''};
   const anchors = bound ? bound.anchors : [];
   const seenAnchor = {};
   const reAll = /([\w./-]+\.(?:js|php|cjs|java|css|html)):(\d+)(?:[ \t]+`([^`\r\n]+)`)?/g;
@@ -165,6 +188,13 @@ function convert(text, opts) {
      `(function (global) {` 之类的伪锚，与根因点名符号无关；draftLandBlock 拿它当原文推占位，
      逼 agent 从外面喂 claims。正路：让分析器的 locateOldLine 按根因点名的符号（如 setPanePoster）
      在现网定位真行；定位不到才退原逻辑（不编造）。行号同步改为真行所在行。 */
+  if (group.size){
+    const read=require('./lib/tenonrail-draft-anchor-scope.cjs').projectReader(process.env.TENONRAIL_PROJECT_HOME ?
+      require('./lib/tenonrail-paths.cjs').projectHome() : PROJECT_HOME || ROOT);
+    const result=groupAnchors(files,group,anchors,read);
+    if(result.why)return {ok:false,why:result.why,rel:''};
+    anchors.splice(0,anchors.length,...result.anchors);
+  }
   if (!bound) files.forEach(function (f) {
     if (!fs.existsSync(abs(f))) return;
     /* 2026-12-08（治占位锚）：":1" 造出的锚行号是 1、文本是文件首行注释，
@@ -209,7 +239,7 @@ function convert(text, opts) {
      每块与 §已拍板 的拍板号一一对应（claimcover 要求），不再只给第一件。 */
   /* 已与现网原文相符的引文保持各自位置。只有未经逐字核验的锚才允许重新定位。 */
   let land = anchors.map(function (a, i) {
-    return analyzeLib.draftLandBlock(t, a.file, a.text, i + 1, a.verified, !!bound);
+    return analyzeLib.draftLandBlock(t, a.file, a.text, i + 1, a.verified, !!bound, group);
   }).filter(Boolean).join('\n\n');
   /* 2026-12-06 主人令：新建件块——「全文 `X`」write-new（盘上无原文可锚），接在锚产块之后。 */
   const newLandBlocks = [];
@@ -246,6 +276,11 @@ function convert(text, opts) {
 function selfCheck() {
   const checks = [];
   function ck(n, ok) { checks.push({ name: n, ok: !!ok }); }
+  const group=new Map([['a',{oldText:'Style\n v',anchors:[{line:2,text:'v'}]}]]);
+  const locate=(src,line=2)=>groupAnchors(['a'],group,[{file:'a',line,text:'v'}],()=>src);
+  ck('同组原文以声明为锚，不把属性行单独替换',locate('Style\n v').anchors?.[0].text==='Style');
+  ck('拒绝引文移位、重复、版本变化和越界',!!locate('\nStyle\n v').why &&
+    !!locate('Style\n v\nStyle\n v').why && !!locate('Style\n w').why && !!locate('Style\n v',1).why);
   const sample = '根因：livePlayId 用意图值当实际值。产品文件只改 content/js/tenonrailQueueActivate.js，'
     + '焊 regression/local/cut-drift-liveid-heart.cjs。锚 content/js/tenonrailQueueActivate.js:8。'
     + '不选行业最优解：明确bug修复，状态机超出快稿窗口。';
@@ -280,9 +315,9 @@ function selfCheck() {
     && /^[\s\S]*\S/.test(listRaw));
   /* 2026-11-28 主人令「需求多大就写多少」：点名 N 件产品就必须产 N 块，不许只给第一件 */
   const multiText = '根因：三处都错。产品文件只改 content/player-shell/tenonrailPlayerSyncUi.js、'
-    + 'content/player-shell/tenonrailPlayerOpenClose.js、mobile/android/app/src/main/java/com/your-project/app/MainActivity.java。'
+    + 'content/player-shell/tenonrailPlayerOpenClose.js、mobile/android/app/src/main/java/com/tenonrail/app/MainActivity.java。'
     + '锚 content/player-shell/tenonrailPlayerSyncUi.js:236。锚 content/player-shell/tenonrailPlayerOpenClose.js:287。'
-    + '锚 mobile/android/app/src/main/java/com/your-project/app/MainActivity.java:71。'
+    + '锚 mobile/android/app/src/main/java/com/tenonrail/app/MainActivity.java:71。'
     + '不选行业最优解：明确bug修复。';
   const multi = convert(multiText);
   ck('需求多大写多大：三件产品产三块（不是只第一件）',
@@ -301,7 +336,7 @@ function selfCheck() {
   const anchors = [
     source.findIndex(line => line.includes('var openAt = Date.now();')),
     source.findIndex(line => line.includes('function revealWebPanel()')),
-    source.findIndex(line => line.includes('global.__tenonrailOpenQueueAt = openAt;')),
+    source.findIndex(line => line.includes('global.__sdyOpenQueueAt = openAt;')),
   ];
   const quoted = anchors.map(i => file + ':' + (i + 1) + ' `' + source[i]?.trim() + '`');
   const repeatedFile = convert('根因：诊断把值写成 blank。产品文件只改 ' + file + '。现网锚 ' + quoted.join('、'));
