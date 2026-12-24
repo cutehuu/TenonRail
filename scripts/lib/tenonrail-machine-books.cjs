@@ -590,6 +590,7 @@ function read(opts) {
   const o = opts || {};
   const sinceMs = o.hours ? Date.now() - Number(o.hours) * 3600 * 1000 : 0;
   const fixtureMode = !!(o.file || o.totalFile);
+  const oldRuns = new Map();
   let files;
   if (fixtureMode) {
     files = allFiles(o.file || o.totalFile);
@@ -625,7 +626,14 @@ function read(opts) {
         var withSub = r.sub ? r : Object.assign({ sub: subOf }, r);
         if (!withSub.id) {
           var ck = crypto.createHash("sha256").update(JSON.stringify(withSub)).digest("hex").slice(0, 12);
-          withSub = Object.assign({ id: subOf + ":" + ck }, withSub);
+          let key=subOf+':'+ck;
+          // 旧运行账一行代表一次调用。相同毫秒、耗时和结果不等于同一次，保留首条旧编号。
+          if(subOf==='suite-runlog' && !Object.hasOwn(r,'id')){
+            const n=(oldRuns.get(ck)||0)+1;
+            oldRuns.set(ck,n);
+            if(n>1)key+=':legacy:'+n;
+          }
+          withSub = Object.assign({ id: key }, withSub);
         }
         /* 顺手补标准显示字段：运行日志册用 file/result，索引册用 topic/where；
            映射到 who/what/outcome/kind，让 query CLI 与判据看到统一形状，不再 undefined。 */
@@ -735,6 +743,20 @@ function selfCheck() {
     && ['work-report', 'audit-recheck', 'audit-state', 'work-log', 'repair-log',
       'capability-log', 'investigation'].every(function (k) { return !!SUBS[k]; })
     && Object.keys(SUBS).every(function (k) { return !!SUBS[k].name && !!SUBS[k].who; }));
+
+  ck('运行账保留同毫秒的各次调用，显式重号仍可见',()=>{
+    const file=path.join(d,'suite-runlog.jsonl');
+    const raw={at:'2026-12-22T07:06:10.896Z',file:'local/check',ms:0,result:'red'};
+    const named={...raw,id:'suite-runlog:explicit'};
+    fs.writeFileSync(file,[raw,raw,named,named].map(r=>JSON.stringify(r)).join('\n')+'\n');
+    const ids=()=>read({file}).map(r=>r.id);
+    const first=ids();
+    fs.appendFileSync(file,JSON.stringify(raw)+'\n');
+    const next=ids();
+    fs.unlinkSync(file);
+    return first.length===4 && first[0]!==first[1] && first[2]===named.id && first[3]===named.id &&
+      next.length===5 && first.every((v,i)=>v===next[i]) && !first.includes(next[4]);
+  });
 
   ck('夹具 append 落单文件+投影且归一', (function () {
     const row = { at: new Date().toISOString(), ok: false, machine: 'x', phase: 'p', signals: [] };
