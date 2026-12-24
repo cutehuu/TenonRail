@@ -104,6 +104,7 @@ async function splitReleaseOwnership(pass) {
     const fakeGradle='versionCode 650\nversionName "1.2.0"\n';
     const srcGradle='versionCode 700\nversionName "1.2.3"\n';
     const srcPhp="'version_name' => '1.2.3',\n'version_code' => 700,\n";
+    /* 2026-12-20：机器副本补接管登记表——现网脚本从 registry 解析项目根，夹具缺表会 ENOENT。 */
     init(machine,{[gradle]:fakeGradle,[lock]:"'APK versionName is 1.2.0 and versionCode is 650',\n" +
       '/versionCode\\s+650[\\s\\S]{0,40}versionName "1\\.2\\.0"/\n' +
       "/'version_name'\\s*=>\\s*'1\\.2\\.0'[\\s\\S]{0,80}'version_code'\\s*=>\\s*650/\n",
@@ -189,11 +190,11 @@ async function splitReleaseOwnership(pass) {
     git(machine,'-c','user.name=Fixture','-c','user.email=test@example.invalid','commit','-qm','repair','--only','--','repair.txt');
     const head=git(machine,'rev-parse','HEAD'), before=machineCommit;
     const rhythm=require(path.join(machine,rhythmFile));
-    const handoff=failed=>rhythm.dispatchFailedRound(failed,{dir:path.join(machine,'.tenonrail','release-repairs'),queue:r=>r,diagnose:r=>r,
+    const handoff=failed=>rhythm.dispatchFailedRound(failed,{dir:path.join(machine,'.sdy','release-repairs'),queue:r=>r,diagnose:r=>r,
       git:(...args)=>gitAt(machine,args),readProof(key,red,anchor){
         const proof={anchor,origin:failed.runId,product:productHead,before,commit:head,groups:[key]};
         const proofDigest=require('node:crypto').createHash('sha256').update(JSON.stringify(proof)).digest('hex');
-        put(machine,'.tenonrail/release-repairs/'+failed.runId+'/source-proof.json',JSON.stringify(proof));
+        put(machine,'.sdy/release-repairs/'+failed.runId+'/source-proof.json',JSON.stringify(proof));
         return {key,anchor,proof:{gate:red.gate,before,commit:head,command:['regression/run.cjs','local','--only=shell-probe'],
           producer:'source-proof',proofDigest}};
       }});
@@ -278,6 +279,10 @@ async function splitReleaseOwnership(pass) {
 }
 
 async function run() {
+  try { require('../lib/product-root.cjs').productRoot(repoRoot()); } catch (e) {
+    if (/产品根缺唯一接管项目/.test(e.message)) return { name: 'local/release-shell-bump-gate', ok: true, lines: ['[OK] 独立公开仓未接管产品：产品套件不适用，跳过'] };
+    throw e;
+  }
   const ROOT = repoRoot();
   const lines = []; let ok = true;
   function pass(name, cond, detail) {
