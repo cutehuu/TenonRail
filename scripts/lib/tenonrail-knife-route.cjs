@@ -37,12 +37,41 @@ function draftPath(rel) { return path.resolve(process.cwd(), String(rel || ''));
 function statePath(rel) { return draftPath(rel) + STATE_SUFFIX; }
 function read(rel) { try { return fs.readFileSync(draftPath(rel), 'utf8'); } catch (e) { return ''; } }
 
-/** 刀账：docs/wip/_knife-test/*.jsonl 里有没有该稿的绿/红 */
+function sameAttempt(cut,id,testAt,reportAt) {
+  const start=cut.findLast(r=>r.runId===id && r.kind==='dry'),end=cut.at(-1);
+  return !!start && end.runId===id && end.kind==='completed' && end.exitCode===0 &&
+    Date.parse(start.at)<=Date.parse(testAt) && Date.parse(testAt)<=Date.parse(reportAt) &&
+    Date.parse(reportAt)<=Date.parse(end.at);
+}
+
+// 刀测通过先于正式收工。只有同稿、同一轮完成且实际交付仍在时才允许路线结案。
+function confirmedClose(plan,test) {
+  if (!/^docs\/wip\/_drafts\/[^/]+\.md$/.test(plan) || test.plan!==plan ||
+      test.phase!=='knife-close' || test.pass!==true || !/^[a-f0-9]{40,64}$/.test(test.head || '')) return false;
+  const report=require('./tenonrail-work-report.cjs').read({machine:'kickoff'}).findLast(r=>r.recovery?.draft===plan);
+  const proof=report?.recovery, id=proof?.consoleRunId;
+  if (!report?.ok || proof?.state!=='cut-verified' || !id || proof.cutEvidence?.machineSha!==test.head) return false;
+  const project=require('./tenonrail-paths.cjs').currentProject()?.project;
+  if (!project || report.project!==project) return false;
+  if (!require('./tenonrail-kickoff-cut.cjs').validateCutEvidence(proof.cutEvidence,proof.commit)) return false;
+  const book=require('./tenonrail-console-bus.cjs').inspect();
+  const taskId=book.rows.findLast(r=>r.project===project && r.kind==='draft-accepted' && r.plan===plan)?.taskId;
+  const cut=book.rows.filter(r=>r.project===project && r.taskId===taskId && r.intentId==='cut');
+  if (!taskId || !sameAttempt(cut,id,test.at,report.at)) return false;
+  const receipts=require('./tenonrail-cut-receipts.cjs');
+  if (!receipts.completedCut(book,project,taskId,plan,id) ||
+      receipts.recordedCut(taskId,project,plan,{runId:id})?.productHead!==proof.commit) return false;
+  const saved=require('./tenonrail-project-git.cjs').gitAt(ROOT,['--no-replace-objects','show',test.head+':'+plan]);
+  return saved.status===0 && saved.stdout.replace(/\r\n/g,'\n')===read(plan).replace(/\r\n/g,'\n') && appliedOf(plan);
+}
+
+/** 刀账：兼容旧 ok 记录；新 pass 记录不能单独代替本轮收工。 */
 function knifeTestOf(rel) {
   const dir = path.join(ROOT, 'docs', 'wip', '_knife-test');
   let files = [];
   try { files = fs.readdirSync(dir).filter(function (f) { return /\.jsonl$/.test(f); }); } catch (e) { return ''; }
   const base = path.basename(String(rel));
+  const plan=path.relative(ROOT,draftPath(rel)).split(path.sep).join('/');
   let last = '';
   files.forEach(function (f) {
     let t = '';
@@ -51,11 +80,16 @@ function knifeTestOf(rel) {
       if (l.indexOf(base) < 0) return;
       try {
         const r = JSON.parse(l);
-        if (r && (r.ok === true || r.ok === false)) last = r.ok ? 'green' : 'red';
+        if (r?.plan && r.plan!==plan && r.plan!==String(rel) && r.plan!==base) return;
+        if (r?.plan===plan && typeof r.pass==='boolean' && ['knife-close','knife-blocked'].includes(r.phase)) {
+          last = r.phase==='knife-blocked' && !r.pass ? 'red' : r;
+        } else if (r && (r.ok === true || r.ok === false)) last = r.ok ? 'green' : 'red';
       } catch (e) { /* 坏行跳过 */ }
     });
   });
-  return last;
+  if (typeof last==='string') return last;
+  try { return confirmedClose(plan,last) ? 'green' : ''; }
+  catch { return ''; }
 }
 
 /** 稿里的落刀正文块（`块 N[（拍板 M）]：`路径`。原文：`＋围栏＋`换成：`＋围栏）。
@@ -302,8 +336,29 @@ function argVal(argv, name) {
   return hit ? hit.slice(name.length + 3) : '';
 }
 
+function selfCheck() {
+  const stamp=n=>new Date(n*1000).toISOString();
+  const dry={kind:'dry',runId:'a',at:stamp(1)};
+  const done={kind:'completed',runId:'a',exitCode:0,at:stamp(4)};
+  const rows=[dry,done];
+  const check=(r=rows,t=2,end=3)=>sameAttempt(r,'a',stamp(t),stamp(end));
+  const ok=check() && !check([done]) && !check([dry,{...done,exitCode:7}]) &&
+    !check([...rows,{...dry,runId:'b'}]) && !check(rows,0) && !check(rows,4) && !check(rows,2,5) &&
+    !check([dry,{...done,runId:'b'}]) && !check([dry,{...done,kind:'failed'}]) &&
+    // 已落未提交仍可续办。已结案不许重开，测红只能修复，不能冒领结案。
+    ALLOWED['opened-uncommitted'].includes('open') && !ALLOWED.opened.includes('open') &&
+    ALLOWED['tested-green'].includes('close') && !ALLOWED['tested-green'].includes('open') &&
+    ALLOWED['tested-red'].includes('derive') && !ALLOWED['tested-red'].includes('close');
+  return {ok};
+}
+
 function main() {
   const argv = process.argv.slice(2);
+  if (argv.length===1 && argv[0]==='--self-check') {
+    const result=selfCheck();
+    console.log(JSON.stringify(result));
+    return result.ok ? 0 : 1;
+  }
   const plan = argv.filter(function (a) { return a && a.indexOf('--') !== 0; })[0] || argVal(argv, 'plan');
   if (!plan) {
     console.log([
@@ -331,7 +386,7 @@ function main() {
 }
 
 module.exports = {
-  pendingBatch,
+  selfCheck, pendingBatch,
   ROUTE: ROUTE, ALLOWED: ALLOWED, inferState: inferState, readState: readState,
   checkMove: checkMove, roadFor: roadFor, statePath: statePath, knifeTestOf: knifeTestOf,
   pendingSplitCommit, landBlocks: landBlocks, appliedOf: appliedOf,
