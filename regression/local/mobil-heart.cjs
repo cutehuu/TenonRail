@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 'use strict';
+// 2026-12-23 保留 pass(name, ok, lines) 签名（与心脏生成器一致）。
 const baseFor = require('../lib/product-root.cjs').baseFor;
 /** 升壳 705 / 2.0.26 的判据。
  *
