@@ -59,7 +59,7 @@ function turn(events,sessionId,requestId,home){
   check(!other.some(e=>['function_call','function_call_result','message'].includes(e.type)
     && e.providerData?.conversationRequestId!==requestId),'回合交叠或记录缺请求号');
   return {sampleId:digest(sessionId,requestId),sessionDigest:digest(sessionId),
-    ...values(items),agentMs:b.timestamp-a.timestamp,timeBasis:'host-turn-span',costUsd:null};
+    ...values(items),agentMs:b.timestamp-a.timestamp,timeBasis:'host-turn-span'};
 }
 function workbuddyResult(events,sessionId,home,task,book,root) {
   check(task && task.state==='completed' && task.exitCode===0 && /^console-\d+-[a-f0-9]+$/.test(task.runId),'派发终态');
@@ -69,7 +69,7 @@ function workbuddyResult(events,sessionId,home,task,book,root) {
     && flat(e.output).split(/\r?\n/).some(s=>s.trim()===clue)),'没有唯一中控回执');
   const requestId=result.providerData?.conversationRequestId;
   const items=events.filter(e=>e.providerData?.conversationRequestId===requestId);
-  const call=only(items.filter(e=>e.type==='function_call'),'必须是该派发独占的工具调用');
+  const call=only(items.filter(e=>e.type==='function_call'),'须有唯一且归属明确的工具调用');
   check(items.filter(e=>e.type==='function_call_result').length===1 && result.status==='completed'
     && call.name==='Bash' && call.callId && call.callId===result.callId
     && call.timestamp<=Date.parse(task.from) && Date.parse(task.at)<=result.timestamp,'工具身份或时间边界');
@@ -88,7 +88,7 @@ function workbuddyResult(events,sessionId,home,task,book,root) {
   if(start.hostRequest)check(start.hostRequest===data.sampleId,'中控环境与会话不符');
   const out=flat(result.output);
   const test=args.includes('--self-check') && /^SELF-CHECK GREEN\r?$/m.test(out)?'clear':null;
-  return {schema:1,scope:'dispatch-exclusive',provider:'workbuddy',project:task.project,taskId:task.taskId,
+  return {schema:1,provider:'workbuddy',project:task.project,taskId:task.taskId,
     runId:task.runId,...data,hostTest:test,toolMs:result.timestamp-call.timestamp};
 }
 function fromSession(session,task,book,root) {
@@ -131,7 +131,7 @@ function selfCheck(){
     base(9,'message',{role:'assistant',status:'completed'},sample(2))];
   const run=(r=rows,b=book)=>workbuddyResult(r,'session',home,t,b,root);
   const x=run();
-  assert.deepEqual([x.inputTokens,x.outputTokens,x.cacheReadTokens,x.cacheWriteTokens,x.agentMs,x.toolMs,x.credits,x.costUsd,x.hostTest],[20,4,14,2,8,4,0,null,'clear']);
+  assert.deepEqual([x.inputTokens,x.outputTokens,x.cacheReadTokens,x.cacheWriteTokens,x.agentMs,x.toolMs,x.credits,x.hostTest],[20,4,14,2,8,4,0,'clear']);
   for(const change of [
     r=>r.pop(),r=>r.push(r.at(-1),r[2]),r=>r.splice(1,0,r[1]),r=>r[2].callId='wrong',r=>r[2].timestamp=4,
     r=>r[1].arguments=r[1].arguments.replace('example-1','example-2'),r=>r[1].cwd=root,r=>r[3].providerData.agent='other',
@@ -148,5 +148,5 @@ function selfCheck(){
 module.exports.selfCheck=selfCheck;
 if(require.main===module) {
   if(process.argv.length===3&&process.argv[2]==='--self-check') console.log(JSON.stringify(selfCheck()));
-  else console.log('用法 node scripts/lib/tenonrail-workbuddy-usage.cjs --self-check。导入走中控 账本馆 --exec task-usage --import-workbuddy=<会话号> --run=<派发> --task=<任务> --project=<项目> --scope=dispatch-exclusive');
+  else console.log('用法 node scripts/lib/tenonrail-workbuddy-usage.cjs --self-check。导入走中控 账本馆 --exec task-usage --import-workbuddy=<会话号> --run=<派发> --task=<任务> --project=<项目>');
 }
