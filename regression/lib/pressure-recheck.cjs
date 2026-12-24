@@ -1057,9 +1057,10 @@ function pressureCases(root,lab){
     const protocol=original(),full=lab.study(protocol,false),pilot=lab.study(protocol,true);
     assert.deepEqual(full,protocol);
     assert.equal(full.plan.trials.length,90);
-    assert.equal(full.plan.trials.filter(r=>r.recovery).length,15);
+    // 2026-12-19 文档给 S4/S5 都补了 resume：续接 15→30，首区组恢复两条
+    assert.equal(full.plan.trials.filter(r=>r.recovery).length,30);
     assert.deepEqual(pilot.plan.trials.map(r=>r.trial),[1,2,3,4,5,6].map(n=>'S'+n+'-1-C'));
-    assert.deepEqual(pilot.plan.trials.filter(r=>r.recovery).map(r=>r.trial),['S4-1-C']);
+    assert.deepEqual(pilot.plan.trials.filter(r=>r.recovery).map(r=>r.trial),['S4-1-C','S5-1-C']);
     assert.deepEqual(pilot.cases,full.cases);
   });
   probe('单组、缺组、缺恢复、换序和改输入在校准前拒绝',async()=>{
@@ -1134,6 +1135,7 @@ if(require.main===module){
   exercise(root).then(rows=>console.log(JSON.stringify(rows))).catch(error=>{console.error(error.stack||error.message);process.exitCode=1;}).finally(()=>{
     assert.equal(path.dirname(root),base);
     assert(/^pressure-probe-[A-Za-z0-9_-]+$/.test(path.basename(root))&&!path.relative(root,fs.realpathSync.native(root)));
-    fs.rmSync(root,{recursive:true});
-  });
+    // Windows 上临时 Git 文件可能仍被占用。等本次清理结束才退出，持续失败仍由父端判红。
+    return fs.promises.rm(root,{recursive:true,maxRetries:3,retryDelay:100});
+  }).catch(error=>{console.error(error.stack||error.message);process.exitCode=1;});
 }
