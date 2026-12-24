@@ -28,7 +28,7 @@ const fs = require('fs');
    放在模块顶层，判据与 isSanctionedHookAdd 共用——避免两处正则漂移。 */
 const SANCTIONED_AUTO_ADD = /^regression\/local\/virus-stamp\.txt$/;
 /* 2026-12-10 主人令（改名要跟判据）：总纲已改名 `鲁班锁技术手册-<日期>.md`（机器独立于项目，
-   tenonrail 前缀退役中）。旧白名单只认「鲁班锁-架构机技术手册」⇒ --self-check 判假红、所有提交被死锁。
+   sdy 前缀退役中）。旧白名单只认「鲁班锁-架构机技术手册」⇒ --self-check 判假红、所有提交被死锁。
    两份命名都认，新名在前。 */
 const AUTO_REGISTERED_BY_HOOK = /^(?:regression\/manifests\/arch-parts\.json|docs\/鲁班锁技术手册(?:-\d{4}-\d{2}-\d{2})?\.md|docs\/鲁班锁-架构机技术手册-\d{4}-\d{2}-\d{2}\.md|regression\/manifests\/tenonrail-tools\.json)$/;
 /* 2026-12-08：钩子在提交时写的运行时账本（机器账本目录、机器写账、红修复能力册、
@@ -312,7 +312,8 @@ const apply = argv.some(function (a) { return a === '--apply' || a.indexOf('--ap
 
   /* 逐件验：存在性 / 是否幻影 / 文档放行 */
   const hygiene = require('./tenonrail-git-hygiene.cjs');
-  const c = hygiene.classify({root:ROOT});
+  // 暂存检查始终覆盖全部路径。下方三张表只按 uniq 查询，不缓存跨调用的 Git 状态。
+  const c = hygiene.classify({root:ROOT},ROOT===MACHINE_ROOT ? uniq : undefined);
   const phantom = {};
   c.phantom.forEach(function (p) { phantom[norm(p)] = true; });
   const realMap = {};
