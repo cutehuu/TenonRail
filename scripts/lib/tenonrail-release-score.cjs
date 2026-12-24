@@ -25,7 +25,7 @@ const cases=[
 function selected(archive,{sample,project,taskId,runId}) {
   if (!project) throw Error('需要指定项目');
   if (['initial','795-799'].includes(sample)) {
-    if (project!=='your-project' || taskId || runId) throw Error('历史样本必须整组核算，拒绝更换项目、任务和派发');
+    if (project!=='tenonrail' || taskId || runId) throw Error('历史样本必须整组核算，拒绝更换项目、任务和派发');
     return sample==='initial'?cases.slice(0,5):cases.slice(3);
   }
   if (sample!=='release' || !runId && !taskId) throw Error('请按项目和任务或原派发查发版读数');
@@ -41,7 +41,7 @@ function checkedHandoff(root,from,next,last,order) {
   try {
     const {gitAt}=require('./tenonrail-project-git.cjs');
     const before=(a,b)=>full(a)&&full(b)&&gitAt(root,['merge-base','--is-ancestor',a,b]).status===0;
-    const dir=path.join(root,'.tenonrail','release-repairs',from.runId);
+    const dir=path.join(root,'.sdy','release-repairs',from.runId);
     if (path.relative(dir,fs.realpathSync(dir))) return null;
     const h=require('../tenonrail-evolution-rhythm.cjs').checkedHandoff(dir,{
       runId:from.runId,consoleRunId:from.consoleRunId,taskId:from.taskId,project:from.project,preset:order.preset,
@@ -204,19 +204,13 @@ function score(id,p,archive,events,pairs) {
   const triggered=p.supervision.filter(s=>s.sourceRunId || repairs.some(r=>r.writer===s.runId));
   const recovered=errors.length && final && p.branch==='verified-successor' && repairs.length===errors.length;
   const actions=measured(id,rounds,events);
-  const complete=p.usageCoverage?.complete && valid(p.taskTokens) && p.stages.length>0;
-  const sum=field=>complete && p.stages.every(s=>valid(s.usage?.[field]))?p.stages.reduce((n,s)=>n+s.usage[field],0):null;
-  const cost=complete && p.stages.every(s=>s.usage?.provider!=='workbuddy' && Number.isFinite(s.usage?.costUsd) && s.usage.costUsd>=0)
-    ?p.stages.reduce((n,s)=>n+s.usage.costUsd,0):null;
   return {project,taskId,runId,digest:p.digest,kind:archive[0].steps.some(s=>s.id==='apk_build')?'store':'ota',
     host,hostBasis:host?'notification-published':null,machine:rounds[0].machine,firstOk:rounds[0].ok,final,
     branch:p.branch,rounds,repairs,automatic:!errors.length?'not-needed':actions.manualResume?'manual':recovered?'verified-after-host':!final?'unfinished':'unverified',
     intervention:{machineRequestedHost:triggered.map(s=>s.runId),verifierWork:p.verificationUpgrades.map(s=>s.runId),
       unlinked:p.supervision.filter(s=>!triggered.includes(s)).map(s=>s.runId),supervisorPush:actions.supervisorPush,productDecision:actions.productDecision,
-      missingBindings:[...p.usageCoverage.openBindings],unpaired:[...p.unpaired]},
+      missingBindings:[...p.openBindings],unpaired:[...p.unpaired]},
     from:p.from,to:p.to,wallMs:p.wallToReleaseMs,rework:rework(rounds,p.stages,repairs,id),
-    usage:{tokens:complete?p.taskTokens:null,costUsd:cost,agentMs:sum('agentMs'),
-      expected:p.usageCoverage.expected,observed:p.usageCoverage.observed},
     behavior:actions.behavior,observation:actions.observation};
 }
 
@@ -248,11 +242,11 @@ function summarize(items) {
       missingBindings:sum(t=>t.intervention.missingBindings.length),
       unpaired:sum(t=>t.intervention.unpaired.length),verifierWork:sum(t=>t.intervention.verifierWork.length),unlinked:sum(t=>t.intervention.unlinked.length),
       supervisorPush:interventions('supervisorPush'),productDecision:interventions('productDecision')},
-    behavior:quality('behavior'),recurrence:quality('observation'),missingUsage:count(t=>t.usage.tokens===null || t.usage.costUsd===null),
+    behavior:quality('behavior'),recurrence:quality('observation'),
     byVersion:[...Map.groupBy(unique,t=>JSON.stringify([t.project,t.kind,t.host,t.machine]))].map(([key,row])=>({
       dimensions:JSON.parse(key),tasks:row.length,first:rate(row.filter(r=>r.firstOk).length,row.length),
       failedStepMs:row.reduce((n,r)=>n+r.rework.failedStepMs,0),
-      wallMs:row.reduce((n,r)=>n+r.wallMs,0),missingUsage:row.filter(r=>r.usage.tokens===null || r.usage.costUsd===null).length})),
+      wallMs:row.reduce((n,r)=>n+r.wallMs,0)})),
     worst:worstSamples(unique),items:unique};
 }
 
@@ -277,19 +271,15 @@ function compare(a,b,ledger) {
     missing.push('验证范围减少或缺证');
   if (![a,b].every(v=>full(v.machine)) || a.machine===b.machine) missing.push('升级前后机器版本缺证');
   if (![a,b].every(v=>accounted(v,ledger))) missing.push('独立派发账与失败轮、执行号或终态不符');
-  if (![a,b].every(v=>typeof v.usage?.sampleId==='string' && v.usage.sampleId.trim()
-      && valid(v.usage.tokens) && v.usage.tokens>0 && valid(v.usage.agentMs) && v.usage.agentMs>0
-      && Number.isFinite(v.usage.costUsd) && v.usage.costUsd>0)
-      || a.usage?.sampleId===b.usage?.sampleId) missing.push('缺独占用量、费用或 Agent 时间');
+  // 这里只裁定同例本地执行表现。完整回合消耗由用量计按整单核对。
   const metrics={};
-  for (const [k,u,v] of [['wallMs',a.wallMs,b.wallMs],['failures',a.failures,b.failures],
-      ...['tokens','costUsd','agentMs'].map(k=>[k,a.usage?.[k],b.usage?.[k]])]) {
+  for (const [k,u,v] of [['wallMs',a.wallMs,b.wallMs],['failures',a.failures,b.failures]]) {
     const delta=match && Number.isFinite(u) && Number.isFinite(v) && (k==='failures' || u>0 && v>0)?v-u:null;
     metrics[k]=delta;
     if (delta>0) regressions.push(k);
   }
   if (a.ok && !b.ok) regressions.push('correctness');
-  return {sampleSize:match?1:0,correctness:match?[a.ok,b.ok]:null,delta:metrics,regressions,missing,
+  return {basis:'local-execution',sampleSize:match?1:0,correctness:match?[a.ok,b.ok]:null,delta:metrics,regressions,missing,
     gain:!missing.length && !regressions.length && b.ok===true && Object.values(metrics).every(Number.isFinite)
       && Object.values(metrics).some(v=>v<0)};
 }
@@ -316,14 +306,12 @@ function debugAttempt(id,project,rows,readings) {
       || (stage.state==='completed' && stage.exitCode===0)!==end.ok
       || !(Date.parse(start.at)<=Date.parse(stage.from) && Date.parse(stage.at)<=Date.parse(end.at)))
     throw Error('排障原派发与受理、技能、宿主或终态不符');
-  const usage=stage.host?.status==='observed'?stage.host:null;
   const wallMs=Date.parse(end.at)-Date.parse(start.at);
   const rec=one(rows.filter(r=>r.kind==='debug-recurrence' && r.sourceRunId===id && own(r) && r.actor==='console'
     && Date.parse(r.at)>=Date.parse(stage.from) && Date.parse(r.at)<=Date.parse(stage.at)));
   return {project,kind:'debug',runId:id,taskId:end.taskId,input,environment:hash([end.entry,end.version,end.projectHome,end.machineRoot,end.action,end.caller.windowDigest]),host:start.caller.host,
     skill:end.version,from:start.at,to:end.at,dispatchMs:stage.dispatchMs,wallMs,exitCode:end.exitCode,ok:end.ok,
     failures:end.ok?0:1,attempts:[{id,ok:end.ok,ms:stage.dispatchMs}],expected:1,machine:null,
-    usage:usage?{sampleId:usage.sampleId,tokens:usage.inputTokens+usage.outputTokens,costUsd:usage.costUsd??null,agentMs:usage.agentMs??null}:null,
     scope:rec?.current?.key || null,checks:rec?1:null,scopeVerified:!!rec,receiptDigest:hash([start,end]),rec};
 }
 function debugTask(opts,rows,readings) {
@@ -412,11 +400,12 @@ function selfCheck() {
   const item={project:'local',taskId:'task',runId:'dispatch',firstOk:false,final:true,automatic:'verified-after-host',
     rounds:[{roundId:'old',ok:false,stepMs:100},{roundId:'new',ok:true,stepMs:50}],
     intervention:{machineRequestedHost:['writer'],verifierWork:[],unlinked:[],missingBindings:[],unpaired:[],supervisorPush:null,productDecision:null},
-    usage:{tokens:null,costUsd:null},rework:{failedStepMs:100},wallMs:220,behavior:null,observation:null};
+    rework:{failedStepMs:100},wallMs:220,behavior:null,observation:null};
   const report=summarize([item,structuredClone(item)]);
   test('重复导入幂等，保留失败轮和人工施工',report.tasks===1 && report.rounds===2 && report.failedStepMs===100
     && report.first.n===0 && report.final===1 && report.intervention.machineRequestedHost===1
     && report.intervention.supervisorPush===null && report.recurrence.rate===null && report.behavior.missing===1);
+  test('发版统计按执行轮次和质量计量',report.byVersion[0].wallMs===220 && report.byVersion[0].failedStepMs===100);
   test('跨任务、跨项目和跨派发拒绝合账', ['project','taskId','runId'].every(k=>denied(()=>summarize([item,{...item,[k]:'other'}]))));
   test('嵌套时段只计一次',union([[10,90],[20,30],[85,100],[110,130]])===110);
   const many={...item,rounds:[
@@ -438,21 +427,24 @@ function selfCheck() {
     && worstSamples([{...last,wallMs:null}]).slowestTask===null);
   const a={project:'local',taskId:'old',runId:'first',kind:'debug',host:'host',environment:'isolated',input:'same',scope:'complete',checks:2,
     scopeVerified:true,machine:'1'.repeat(40),ok:true,expected:2,attempts:[{id:'a',ok:false,ms:15},{id:'b',ok:true,ms:65}],
-    wallMs:100,failures:1,usage:{sampleId:'A',tokens:10,costUsd:1,agentMs:90}};
+    wallMs:100,failures:1};
   const b={...a,taskId:'new',runId:'second',expected:1,machine:'2'.repeat(40),attempts:[{id:'c',ok:true,ms:60}],failures:0,
-    wallMs:80,usage:{sampleId:'B',tokens:8,costUsd:0.9,agentMs:70}};
+    wallMs:80};
   const ledger=[['old','first','a',false,15],['old','first','b',true,65],['new','second','c',true,60]]
     .map(([taskId,runId,id,ok,ms])=>({taskId,runId,project:'local',id,ok,ms}));
   const pair=(x,y)=>compare(x,y,ledger);
+  test('同例提速只计本地耗时和失败，不受外部样本影响',eq(pair(a,b).delta,
+    {wallMs:-20,failures:-1}) && pair(a,b).basis==='local-execution'
+    && eq(pair(a,b),pair(a,{...b,usage:{tokens:12}})));
   test('同输入完整读数可比较，验证缩减、漏失败、空值填零均不能计提效',pair(a,b).gain
     && !pair(a,{...b,checks:1}).gain && !pair({...a,attempts:[a.attempts[1]]},b).gain
-    && !pair(a,{...b,usage:{...b.usage,tokens:0}}).gain && !pair(a,{...b,usage:null}).gain
+    && !pair(a,{...b,wallMs:0}).gain && !pair(a,{...b,wallMs:null}).gain
     && !pair(a,{...b,host:'other'}).gain && pair(a,{...b,wallMs:110}).regressions.includes('wallMs'));
   test('不能跨派发重用旧成功轮、同步篡改计数、无独立账或用字符串冒充数值',!compare(a,b).gain
     && !pair(a,{...b,attempts:[a.attempts[1]]}).gain
     && !pair({...a,attempts:[a.attempts[1]],failures:0,expected:1},b).gain
     && !compare(a,b,[...ledger.slice(0,2),{...ledger[2],taskId:'other'}]).gain
-    && ['tokens','costUsd','agentMs'].every(k=>!pair(a,{...b,usage:{...b.usage,[k]:'1'}}).gain));
+    && !pair(a,{...b,wallMs:'1'}).gain && !pair(a,{...b,failures:'0'}).gain);
   const day=86400000,stamp=i=>new Date(day*i).toISOString();
   const id={project:'local',taskId:'t',runId:'r'},rounds=[{roundId:'round',ok:true,at:stamp(1),machine:'m',product:'p'}];
   const sample={...id,roundIds:['round'],acceptance:{attempt:1,machine:'m',product:'p',required:['show','hide'],
