@@ -286,7 +286,7 @@ function failureSummary(steps) {
 
 // A remote receipt and a closed repair are separate facts. A failed handoff
 // must not cause a second upload and must not disappear behind an online revision.
-function pendingSettlements(planned,runs,files=path.join(ROOT,'.sdy/release-repairs'),load) {
+function pendingSettlements(planned,runs,files=path.join(ROOT,'.tenonrail/release-repairs'),load) {
   const last=runs.at(-1);
   if(!planned || !last?.onlineRevision || !(last.recovery || last.recordedInGit && last.ok)) return [];
   const priors=runs.slice(0,-1).filter(r=>!r.ok);
@@ -386,6 +386,7 @@ function pendingCleanup(row) {
   const step=row?.steps?.find(s=>s?.id==='prune_ota');
   const effect=row?.effects?.prune_ota;
   const receipt=effect?.receipt;
+  if (row?.cleanupPending) return true;
   if (!step && !effect && !row?.cleanup) return false;
   if (step?.status==='deferred' || step?.status==='error' || row?.cleanup?.status==='failed') return true;
   if (!effect) return !!row?.cleanup?.schema;
@@ -433,7 +434,7 @@ function releaseOutcome(planned, terminal, runs, live, events, needs = [], alive
     lastSuccessfulStep:lastSuccess?.id || '',currentStep:current?.id || live?.interruption?.stage || admittedError?.stage || '',
     onlineRevision:closed?.onlineRevision || '',needs};
   if (closed?.cleanupPending) return {...base,state:'external-pending',currentStep:'prune_ota',
-    needs:['prune_ota',...unsettled],why:'线上已验证，原轮清理回执待核。不得重复上传或重放清理。'};
+    needs:Array.from(new Set(['prune_ota',...unsettled])),why:'线上已验证，原轮清理回执待核。不得重复上传或重放清理。'};
   if (closed && unsettled.length) return {...base,state:'settlement-pending',currentStep:'repair-settlement',
     needs:unsettled,why:'线上版本已读回，原轮修复交接尚未核销。仅核对原轮，不再外发。'};
   if (closed) return {...base,state:'completed',evidence:closed.recovery ? 'recovered-archive' : 'committed-archive'};
