@@ -7,7 +7,7 @@
  * 主人要一条正路：凭"明确的主人令 + 精确时间"配对放行，不靠一刀切 ACL。
  *
  * 配对规则（缺一不可）：
- *   ① --at=<ISO 8601 精确时间>：合法且距当前在窗口内（默认 24h，SDY_ORDER_WINDOW_MS 可配）
+ *   ① --at=<ISO 8601 精确时间>：合法且距当前在窗口内（默认 24h，TENONRAIL_ORDER_WINDOW_MS 可配）
  *   ② --order=<主人令原文>：在对话账 docs/_机器账本/对话账/ 里能查到同文 ownerText——
  *      证明是主人真说过的，不是 agent 现编的令。
  * fail-closed：账读不到、时间不合法一律拒，防 agent 造令绕保护。
@@ -17,7 +17,7 @@ const fs = require('fs');
 const path = require('path');
 
 function ledgerRoot() {
-  return process.env.SDY_DIALOGUE_ROOT || path.join(__dirname, '..', '..', 'docs', '_机器账本', '对话账');
+  return process.env.TENONRAIL_DIALOGUE_ROOT || path.join(__dirname, '..', '..', 'docs', '_机器账本', '对话账');
 }
 /** 在对话账里找原文，返回命中条数。 */
 function findOrder(text, root) {
@@ -59,7 +59,7 @@ function verify(o, nowMs) {
     return { ok: false, why: '--at 必须是 ISO 8601 精确时间（含时区）' };
   const t = Date.parse(at);
   if (!Number.isFinite(t)) return { ok: false, why: '--at 时间无法解析' };
-  const windowMs = Number(process.env.SDY_ORDER_WINDOW_MS || 24 * 3600 * 1000);
+  const windowMs = Number(process.env.TENONRAIL_ORDER_WINDOW_MS || 24 * 3600 * 1000);
   const n = Number.isFinite(nowMs) ? nowMs : Date.now();
   if (t > n + 60000 || n - t > windowMs)
     return { ok: false, why: '--at 不在窗口内（距当前 ' + Math.round((n - t) / 1000) + ' 秒）' };
@@ -80,11 +80,11 @@ function selfCheck(probeRoot) {
   const book = path.join(root, '2026-12-20', 'workbuddy', 'w.jsonl');
   const now = Date.now();
   fs.writeFileSync(book, JSON.stringify({ ownerText: '把这段文本精简成一句', at: new Date(now - 1000).toISOString() }) + '\n', 'utf8');
-  const prev = process.env.SDY_DIALOGUE_ROOT;
-  process.env.SDY_DIALOGUE_ROOT = root;
+  const prev = process.env.TENONRAIL_DIALOGUE_ROOT;
+  process.env.TENONRAIL_DIALOGUE_ROOT = root;
   ck('原文在账配对通过', verify({ order: '把这段文本精简成一句', at: new Date(now).toISOString() }, now).ok);
   ck('原文不在账拒绝', !verify({ order: '主人从没说过这句xyz', at: new Date(now).toISOString() }, now).ok);
-  if (prev === undefined) delete process.env.SDY_DIALOGUE_ROOT; else process.env.SDY_DIALOGUE_ROOT = prev;
+  if (prev === undefined) delete process.env.TENONRAIL_DIALOGUE_ROOT; else process.env.TENONRAIL_DIALOGUE_ROOT = prev;
   fs.rmSync(root, { recursive: true, force: true });
   t.forEach(c => console.log((c[1] ? '[OK] ' : '[FAIL] ') + c[0]));
   return t.every(c => c[1]) ? 0 : 1;

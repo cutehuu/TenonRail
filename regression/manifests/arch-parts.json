@@ -3846,6 +3846,20 @@
         "scripts/lib/tenonrail-low-level-gates.cjs"
       ],
       "name": "刀 B 三类低级错误"
+    },
+    {
+      "id": "order-credential",
+      "kind": "part",
+      "machine": "all",
+      "provides": "主人令凭据 —— 受保护件写入口的配对凭据 。（入口见 scripts/lib/tenonrail-order-credential.cjs）",
+      "entry": "scripts/lib/tenonrail-order-credential.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-order-credential.cjs"
+      ],
+      "name": "主人令凭据"
     }
   ]
 }
