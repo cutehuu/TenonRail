@@ -5,7 +5,7 @@
  *
  * 三档顺序写死（2026-11-28 主人令：PHP 是公共运行时，上 G 盘根目录）：
  *   ① 环境变量 TENONRAIL_PHP（指哪打哪，沙箱反跑就用它）
- *   ② 公共运行时 <PHP_HOME>/php.exe（其他项目复用，不进 tenonrail）
+ *   ② 公共运行时 G:\php\php.exe（其他项目复用，不进 tenonrail）
  *   ③ PATH 上的 php
  * 找到就真跑 `-v` 取版本串（读数是跑出来的，不写死）；三档全空 ⇒ ok:false。
  * 公共绝对路径天然解决「快照 worktree 没 .tools/php」的老问题，不再需要 repo/liveRoot 派生档。
@@ -41,7 +41,7 @@ function candidates(root) {
   /* 2026-11-28：主人令公共运行时上 G 盘根目录；绝对路径在快照 worktree 里也成立。
      TENONRAIL_NO_SHARED_PHP=1 只给反跑夹具用，模拟"三档全空"。 */
   if (!String(process.env.TENONRAIL_NO_SHARED_PHP || '').trim()) {
-    out.push({ tier: 2, source: 'shared-win', cmd: '<PHP_HOME>\\php.exe' });
+    out.push({ tier: 2, source: 'shared-win', cmd: 'G:\\php\\php.exe' });
   }
   out.push({ tier: 3, source: 'PATH', cmd: 'php' });
   return out;
