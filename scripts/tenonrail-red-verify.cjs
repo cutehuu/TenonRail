@@ -110,7 +110,10 @@ function judgeRun(rel, suite, r, strictName = false) {
   else kind = 'red';
   const ok = kind === 'green' && (!suite || terminal[0].startsWith('[regression] suite OK: '));
   // 独立公开仓未接管任何产品时，明确报「产品根缺唯一接管项目」的产品套件不适用，不算红。
-  const noProduct = !ok && /产品根缺唯一接管项目/.test(flat) && standalone(require('./lib/tenonrail-project-config.cjs'), process.env);
+  // 公开仓不携带产品历史方案：产品套件先因缺 docs/历史方案 方案档 ENOENT 时，同样按无产品不适用，不记工程红。
+  const productDocMissing = /ENOENT[^\n]*docs[\\/](?:历史方案[\\/])?[^\n]*实施方案\.md/.test(flat);
+  const noProduct = !ok && (productDocMissing || /产品根缺唯一接管项目/.test(flat))
+    && standalone(require('./lib/tenonrail-project-config.cjs'), process.env);
   // 此函数同时序列化给并行进程。只保留进程分类、数字和输出摘要，异常正文不入账。
   const errorCode = /^[A-Z][A-Z_0-9]{1,63}$/.test(r.error?.code) ? r.error.code : null;
   const signal = /^SIG[A-Z0-9]{1,20}$/.test(r.signal) ? r.signal : null;
@@ -568,7 +571,7 @@ function main() {
     function ck(n, ok) { checks.push({ name: n, ok: !!ok }); }
     /* 夹具：写一个把 \n 当字面量、FAIL 不在行首的假套件——旧 grep 法会漏判，验红器必须抓到 */
     /* 2026-12-08 册外修绿：docs/wip 是受锁稿面（ACL 拒写），自检夹具改放 .sdy 临时目录。 */
-    const tmp = path.join(ROOT, '.sdy', 'selftest-tmp');
+    const tmp = path.join(ROOT, '.tenonrail', 'selftest-tmp');
     try { fs.mkdirSync(tmp, { recursive: true }); } catch (e) {}
     const parent={TENONRAIL_PROJECT:'p',TENONRAIL_SHIP_READ_ROOT:'frozen',TENONRAIL_TASK_ID:'original',TENONRAIL_DISPATCH_ACTION:'reserved',TENONRAIL_CONSOLE_TOKEN:'parent'};
     const child=suiteEnv(parent);
