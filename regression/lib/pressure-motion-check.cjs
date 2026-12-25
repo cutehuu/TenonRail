@@ -19,7 +19,7 @@ function registration(files,browser) {
       {...base,id:'device',role:'control',target:'native',entry:'app',source:'device',operator:'device'}
     ]};
   };
-  return {project:'your-project',revision:'pressure-motion-1',describe};
+  return {project:'tenonrail',revision:'pressure-motion-1',describe};
 }
 
 function png(s) {
