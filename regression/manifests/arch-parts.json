@@ -3935,6 +3935,20 @@
         "scripts/lib/tenonrail-plan-post-cut-cites.cjs"
       ],
       "name": "落刀删掉现网行后"
+    },
+    {
+      "id": "plan-review-diff",
+      "kind": "part",
+      "machine": "all",
+      "provides": "审核对照 diff 块的唯一解析与重放面（入口见 scripts/lib/tenonrail-plan-review-diff.cjs）",
+      "entry": "scripts/lib/tenonrail-plan-review-diff.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-plan-review-diff.cjs"
+      ],
+      "name": "审核对照块的唯一解析与重"
     }
   ]
 }
