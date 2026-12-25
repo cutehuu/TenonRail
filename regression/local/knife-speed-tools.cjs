@@ -23,6 +23,8 @@ const path = require('path');
 const { spawnSync } = require('child_process');
 
 const ROOT = path.resolve(__dirname, '..', '..');
+let hasProduct = false;
+try { hasProduct = !!require('../../scripts/lib/tenonrail-paths.cjs').projectHome(); } catch (_) { hasProduct = false; }
 const shell = require('../../scripts/lib/tenonrail-shell-version.cjs');
 const reg = require('../../scripts/lib/tenonrail-lock-registry.cjs');
 
@@ -220,12 +222,19 @@ function run() {
     reg.listParseHealth(zeroMd).formatFails.length === 0 &&
       reg.listParseHealth(zeroMd).products.length === 0);
   const gaps = reg.registrationGaps(ROOT, [
-    'mobile/android/app/src/main/java/com/your-project/app/SdyVideoHost.java',
+    'mobile/android/app/src/main/java/com/tenonrail/app/SdyVideoHost.java',
     'content/version.php',
   ]);
   pass('B3 正锁：现网真值——松散前缀命中的文件确实不进棘轮字面（第四刀缺口 ④ 由工具指出来）',
     gaps[0].literal === false && gaps[1].literal === true && gaps[1].inBaseline === true);
-  const rb = reg.readbackHealth(readRoot('docs/鲁班锁-原生层静态持有清理与APK版号实施方案.md'));
+  /* 公开仓不携带产品方案：用清单/回读夹具验证同一判据，产品仓仍读真实方案。 */
+  const planDoc = 'docs/鲁班锁-原生层静态持有清理与APK版号实施方案.md';
+  const rb = reg.readbackHealth(hasProduct ? readRoot(planDoc) : [
+    '## 本刀产品文件清单',
+    '本刀产品文件清单：content/js/a.js、content/js/b.js、includes/a.php、includes/b.php',
+    '## 执行记录',
+    '- 已 Read `content/js/a.js:1`、`content/js/b.js:2`、`includes/a.php:3`、`includes/b.php:4`',
+  ].join('\n'));
   pass('B4 正锁：回读条数只报不拦，且本刀方案实测够数',
     rb.enough === true && rb.cites >= rb.need && rb.need >= 4);
   const pre = require('../../scripts/tenonrail-plan-preflight.cjs').runPreflight(
@@ -238,8 +247,19 @@ function run() {
   const mdc = readRoot('.cursor/rules/deploy-apk-after-changes.mdc');
   pass('C1 正锁：Cursor 规则改成跑命令，且旧「同时改两处」文案已禁',
     /tenonrail-shell-version\.cjs --apply/.test(mdc) && !/同时改两处/.test(mdc));
-  const h1 = spawnSync(process.execPath, [path.join(ROOT, 'scripts/tenonrail-shell-version.cjs')], { cwd: ROOT, encoding: 'utf8' });
-  const h2 = spawnSync(process.execPath, [path.join(ROOT, 'scripts/tenonrail-lock-values.cjs')], { cwd: ROOT, encoding: 'utf8' });
+  /* 公开仓未接管产品时，用临时产品根提供 gradle/version.php，仍从真实入口验用法与现值。 */
+  let knifeTmp = null, knifeEnv = process.env;
+  if (!hasProduct) {
+    knifeTmp = fs.mkdtempSync(path.join(os.tmpdir(), 'tenonrail-knife-product-'));
+    wr(knifeTmp, shell.GRADLE_REL, 'versionCode 700\nversionName "9.9.9"\n');
+    wr(knifeTmp, shell.PHP_REL, "'version_name' => '9.9.9',\n'version_code' => 700,\n");
+    knifeEnv = Object.assign({}, process.env, { TENONRAIL_PROJECT_HOME: knifeTmp });
+  }
+  let h1, h2;
+  try {
+    h1 = spawnSync(process.execPath, [path.join(ROOT, 'scripts/tenonrail-shell-version.cjs')], { cwd: ROOT, encoding: 'utf8', env: knifeEnv });
+    h2 = spawnSync(process.execPath, [path.join(ROOT, 'scripts/tenonrail-lock-values.cjs')], { cwd: ROOT, encoding: 'utf8', env: knifeEnv });
+  } finally { if (knifeTmp) fs.rmSync(knifeTmp, { recursive: true, force: true }); }
   pass('C2 正锁：两条新命令无参就打印用法与现值（说明书长在强制路径上，不必翻手册）',
     /\[用法\]/.test(String(h1.stdout || '')) && /\[现值\] versionCode/.test(String(h1.stdout || '')) &&
       /\[用法\]/.test(String(h2.stdout || '')));
