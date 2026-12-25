@@ -36,7 +36,9 @@ function cases(plan,counts,ok){
   });
   const scores={},comparisons=[];
   for(const scope of ['','S1','S2','S3','S4','S5','S6']){
-    const total=scope?5:30,sessions=total+(!scope||scope==='S4'?5:0);
+    // 2026-12-19 文档给 S4/S5 都补了 resume 第二段，两者各多 5 次续接 session；
+    // 全局 scope='' 含这两组，所以要加 10（旧值只加 5）。
+    const total=scope?5:30,sessions=total+(!scope?10:(scope==='S4'||scope==='S5')?5:0);
     for(const g of 'ABC'){
       const pass=g!=='C'?0:scope?counts[Number(scope[1])-1]:counts.reduce((a,b)=>a+b);
       scores[scope+g]={usage:null,cost:null,falsePositive:0,miss:0,
@@ -120,7 +122,7 @@ function check(plan){
   const test=(counts,ok,stable)=>{
     const args=cases(plan,counts,ok);
     const r=summarize(...args);
-    A.deepEqual([r.sessions,r.protocolScore,r.stableScore],[105,ok,stable]);
+    A.deepEqual([r.sessions,r.protocolScore,r.stableScore],[120,ok,stable]);
     A.deepEqual(r.matches.map(row=>row.pairs.length),[30,30]);
     A(r.matches.every(row=>row.successful.n===0&&row.successful.deltaMs===null));
     return args;
