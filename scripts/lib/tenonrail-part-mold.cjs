@@ -114,7 +114,7 @@ function mold(spec) {
 function moldLegacy(spec) {
   const o = spec || {};
   return mold(Object.assign({}, o, {
-    prefix: 'tenonrail-debug-', moldName: 'tenonrail-debug-part-mold', seedTag: 'sdy:debug-part-mold'
+    prefix: 'tenonrail-debug-', moldName: 'tenonrail-debug-part-mold', seedTag: 'tenonrail:debug-part-mold'
   })).src;
 }
 
