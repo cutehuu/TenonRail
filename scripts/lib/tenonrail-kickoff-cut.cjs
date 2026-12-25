@@ -213,7 +213,7 @@ function verifyCutWitness(packet) {
     const w=JSON.parse(fs.readFileSync(file,'utf8')),project=require('./tenonrail-paths.cjs').currentProject().project;
     if (!matchesCutWitness(w,packet,{id,origin,project,taskId,plan},Date.now()))return false;
     // 同一开工派发会在路线、交付、相位翻转等多处复核。允许本派发复读，禁止第二个派发复用。
-    const dir=path.join(user.homedir,'.sdy','review-claims'),claim=path.join(dir,id);
+    const dir=path.join(user.homedir,'.tenonrail','review-claims'),claim=path.join(dir,id);
     fs.mkdirSync(dir,{recursive:true});
     try {fs.writeFileSync(claim,grant.runId,{flag:'wx'});}
     catch(e){if(e.code!=='EEXIST'||fs.readFileSync(claim,'utf8')!==grant.runId)return false;}
