@@ -3818,6 +3818,20 @@
         "scripts/lib/tenonrail-draft-seed.cjs"
       ],
       "name": "写稿机器第十零件"
+    },
+    {
+      "id": "knife-line",
+      "kind": "part",
+      "machine": "all",
+      "provides": "播放核流水。一次只裁决一格。不造稿，不改稿，不在红的时候写产品。（入口见 scripts/lib/tenonrail-knife-line.cjs）",
+      "entry": "scripts/lib/tenonrail-knife-line.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-knife-line.cjs"
+      ],
+      "name": "播放核流水"
     }
   ]
 }
