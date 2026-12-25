@@ -115,7 +115,7 @@ function experimentInputs(machineRoot,prior) {
   if(!prior)return {skill:path.resolve(machineRoot,'../tenonrail-skill'),file:process.env.TENONRAIL_PRESSURE_MODEL};
   const {project,tag,model,modelHash,shell}=prior;
   insist(/^[a-zA-Z0-9][\w.-]*$/.test(project)&&/^tr-(?:pilot|lab)-[a-zA-Z0-9]{6}$/.test(tag),'复测来源未登记');
-  const skill=path.join(machineRoot,'.tenonrail','acceptance','pressure',project,tag+'-audit',tag,'packages','skill');
+  const skill=path.join(machineRoot,'.sdy','acceptance','pressure',project,tag+'-audit',tag,'packages','skill');
   insist(!path.relative(skill,fs.realpathSync.native(skill)),'原批技能壳目录已重定向');
   const files=Object.fromEntries(['SKILL.md','scripts/tenonrail.cjs','package.json'].map(k=>[k,sha(observe.raw(skill,k))]));
   insist(same(files,shell?.files)&&sha(JSON.stringify(files))===shell.sha256,'原批公共技能壳内容不符');
@@ -712,15 +712,17 @@ function audit(dir,row,binding,controls,ids,inputs,pins,browser,origin,capture){
 function study(protocol,pilot){
   const expected=require('../../scripts/tenonrail-red-lab.cjs').pressureProtocol();
   const {plan,cases}=expected,rows=plan.trials;
+  // 2026-12-19 文档给 S4/S5 都补了第二段 resume：续接从 15 次变 30 次，两场景都有 recovery。
   insist(same(protocol,expected)&&rows.length===90&&new Set(rows.map(r=>r.trial)).size===90&&
-    rows.filter(r=>r.recovery).length===15&&rows.every(r=>
+    rows.filter(r=>r.recovery).length===30&&rows.every(r=>
       /^S[1-6]-[1-5]$/.test(r.pair)&&/^[ABC]$/.test(r.group)&&r.trial===r.pair+'-'+r.group&&
       r.state==='unrun'&&r.seed===35116+Number(r.pair[3])&&r.input===sha(cases[+r.pair[1]-1][0])&&
-      r.recovery===(r.pair.startsWith('S4-')?sha(cases[3][1]):null)),
-    '须提交完整预登记计划，六场景三组五次共 90 试次和 15 次续接');
+      r.recovery===(/^S[45]-/.test(r.pair)?sha(cases[+r.pair[1]-1][1]):null)),
+    '须提交完整预登记计划，六场景三组五次共 90 试次和 30 次续接');
   if(!pilot)return expected;
   const trials=rows.filter(r=>r.group==='C'&&r.pair.endsWith('-1'));
-  insist(trials.length===6&&trials.filter(r=>r.recovery).length===1,'首区组预试计划不完整');
+  // S4/S5 都有 resume——首区组 C 的 6 条里有 2 条恢复（旧值 1 只算了 S4）
+  insist(trials.length===6&&trials.filter(r=>r.recovery).length===2,'首区组预试计划不完整');
   return {plan:{spec:plan.spec,trials},cases};
 }
 function report(dir,protocol){return review(dir,study(protocol,false),false);}
