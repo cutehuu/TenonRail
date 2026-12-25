@@ -15,7 +15,7 @@
  * 写表先落临时文件再覆盖，锁文件重试；仍失败则提示图已在、只补表（--skip-gif）。
  */
 'use strict';
-const SDY_HOST = require('./lib/tenonrail-project-config.cjs').host();
+const TENONRAIL_HOST = require('./lib/tenonrail-project-config.cjs').host();
 
 const fs = require('fs');
 const path = require('path');
@@ -27,9 +27,9 @@ const ROOT = repoRoot();
 const REG = path.join(ROOT, 'content/player-shell/mode/playerModeRegistry.js');
 const MODES = path.join(ROOT, 'content/player-shell/mode/immersivePlayerModes.js');
 const SHEET = path.join(ROOT, 'content/player-shell/mode/playerModeSheet.js');
-const JAVA = path.join(ROOT, 'mobile/android/app/src/main/java/com/sample-project/app/SdyPlayerMode.java');
-const FALLBACK_JS = path.join(ROOT, 'content/js/sample-projectNativePlayer.js');
-const FALLBACK_JAVA = path.join(ROOT, 'mobile/android/app/src/main/java/com/sample-project/app/SdyNativePlayerPage.java');
+const JAVA = path.join(ROOT, 'mobile/android/app/src/main/java/com/tenonrail/app/SdyPlayerMode.java');
+const FALLBACK_JS = path.join(ROOT, 'content/js/tenonrailNativePlayer.js');
+const FALLBACK_JAVA = path.join(ROOT, 'mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerPage.java');
 const SPEC_REG = path.join(ROOT, 'regression/local/native-skin-spec.cjs');
 const ACCEPT = path.join(ROOT, 'regression/local/crash-log-accept.cjs');
 const GIF_DIR = path.join(ROOT, 'content/chazuo-assets/images');
@@ -464,7 +464,7 @@ const BUILTIN_IDS = [
   'color', 'minimal', 'image', 'cloud', 'starfield', 'wave',
 ];
 const SKINS_DIR = path.join(ROOT, 'skins');
-const SITE = 'https://' + SDY_HOST + require('./lib/tenonrail-project-config.cjs').get(undefined,'server.webBase') + '/skins';
+const SITE = 'https://' + TENONRAIL_HOST + require('./lib/tenonrail-project-config.cjs').get(undefined,'server.webBase') + '/skins';
 
 function crcTable() {
   const t = new Uint32Array(256);
