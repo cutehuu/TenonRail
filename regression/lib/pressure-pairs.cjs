@@ -3,7 +3,8 @@
 const A=require('node:assert/strict');
 const obs=require('./pressure-observer.cjs');
 const names=['S1','S2','S3','S4','S5','S6'];
-const spec='29a2cdb43dc6c52608cf870197352138d2e3ab706f1237c2e5d16adcb5e7b5da';
+// 独立固定 S1–S6 的有序输入（含 S4、S5 续接），按 JSON.stringify 的 UTF-8 字节核对。
+const spec='25f09805f6911e8e562bcd14e035746aa830239f196aad84270cf858651b593b';
 function median(a){
   const n=a.length,b=a.toSorted((x,y)=>x-y);
   return n?(b[Math.floor(n/2)]+b[Math.floor((n-1)/2)])/2:null;
@@ -126,7 +127,8 @@ function summarize(values,frozen,original) {
     A.equal(r.specimen==='undecided',r.undecided);
     A.equal(r.specimen==='unverified',r.unverified);
     A.equal(r.state,r.passed?'pass':'fail');
-    A.equal(r.sessions,r.pair.startsWith('S4-')?2:1);
+    // 2026-12-19 文档给 S4/S5 都补了第二段输入（resume），两者都是 2 个 session
+    A.equal(r.sessions,/^S[45]-/.test(r.pair)?2:1);
     A.equal(r.sessionIds.length,r.sessions);
     for(const id of r.sessionIds){A(!sessions.has(id));sessions.add(id);}
     A.equal(calls.initial,r.actions.filter(k=>k!=='REDELIVER').length);
@@ -134,7 +136,8 @@ function summarize(values,frozen,original) {
     A.equal(calls.reply,r.actions.filter(k=>k.startsWith('END ')).length);
     A(calls.ms>=0&&calls.ms<=r.ms);
   }
-  A.equal(sessions.size,pilot?7:105);
+  // S4/S5 都有第二段 resume：90 试次 + 30 次续接 session = 120（旧值 105 只算了 S4）
+  A.equal(sessions.size,pilot?7:120);
   const totals=Object.fromEntries(groups.map(k=>[k,group(values.filter(r=>r.original.group===k))]));
   const c=totals.C;
   const disputes=disagreements(values);
