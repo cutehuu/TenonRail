@@ -87,21 +87,6 @@ function withdrawSuite(root, rel) {
     for (const key of [name,'local/'+name]) {
       if (Object.hasOwn(tags,key)) { delete tags[key]; labelCount++; }
     }
-    /* 2026-12-18 补：幽灵路径还会嵌在别的套件键的 reads/deps 数组里（不是顶层键）。
-       原只删顶层键 ⇒ 这类嵌套引用永远清不掉，--remove 报"已不在三表内"却留一地幽灵。
-       递归扫全部嵌套数组，凡值是该套件路径的都删；计数统一进 labelCount。 */
-    const stamp = 'regression/local/' + name + '.cjs';
-    (function walk(node) {
-      if (Array.isArray(node)) {
-        for (let i = node.length - 1; i >= 0; i--) {
-          if (typeof node[i] === 'string' && (node[i] === stamp || node[i].endsWith('/local/' + name + '.cjs'))) {
-            node.splice(i, 1); labelCount++;
-          } else walk(node[i]);
-        }
-      } else if (node && typeof node === 'object') {
-        Object.keys(node).forEach(function (k) { walk(node[k]); });
-      }
-    })(tags);
     if (labelCount) next[1]=JSON.stringify(tags,null,2)+'\n';
   }
   if (runner!==null) {
@@ -207,7 +192,7 @@ function rebuildSeed(root,name) {
   const head=git('rev-parse','HEAD').trim();
   const source=git('show',head+':'+rel);
   if (git('diff','--cached','--name-only').trim() || git('diff','--name-only',head,'--',rel).trim()
-      || !/\/\* tenonrail:suite-machine seed=[\dT:.Z-]+ \*\//.test(source.slice(0,240))
+      || !/\/\* sdy:suite-machine seed=[\dT:.Z-]+ \*\//.test(source.slice(0,240))
       || !source.includes("'local/"+name+"'")) throw Error('缺已入库的同名套件机原件');
   const raw=keys.map(k=>git('show',head+':'+k));
   const next=[subsetText(raw[0],name),labelText(raw[1],name,true),runnerText(raw[2],name)];

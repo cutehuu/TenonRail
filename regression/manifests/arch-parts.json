@@ -3958,6 +3958,20 @@
         "scripts/lib/tenonrail-read-recorder.cjs"
       ],
       "name": "套件「读过哪些文件」自录"
+    },
+    {
+      "id": "suite-triad",
+      "kind": "part",
+      "machine": "all",
+      "provides": "套件三道账：ci-subset + suite-labels + run.cjs（入口见 scripts/lib/tenonrail-suite-triad.cjs）",
+      "entry": "scripts/lib/tenonrail-suite-triad.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-suite-triad.cjs"
+      ],
+      "name": "套件三道账"
     }
   ]
 }
