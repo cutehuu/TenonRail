@@ -3776,6 +3776,20 @@
         "scripts/lib/tenonrail-knife-route.cjs"
       ],
       "name": "落刀机的路线单源状态机"
+    },
+    {
+      "id": "claim-verify",
+      "kind": "part",
+      "machine": "all",
+      "provides": "承袭表复核判据（入口见 scripts/lib/tenonrail-claim-verify.cjs）",
+      "entry": "scripts/lib/tenonrail-claim-verify.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-claim-verify.cjs"
+      ],
+      "name": "承袭表复核判据"
     }
   ]
 }
