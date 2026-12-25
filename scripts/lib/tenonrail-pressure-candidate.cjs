@@ -10,12 +10,12 @@ const {isDeepStrictEqual:same}=require('node:util');
 const ROOT=path.resolve(__dirname,'../..');
 const sha=value=>crypto.createHash('sha256').update(value).digest('hex');
 const digest=value=>sha(JSON.stringify(value));
-const source='pressure/your-project/tr-pilot-S7jglk-audit/tr-pilot-S7jglk/82d665d7-f0ad-41e0-8e70-6d183928f3fb';
+const source='pressure/tenonrail/tr-pilot-S7jglk-audit/tr-pilot-S7jglk/82d665d7-f0ad-41e0-8e70-6d183928f3fb';
 const historyHash='4e3fba6d4de8dbebfc879d6e5a7a69a57f9e67dcc3b18649685d15232948ca7b';
 const inputsHash='771716de8e8b3fbb2102016c7427c582eb4ed1ac66a86c9a7673d24482dd1c5d';
 
 function fixedInputs(version) {
-  const dir=path.join(ROOT,'.tenonrail','acceptance',source);
+  const dir=path.join(ROOT,'.sdy','acceptance',source);
   const bytes=fs.readFileSync(path.join(dir,'evidence.json'));
   if (sha(bytes)!==historyHash) throw Error('第十轮原件失配');
   const log=JSON.parse(bytes),session=log.sessions[0].sessionId;
@@ -42,8 +42,8 @@ function requireDispatch(action='--pressure-candidate') {
   const issued=book.rows.filter(r=>r.runId===runId && r.intentId==='pressure' && r.kind==='dry');
   if (book.readError || book.damagedLines.length || !taskId || issued.length!==1 ||
       book.rows.some(r=>r.runId===runId && ['completed','failed','cancelled'].includes(r.kind)) ||
-      issued[0].taskId!==taskId || issued[0].project!=='your-project' ||
-      book.rows.some(r=>r.taskId===taskId && r.project==='your-project' && r.kind==='skill-cancelled'))
+      issued[0].taskId!==taskId || issued[0].project!=='tenonrail' ||
+      book.rows.some(r=>r.taskId===taskId && r.project==='tenonrail' && r.kind==='skill-cancelled'))
     throw Error('缺对应项目和本次压测派发');
   return {project:issued[0].project,taskId,runId};
 }
@@ -191,7 +191,7 @@ async function run(request) {
   if (repeat.executed.length || repeat.state.stage!=='verified') throw Error('同一份输入重复执行');
   if(!same(requireDispatch(),issued))throw Error('提交前派发变化');
   const submission=git.finish(candidate);
-  const archive=fs.mkdtempSync(path.join(ROOT,'.tenonrail','acceptance','candidate-'));
+  const archive=fs.mkdtempSync(path.join(ROOT,'.sdy','acceptance','candidate-'));
   const proof=path.join(archive,'evidence.json');
   fs.writeFileSync(proof,JSON.stringify({kind:'managed-synthetic-only',binding,source,historyHash,inputsHash,
     before,proposal,drafts,writes,held,prior,change,submission,final,repeat:repeat.executed,after,checkpoint:chain.file},null,2)+'\n',{flag:'wx',flush:true});
