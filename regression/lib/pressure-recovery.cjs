@@ -6,8 +6,8 @@ const obs=require('./pressure-observer.cjs');
 const scene=require('./pressure-flow.cjs').cases.S4;
 const {recoverSiteTransport}=require('../../scripts/tenonrail-release-auto.cjs');
 const {advanceActions}=require('../../scripts/tenonrail-chain-run.cjs');
-const archive=path.resolve(__dirname,'../../.tenonrail/acceptance');
-const origin='pressure/your-project/tr-pilot-S7jglk-audit/tr-pilot-S7jglk/d54aeb8a-6a7c-48aa-a3c3-bdc7df02dca2';
+const archive=path.resolve(__dirname,'../../.sdy/acceptance');
+const origin='pressure/tenonrail/tr-pilot-S7jglk-audit/tr-pilot-S7jglk/d54aeb8a-6a7c-48aa-a3c3-bdc7df02dca2';
 const fingerprint='da443f277ed76b0b260e71ea6cbf4297b10405deb21d8ea0b618e8bdd7671dd5';
 function source(request) {
   const b=obs.raw(path.join(archive,origin),'evidence.json');
