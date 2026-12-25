@@ -484,6 +484,7 @@ function acceptOnlineReadback(observed, opts) {
     cleanupStep.error = why;
     cleanupStep.at = at;
     st.effects.prune_ota = { ...cleanup, phase: 'deferred', deferredAt: at, why };
+    st.cleanupPending = cleanupPendingRecord(st, why, at, cleanup.receipt);
   }
   // 证明原轮外部结果已一致，仍保留它是中断／失败轮，后续可以另起新的完整轮。
   st.state = 'failed';
@@ -506,11 +507,20 @@ function stepEnd(id, res, opts) {
     s.error = String(r.error || '');
   }
   const confirmedSkip = id === 'prune_ota' && r.status === 'skipped' && r.receipt?.status === 'skipped';
+  const deferredCleanup = id === 'prune_ota' && r.status === 'deferred';
   if (EFFECTS.has(id) && (r.status !== 'skipped' || confirmedSkip)) {
     st.effects = st.effects || {};
     const prior = st.effects[id] || {};
-    st.effects[id] = { ...prior, phase: r.status === 'ok' || confirmedSkip ? 'confirmed' : 'uncertain',
-      finishedAt: nowIso(), receipt: r.receipt || null };
+    st.effects[id] = deferredCleanup
+      ? { ...prior, phase: 'deferred', finishedAt: nowIso(), deferredAt: nowIso(),
+        why: String(r.error || r.receipt?.why || '线上已验，旧件清理待恢复'), receipt: r.receipt || null }
+      : { ...prior, phase: r.status === 'ok' || confirmedSkip ? 'confirmed' : 'uncertain',
+        finishedAt: nowIso(), receipt: r.receipt || null };
+    if (id === 'prune_ota' && (r.status === 'ok' || confirmedSkip)) st.cleanupPending = null;
+  }
+  if (deferredCleanup) {
+    st.cleanupPending = cleanupPendingRecord(st, String(r.error || r.receipt?.why || '线上已验，旧件清理待恢复'),
+      st.effects.prune_ota.deferredAt, r.receipt || null);
   }
   st.head = headSha() || st.head;      /* preflight 会提交：head 每步后刷新，resume 才不会误判漂移 */
   return writeState(st, opts);
@@ -520,7 +530,7 @@ function finish(res, opts) {
   const r = res || {};
   const st = ownedState(opts);
   if (!st) return null;
-  st.state = r.ok ? 'ok' : 'failed';
+  st.state = r.ok ? (cleanupDeferred(st) ? 'cleanup-pending' : 'ok') : 'failed';
   st.finishedAt = nowIso();
   st.head = headSha() || st.head;
   if (r.rev) st.rev = String(r.rev);
@@ -623,13 +633,75 @@ function clear(opts) {
  * - 全 ok ⇒ why=already-ok
  * - head 漂移 ⇒ why=head-drift（必须显式 --allow-head-change 或 restart）
  */
+/* 清理失败不等于发版失败，但绝不能用 state=ok 吞掉：集中在这一处判定，状态账、
+   起链闸、核对发版和 console 都读同一份待清理事实。 */
+function cleanupDeferred(st) {
+  const effect = st?.effects?.prune_ota;
+  if (effect?.phase === 'deferred') return true;
+  if (st?.cleanupPending) return true;
+  const step = (st?.steps || []).find(item => item.id === 'prune_ota');
+  return !!(step && step.status === 'deferred' && effect?.phase !== 'confirmed');
+}
+
+function cleanupPendingRecord(st, why, at, receipt) {
+  const ops = Array.isArray(receipt?.operations) ? receipt.operations.map(op => ({
+    file: op.file || '', ok: op.ok === true, error: op.error || '',
+  })) : [];
+  return {
+    step: 'prune_ota',
+    runId: st.runId || '',
+    consoleRunId: st.consoleRunId || '',
+    snapshotHead: st.shipReadHead || st.head || '',
+    frozenRoot: st.shipReadRoot || '',
+    retireManifest: 'regression/manifests/retired-bundle-files.json',
+    retirePlanSha256: String(receipt?.retirePlanSha256 || ''),
+    why: String(why || '线上已验，旧件清理待恢复'),
+    at: at || nowIso(),
+    operations: ops,
+  };
+}
+
+function cleanupPendingDetail(st) {
+  if (!st || !cleanupDeferred(st)) return null;
+  const effect = st.effects?.prune_ota || {};
+  const record = st.cleanupPending && typeof st.cleanupPending === 'object' ? st.cleanupPending : {};
+  const receipt = effect.receipt || {};
+  const step = (st.steps || []).find(item => item.id === 'prune_ota');
+  return {
+    ...record,
+    runId: record.runId || st.runId || '',
+    snapshotHead: record.snapshotHead || st.shipReadHead || st.head || '',
+    frozenRoot: record.frozenRoot || st.shipReadRoot || '',
+    retirePlanSha256: record.retirePlanSha256 || '',
+    why: record.why || effect.why || step?.error || receipt.why || '线上已验，旧件清理待恢复',
+    objects: [
+      'regression/manifests/retired-bundle-files.json 中已退役的站点 bundle 文件',
+      'ota/latest 与 ota/stable 中不再被引用的旧 OTA 对象',
+    ],
+    operations: Array.isArray(record.operations) && record.operations.length ? record.operations
+      : (Array.isArray(receipt.operations) ? receipt.operations : []),
+    original: {
+      runId: st.runId || '',
+      consoleRunId: st.consoleRunId || '',
+      snapshotHead: st.shipReadHead || st.head || '',
+      frozenRoot: st.shipReadRoot || '',
+      verifyRevision: st.effects?.verify?.receipt?.revision || '',
+      packageSha256: st.effects?.upload_fast?.request?.sha256
+        || st.effects?.upload_fast?.receipt?.packageSha256 || '',
+      otaRevision: st.effects?.publish_ota?.request?.revision || '',
+    },
+  };
+}
+
 /* 本轮外部动作发出后，只有完整的验证腿与运行回执可以关闭重试风险。 */
 function reconciliationNeed(st) {
-  const effects = (st && st.effects) || {};
-  if (!st || st.state === 'ok') return [];
+  if (!st) return [];
+  const effects = st.effects || {};
+  const cleanupPending = cleanupDeferred(st);
+  if (st.state === 'ok' && !cleanupPending) return [];
   const localOrReadOnly = new Set(['apk_build', 'assert_oss_apk', 'deploy_pack', 'verify']);
-  const uncertain = Object.keys(effects).filter(id => !localOrReadOnly.has(id) && effects[id].phase !== 'confirmed'
-    && !(id === 'prune_ota' && effects[id].phase === 'deferred'));
+  const uncertain = Object.keys(effects).filter(id => !localOrReadOnly.has(id) && effects[id].phase !== 'confirmed');
+  if (cleanupPending && !uncertain.includes('prune_ota')) uncertain.push('prune_ota');
   if (['apk_upload', 'publish_ota', 'upload_fast'].some(id => effects[id])
     && (!effects.verify || effects.verify.phase !== 'confirmed')) uncertain.push('verify');
   return Array.from(new Set(uncertain));
@@ -641,11 +713,11 @@ function reconciliationNeed(st) {
    但 tenonrail-release-auto.cjs 旧闸用 reconciliationNeed(st).length 直接 die，把卫士短路 ⇒ 死循环：
    修好的上传脚本要等新一轮才能补站点实物，老闸却不让起新轮。
    本函数是唯一真相源：running（进程可能还活着）必挡；failed 未收盘（无 finishedAt）必挡；
-   failed 已收盘是历史事实放行；其余状态沿用 reconciliationNeed。
-   注意：不动 reconciliationNeed 本身——它是「外部结果是否需要核对」的判据，四处套件依赖其语义。 */
+   failed 已收盘是历史事实放行；清理待续始终阻挡新轮，直到原轮清理确认。 */
 function blocksNewRound(st) {
   if (!st) return false;
   if (st.state === 'running') return true;
+  if (cleanupDeferred(st)) return true;
   if (st.state === 'failed') {
     if (!st.finishedAt) return true;
     const effects = st.effects || {};
@@ -709,7 +781,13 @@ function reconcileTerminal(opts) {
   const o = opts || {};
   const st = readState({ ...o, strict: true });
   if (!st) return { ok: false, why: '还没有发版记录' };
-  if (st.state === 'ok' || (st.state === 'failed' && !reconciliationNeed(st).length)) {
+  const cleanup = cleanupPendingDetail(st);
+  if (cleanup) {
+    return { ok: false, why: '线上已验证，原轮清理待核：' + cleanup.why, runId: st.runId,
+      needs: ['prune_ota'], cleanupPending: cleanup };
+  }
+  if ((st.state === 'ok' && !reconciliationNeed(st).length)
+      || (st.state === 'failed' && !reconciliationNeed(st).length)) {
     return { ok: true, state: st.state, runId: st.runId, rev: st.rev };
   }
   if (st.state === 'running' && pidMayBeAlive(Number(st.pid || 0))) {
@@ -737,6 +815,43 @@ function reconcileTerminal(opts) {
   if (st.state !== 'running') return { ok: false, why: '已有失败终态，须按本轮实际外部处置核对', runId: st.runId };
   const closed = finish({ ok: true, rev: row.shipIdentity.onlineRevision }, { ...o, runId: st.runId, strict: true });
   return { ok: true, recovered: true, state: closed.state, runId: closed.runId, rev: closed.rev };
+}
+
+/* 清理重试成功后的唯一入账口：确认双通道回执、消掉待清理项，状态才回到 ok。 */
+function acceptCleanupReceipt(receipt, opts) {
+  const o = opts || {};
+  const st = readState({ ...o, strict: true });
+  if (!st) return { ok: false, why: '还没有发版记录' };
+  if (o.runId && st.runId !== o.runId) return { ok: false, why: '清理回执不属于本轮：' + o.runId };
+  if (!cleanupDeferred(st)) return { ok: false, why: '本轮没有待核清理项' };
+  const r = receipt || {};
+  const ops = Array.isArray(r.operations) ? r.operations : [];
+  if (r.status !== 'ok' || r.schema !== 2 || ops.length !== 2 || ops.some(op => !op || op.ok !== true)
+      || !ops.every(op => op.file === 'scripts/prune-retired-bundle-files.cjs' || op.file === 'scripts/prune-ota-oss.cjs')) {
+    return { ok: false, why: '清理回执未确认站点退役件与旧 OTA 双通道完成' };
+  }
+  const at = nowIso();
+  const step = (st.steps || []).find(item => item.id === 'prune_ota');
+  if (step) { step.status = 'ok'; step.error = ''; step.at = at; }
+  st.effects = st.effects || {};
+  st.effects.prune_ota = { ...(st.effects.prune_ota || {}), phase: 'confirmed', finishedAt: at, receipt: r };
+  st.cleanupPending = null;
+  const pending = reconciliationNeed(st);
+  st.state = pending.length ? 'failed' : 'ok';
+  writeState(st, o);
+  return { ok: true, state: st.state, runId: st.runId, pending: pending, receipt: r };
+}
+
+function reclaimCleanupSnapshot(st, opts) {
+  if (!st || cleanupDeferred(st)) return { ok: false, why: '清理尚未确认，保留本轮冻结快照与退役清单' };
+  const wt = st.shipReadRoot;
+  if (!wt || !st.snapshotIso) return { ok: true, reclaimed: false, why: '本轮无受管冻结快照' };
+  try {
+    require('./tenonrail-ship-read-snapshot.cjs').teardown({ root: (opts && opts.root) || ROOT, wt });
+    return { ok: true, reclaimed: true, wt };
+  } catch (error) {
+    return { ok: false, why: '清理已确认但快照回收失败：' + error.message, wt };
+  }
 }
 
 function recoverLocalOutputs(st, root, intake) {
@@ -971,6 +1086,12 @@ function summarize(opts) {
   lines.push('head=' + String(st.head || '').slice(0, 12) + ' 起于 ' + st.startedAt
     + (st.finishedAt ? ' 结束 ' + st.finishedAt : '') + (st.rev ? ' rev=' + st.rev : ''));
   if (st.interruption) lines.push('中断 ' + st.interruption.stage + '：' + st.interruption.why);
+  const cleanup = cleanupPendingDetail(st);
+  if (cleanup) {
+    lines.push('待清理 prune_ota：' + cleanup.why + '；对象=' + cleanup.objects.join('、')
+      + '；原轮=' + cleanup.original.runId + ' 快照=' + String(cleanup.original.snapshotHead || '').slice(0, 12)
+      + (cleanup.operations.length ? '；回执=' + cleanup.operations.map(op => op.file + (op.ok ? ':ok' : ':fail')).join(',') : ''));
+  }
   (st.steps || []).forEach(function (s) {
     const ms = s.ms ? ' ' + Math.round(s.ms / 1000) + 's' : '';
     lines.push('  [' + (mark[s.status] || s.status) + '] ' + s.id + ms
@@ -985,6 +1106,8 @@ module.exports = {
   claimRelease: claimRelease,
   withProjectLock,
   reconciliationNeed: reconciliationNeed,
+  cleanupDeferred: cleanupDeferred,
+  cleanupPendingDetail: cleanupPendingDetail,
   blocksNewRound: blocksNewRound,
   canVerifyRecovered: canVerifyRecovered,
   archivedRecovery,
@@ -1002,6 +1125,8 @@ module.exports = {
   acceptApkReadback,
   acceptInspectedUpload,
   acceptOnlineReadback,
+  acceptCleanupReceipt,
+  reclaimCleanupSnapshot,
   pidMayBeAlive: pidMayBeAlive,
   readState: readState,
   writeState: writeState,
