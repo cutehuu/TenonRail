@@ -4005,6 +4005,20 @@
         "scripts/lib/tenonrail-sweep-recycle.cjs"
       ],
       "name": "清扫机"
+    },
+    {
+      "id": "sweep",
+      "kind": "part",
+      "machine": "all",
+      "provides": "清扫机判据：任务开始折照，结束只删本任脏件。（入口见 scripts/lib/tenonrail-sweep.cjs）",
+      "entry": "scripts/lib/tenonrail-sweep.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-sweep.cjs"
+      ],
+      "name": "清扫机判据"
     }
   ]
 }

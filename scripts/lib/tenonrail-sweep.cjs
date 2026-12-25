@@ -395,7 +395,7 @@ function status(root) {
     /* 像残渣但不在表里：不清，只报（见 residueSuspects 注释） */
     suspects: residueSuspects(root),
     sidecar: recyc.listSidecar().length,
-    ximu: recyc.countXimu()
+    otherProject: recyc.countXimu()
   };
 }
 
@@ -479,19 +479,19 @@ function selfCheck() {
   let orch = '';
   try { orch = fs.readFileSync(path.join(ROOT, 'scripts', 'tenonrail-line-orchestrator.cjs'), 'utf8'); } catch (e) { orch = ''; }
   t('编排层不 spawn 清扫机', orch.indexOf('tenonrail-sweep-machine') < 0);
-  t('回收站：本仓探针是脏件', recyc.isRecycleJunkOrig('<PROJECT_HOME>\\scripts\\_probe-z.cjs', { root: ROOT, isJunk: isJunk, isAlwaysEphemeral: isAlwaysEphemeral }));
+  t('回收站：本仓探针是脏件', recyc.isRecycleJunkOrig('<MACHINE_HOME>\\scripts\\_probe-z.cjs', { root: ROOT, isJunk: isJunk, isAlwaysEphemeral: isAlwaysEphemeral }));
   t('回收站：睡前故事不是脏件', !recyc.isRecycleJunkOrig('E:\\【睡前故事】\\a.mp3', { root: ROOT, isJunk: isJunk, isAlwaysEphemeral: isAlwaysEphemeral }));
   t('回收站：AGENTS 不是脏件', !recyc.isRecycleJunkOrig(path.join(ROOT, 'AGENTS.md'), { root: ROOT, isJunk: isJunk, isAlwaysEphemeral: isAlwaysEphemeral }));
   t('回收站：仓落在缓存 TEMP 下 AGENTS 仍不是脏件', !recyc.isRecycleJunkOrig('<PROJECT_HOME>/.tmp/repo/AGENTS.md', { root: '<PROJECT_HOME>/.tmp/repo', isJunk: isJunk, isAlwaysEphemeral: isAlwaysEphemeral }));
   t('回收站：缓存 TEMP 下的仓内 tmp 件仍判脏', recyc.isRecycleJunkOrig('<PROJECT_HOME>/.tmp/repo/.workbuddy/tmp/a.cjs', { root: '<PROJECT_HOME>/.tmp/repo', isJunk: isJunk, isAlwaysEphemeral: isAlwaysEphemeral }));
-  const fakePath = '<PROJECT_HOME>\\.workbuddy\\tmp\\a.cjs';
+  const fakePath = '<MACHINE_HOME>\\.workbuddy\\tmp\\a.cjs';
   const fakeI = Buffer.concat([Buffer.alloc(24), Buffer.from(fakePath + '\u0000', 'utf16le')]);
   t('回收站：$I 能解析原路径', recyc.parseOrigFromI(fakeI).replace(/\//g, '\\') === fakePath);
-  t('侧车：ximu cache/tmp 整目录是任务垃圾', recyc.isXimuCacheJunkName('0064844a-c01e-4a92-a16d-f9a36394c826.tmp') && recyc.isXimuCacheJunkName('a.png') && recyc.isXimuCacheJunkName('keep-me.txt') && !recyc.isXimuCacheJunkName('desktop.ini'));
+  t('侧车：other-project cache/tmp 整目录是任务垃圾', recyc.isXimuCacheJunkName('0064844a-c01e-4a92-a16d-f9a36394c826.tmp') && recyc.isXimuCacheJunkName('a.png') && recyc.isXimuCacheJunkName('keep-me.txt') && !recyc.isXimuCacheJunkName('desktop.ini'));
   t('侧车：系统 TEMP 只认 junk 名', recyc.isSysTempJunkName('ps-script-x.ps1') && recyc.isSysTempJunkName('a.tmp') && !recyc.isSysTempJunkName('photo.jpg'));
   const cat = recyc.cacheCatalog().map(function (r) { return String(r.dir).replace(/\//g, '\\'); }).join('|');
   t('侧车：目录表白名单含 Cursor/Qoder/豆包', /Cursor\\Cache/.test(cat) && /qoder-cn/.test(cat) && /Doubao\\User Data/.test(cat) && /com\.qodercn\.app\.stable/.test(cat));
-  t('侧车：活 TEMP 不准整目录 rd', !recyc.isKickable(require('os').tmpdir(), recyc.cacheCatalog()) && !recyc.isKickable(path.join('G:', 'tenonrail', '.tmp'), recyc.cacheCatalog()));
+  t('侧车：活 TEMP 不准整目录 rd', !recyc.isKickable(require('os').tmpdir(), recyc.cacheCatalog()) && !recyc.isKickable(path.join('G:', 'your-project', '.tmp'), recyc.cacheCatalog()));
   t('回收站：GPUCache 是脏件、User 不是', recyc.isRecycleJunkOrig('C:\\Users\\fixture\\AppData\\Roaming\\Cursor\\GPUCache\\x', { root: ROOT, isJunk: isJunk, isAlwaysEphemeral: isAlwaysEphemeral }) && !recyc.isRecycleJunkOrig('C:\\Users\\fixture\\AppData\\Roaming\\Cursor\\User\\settings.json', { root: ROOT, isJunk: isJunk, isAlwaysEphemeral: isAlwaysEphemeral }));
   let recFix = false;
   let recDir = '';
