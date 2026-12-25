@@ -92,7 +92,7 @@ function assertSheetKinds(root, files, opts) {
 function assertCoverHelpers(root, files) {
   const lines = [];
   let ok = true;
-  const helper = /tenonrailWorkCoverUrl|tenonrailWorkCoverFromRow|tenonrailTingdanCoverUrl|tenonrailMediaPublicPath|sdy_home_recommend_h/;
+  const helper = /tenonrailWorkCoverUrl|tenonrailWorkCoverFromRow|tenonrailTingdanCoverUrl|tenonrailMediaPublicPath|tenonrail_home_recommend_h/;
   files.forEach(function (rel) {
     if (/mobile\/www/.test(rel)) {
       ok = false;

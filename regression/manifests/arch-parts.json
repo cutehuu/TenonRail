@@ -3832,6 +3832,20 @@
         "scripts/lib/tenonrail-knife-line.cjs"
       ],
       "name": "播放核流水"
+    },
+    {
+      "id": "low-level-gates",
+      "kind": "part",
+      "machine": "all",
+      "provides": "刀 B 三类低级错误：sheet 枚举、封面正门、SELECT 失败不整表空。（入口见 scripts/lib/tenonrail-low-level-gates.cjs）",
+      "entry": "scripts/lib/tenonrail-low-level-gates.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-low-level-gates.cjs"
+      ],
+      "name": "刀 B 三类低级错误"
     }
   ]
 }
