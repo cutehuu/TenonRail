@@ -212,7 +212,7 @@ function sealGrayEdit(opts) {
     return { ok: true, skipped: true, why: 'TENONRAIL_NO_MACHINE_COMMIT 或 TENONRAIL_EDIT_TAIL_OFF' };
   }
   const start = performance.now();
-  const vr = runVerifyBatch(files, o);
+  const vr = o.requireVerify === false ? { ok: true, skipped: 'caller', fails: [], ran: 0 } : runVerifyBatch(files, o);
   const verifyMs = Math.round(performance.now() - start);
   if (!vr.ok && o.requireVerify !== false) {
     return { ok: false, code: 'verify-fail', timings: {verifyMs}, fails: vr.fails, files: files,
