@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 'use strict';
-/* sdy:debug-part-mold seed=2026-11-27T14:51:57.197Z */
+/* tenonrail:debug-part-mold seed=2026-11-27T14:51:57.197Z */
 /**
  * hypothesisMatrix —— 假设×事实矩阵：机器算信号强弱，强信号才配当根因证据，agent只填假设与事实
  *
