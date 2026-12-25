@@ -182,6 +182,27 @@ function blobs(root, files) {
   }
   return out;
 }
+// 历史公开仓按脱敏占位符/旧品牌名保存：仅当两边去掉已登记的映射约定后逐字相同，才判为同一件，不重写公开基线。
+function publicMappingCanon(text) {
+  if (typeof text !== 'string') return null;
+  let s = text.replace(/\r\n/g, '\n');
+  s = s.replace(/([\\/])\1+/g, '$1');
+  s = s.replace(/(?<![a-z])[a-z]:[\\/](?:songduke|tenonrail|ximu|tenonrail|php|pwsh7|your-project|other-project|sample-project)(?=[\\/]|$)/gi, '@home@');
+  s = s.replace(/<[a-z_]+_home>|<local_e>|<local_env_home>|<worktree_home>|<machine_root>|<project_home>|<machine_home>|<php_home>|<pwsh_home>/gi, '@home@');
+  s = s.replace(/your-project|other-project|sample-project|tenonrail_machine_pack|tenonrail-machine-pack|tenonrail-package|tenonrail-public|tenonrail_public|tenonrail|tenonrail|ximu|sdy/gi, '@id@');
+  s = s.replace(/(?<![a-z])[a-z]:(?=[\\/])/gi, '@home@');
+  s = s.replace(/e--@id@/gi, '@home@');
+  s = s.replace(/@home@-worktrees/gi, '@home@');
+  s = s.replace(/@home@[\\/]+@id@/gi, '@home@');
+  s = s.replace(/@home@[\\/]+songduke/gi, '@home@');
+  s = s.replace(/@home@\\/g, '@home@/');
+  return s;
+}
+function historicalMappingEquivalent(written, published) {
+  if (written === published) return true;
+  if (typeof written !== 'string' || typeof published !== 'string') return false;
+  return publicMappingCanon(written) === publicMappingCanon(published);
+}
 function inventory(head=rev(SOURCE)) {
   if (fs.realpathSync(SOURCE)===fs.realpathSync(TARGET) ||
       fs.realpathSync(git(TARGET,['rev-parse','--show-toplevel']).toString().trim())!==fs.realpathSync(TARGET))
@@ -194,7 +215,7 @@ function inventory(head=rev(SOURCE)) {
     const {rel:to}=targetPath(from);
     const text=from===self ? publishTool(raw) : mapText(raw);
     const leaks=scanSensitive(text);
-    items.push({from,to,text,raw,leaks,missing:!b.has(to),same:b.get(to)===text});
+    items.push({from,to,text,raw,leaks,missing:!b.has(to),same:historicalMappingEquivalent(b.get(to),text)});
   }
   return {head,dst,items};
 }
@@ -566,6 +587,10 @@ function selfCheck() {
   const checks=[];
   const ck=(n,ok)=>checks.push([n,!!ok]);
   checkMapping(ck);
+  ck('历史公开占位符与品牌映射等价不重写公开，真实代码变化仍识别',
+    historicalMappingEquivalent("const p='E:\\\\songduke\\\\ypb.php';", "const p='<PROJECT_HOME>\\\\ypb.php';") &&
+    historicalMappingEquivalent('tenonrailBase();', 'tenonrailBase();') &&
+    !historicalMappingEquivalent('const x=1;', 'const x=2;') && !historicalMappingEquivalent(undefined, 'x'));
   const proof=[[6,sha('before'),'after']];
   ck('仅允许登记的公开字面替换，追加内容、改变真假和空改动均拒绝',
     identityOnly('before:true','after:true',proof) && !identityOnly('before:true','after:false',proof)
@@ -677,4 +702,4 @@ if (require.main===module) {
     process.exitCode=1;
   }
 }
-module.exports={publishTool,identityOnly,mapName,mapText,mapIdentity,scanSensitive,targetPath,relativeRegressionLibRequires,expandRegressionLibDeps,syncOne,pushReady,status,pendingUploads,pushPublish,autoSync,syncMessage,commitDescriptions,commitPublish,readState,writeState,STATE,FORBIDDEN,LOCAL_ONLY,PUBLIC_FORK_FROZEN};
+module.exports={publishTool,identityOnly,historicalMappingEquivalent,publicMappingCanon,mapName,mapText,mapIdentity,scanSensitive,targetPath,relativeRegressionLibRequires,expandRegressionLibDeps,syncOne,pushReady,status,pendingUploads,pushPublish,autoSync,syncMessage,commitDescriptions,commitPublish,readState,writeState,STATE,FORBIDDEN,LOCAL_ONLY,PUBLIC_FORK_FROZEN};
