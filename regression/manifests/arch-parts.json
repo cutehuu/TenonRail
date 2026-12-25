@@ -3790,6 +3790,20 @@
         "scripts/lib/tenonrail-claim-verify.cjs"
       ],
       "name": "承袭表复核判据"
+    },
+    {
+      "id": "draft-closeout",
+      "kind": "part",
+      "machine": "all",
+      "provides": "收口总图纸骨架（入口见 scripts/lib/tenonrail-draft-closeout.cjs）",
+      "entry": "scripts/lib/tenonrail-draft-closeout.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-draft-closeout.cjs"
+      ],
+      "name": "收口总图纸骨架"
     }
   ]
 }
