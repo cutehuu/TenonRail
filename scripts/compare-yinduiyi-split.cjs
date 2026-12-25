@@ -158,7 +158,7 @@ function innSplitAligned(yuanwenHtml, yiwenHtml) {
   return { texts, yiwens };
 }
 
-function loadtenonrailSplit() {
+function loadTenonrailSplit() {
   let src = fs.readFileSync(path.join(repoRoot, 'content', 'player-shell', 'lyricsPanel.js'), 'utf8');
   src = src.replace(
     'global.SdyLyricsPanel = {',
@@ -211,15 +211,15 @@ async function main() {
   }
 
   const inn = innSplitAligned(yw, yy);
-  const tenonrailFn = loadtenonrailSplit();
-  const sdy = tenonrailFn(decodeEntities(yw), decodeEntities(yy));
+  const tenonrailFn = loadTenonrailSplit();
+  const tenonrail = tenonrailFn(decodeEntities(yw), decodeEntities(yy));
 
   const nYuanInn = inn.texts.length;
-  const nYuanSdy = sdy.texts.length;
+  const nYuanSdy = tenonrail.texts.length;
   const nYiInn = inn.yiwens.length;
-  const nYiSdy = sdy.yiwens.length;
+  const nYiSdy = tenonrail.yiwens.length;
   const nYiFillInn = filledN(inn.yiwens);
-  const nYiFillSdy = filledN(sdy.yiwens);
+  const nYiFillSdy = filledN(tenonrail.yiwens);
   const max = Math.max(nYuanInn, nYuanSdy, nYiInn, nYiSdy);
   const lastYuanMiss = [];
   const lastYiMiss = [];
@@ -228,9 +228,9 @@ async function main() {
   let i;
   for (i = 0; i < max; i++) {
     const a = inn.texts[i] || '';
-    const b = sdy.texts[i] || '';
+    const b = tenonrail.texts[i] || '';
     const ya = inn.yiwens[i] || '';
-    const yb = sdy.yiwens[i] || '';
+    const yb = tenonrail.yiwens[i] || '';
     const lyI = lastBodyChars(a, 3);
     const lyS = lastBodyChars(b, 3);
     const yiI = lastBodyChars(ya, 3);
@@ -243,10 +243,10 @@ async function main() {
       yiLastSdy: yiS,
     });
     if (norm(a) !== norm(b) || lyI !== lyS) {
-      lastYuanMiss.push({ i: i + 1, inn: lyI, sdy: lyS, innText: a, tenonrailText: b });
+      lastYuanMiss.push({ i: i + 1, inn: lyI, tenonrail: lyS, innText: a, tenonrailText: b });
     }
     if (norm(ya) !== norm(yb) || yiI !== yiS) {
-      lastYiMiss.push({ i: i + 1, inn: yiI, sdy: yiS, innYi: ya, tenonrailYi: yb });
+      lastYiMiss.push({ i: i + 1, inn: yiI, tenonrail: yiS, innYi: ya, tenonrailYi: yb });
     }
     if (norm(a) !== norm(b) || norm(ya) !== norm(yb)) {
       textMiss.push({ i: i + 1 });
