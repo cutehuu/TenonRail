@@ -54,7 +54,7 @@ function parsePhp(src) {
 function isPlayerUiFile(line) {
   const n = String(line || '').replace(/\\/g, '/');
   return /\/(PlayerUiPlugin\.java|PlayerUiExport\.java|SdyPlayerProbe\.java|SdyPlayerProbeCore\.java|SdyPlayerProbeLayout\.java|SdyPlayerProbeFog\.java|SdyPlayerProbeLyrics\.java|SdyAmbientAudio\.java|SdyNativePlayerPage\.java|SdyNativePlayerSession\.java|SdyNativePlayerSeek\.java|SdyNativePlayerLife\.java|SdyNativePlayerClock\.java|SdyLyricClockAccept\.java|SdyPlayerChrome\.java|SdyLoopSleepChrome\.java|SdyActionChrome\.java|SdyFxChrome\.java|SdyLockChrome\.java|SdyPlayerFabs\.java|SdyOverlayMetrics\.java|SdyPageLayout\.java|SdyPageSafe\.java|SdyPageVisual\.java|SdyGlBgHost\.java|SdyGlCoverHex\.java|SdyCockpitChromePart\.java|SdyProgressRow\.java|SdyFireBg\.java)$/.test(n)
-    || /\/layout\/tenonrail_native_player_page\.xml$/.test(n);
+    || /\/layout\/sdy_native_player_page\.xml$/.test(n);
 }
 
 function isPlayerUiOnlyChange(changed) {
