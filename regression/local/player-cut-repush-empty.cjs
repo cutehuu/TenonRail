@@ -143,7 +143,7 @@ async function run() {
     pass('已开刀 forceRepush 不并行 ensure', /if \(!opts\.forceRepush\)/.test(push) && /ensureNativePlayerLyrics/.test(push));
     pass('已开刀 engReadyDur', /engReadyDur/.test(seek));
     pass('已开刀短等 200', /waitUntilNativeTrack\([^)]*200\)/.test(seek));
-    var cuesJava = read('mobile/android/app/src/main/java/com/your-project/app/SdyLyricCues.java');
+    var cuesJava = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyLyricCues.java');
     pass('刀C 槽空不早退', /key\.equals\(cuesKey\) && \(!cues\.isEmpty\(\)/.test(cuesJava));
   }
 

@@ -9,7 +9,7 @@ const { repoRoot } = require('../lib/repo-root.cjs');
 const EVIDENCE = 'regression/emu/evidence/ota-matrix-2026-10-31.json';
 const BASE = 'regression/domains/ota-matrix-baseline.json';
 const OTAJS = 'mobile/www/tenonrailNativeOta.js';
-const JAVA = 'mobile/android/app/src/main/java/com/your-project/app/SdyBootEntry.java';
+const JAVA = 'mobile/android/app/src/main/java/com/tenonrail/app/SdyBootEntry.java';
 const GAPS = ['js-leg-no-contract-gate', 'zip-leg-no-http-fallthrough', 'previous-rename-catch-swallow'];
 function read(rel) { return fs.readFileSync(path.join(baseFor(repoRoot(), rel), rel), 'utf8'); }
 function json(rel) { return JSON.parse(read(rel)); }
@@ -232,9 +232,9 @@ async function run() {
     ].join('\n'),
     {
       REMOTE: {
-        zip_url: 'https://example.com/your-project/app/mobile/native/1.zip',
+        zip_url: 'https://example.com/tenonrail/app/mobile/native/1.zip',
         zip_url_oss: 'https://o/1.zip?Signature=x',
-        bundle_base: 'https://example.com/your-project/app/mobile/native/',
+        bundle_base: 'https://example.com/tenonrail/app/mobile/native/',
         bundle_base_oss: 'https://o/',
       },
     }

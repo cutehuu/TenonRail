@@ -14,12 +14,12 @@ const CLIENT = 'content/js/messageListModule.js';
 function read(rel) { return fs.readFileSync(path.join(baseFor(repoRoot(), rel), rel), 'utf8').replace(/\r\n/g, '\n'); }
 function judge(src) {
   const f = [];
-  if (src.conv.indexOf("sdy_api_error('会话列表加载失败', 500, ['conversations' => [], 'error' => 'conversations_failed']);") < 0) f.push('会话失败体缺 500');
+  if (src.conv.indexOf("tenonrail_api_error('会话列表加载失败', 500, ['conversations' => [], 'error' => 'conversations_failed']);") < 0) f.push('会话失败体缺 500');
   if (src.conv.indexOf("} catch (PDOException $e) {\n            throw $e;\n        }") < 0) f.push('会话内层 catch 未上抛');
   if (src.msg.indexOf("} catch (Exception $e) {\n                throw $e;\n            }") < 0) f.push('消息屏蔽过滤未上抛');
   if (src.msg.indexOf("'success' => true,") < 0) f.push('消息成功体缺 success');
-  if (src.unread.indexOf("sdy_api_error('未读消息加载失败', 500, ['unread_count' => 0, 'error' => 'unread_failed']);") < 0) f.push('未读失败体缺 500');
-  if (src.extra.indexOf("sdy_api_error('资料加载失败', 500, ['error' => 'extras_failed']);") < 0) f.push('作品资料失败体缺 500');
+  if (src.unread.indexOf("tenonrail_api_error('未读消息加载失败', 500, ['unread_count' => 0, 'error' => 'unread_failed']);") < 0) f.push('未读失败体缺 500');
+  if (src.extra.indexOf("tenonrail_api_error('资料加载失败', 500, ['error' => 'extras_failed']);") < 0) f.push('作品资料失败体缺 500');
   if (src.extra.indexOf("    $row = false;\n") >= 0) f.push('作品资料仍吞成空成功');
   if (src.client.indexOf("if (data && data.success === false) {\n                return;\n            }") < 0) f.push('客户端未读未拦 success=false');
   return f;

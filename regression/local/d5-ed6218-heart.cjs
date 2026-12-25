@@ -15,14 +15,14 @@ function run() {
   const lines = [];
   let n = 0;
   const s0 = fs.readFileSync(path.join(baseFor(ROOT, 'content/js/tenonrailProfileAccount.js'), 'content/js/tenonrailProfileAccount.js'), 'utf8');
-  pass('content/js/tenonrailProfileAccount.js:487 原文仍在（正锁）', s0.indexOf("global.__tenonrailLoginPrefill = name;") >= 0, lines);
+  pass('content/js/tenonrailProfileAccount.js:487 原文仍在（正锁）', s0.indexOf("global.__sdyLoginPrefill = name;") >= 0, lines);
   n += 1;
   const s1 = fs.readFileSync(path.join(baseFor(ROOT, 'content/js/tenonrailLoginModal.js'), 'content/js/tenonrailLoginModal.js'), 'utf8');
-  pass('content/js/tenonrailLoginModal.js:284 原文仍在（正锁）', s1.indexOf("global.__tenonrailLoginPrefill = '';") >= 0, lines);
+  pass('content/js/tenonrailLoginModal.js:284 原文仍在（正锁）', s1.indexOf("global.__sdyLoginPrefill = '';") >= 0, lines);
   n += 1;
   // 网页枝 七个按钮
-  // 防：!/不把 global.__tenonrailLoginPrefill = name; 留给邻居/
-  // 防：!/不把 global.__tenonrailLoginPrefill = ''; 留给邻居/
+  // 防：!/不把 global.__sdyLoginPrefill = name; 留给邻居/
+  // 防：!/不把 global.__sdyLoginPrefill = ''; 留给邻居/
   // 防：!/不把 拍板3 留给邻居/
   // 防：!/不把 拍板4 留给邻居/
   if (n < 1) results.push({ name: '套件没读到产品文件', ok: false });

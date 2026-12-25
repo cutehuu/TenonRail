@@ -1,6 +1,6 @@
 'use strict';
 const baseFor = require('../lib/product-root.cjs').baseFor;
-/* 防：!/if \(!track \|\| global\.__tenonrailStandbyHandoff \|\| \(global\.SdyAudioStandby/；防：!/function drop\(\)[\s\S]{0,200}return Promise\.resolve\(true\)/；防：!/return Promise\.resolve\(true\);\s*\}\)\.catch/ */
+/* 防：!/if \(!track \|\| global\.__sdyStandbyHandoff \|\| \(global\.SdyAudioStandby/；防：!/function drop\(\)[\s\S]{0,200}return Promise\.resolve\(true\)/；防：!/return Promise\.resolve\(true\);\s*\}\)\.catch/ */
 const fs = require('fs');
 const path = require('path');
 const { repoRoot } = require('../lib/repo-root.cjs');
@@ -16,7 +16,7 @@ async function run() {
   const core = read('content/player-shell/playerCore.js');
   const base = JSON.parse(read(BASE));
   const ev = maybe(EVIDENCE);
-  const guardGone = !/if \(!track \|\| global\.__tenonrailStandbyHandoff \|\| \(global\.SdyAudioStandby/.test(native);
+  const guardGone = !/if \(!track \|\| global\.__sdyStandbyHandoff \|\| \(global\.SdyAudioStandby/.test(native);
   const dropBeforeLoad = native.indexOf('global.SdyAudioStandby.drop()') >= 0 && native.indexOf('global.SdyAudioStandby.drop()') < native.indexOf('self.load(track, { autoplay: shouldPlay })');
   const failStays = native.indexOf("}).catch(function (err) {") >= 0 && native.indexOf('throw err;') >= 0;
   const caller403 = native.indexOf("if (ok === false) self.emit('error', '这首暂时播不了')") >= 0 && native.indexOf("reason: 'yp403-reload'") >= 0;
@@ -29,7 +29,7 @@ async function run() {
   pass('S5 真实 403 未采到入 known-red', !!ev || blocked);
   pass('S6 基线非空', Array.isArray(base['known-red']) && base['known-red'].length >= 1);
   pass('S7 产品锚', standby.indexOf('function drop()') >= 0 && core.indexOf('_isSignedUrlStale') >= 0 && native.indexOf('_reloadNativeFreshUrl') >= 0);
-  pass('L2 禁 standby 早退', !/if \(!track \|\| global\.__tenonrailStandbyHandoff \|\| \(global\.SdyAudioStandby/.test(native));
+  pass('L2 禁 standby 早退', !/if \(!track \|\| global\.__sdyStandbyHandoff \|\| \(global\.SdyAudioStandby/.test(native));
   pass('L2 禁 drop 假成功', !/function drop\(\)[\s\S]{0,200}return Promise\.resolve\(true\)/.test(standby));
   pass('L2 禁失败吞成 true', !/return Promise\.resolve\(true\);\s*\}\)\.catch/.test(native));
   pass('S8 注册', read('regression/run.cjs').indexOf("require('./local/a2-standby-refresh.cjs'),") >= 0);

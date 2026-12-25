@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 'use strict';
-/* tenonrail:suite-machine seed=2026-12-12T20:25:25.426Z */
+/* sdy:suite-machine seed=2026-12-12T20:25:25.426Z */
 /**
  * seal-sanction-legit —— 收口红自修 LEGIT 只认合法联动登记件：新旧两版手册名都要认，产品件混入必拒。
  * 防的是 12-10 手册改名后 self-check 长期 FAIL 无人知、以及补白名单把产品件放进来。

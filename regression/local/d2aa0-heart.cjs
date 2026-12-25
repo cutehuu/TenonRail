@@ -23,8 +23,8 @@ function run() {
   const s1 = fs.readFileSync(path.join(baseFor(ROOT, 'content/js/video-pager/video-pager-chrome.js'), 'content/js/video-pager/video-pager-chrome.js'), 'utf8');
   pass("content/js/video-pager/video-pager-chrome.js:17 仍有现网原文（负锁）", s1.includes("reason: !state.open ? 'closed' : (nativeHole ? 'native-hole' : 'html'),"), lines);
   n += 1;
-  const s2 = fs.readFileSync(path.join(baseFor(ROOT, 'mobile/android/app/src/main/java/com/your-project/app/SdyVideoHost.java'), 'mobile/android/app/src/main/java/com/your-project/app/SdyVideoHost.java'), 'utf8');
-  pass("mobile/android/app/src/main/java/com/your-project/app/SdyVideoHost.java:81 仍有现网原文（负锁）", s2.includes("if (wrap == null || surface == null || videoW <= 0 || videoH <= 0) {"), lines);
+  const s2 = fs.readFileSync(path.join(baseFor(ROOT, 'mobile/android/app/src/main/java/com/tenonrail/app/SdyVideoHost.java'), 'mobile/android/app/src/main/java/com/tenonrail/app/SdyVideoHost.java'), 'utf8');
+  pass("mobile/android/app/src/main/java/com/tenonrail/app/SdyVideoHost.java:81 仍有现网原文（负锁）", s2.includes("if (wrap == null || surface == null || videoW <= 0 || videoH <= 0) {"), lines);
   n += 1;
   // 网页枝 七个按钮
   // 防：!/不把 if (state.nativePlug && typeof state.nativePlug.prepare === 'function') { 留给邻居/

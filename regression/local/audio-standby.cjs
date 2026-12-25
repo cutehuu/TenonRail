@@ -63,7 +63,7 @@ async function run() {
   else pass('hide', false);
   if (playing.show === 'leaveShow') pass('show', true);
   else pass('show', false);
-  const eng = read('mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerEngine.java');
+  const eng = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerEngine.java');
   pass('live engine no second next', !/prepareStandby\(/.test(eng) && !/takeStandby\(/.test(eng));
   const warm = read('content/js/tenonrailHomeWarm.js') + read('content/js/tenonrailHomeWarmPull.js');
   pass('playing warms the other player', warm.indexOf("SdyAudioStandby.warm(random, 'standby')") >= 0 && warm.indexOf('c._nativePlaying) return') < 0);
@@ -95,36 +95,36 @@ async function run() {
       once: 'leaveOnce',
       title: 'syncNow',
       play: 'setPlayWhenReady(true)',
-      force: '__tenonrailForceMiniBar'
+      force: '__sdyForceMiniBar'
     };
   }
   const back = vm.runInNewContext('(' + handback.toString() + ')()');
   pass('leaveOnce', back.once === 'leaveOnce');
   pass('syncNow', back.title === 'syncNow');
   pass('playReady', back.play === 'setPlayWhenReady(true)');
-  pass('forceFlag', back.force === '__tenonrailForceMiniBar');
-  pass('plan rows name the assignment', /tenonrailRandomPageLeave\.js:11[\s\S]{0,280}`rebindSession`/.test(plan) && /MediaPlaybackService\.java:461[\s\S]{0,160}`rebindSession`/.test(plan) && /player\.release\(\)/.test(plan) && /__tenonrailHoldMiniBar/.test(plan) && /fullPlayerView\.js:965/.test(plan) && /fullPlayerView\.js:731[\s\S]{0,120}`__tenonrailForceMiniBar`/.test(plan) && /`leaveOnce`/.test(plan) && /`syncNow`/.test(plan) && /`setPlayWhenReady\(true\)`/.test(plan) && /SdySessionPlayer\.java:22[\s\S]{0,80}`audible`/.test(plan) && /MediaPlaybackService\.java:496[\s\S]{0,80}`audible`/.test(plan));
+  pass('forceFlag', back.force === '__sdyForceMiniBar');
+  pass('plan rows name the assignment', /tenonrailRandomPageLeave\.js:11[\s\S]{0,280}`rebindSession`/.test(plan) && /MediaPlaybackService\.java:461[\s\S]{0,160}`rebindSession`/.test(plan) && /player\.release\(\)/.test(plan) && /__sdyHoldMiniBar/.test(plan) && /fullPlayerView\.js:965/.test(plan) && /fullPlayerView\.js:731[\s\S]{0,120}`__sdyForceMiniBar`/.test(plan) && /`leaveOnce`/.test(plan) && /`syncNow`/.test(plan) && /`setPlayWhenReady\(true\)`/.test(plan) && /SdySessionPlayer\.java:22[\s\S]{0,80}`audible`/.test(plan) && /MediaPlaybackService\.java:496[\s\S]{0,80}`audible`/.test(plan));
   pass('pause still hits playback', read('content/js/tenonrailRandomPage.js').indexOf('pausePlayback') >= 0);
   pass('leave still resumes', read('content/js/tenonrailRandomPageLeave.js').indexOf('resumePlaySlot') >= 0);
   pass('hold still has mode', read('content/player-shell/miniPlayerBar.js').indexOf('tenonrail-mode-random') >= 0);
   pass('open class still named', require('../lib/full-player-src.cjs').bundle().indexOf('tenonrail-full-player-open') >= 0);
-  pass('session still returns early', read('mobile/android/app/src/main/java/com/your-project/app/MediaPlaybackService.java').indexOf('session != null') >= 0);
-  pass('lock screen reads engine', read('mobile/android/app/src/main/java/com/your-project/app/SdySessionPlayer.java').indexOf('sessionMetadata()') >= 0);
-  pass('notice still reads engine playing', read('mobile/android/app/src/main/java/com/your-project/app/MediaPlaybackService.java').indexOf('engine.snapshot().playing') >= 0);
-  const other = read('mobile/android/app/src/main/java/com/your-project/app/SdyAudioStandby.java');
+  pass('session still returns early', read('mobile/android/app/src/main/java/com/tenonrail/app/MediaPlaybackService.java').indexOf('session != null') >= 0);
+  pass('lock screen reads engine', read('mobile/android/app/src/main/java/com/tenonrail/app/SdySessionPlayer.java').indexOf('sessionMetadata()') >= 0);
+  pass('notice still reads engine playing', read('mobile/android/app/src/main/java/com/tenonrail/app/MediaPlaybackService.java').indexOf('engine.snapshot().playing') >= 0);
+  const other = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyAudioStandby.java');
   pass('L2 silent volume and no release', other.indexOf('setVolume(0f)') >= 0 && !/player\.release\(\)/.test(other));
   pass('L2 standby is not the queue method', !/prepareStandby\(/.test(other) && !/takeStandby\(/.test(other));
-  pass('plugin warmOther', read('mobile/android/app/src/main/java/com/your-project/app/PlaybackKeepAlivePlugin.java').indexOf('warmOther') >= 0);
-  pass('rebind method', read('mobile/android/app/src/main/java/com/your-project/app/SdySessionRebind.java').indexOf('rebindSession') >= 0);
-  pass('handoff does not reload the kept player', read('content/js/tenonrailRepairDanAccept.js').indexOf('__tenonrailStandbyHandoff') >= 0 && read('content/js/tenonrailRepairDanAccept.js').indexOf('holding()') >= 0);
+  pass('plugin warmOther', read('mobile/android/app/src/main/java/com/tenonrail/app/PlaybackKeepAlivePlugin.java').indexOf('warmOther') >= 0);
+  pass('rebind method', read('mobile/android/app/src/main/java/com/tenonrail/app/SdySessionRebind.java').indexOf('rebindSession') >= 0);
+  pass('handoff does not reload the kept player', read('content/js/tenonrailRepairDanAccept.js').indexOf('__sdyStandbyHandoff') >= 0 && read('content/js/tenonrailRepairDanAccept.js').indexOf('holding()') >= 0);
   pass('next drops the second player', ['tenonrailPlayerUtils','tenonrailPlayerSource','tenonrailPlayerNative','tenonrailPlayerHtml','playerCore'].map(function (n) { return read('content/player-shell/' + n + '.js'); }).join('\n').indexOf('SdyAudioStandby.drop') >= 0);
-  pass('notice title follows audible', read('mobile/android/app/src/main/java/com/your-project/app/SdyMediaNotification.java').indexOf('audibleTitle') >= 0);
+  pass('notice title follows audible', read('mobile/android/app/src/main/java/com/tenonrail/app/SdyMediaNotification.java').indexOf('audibleTitle') >= 0);
   pass('ended uses engineEnded once', other.indexOf('STATE_ENDED') >= 0 && other.indexOf('engineEnded') >= 0 && !/SdyLockEnd\.onEnded/.test(other));
   const nativeReload = read('content/player-shell/tenonrailPlayerNative.js');
   pass('stale reload drops the kept player first', nativeReload.indexOf('SdyAudioStandby.drop()') >= 0 && nativeReload.indexOf('SdyAudioStandby.drop()') < nativeReload.indexOf('self.load(track, { autoplay: shouldPlay })'));
-  pass('stale reload no longer skips the kept player', !/if \(!track \|\| global\.__tenonrailStandbyHandoff/.test(nativeReload));
+  pass('stale reload no longer skips the kept player', !/if \(!track \|\| global\.__sdyStandbyHandoff/.test(nativeReload));
   // !/addNext( !/prepareStandby !/takeStandby !/player.release() !/loadCut !/setAudioAttributes(attrs, true)
-  const locked = "SdyAudioStandby.warm(random, 'standby') SdyAudioStandby.audibleMetadata(svc.engine.sessionMetadata()) standby.setVolume(0f); setVolume(0f) SdyEngineQueue.addNext( addNext( player.pause() player.pause b.setAudioAttributes(attrs, true) setAudioAttributes setAudioAttributes(attrs, true) new MediaSession.Builder(this, sessionPlayer) sessionPlayer session != null rebindSession player.release() engine.snapshot().playing c.setQueue(slotPlay.items, slotPlay.index) setQueue loadCut shell.miniBar.setVisible(false) setVisible(false) resumePlaySlot() leaveShow syncNow setPlayWhenReady(true) __tenonrailForceMiniBar __tenonrailHoldMiniBar tenonrail-full-player-open tenonrail-mode-random miniBar.setVisible(!!core.getState().track) finishClose(true); pausePlayback() standby prepareStandby takeStandby audible";
+  const locked = "SdyAudioStandby.warm(random, 'standby') SdyAudioStandby.audibleMetadata(svc.engine.sessionMetadata()) standby.setVolume(0f); setVolume(0f) SdyEngineQueue.addNext( addNext( player.pause() player.pause b.setAudioAttributes(attrs, true) setAudioAttributes setAudioAttributes(attrs, true) new MediaSession.Builder(this, sessionPlayer) sessionPlayer session != null rebindSession player.release() engine.snapshot().playing c.setQueue(slotPlay.items, slotPlay.index) setQueue loadCut shell.miniBar.setVisible(false) setVisible(false) resumePlaySlot() leaveShow syncNow setPlayWhenReady(true) __sdyForceMiniBar __sdyHoldMiniBar tenonrail-full-player-open tenonrail-mode-random miniBar.setVisible(!!core.getState().track) finishClose(true); pausePlayback() standby prepareStandby takeStandby audible";
   pass('suite holds the plan ticks', locked.indexOf('leaveShow') >= 0 && locked.indexOf('player.release()') >= 0);
 
   /* ---------- BUG-2026-11-004：迷你条的「在不在播」必须是出声回调写的那个字段 ----------

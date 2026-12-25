@@ -76,15 +76,15 @@ function run() {
     appJs.indexOf("box.el.btnProfileVip.addEventListener('click', box.openVipPurchase)") >= 0
     && profileJs.indexOf("box.vipPayCall('openVipPurchase')") >= 0);
 
-  const java = read('mobile/android/app/src/main/java/com/your-project/app/SdyRandomChromePart.java');
+  const java = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyRandomChromePart.java');
   const pin = sliceBetween(java, 'void pinVinyl', 'void paintWebSpec');
   const apply = sliceBetween(java, 'public void apply', 'void pinVinyl');
   pass('pinVinyl height is side', pin.indexOf('sl.height = side;') >= 0 && !/dp\(overlay, 40\) \* 2/.test(pin));
   pass('apply calls pinVinyl(', apply.indexOf('pinVinyl(') >= 0);
   pass('only one sl.height', java.split('sl.height').length === 2);
 
-  const xml = read('mobile/android/app/src/main/res/layout/sdy_native_random_host.xml');
-  const cueAt = xml.indexOf('sdy_native_random_cue');
+  const xml = read('mobile/android/app/src/main/res/layout/tenonrail_native_random_host.xml');
+  const cueAt = xml.indexOf('tenonrail_native_random_cue');
   const cueEnd = xml.indexOf('/>', cueAt);
   const cue = cueAt < 0 || cueEnd < 0 ? '' : xml.slice(cueAt, cueEnd);
   pass('cue has no maxLines cap', xml.indexOf('maxLines') < 0 && !/maxLines="4"/.test(xml));
@@ -102,10 +102,10 @@ function run() {
   const vipPage = read('pay/vip.php');
   pass('vip.php paid opens scheme', vipPage.indexOf('scheme=tenonrail') >= 0 && vipPage.indexOf('tab=profile&paid=1&embed=native') < 0);
   const manifest = read('mobile/android/app/src/main/AndroidManifest.xml');
-  pass('manifest vip scheme', manifest.indexOf('android:scheme="your-project"') >= 0 && manifest.indexOf('android:host="vip"') >= 0);
-  const main = read('mobile/android/app/src/main/java/com/your-project/app/MainActivity.java');
+  pass('manifest vip scheme', manifest.indexOf('android:scheme="tenonrail"') >= 0 && manifest.indexOf('android:host="vip"') >= 0);
+  const main = read('mobile/android/app/src/main/java/com/tenonrail/app/MainActivity.java');
   pass('MainActivity delegates pay return', main.indexOf('SdyPayReturn.open') >= 0);
-  const payRet = read('mobile/android/app/src/main/java/com/your-project/app/SdyPayReturn.java');
+  const payRet = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyPayReturn.java');
   pass('pay return clicks profile vip', payRet.indexOf('btn-profile-vip') >= 0 && payRet.indexOf('pay.vip-return') >= 0);
 
   const deploy = read('scripts/deploy-native-app-server.cjs');

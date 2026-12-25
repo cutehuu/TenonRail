@@ -1,6 +1,6 @@
 'use strict';
 const baseFor = require('../lib/product-root.cjs').baseFor;
-/* L2 !/setTimeout !/--tenonrail-divine-base !/sdy_cover_fetch_bin
+/* L2 !/setTimeout !/--tenonrail-divine-base !/tenonrail_cover_fetch_bin
    paintFogHex trackFn fog_hex loadCut paintCue await */
 const fs = require('fs');
 const path = require('path');

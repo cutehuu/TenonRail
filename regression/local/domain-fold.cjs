@@ -4,10 +4,10 @@ const baseFor = require('../lib/product-root.cjs').baseFor;
  * App 域名收口 · 预写锁
  * （docs/鲁班锁-App域名收口实施方案-2026-10-29.md）
  *
- * 守：App 对外绝对地址统一 https://example.com/your-project；
+ * 守：App 对外绝对地址统一 https://example.com/tenonrail；
  *     example.invalid 只留在 host 识别分支、旧链接白名单、OSS CNAME 与 Android 壳。
  *
- * 必改字面（与方案逐字）：https://example.com/your-project/?id=
+ * 必改字面（与方案逐字）：https://example.com/tenonrail/?id=
  *
  * 防：!/旧域分享链接/
  * 防：!/旧域 APK 链接/
@@ -56,7 +56,7 @@ const PRODUCT = [
   'content/player-shell/tenonrailPlayerShareSheet.js',
   'content/partials/profile-overlays/works.php',
   'content/partials/profile-overlays/about-legal.php',
-  'includes/sdy_app_state.php',
+  'includes/tenonrail_app_state.php',
   'includes/tenonrail_app_version.php',
   'includes/tenonrail_native_ota_core.php',
   'includes/tenonrail_release_channel.php',
@@ -142,37 +142,37 @@ async function run() {
   function none(rel, s) { return read(rel).indexOf(s) < 0; }
 
   pass('L1 服务端 legal 两条走新基址',
-    has('includes/sdy_app_state.php', 'https://example.com/your-project/legal/privacy.html')
-      && has('includes/sdy_app_state.php', 'https://example.com/your-project/legal/terms.html'));
+    has('includes/tenonrail_app_state.php', 'https://example.com/tenonrail/legal/privacy.html')
+      && has('includes/tenonrail_app_state.php', 'https://example.com/tenonrail/legal/terms.html'));
 
   pass('L2 OTA 基址（latest/stable）走新基址',
-    has('includes/tenonrail_native_ota_core.php', 'https://example.com/your-project/app/mobile/native/')
-      && has('includes/tenonrail_release_channel.php', 'https://example.com/your-project/app/mobile/native-stable/'));
+    has('includes/tenonrail_native_ota_core.php', 'https://example.com/tenonrail/app/mobile/native/')
+      && has('includes/tenonrail_release_channel.php', 'https://example.com/tenonrail/app/mobile/native-stable/'));
 
   pass('L3 APK 与版本页走新基址',
-    has('includes/tenonrail_app_version.php', 'https://example.com/your-project/tenonrail.apk')
-      && has('includes/tenonrail_app_version.php', 'https://example.com/your-project/download/'));
+    has('includes/tenonrail_app_version.php', 'https://example.com/tenonrail/tenonrail.apk')
+      && has('includes/tenonrail_app_version.php', 'https://example.com/tenonrail/download/'));
 
   pass('L4 分享 meta 与三处分享 URL 走新基址',
-    has('includes/tenonrail_share_meta.php', 'https://example.com/your-project')
-      && has('content/js/native/native-share.js', 'https://example.com/your-project/?id=')
-      && has('content/js/native/native-share.js', 'https://example.com/your-project/share/?id=')
-      && has('content/player-shell/tenonrailPlayerShareSheet.js', 'https://example.com/your-project/?id=')
-      && has('content/js/nativePlayerTrack.js', 'https://example.com/your-project/?id='));
+    has('includes/tenonrail_share_meta.php', 'https://example.com/tenonrail')
+      && has('content/js/native/native-share.js', 'https://example.com/tenonrail/?id=')
+      && has('content/js/native/native-share.js', 'https://example.com/tenonrail/share/?id=')
+      && has('content/player-shell/tenonrailPlayerShareSheet.js', 'https://example.com/tenonrail/?id=')
+      && has('content/js/nativePlayerTrack.js', 'https://example.com/tenonrail/?id='));
 
   pass('L5 APK 闸 canonical 且不再反向改写成旧域',
-    has('content/js/tenonrailApkGate.js', 'https://example.com/your-project/tenonrail.apk')
+    has('content/js/tenonrailApkGate.js', 'https://example.com/tenonrail/tenonrail.apk')
       && none('content/js/tenonrailApkGate.js', "replace(/^https?:\\/\\/(www\\.)?songduke\\.com/i, 'https://example.invalid')"));
 
   pass('L6 客户端法律页兜底走新基址',
-    has('content/js/native/native-ota.js', 'https://example.com/your-project/legal/terms.html')
-      && has('content/js/tenonrailLoginModal.js', 'https://example.com/your-project/legal/terms.php')
-      && has('content/js/tenonrailProfilePrivacy.js', 'https://example.com/your-project/legal/'));
+    has('content/js/native/native-ota.js', 'https://example.com/tenonrail/legal/terms.html')
+      && has('content/js/tenonrailLoginModal.js', 'https://example.com/tenonrail/legal/terms.php')
+      && has('content/js/tenonrailProfilePrivacy.js', 'https://example.com/tenonrail/legal/'));
 
   pass('L7 兜底基址走新域',
-    has('content/js/cfg-boot.js', "var apiBase = 'https://example.com/your-project';")
-      && has('content/js/native/native-config.js', "|| 'https://example.com/your-project'")
-      && has('content/js/tenonrailThemeEngine.js', "|| 'https://example.com/your-project'"));
+    has('content/js/cfg-boot.js', "var apiBase = 'https://example.com/tenonrail';")
+      && has('content/js/native/native-config.js', "|| 'https://example.com/tenonrail'")
+      && has('content/js/tenonrailThemeEngine.js', "|| 'https://example.com/tenonrail'"));
 
   pass('L8 支付白名单不再信任旧域',
     none('content/js/tenonrailVipPay.js', "paidOrigin === 'https://example.invalid'")
@@ -202,11 +202,18 @@ async function run() {
   function hasRegisteredBase(rel, suffix) {
     const source = read(rel);
     const name = source.match(/const\s+(\w+)\s*=\s*require\('\.\/lib\/tenonrail-project-config\.cjs'\)\.host\(\)/)?.[1];
-    return !!name && [...source.matchAll(/'https:\/\/'\s*\+\s*(\w+)\s*\+\s*'([^']+)'/g)]
+    /* 2026-12-20 判据跟产线：站点子目录从 registry 的 webBase 读，旧字面量 '/tenonrail/...' 已清除。
+       两种形态都认：①旧 'https://'+<host>+'/tenonrail/...' ②新 'https://'+<host>+cfg.get(...,'server.webBase')+'/...'。 */
+    const legacy = !!name && [...source.matchAll(/'https:\/\/'\s*\+\s*(\w+)\s*\+\s*'([^']+)'/g)]
       .some(parts => parts[1] === name && parts[2].startsWith(suffix));
+    const registered = !!name
+      && (source.includes("get(undefined,'server.webBase')") || source.includes("get(undefined,'server.verifyBase')"))
+      && (source.includes("'https://' + " + name) || source.includes("get(undefined,'server.verifyBase')"))
+      && !source.includes("'/tenonrail/");
+    return legacy || registered;
   }
   pass('L11 发版工具从登记拼 bundle_base',
-    host === 'example.com' && SCRIPTS.every(rel => hasRegisteredBase(rel, '/your-project/app/mobile/native'))
+    host === 'example.com' && SCRIPTS.every(rel => hasRegisteredBase(rel, '/tenonrail/app/mobile/native'))
       && SCRIPTS.every(rel => none(rel, 'https://example.invalid/app/mobile/')));
 
   const VERIFY = ['scripts/tenonrail-promote-stable.cjs','scripts/upload-native-deploy-fast.cjs','scripts/verify-native-app-server.cjs'];
@@ -229,7 +236,7 @@ async function run() {
      原断言把「外显 example.invalid」当契约，与事实相反；现轮改为要求五处外显全部指向
      example.com —— 仍是"五处同时在场"的强度，不是放宽。 */
   pass('L17 页面上外显统一为 example.com',
-    read('content/js/playerDocExport.js').indexOf('鲁班锁：https://example.com/your-project/') >= 0
+    read('content/js/playerDocExport.js').indexOf('鲁班锁：https://example.com/tenonrail/') >= 0
       && read('content/partials/profile-overlays/about-legal.php').indexOf('服务由 example.com 提供') >= 0
       && ['legal/terms.html', 'legal/privacy.html', 'legal/paid/terms.html', 'legal/paid/privacy.html']
         .every(function (rel) { return read(rel).indexOf('服务由 example.com 提供') >= 0; }));
@@ -300,7 +307,7 @@ async function run() {
       }));
 
   const BASE_LEGS = [
-    ['无 location（Web 兜底）', {}, undefined, 'https://example.com/your-project'],
+    ['无 location（Web 兜底）', {}, undefined, 'https://example.com/tenonrail'],
     ['APP 注入（TENONRAIL_APP_CONFIG.apiBase）', {}, {
       contentApiBase: 'https://fake-choke.test/tenonrail',
       apiBase: 'https://fake-choke.test/tenonrail',
@@ -332,7 +339,7 @@ async function run() {
   pass('L23 假域跟变（四条腿各换一次基址，在册七条端点逐条跟着变＝这才是"收敛"的凭据，不是"字面没了"）',
     FOLLOW_FAIL.length === 0 && new Set(BASE_LEGS.map(function (l) { return l[3]; })).size === 4);
 
-  const OLD = 'https://example.com/your-project';
+  const OLD = 'https://example.com/tenonrail';
   const EQ_CFG = cfgAt({}, undefined);
   const EQ_ROWS = [
     ['第二批形状预演 randomPoolUrl（该件本刀没动）', OLD + '/api/random/pool.php', function (c) { return c.apiUrl('random/pool.php'); }],
@@ -369,7 +376,7 @@ async function run() {
 
   const B4_LITERAL_ROSTER = [
     ['content/js/message-detail/message-init.js', "/api/log-user-event.php"],
-    ['content/js/message-list-absorb.js', "/your-project/api/get-messages.php"],
+    ['content/js/message-list-absorb.js', "/tenonrail/api/get-messages.php"],
     ['content/js/messageListModule.js', "api/get-unread-messages.php"],
     ['content/js/messageListModule.js', "api/get-notification-counts.php"],
     ['content/js/messageListModule.js', "/api/log-user-event.php"],
@@ -396,7 +403,7 @@ async function run() {
     ['content/js/tenonrailCatalogIndex.js', "api/library/history.php?ids_only=1"],
     ['content/js/tenonrailCatalogWorksScroll.js', "api/library/playlist.php?id="],
     ['content/js/tenonrailFetchAbort.js', "/api/random/pool.php"],
-    ['content/js/tenonrailHomeVideo.js', "https://example.com/your-project/api/video-cover.php?k="],
+    ['content/js/tenonrailHomeVideo.js', "https://example.com/tenonrail/api/video-cover.php?k="],
     ['content/js/tenonrailHomeWarm.js', "api/library/history.php"],
     ['content/js/tenonrailHomeWarmPull.js', "api/random/pool.php?n="],
     ['content/js/tenonrailMomentsFilter.js', "api/moments.php?action=get_users"],
@@ -472,8 +479,8 @@ async function run() {
   const b4Fake = cfgAt({}, { contentApiBase: 'https://fake-b4.test/tenonrail', apiBase: 'https://fake-b4.test/tenonrail' });
   pass('L42 第四批写死域名不跟假域（video-cover 那一行原样留着，假域单口不得等于写死的主机）',
     b4Abs.length === 1
-    && b4Abs[0][1] === 'https://example.com/your-project/api/video-cover.php?k='
-    && b4Fake.apiUrl('api/video-cover.php') !== 'https://example.com/your-project/api/video-cover.php'
+    && b4Abs[0][1] === 'https://example.com/tenonrail/api/video-cover.php?k='
+    && b4Fake.apiUrl('api/video-cover.php') !== 'https://example.com/tenonrail/api/video-cover.php'
     && read(b4Abs[0][0]).indexOf(b4Abs[0][1]) >= 0);
 
   // ===== B3 续格（API-URL-CHOKE-B3：C1 同枝七处。落刀前产品里还没有这七串，旧形必须在；
@@ -514,7 +521,7 @@ async function run() {
     'api/random/pool.php',
   ];
   const B3_LEGS = [
-    ['无 location（Web 兜底）', {}, undefined, 'https://example.com/your-project'],
+    ['无 location（Web 兜底）', {}, undefined, 'https://example.com/tenonrail'],
     ['APP 注入（TENONRAIL_APP_CONFIG.apiBase）', {}, {
       contentApiBase: 'https://fake-choke-b3.test/tenonrail',
       apiBase: 'https://fake-choke-b3.test/tenonrail',

@@ -23,7 +23,7 @@ async function run() {
   const plan = read('docs/鲁班锁-纯色与古风开页速度实施方案.md');
   const contracts = read('regression/domains/mode-open-speed/contracts.json');
   const enter = read('content/js/tenonrailNativeEnterColor.js');
-  const imageBg = read('mobile/android/app/src/main/java/com/your-project/app/SdyImageBg.java');
+  const imageBg = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyImageBg.java');
   pass('方案已开刀', /状态：已开刀/.test(plan));
   pass('不先出黑屏', /不先出黑屏/.test(plan) && /不先出黑屏/.test(contracts));
   pass('不挡开页', /不挡开页/.test(plan) && /不挡开页/.test(contracts));

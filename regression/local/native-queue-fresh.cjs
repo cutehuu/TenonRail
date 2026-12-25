@@ -127,7 +127,7 @@ async function run() {
   pass('防：写点基线字段未被改签名', /function playbackUrl\(obj, value\)/.test(state) && /function playbackExpires\(obj, value\)/.test(state));
 
   /* N2：待机预排判鲜（Java）。未开刀时锁「错走法仍在」，开刀同轮把 N2_OPENED 改 true。 */
-  const queueJava = read('mobile/android/app/src/main/java/com/your-project/app/SdyPlayQueue.java');
+  const queueJava = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyPlayQueue.java');
   /* 必改：!SdyLockEnd.urlStale(url, row.optLong("expiresAt", 0)) */
   const N2_OPENED = true;
   if (!N2_OPENED) {

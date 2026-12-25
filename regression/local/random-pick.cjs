@@ -25,10 +25,10 @@ async function run() {
   const plan = read('docs/鲁班锁-发现三榜与随机自选实施方案.md');
   const contracts = read('regression/domains/random-pick/contracts.json');
   pass('方案已开刀 A-B 或列表壳', /状态：[^\n]*(未开刀|列表壳已落地|已开刀 A)/.test(plan));
-  pass('L2 bump 调 dim', /sdy_discover_rank_bump_dims\(/.test(read('includes/sdy_discover_snap.php'))
-    && !/sdy_discover_rank_bump_dims\([\s\S]{0,80}SUM\s*\(/i.test(read('includes/sdy_discover_snap.php')));
-  const ranks = read('api/discover/ranks.php') + read('includes/sdy_discover_rank_dims.php')
-    + read('includes/sdy_discover_rank_hydrate_guji.php');
+  pass('L2 bump 调 dim', /tenonrail_discover_rank_bump_dims\(/.test(read('includes/tenonrail_discover_snap.php'))
+    && !/tenonrail_discover_rank_bump_dims\([\s\S]{0,80}SUM\s*\(/i.test(read('includes/tenonrail_discover_snap.php')));
+  const ranks = read('api/discover/ranks.php') + read('includes/tenonrail_discover_rank_dims.php')
+    + read('includes/tenonrail_discover_rank_hydrate_guji.php');
   pass('L2 ranks 有 genres 键', /'genres'/.test(ranks) && !/openAuthorList\(\{/.test(read('content/js/discoverRank.js')));
   pass('L2 禁止 SUM', !/SUM\s*\(\s*listen/i.test(ranks));
   const fill = read('content/js/discoverRank.js') + read('content/js/discoverRankFillTag.js');
@@ -61,11 +61,11 @@ async function run() {
   pass('拍板等权不必一首换一种', /不必一首换一种/.test(plan));
   pass('现网 ranks GET 禁止 SUM', !/SUM\s*\(\s*listen/i.test(ranks));
   pass('现网 pool 禁止本请求重建榜', /禁止本请求重建榜/.test(read('api/random/pool.php')));
-  const pickPhp = read('includes/sdy_random_pick.php');
-  pass('L2 空 tags 走 stagger', /if \(!\$tags\)/.test(pickPhp) && /sdy_random_mix_items_stagger/.test(pickPhp)
-    && !/sdy_random_pick_mix\(\$pdo, \$limit/.test(pickPhp.split('if (!$tags)')[0] || ''));
+  const pickPhp = read('includes/tenonrail_random_pick.php');
+  pass('L2 空 tags 走 stagger', /if \(!\$tags\)/.test(pickPhp) && /tenonrail_random_mix_items_stagger/.test(pickPhp)
+    && !/tenonrail_random_pick_mix\(\$pdo, \$limit/.test(pickPhp.split('if (!$tags)')[0] || ''));
   pass('L2 有 tags 等权', /random_int\(0, \$nTag - 1\)/.test(pickPhp) && !/ABAB/.test(pickPhp));
-  pass('L2 有 tags 禁止默认种子', /sdy_random_pick_mix/.test(pickPhp) && !/sdy_random_rebuild_seed_snap/.test(pickPhp));
+  pass('L2 有 tags 禁止默认种子', /tenonrail_random_pick_mix/.test(pickPhp) && !/tenonrail_random_rebuild_seed_snap/.test(pickPhp));
   pass('L2 version Pick 在 Start 前', (function () {
     var a = versionJsList();
     var iNative = a.indexOf('js/tenonrailRandomPickNative.js');
@@ -79,22 +79,22 @@ async function run() {
   pass('L2 pick 钮 sab', modes.has(pick,{bottom:'var(--tenonrail-sab)'},'') && !modes.any(cssRules.scope(pick),'bottom','8px'));
   pass('L2 有 full-btn-random-pick', /id="full-btn-random-pick"/.test(read('content/player-full-sleep-tools.php'))
     && !/id="full-btn-random-pick"[\s\S]{0,40}hidden/.test(read('content/player-full-sleep-tools.php')));
-  pass('L2 pool merge tags', /sdy_random_pick_merge_get/.test(read('api/random/pool.php'))
-    && !/sdy_random_rebuild_seed_snap/.test(read('api/random/pool.php')));
-  const xml = read('mobile/android/app/src/main/res/layout/sdy_native_random_host.xml');
-  pass('L2 xml pick 60dp', (/sdy_native_random_pick[\s\S]*60dp[\s\S]*30dp/.test(xml)
-    || /id="@\+id\/sdy_native_random_pick"[\s\S]{0,180}layout_width="60dp"/.test(xml))
-    && !/sdy_native_random_pick[\s\S]{0,120}visibility="gone"/.test(xml));
-  pass('L2 emit randomPick', /emitAction\("randomPick"\)/.test(read('mobile/android/app/src/main/java/com/your-project/app/SdyActionChrome.java'))
-    && !/ViaPlugin/.test(read('mobile/android/app/src/main/java/com/your-project/app/SdyActionChrome.java')));
-  pass('L2 禁止无 emit', /sdy_native_random_pick/.test(xml)
-    && /randomPick/.test(read('mobile/android/app/src/main/java/com/your-project/app/SdyActionChrome.java'))
+  pass('L2 pool merge tags', /tenonrail_random_pick_merge_get/.test(read('api/random/pool.php'))
+    && !/tenonrail_random_rebuild_seed_snap/.test(read('api/random/pool.php')));
+  const xml = read('mobile/android/app/src/main/res/layout/tenonrail_native_random_host.xml');
+  pass('L2 xml pick 60dp', (/tenonrail_native_random_pick[\s\S]*60dp[\s\S]*30dp/.test(xml)
+    || /id="@\+id\/tenonrail_native_random_pick"[\s\S]{0,180}layout_width="60dp"/.test(xml))
+    && !/tenonrail_native_random_pick[\s\S]{0,120}visibility="gone"/.test(xml));
+  pass('L2 emit randomPick', /emitAction\("randomPick"\)/.test(read('mobile/android/app/src/main/java/com/tenonrail/app/SdyActionChrome.java'))
+    && !/ViaPlugin/.test(read('mobile/android/app/src/main/java/com/tenonrail/app/SdyActionChrome.java')));
+  pass('L2 禁止无 emit', /tenonrail_native_random_pick/.test(xml)
+    && /randomPick/.test(read('mobile/android/app/src/main/java/com/tenonrail/app/SdyActionChrome.java'))
     && /showMenuShell/.test(read('content/js/tenonrailRandomPick.js')));
   pass('L2 开层先 is-open', /showMenuShell/.test(read('content/js/tenonrailRandomPick.js'))
     && !/fetchJson\(url\)\.then\(done\)/.test(read('content/js/tenonrailRandomPick.js')));
-  pass('L2 古籍榜只 g 禁止合集 s', /strpos\(\$key, 'g:'\)/.test(read('includes/sdy_discover_rank_hydrate_guji.php'))
-    && !/strpos\(\$key, 's:'\)/.test(read('includes/sdy_discover_rank_hydrate_guji.php'))
-    && !/'kind' => 'collection'/.test(read('includes/sdy_discover_rank_hydrate_guji.php')));
+  pass('L2 古籍榜只 g 禁止合集 s', /strpos\(\$key, 'g:'\)/.test(read('includes/tenonrail_discover_rank_hydrate_guji.php'))
+    && !/strpos\(\$key, 's:'\)/.test(read('includes/tenonrail_discover_rank_hydrate_guji.php'))
+    && !/'kind' => 'collection'/.test(read('includes/tenonrail_discover_rank_hydrate_guji.php')));
   pass('L2 native listener randomPick', /kind === 'randomPick'/.test(read('content/js/tenonrailRandomPickNative.js'))
     && /openFromNative/.test(read('content/js/tenonrailRandomPickNative.js')));
   const pickJs = read('content/js/tenonrailRandomPick.js');
@@ -104,7 +104,7 @@ async function run() {
   pass('L2 禁止 left:12px', /pinUnderPrev/.test(read('content/js/tenonrailRandomPickPin.js'))
     && !modes.any(cssRules.scope(pick),'left','12px'));
   pass('L2 禁止 layout_gravity="start|center_vertical"', /translationX="-96dp"/.test(xml)
-    && !/sdy_native_random_pick[\s\S]{0,240}layout_gravity="start\|center_vertical"/.test(xml));
+    && !/tenonrail_native_random_pick[\s\S]{0,240}layout_gravity="start\|center_vertical"/.test(xml));
   pass("L2 禁止 'sleep' 自选 sheet", /,\s*'pick'/.test(read('content/js/tenonrailRandomPickNative.js'))
     && !/openNativeWebSheet\([\s\S]{0,120}'sleep'/.test(read('content/js/tenonrailRandomPickNative.js')));
   pass('L2 关自选须 releaseSheet', /function closeMenu[\s\S]{0,400}SdyRandomPickNative\.releaseSheet/.test(pickJs)
@@ -126,52 +126,52 @@ async function run() {
   pass('L2 自选清空', /id="random-pick-clear"/.test(read('content/js/tenonrailRandomPick.js'))
     && /random-pick-clear/.test(read('content/css/content-app.css'))
     && /writeKeys\(\[\]\)/.test(read('content/js/tenonrailRandomPick.js')));
-  pass('L2 自选标签存库', /sdy_random_pick_store_put/.test(read('includes/sdy_random_pick_store.php'))
+  pass('L2 自选标签存库', /tenonrail_random_pick_store_put/.test(read('includes/tenonrail_random_pick_store.php'))
     && /api\/random\/pick\.php/.test(read('api/random/pick.php'))
     && /SdyRandomPickCloud/.test(read('content/js/tenonrailRandomPickCloud.js'))
     && /SdyRandomPickCloud\.save/.test(read('content/js/tenonrailRandomPick.js')));
   pass('L2 网页 pick 绝对定位', modes.has(pick,{position:'absolute'},'')
     && /tenonrail-mode-random/.test(read('content/js/tenonrailRandomPickPin.js'))
     && /pick-abs/.test(read('regression/local/visual-same-spec.json')));
-  pass('L2 三榜 yp SELECT 禁止 duration', !/duration/.test(read('includes/sdy_discover_rank_dims.php'))
-    && /FROM yp WHERE id = \?/.test(read('includes/sdy_discover_rank_dims.php')));
-  pass('L2 backfill JOIN 禁止 y.duration', !/y\.duration/.test(read('includes/sdy_discover_rank_dim_backfill.php'))
-    && /INNER JOIN yp/.test(read('includes/sdy_discover_rank_dim_backfill.php')));
-  pass('L2 GET 禁止 JOIN 回填', /sdy_discover_ranks_http/.test(read('api/discover/ranks.php'))
-    && /sdy_discover_snap_read/.test(read('includes/sdy_discover_ranks_http.php'))
-    && /get-empty/.test(read('includes/sdy_discover_ranks_http.php'))
-    && !/sdy_discover_rank_dim_backfill_once/.test(read('includes/sdy_discover_ranks_http.php'))
-    && !/sdy_discover_rank_dim_hydrate_snap/.test(read('includes/sdy_discover_ranks_http.php'))
-    && /sdy_discover_rank_dim_hydrate_snap/.test(read('includes/sdy_discover_rank_dims.php'))
-    && /get-fail/.test(read('includes/sdy_discover_ranks_http.php'))
+  pass('L2 三榜 yp SELECT 禁止 duration', !/duration/.test(read('includes/tenonrail_discover_rank_dims.php'))
+    && /FROM yp WHERE id = \?/.test(read('includes/tenonrail_discover_rank_dims.php')));
+  pass('L2 backfill JOIN 禁止 y.duration', !/y\.duration/.test(read('includes/tenonrail_discover_rank_dim_backfill.php'))
+    && /INNER JOIN yp/.test(read('includes/tenonrail_discover_rank_dim_backfill.php')));
+  pass('L2 GET 禁止 JOIN 回填', /tenonrail_discover_ranks_http/.test(read('api/discover/ranks.php'))
+    && /tenonrail_discover_snap_read/.test(read('includes/tenonrail_discover_ranks_http.php'))
+    && /get-empty/.test(read('includes/tenonrail_discover_ranks_http.php'))
+    && !/tenonrail_discover_rank_dim_backfill_once/.test(read('includes/tenonrail_discover_ranks_http.php'))
+    && !/tenonrail_discover_rank_dim_hydrate_snap/.test(read('includes/tenonrail_discover_ranks_http.php'))
+    && /tenonrail_discover_rank_dim_hydrate_snap/.test(read('includes/tenonrail_discover_rank_dims.php'))
+    && /get-fail/.test(read('includes/tenonrail_discover_ranks_http.php'))
     && /ypf/.test(read('regression/local/random-pick.cjs'))
-    && /yp\.zid/.test(read('includes/sdy_discover_rank_dims.php'))
-    && !/FROM ypf/.test(read('includes/sdy_discover_rank_dims.php'))
+    && /yp\.zid/.test(read('includes/tenonrail_discover_rank_dims.php'))
+    && !/FROM ypf/.test(read('includes/tenonrail_discover_rank_dims.php'))
     && !/SUM\s*\(\s*listen/.test(read('api/discover/ranks.php')));
-  pass('L2 dim backfill 写路', /sdy_discover_rank_dim_backfill_once/.test(read('includes/sdy_discover_rank_dim_backfill.php'))
-    && /INNER JOIN yp/.test(read('includes/sdy_discover_rank_dim_backfill.php'))
-    && /dim_sec_count/.test(read('includes/sdy_discover_rank_dim_backfill.php'))
-    && /rank_dim_v1/.test(read('includes/sdy_discover_rank_dim_backfill.php'))
-    && /\$n > 0/.test(read('includes/sdy_discover_rank_dim_backfill.php')));
-  pass('L2 类型封面 tuijian ava 过滤占位1', /SELECT id, zhiding, ava FROM tuijian/.test(read('includes/sdy_discover_rank_hydrate_type.php'))
-    && /name === '1'/.test(read('includes/sdy_discover_rank_hydrate_type.php'))
+  pass('L2 dim backfill 写路', /tenonrail_discover_rank_dim_backfill_once/.test(read('includes/tenonrail_discover_rank_dim_backfill.php'))
+    && /INNER JOIN yp/.test(read('includes/tenonrail_discover_rank_dim_backfill.php'))
+    && /dim_sec_count/.test(read('includes/tenonrail_discover_rank_dim_backfill.php'))
+    && /rank_dim_v1/.test(read('includes/tenonrail_discover_rank_dim_backfill.php'))
+    && /\$n > 0/.test(read('includes/tenonrail_discover_rank_dim_backfill.php')));
+  pass('L2 类型封面 tuijian ava 过滤占位1', /SELECT id, zhiding, ava FROM tuijian/.test(read('includes/tenonrail_discover_rank_hydrate_type.php'))
+    && /name === '1'/.test(read('includes/tenonrail_discover_rank_hydrate_type.php'))
     && /TRIM\(zhiding\) <> '1'/.test(read('includes/media/catalog_query.php')));
-  pass('L2 古籍上卷二级合并', /sdy_discover_rank_guji_level2/.test(read('includes/sdy_discover_rank_hydrate_guji.php'))
-    && /jibie/.test(read('includes/sdy_discover_rank_hydrate_guji.php')));
+  pass('L2 古籍上卷二级合并', /tenonrail_discover_rank_guji_level2/.test(read('includes/tenonrail_discover_rank_hydrate_guji.php'))
+    && /jibie/.test(read('includes/tenonrail_discover_rank_hydrate_guji.php')));
   pass('L2 类型古籍名写全', /is-full-title/.test(read('content/js/discoverRank.js'))
     && /is-full-title/.test(read('content/css/content-app.css')));
   pass('L2 古籍榜占位封面 2:3', /guji-rank-placeholder\.png/.test(read('content/js/tenonrailDiscoverRankGujiCover.js'))
     && /is-guji/.test(read('content/js/discoverRank.js'))
     && styles.has('.discover-rank-list.is-guji .work-thumb',{width:'calc(40px * 2 / 3)',height:'40px'},'')
     && fs.existsSync(path.join(baseFor(repoRoot(), 'content/chazuo-assets/images/guji-rank-placeholder.png'), 'content/chazuo-assets/images/guji-rank-placeholder.png')));
-  pass('L2 GET 现场 hydrate 三榜', /sdy_discover_rank_dim_merge/.test(read('includes/sdy_discover_ranks_http.php'))
-    && !/sdy_discover_rebuild_ranks_snap/.test(read('includes/sdy_discover_ranks_http.php')));
+  pass('L2 GET 现场 hydrate 三榜', /tenonrail_discover_rank_dim_merge/.test(read('includes/tenonrail_discover_ranks_http.php'))
+    && !/tenonrail_discover_rebuild_ranks_snap/.test(read('includes/tenonrail_discover_ranks_http.php')));
   pass('L2 pick.php 进 DEPLOY', /'api\/random\/pick\.php'/.test(read('scripts/deploy-native-app-server.cjs'))
-    && /'includes\/sdy_random_pick_store\.php'/.test(read('scripts/deploy-native-app-server.cjs')));
-  pass('L2 合集榜一级与自选 s', /sdy_discover_rank_heji_level1/.test(read('includes/sdy_discover_rank_heji.php'))
+    && /'includes\/tenonrail_random_pick_store\.php'/.test(read('scripts/deploy-native-app-server.cjs')));
+  pass('L2 合集榜一级与自选 s', /tenonrail_discover_rank_heji_level1/.test(read('includes/tenonrail_discover_rank_heji.php'))
     && /rank: 'heji'/.test(read('content/js/tenonrailRandomPick.js'))
     && /heji: 'collection'/.test(read('content/js/discoverRankFillTag.js'))
-    && /sdy_discover_rank_heji_pick/.test(read('includes/sdy_random_pick_one.php')));
+    && /tenonrail_discover_rank_heji_pick/.test(read('includes/tenonrail_random_pick_one.php')));
 
   return { ok: ok, lines: lines };
 }

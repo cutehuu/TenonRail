@@ -8,7 +8,7 @@
  * 防：!/b\.items\[id\] = it;/（不许把整行（含签名 URL）原样存盘）
  * 防：!/writeBag\(\);\s*\n\s*\}\s*\n\s*function contentBase/（mergeItems 之后不许直接整包写）
  */
-// 防：!/sdy_acct_*/（本刀不动收藏/历史两个账号键；放行注释里，避免块注释被提前闭合）
+// 防：!/tenonrail_acct_*/（本刀不动收藏/历史两个账号键；放行注释里，避免块注释被提前闭合）
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
@@ -48,7 +48,7 @@ function factorySrc(src) {
   const parts = FNS.map(function (m) { return sliceBlock(src, m); });
   if (parts.some(function (p) { return !p; })) return '';
   return '(function (global, bagRef) {\n'
-    + 'var KEY = "sdy_catalog_index_v1";\n'
+    + 'var KEY = "tenonrail_catalog_index_v1";\n'
     + 'var MAX_ITEMS = 1500;\n'
     + 'var bag = null;\n'
     + 'var dirty = false;\n'
@@ -125,8 +125,8 @@ async function run() {
     const st = env.api.state();
     pass('L2 2000 行收敛到 1500', st.n === 1500);
     runTimers(env);
-    const bag = JSON.parse(env.store['sdy_catalog_index_v1'] || '{}');
-    const bytes = String(env.store['sdy_catalog_index_v1'] || '').length;
+    const bag = JSON.parse(env.store['tenonrail_catalog_index_v1'] || '{}');
+    const bytes = String(env.store['tenonrail_catalog_index_v1'] || '').length;
     pass('L3 落盘 ≤500KB', bytes > 0 && bytes <= 500 * 1024);
     const firstKept = bag.order[0];
     const idNum = Number(firstKept);
@@ -142,10 +142,10 @@ async function run() {
 
     const legacy = { since: '', order: [], items: {} };
     for (let i = 0; i < 3000; i++) { legacy.order.push(String(i)); legacy.items[String(i)] = { id: i, cid: 1 }; }
-    const env7 = makeEnv(src, { store: { sdy_catalog_index_v1: JSON.stringify(legacy) } });
+    const env7 = makeEnv(src, { store: { tenonrail_catalog_index_v1: JSON.stringify(legacy) } });
     env7.api.readBag();
     runTimers(env7);
-    const bag7 = JSON.parse(env7.store['sdy_catalog_index_v1'] || '{}');
+    const bag7 = JSON.parse(env7.store['tenonrail_catalog_index_v1'] || '{}');
     pass('L7 旧包读后收敛', (bag7.order || []).length === 1500);
   }
 

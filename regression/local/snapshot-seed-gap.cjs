@@ -5,7 +5,7 @@ const { baseFor, productGitRoot, productGitRef } = require('../lib/product-root.
  * 今晚发版反复红的真元凶：快照从 git 建树，而未跟踪的构建产物没被 seed 进去。
  * `mobile/www` 磁盘 790 件只有 4 件被 git 跟踪，那 4 件让目录「已存在」，
  * `seedArtifacts` 就整目录跳过——786 件镜像从没进过快照。于是：
- *   locks/ota-hotupdate-debt  报 missing mobile/www/app/your-project/js/tenonrailNativeOta.js
+ *   locks/ota-hotupdate-debt  报 missing mobile/www/app/tenonrail/js/tenonrailNativeOta.js
  *   locks/qa-process-debt     报域债锁所指件不在盘
  *   locks/native-custom-plugins 报 capacitor.plugins.json 没登记自定义插件
  * 主树全绿、快照全红，红了十几轮。

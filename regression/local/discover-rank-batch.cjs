@@ -41,7 +41,7 @@ function sliceDecl(src, marker) {
 
 /* 逻辑链必改字面（与方案逐字）：
    rowHtml(item, idx, ctx) / data-rank-idx / ul.innerHTML = html / page.appendChild(ul)
-   ul.__tenonrailRankItems = list; ul.addEventListener('click', onRankClick); ul.addEventListener('pointerdown', onRankDown);
+   ul.__sdyRankItems = list; ul.addEventListener('click', onRankClick); ul.addEventListener('pointerdown', onRankDown);
    entity / placeholderAva / closest('.work-row') / playHomeWork(item)
    SdyDiscoverRankFillTag.open(kind, item) / prefetchWork(item) */
 
@@ -135,7 +135,7 @@ async function run() {
   pass('L1 一次 innerHTML + 两条委托',
     /ul\.innerHTML = html/.test(src) && /ul\.addEventListener\('click', onRankClick\)/.test(src)
     && /ul\.addEventListener\('pointerdown', onRankDown\)/.test(src));
-  pass('L1 上下文槽与条目索引', /ul\.__tenonrailRankItems = list/.test(src) && /data-rank-idx/.test(src) && /closest\('\.work-row'\)/.test(src));
+  pass('L1 上下文槽与条目索引', /ul\.__sdyRankItems = list/.test(src) && /data-rank-idx/.test(src) && /closest\('\.work-row'\)/.test(src));
   pass('L1 事件语义逐字保留',
     /playHomeWork\(item\)/.test(src) && /SdyDiscoverRankFillTag\.open\(kind, item\)/.test(src) && /prefetchWork\(item\)/.test(src));
   pass('L1 计数与返回值未动', /placeholderAva/.test(src) && /return ul\.childNodes\.length;/.test(src));
@@ -183,7 +183,7 @@ async function run() {
 
     env.api.bindRankDelegate(ul, items, { kind: 'works', entity: false });
     env.api.bindRankDelegate(ul, items, { kind: 'works', entity: false });
-    pass('L5 只挂一次', Object.keys(ul.handlers).length === 2 && ul.__tenonrailRankItems.length === 40);
+    pass('L5 只挂一次', Object.keys(ul.handlers).length === 2 && ul.__sdyRankItems.length === 40);
 
     const ctx2 = { kind: 'works', entity: false, isAuthor: false, placeholderAva: 0 };
     env.api.rowHtml({ id: 1, name: 'a', avail: '' }, 0, ctx2);

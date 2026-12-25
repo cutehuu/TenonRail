@@ -23,10 +23,10 @@ function run() {
     if (cond) lines.push('[OK] ' + name);
     else { ok = false; lines.push('[FAIL] ' + name); }
   }
-  const standbyJava = read('mobile/android/app/src/main/java/com/your-project/app/SdyAudioStandby.java');
-  const prepareNow = read('mobile/android/app/src/main/java/com/your-project/app/SdyEnginePrepareNow.java');
-  const engine = read('mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerEngine.java');
-  const service = read('mobile/android/app/src/main/java/com/your-project/app/MediaPlaybackService.java');
+  const standbyJava = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyAudioStandby.java');
+  const prepareNow = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyEnginePrepareNow.java');
+  const engine = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerEngine.java');
+  const service = read('mobile/android/app/src/main/java/com/tenonrail/app/MediaPlaybackService.java');
   const homeWarm = read('content/js/tenonrailHomeWarmPull.js');
 
   pass('第二入口仍在：首页预热调用点', /SdyAudioStandby\.warm\(random, 'standby'\)/.test(homeWarm));
@@ -59,7 +59,7 @@ function run() {
   pass('E：adopt 前验 READY', /getPlaybackState\(\) != Player\.STATE_READY\) return false/.test(standbyJava));
   pass('反向：去掉 failAudible 必须被认红', !/failAudible\(/.test('static void warm(Context ctx, String url, String id, String nextTitle, String nextArtist) {'));
 
-  const lyricCues = read('mobile/android/app/src/main/java/com/your-project/app/SdyLyricCues.java');
+  const lyricCues = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyLyricCues.java');
   pass('F：字幕 JSON 不许按字符数截断',
     !/substring\(0, 65536\)/.test(lyricCues)
       && /Math\.min\(arr\.length\(\), 400\)/.test(lyricCues));
@@ -77,7 +77,7 @@ function run() {
 
   pass('反向：去掉先停旧声会被认红', !/_silenceNative/.test('var plugCut = core._nativePlug();'));
 
-  const plugJava = read('mobile/android/app/src/main/java/com/your-project/app/PlaybackKeepAlivePlugin.java');
+  const plugJava = read('mobile/android/app/src/main/java/com/tenonrail/app/PlaybackKeepAlivePlugin.java');
   pass('H：seekToTrack 回 tid 供 JS 命中判据', /out\.put\("trackId", ok \?/.test(plugJava)
     && /tid === wantId/.test(read('content/player-shell/nativePlaylistSeekHit.js')));
   pass('反向：seek 不回 tid 会被认红', !/out\.put\("trackId", ok \?/.test('out.put("ok", ok);'));
@@ -172,7 +172,7 @@ function run() {
       'player.seekTo(i, 0);\n    preparedTrackId = tid;\n    syncFromCurrentItem();'
     ));
 
-  const focusJs = read('mobile/android/app/src/main/java/com/your-project/app/SdyEngineFocus.java');
+  const focusJs = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyEngineFocus.java');
   pass('D：音频焦点由 Media3 接管（失焦暂停/回焦恢复/拔耳机）',
     /setAudioAttributes\(attrs, true\)/.test(focusJs) && /setHandleAudioBecomingNoisy\(true\)/.test(focusJs));
   pass('反向：关掉焦点处理会被认红',

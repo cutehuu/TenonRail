@@ -98,7 +98,7 @@ async function producerTrial() {
       const fromCut=process.env.TENONRAIL_TEST_ISOLATED_PROFILE==='product-successor';
       const accepted=env.TENONRAIL_SHIP_EXPECT_PRODUCT_HEAD;
       if (fromCut) {
-        const proof=JSON.parse(fs.readFileSync(path.join(root,'.sdy','release-repairs',old.runId,'handoff.json'),'utf8'));
+        const proof=JSON.parse(fs.readFileSync(path.join(root,'.tenonrail','release-repairs',old.runId,'handoff.json'),'utf8'));
         assert.equal(proof.version,3);
         assert.equal(proof.productRepair.fromProductHead,old.shipProductHead);
         assert.equal(proof.productRepair.productHead,accepted);
@@ -106,7 +106,7 @@ async function producerTrial() {
       } else assert.equal(accepted,old.shipProductHead);
       if (process.env.TENONRAIL_TEST_ISOLATED_PROFILE==='supervised-interrupted') {
         const interrupted=path.join(path.dirname(root),'after-handoff');
-        const handoff=fs.readFileSync(path.join(root,'.sdy','release-repairs',old.runId,'handoff.json'),'utf8');
+        const handoff=fs.readFileSync(path.join(root,'.tenonrail','release-repairs',old.runId,'handoff.json'),'utf8');
         if (!fs.existsSync(interrupted)) {
           fs.writeFileSync(interrupted,handoff,{flag:'wx'});
           process.exit(1);
@@ -674,7 +674,7 @@ async function producerTrial() {
       assert.throws(()=>releaseCutInput({...st,...change}),/没有同任务同提交的原刀/);
   }
   const producerHead=git(machine,'rev-parse','HEAD');
-  const dir=file('.sdy/release-repairs/'+run);
+  const dir=file('.tenonrail/release-repairs/'+run);
   const read=name=>JSON.parse(fs.readFileSync(path.join(dir,name+'.json'),'utf8'));
   assert.equal(fs.existsSync(path.join(dir,'handoff.json')),false);
   Object.assign(process.env,keyEnv);
@@ -769,7 +769,7 @@ async function producerTrial() {
         const result=cp.spawnSync(process.execPath,input,{cwd:machine,windowsHide:true,encoding:'utf8',
           env:{...process.env,TENONRAIL_TEST_BREAK_CHILD:wrong==='stop'?'1':'0'},timeout:960000,maxBuffer:12*1024*1024});
         if (result.status!==(wrong==='stop'?0:wrong?7:0)) {
-          const logs=file('.sdy/console-jobs');
+          const logs=file('.tenonrail/console-jobs');
           const feedback=fs.existsSync(logs)?fs.readdirSync(logs).filter(s=>s.startsWith(id))
             .map(s=>fs.readFileSync(path.join(logs,s),'utf8').slice(-620)):[];
           const reasons=(String(result.stdout)+'\n'+String(result.stderr)).split(/\r?\n/).filter(l=>/\[FAIL\]|\[做不到\]|error|拒绝|停：|不符|未确认|未绿|未通过|找不到|异常|必须由在途/.test(l));
@@ -852,7 +852,7 @@ async function producerTrial() {
         '--task-id='+task+(wrong==='task'?'-other':''),...(wrong==='unbound'?[]:['--repair-order='+(wrong==='order'?'0'.repeat(64):fix.order.anchor)]),
         '--path='+(wrong==='path'?'scripts/tenonrail-release-auto.cjs':rel),'--file='+proposal,'--expect-source='+digest,'--why=按进化机原单恢复跨步传值 '+fn],
         {cwd:machine,windowsHide:true,encoding:'utf8',timeout:420000,maxBuffer:4*1024*1024});
-      const logs=path.join(machine,'.sdy','console-jobs');
+      const logs=path.join(machine,'.tenonrail','console-jobs');
       const details=()=>[result.error?.message,String(result.stdout).slice(-620),String(result.stderr).slice(-360),
         fs.existsSync(logs) && fs.readdirSync(logs).filter(s=>s.startsWith(id)).map(s=>fs.readFileSync(path.join(logs,s),'utf8').slice(-510))].join(' ');
       if (wrong) assert.equal(result.status,7,details());
@@ -1872,7 +1872,7 @@ async function run() {
         reds:[{step:'qa_local',gate:'suite:stock-total',message:'one suite contains two source failures'}]};
       let proposedCount=0;
       const written=[];
-      const batch={...work,dir:path.join(machine,'.sdy','release-repairs'),proposeInferred(source,scope,failures){
+      const batch={...work,dir:path.join(machine,'.tenonrail','release-repairs'),proposeInferred(source,scope,failures){
         proposedCount++;
         if(!failures.includes('[FAIL] '+scope.function+'('))throw Error('原红没有定位到该函数');
         if(process.env.TENONRAIL_TEST_INSTALLED_LOCAL_AUTHOR==='1')return evo.proposeLocalExpression(source,scope,failures);

@@ -17,8 +17,8 @@ function run() {
     const root = path.resolve(__dirname, '..', '..');
     const readRel = (p) => fs.readFileSync(path.join(baseFor(root, p), p), 'utf8');
 
-    const ENGINE = 'mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerEngine.java';
-    const STANDBY = 'mobile/android/app/src/main/java/com/your-project/app/SdyAudioStandby.java';
+    const ENGINE = 'mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerEngine.java';
+    const STANDBY = 'mobile/android/app/src/main/java/com/tenonrail/app/SdyAudioStandby.java';
     const engine = readRel(ENGINE);
     const standby = readRel(STANDBY);
 

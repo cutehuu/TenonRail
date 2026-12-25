@@ -49,13 +49,13 @@ async function run() {
   pass('!/PAINT_N = 10/', !/PAINT_N = 10/.test(src));
   pass('画完函数里没有 cardLane', !/cardLane/.test(paint));
   pass('按下仍 armEngine 1', /armEngine:\s*1/.test(src));
-  pass('随机条仍会写名额', /__tenonrailHomePrefetchClaimed = 1/.test(warm));
+  pass('随机条仍会写名额', /__sdyHomePrefetchClaimed = 1/.test(warm));
 
   if (!OPENED) {
-    pass('错走法仍在：1500 毫秒内只签一格', /now - lastPaintAt < 1500/.test(src) && /__tenonrailHomePrefetchClaimed = 1/.test(src));
+    pass('错走法仍在：1500 毫秒内只签一格', /now - lastPaintAt < 1500/.test(src) && /__sdyHomePrefetchClaimed = 1/.test(src));
     pass('尚未写下 PAINT_N = 2', !/PAINT_N = 2/.test(src));
   } else {
-    pass('前两格', /PAINT_N = 2/.test(src) && /__tenonrailHomePaintIds/.test(src));
+    pass('前两格', /PAINT_N = 2/.test(src) && /__sdyHomePaintIds/.test(src));
     pass('1500 毫秒闸已不在画完函数', !/lastPaintAt < 1500/.test(paint));
     /* 逻辑链正锁：这五个字面分别是画完/取址/按下/失败四环的合同 */
     pass('画完仍只签地址 prefetchWork(item, { armEngine: 0 })', /prefetchWork\(item, \{ armEngine: 0 \}\)/.test(paint));

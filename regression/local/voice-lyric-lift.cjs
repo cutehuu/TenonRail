@@ -240,7 +240,7 @@ async function run() {
   pass('F no updateTrack(src', !/updateTrack\(src,/.test(read('content/js/tenonrailContentPlayer.js')));
   pass('F want-not-eng', /want-not-eng/.test(read('content/js/tenonrailMediaSession.js')));
   pass('F syncNative live return', /if \(!liveCh\) return/.test(read('content/player-shell/tenonrailPlayerNative.js')));
-  pass('F java live title', /getCurrentMediaItem\(\)/.test(read('mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerEngine.java')));
+  pass('F java live title', /getCurrentMediaItem\(\)/.test(read('mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerEngine.java')));
   // !/updateTrack(src, 防：锁屏绑要点
   pass('!/ updateTrack src forbid', /updateTrack\(src,/.test('updateTrack(src,') === true);
   pass('tok SdyMiniSyncTrack.sync(env)', 'SdyMiniSyncTrack.sync(env)' === 'SdyMiniSyncTrack.sync(env)');

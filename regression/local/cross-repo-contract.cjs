@@ -42,7 +42,7 @@ function run() {
     const errors = lib.validateContract(contract);
     pass('契约结构合法' + (errors.length ? ' ' + errors.join('；') : ''), errors.length === 0);
 
-    const constHit = /TENONRAIL_CROSS_REPO_CONTRACT_VERSION'\s*,\s*'([^']+)'/.exec(phpVer);
+    const constHit = /tenonrail_CROSS_REPO_CONTRACT_VERSION'\s*,\s*'([^']+)'/.exec(phpVer);
     pass('版本号常量在（includes/tenonrail_contract_version.php）', !!constHit);
     pass('版本号两侧一致：契约=' + contract.version + ' 常量=' + (constHit ? constHit[1] : '缺失'),
         !!constHit && constHit[1] === contract.version);
@@ -50,22 +50,22 @@ function run() {
     pass('套件已注册（regression/run.cjs）', /require\('\.\/local\/cross-repo-contract\.cjs'\)/.test(runner));
 
     /* 双向扫描：两侧仓都必须在，各自扫各自 */
-    const tenonrail = lib.scanRepo(lib.DEFAULT_ROOT, lib.TENONRAIL_SCOPE);
+    const sdy = lib.scanRepo(lib.DEFAULT_ROOT, lib.TENONRAIL_SCOPE);
     const cz = fs.existsSync(lib.DEFAULT_TEA_ROOT) ? lib.scanRepo(lib.DEFAULT_TEA_ROOT, lib.TEA_SCOPE) : null;
     pass('乙项目仓在（' + lib.DEFAULT_TEA_ROOT + '），可扫 ' + (cz ? cz.files : 0) + ' 件', !!cz && cz.files > 0);
-    pass('鲁班锁侧可扫 ' + tenonrail.files + ' 件', tenonrail.files > 0);
+    pass('鲁班锁侧可扫 ' + sdy.files + ' 件', sdy.files > 0);
     if (!cz) return { ok: false, lines: lines };
 
-    const violations = lib.diffContract(contract, tenonrail, cz);
+    const violations = lib.diffContract(contract, sdy, cz);
     pass('双向一致：共享表集合与写入口径都等于契约' + (violations.length ? ' 违规=' + JSON.stringify(violations.slice(0, 5)) : ''),
         violations.length === 0);
 
-    const shared = lib.sharedTables(tenonrail, cz);
+    const shared = lib.sharedTables(sdy, cz);
     const core = ['users', 'yp', 'ypf', 'zuozhe', 'orders', 'redemption_codes', 'conversations', 'messages', 'tingdan'];
     const missingCore = core.filter((t) => shared.indexOf(t) < 0);
     pass('核心共享表都在两侧扫描面' + (missingCore.length ? ' 缺=' + missingCore.join(',') : ''), missingCore.length === 0);
 
-    const sides = { tenonrail: tenonrail.texts.join('\n'), songduke: cz.texts.join('\n') };
+    const sides = { tenonrail: sdy.texts.join('\n'), songduke: cz.texts.join('\n') };
     const colMisses = lib.checkKeyColumns(contract, sides);
     pass('核心列两侧在' + (colMisses.length ? ' 缺=' + JSON.stringify(colMisses.slice(0, 5)) : ''), colMisses.length === 0);
 
@@ -106,7 +106,7 @@ function run() {
     );
     pass('负向：缺列被抓（两侧/单侧两种）',
         missFake.some((m) => m.table === 't1' && m.side === 'songduke') &&
-        missFake.some((m) => m.table === 't2' && m.column === 'col_y' && m.side === 'your-project'));
+        missFake.some((m) => m.table === 't2' && m.column === 'col_y' && m.side === 'tenonrail'));
 
     return { ok: ok, lines: lines };
 }

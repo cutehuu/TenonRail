@@ -12,7 +12,7 @@ const LANDED = {
 const openedLock = require('../../scripts/lib/tenonrail-opened-lock.cjs').openedLock;
 /* L2 译闸：rebuildPlaylistTabs queueSheet.hidden = false is-open btn.click() primeCache
    around_id flushPending nextMediaId _cutPending get_audio lastAuth has_srt parseSrt
-   sdy_lyric_split_hash_from_row highlightIndex tab.data-first tenonrail_session_release
+   tenonrail_lyric_split_hash_from_row highlightIndex tab.data-first tenonrail_session_release
    per_page=200 SAMPLE_MS curV: listN ? 1 : 0
    活路标改 content/player-shell/miniPlayerBar.js rebuildPlaylistTabs(); 挪到揭页之后
    活路标改 content/player-shell/miniPlayerBar.js queueSheet.hidden = false; 提到重建标签之前
@@ -21,7 +21,7 @@ const openedLock = require('../../scripts/lib/tenonrail-opened-lock.cjs').opened
    活路标改 content/js/tenonrailCatalogIndex.js 加一道闸全量清单不进列表渲染
    活路标改 content/player-shell/miniPlaylistWindow.js 被杀时重试这一条
    活路标改 content/js/tenonrailQueueActivate.js 加两个调用者
-   活路标改 mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerEngine.java 队尾回空带原因
+   活路标改 mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerEngine.java 队尾回空带原因
    活路标改 content/js/tenonrailLoadCut.js 异 id 落地与超时都清
    活路标改 content/js/tenonrailAudioAccess.js 挂本次请求的计时袋
    活路标改 content/js/tenonrailPlayWorkSettle.js 快样也记不再阈值早退
@@ -103,7 +103,7 @@ async function run() {
   const win = read('content/player-shell/miniPlaylistWindow.js');
   const load = read('content/player-shell/miniPlaylistLoad.js');
   const qa = read('content/js/tenonrailQueueActivate.js');
-  const eng = read('mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerEngine.java');
+  const eng = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerEngine.java');
   const cut = read('content/js/tenonrailLoadCut.js');
   const pn = read('content/player-shell/tenonrailPlayerNative.js');
   const acc = read('content/js/tenonrailAudioAccess.js');
@@ -234,8 +234,8 @@ async function run() {
   pass('服务端键仍不外发（现网负锁）', openedLock(
     LANDED.i,
     lapi,
-    /\$hash = sdy_lyric_split_hash_from_row\(\$yp\);/,
-    /\$hash = sdy_lyric_split_hash_from_row\(\$yp\);/
+    /\$hash = tenonrail_lyric_split_hash_from_row\(\$yp\);/,
+    /\$hash = tenonrail_lyric_split_hash_from_row\(\$yp\);/
   ));
   pass('键一变就丢旧拆句（目标句 serverHash）',
     /function noteServerHash\(key, hash\) \{/.test(lsplit)
@@ -359,14 +359,14 @@ async function run() {
   pass('首页画格预签前两格（游客不签）',
     /if \(!bootUser\.logged_in\) return;/.test(gridItem)
       && /PAINT_N = 2/.test(gridItem)
-      && /__tenonrailHomePaintIds/.test(gridItem)
+      && /__sdyHomePaintIds/.test(gridItem)
       && /pressPrefetch/.test(gridItem));
   pass('首页闲时预取只 1 条（游客不签）',
     /var DEPTH = 1;/.test(idleAhead)
       && /!bootUser\.logged_in\) return/.test(idleAhead)
-      && /__tenonrailHomePrefetchClaimed/.test(idleAhead)
-      && /__tenonrailHomePrefetchClaimed/.test(gridItem)
-      && /__tenonrailHomePrefetchClaimed/.test(read('content/js/tenonrailHomeWarmPull.js')));
+      && /__sdyHomePrefetchClaimed/.test(idleAhead)
+      && /__sdyHomePrefetchClaimed/.test(gridItem)
+      && /__sdyHomePrefetchClaimed/.test(read('content/js/tenonrailHomeWarmPull.js')));
   pass('反向：闲时预取回到 10 条判红', !/var DEPTH = 1;/.test('var DEPTH = 10;'));
   pass('反向：退回每格都预签判红', !/now - lastPaintAt < 1500/.test('paintPrefetch(item, ctx);'));
   pass('刀 F：插件没注册时先等再决定（不许一脚踩网页播放器）',

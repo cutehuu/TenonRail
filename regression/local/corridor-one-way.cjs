@@ -17,7 +17,7 @@ const CEIL = {
   'content/player-shell/playerCore.js': [
     'SdyPlayerUtils', 'SdyStateWrite', 'SdyAudioBuffered', 'SdyPlaySlots', 'SdyCoverColorExtractor',
     'SdyPrefetchArm', 'SdyAudioStandby', 'TenonRailNativeApp', 'SdyVipGate', 'SdyNativePlaylist',
-    'SdyNativePlaylistSeek', 'TenonRailCrashLog', 'SdyFollowPlayProbe', '__tenonrailStandbyHandoff',
+    'SdyNativePlaylistSeek', 'TenonRailCrashLog', 'SdyFollowPlayProbe', '__sdyStandbyHandoff',
     'SdyKeepPlay', 'SdyPlayerCoreNext', 'SdyPlayerCoreSeek', 'TenonRailUserWorks', 'SdyRandomPage', 'SdyPlayerSeekRatio',
     'SdyPlayerSource', 'SdyPlayerNative', 'SdyPlayerHtml', 'SdyShellDoor'
   ]

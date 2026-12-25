@@ -21,8 +21,8 @@ async function run() {
   });
   pass('L2 禁旧 session 引导', srcs.every(function (s) { return !/require_once __DIR__ \. '\/_session\.php';/.test(s); }));
   pass('L2 禁旧 json 引导', srcs.every(function (s) { return !/require_once __DIR__ \. '\/_json\.php';/.test(s); }));
-  pass('D2 方言仍 sdy_api', fams.every(function (f) { return f === 'sdy_api'; }));
-  pass('D3 重置密码入口仍在', srcs[0].indexOf('sdy_api_error') >= 0 && srcs[0].indexOf('tenonrail_rate_limit') >= 0 && srcs[0].indexOf('password_hash') >= 0);
+  pass('D2 方言仍 tenonrail_api', fams.every(function (f) { return f === 'tenonrail_api'; }));
+  pass('D3 重置密码入口仍在', srcs[0].indexOf('tenonrail_api_error') >= 0 && srcs[0].indexOf('tenonrail_rate_limit') >= 0 && srcs[0].indexOf('password_hash') >= 0);
   pass('D4 注册', read('regression/run.cjs').indexOf("require('./local/n2-route-batch7b.cjs'),") >= 0);
   return { ok: ok, lines: lines };
 }

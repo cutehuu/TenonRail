@@ -14,8 +14,8 @@ const path = require('path');
 const { repoRoot } = require('../lib/repo-root.cjs');
 const { baseFor } = require('../lib/product-root.cjs');
 
-const ENGINE = 'mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerEngine.java';
-const STATE = 'mobile/android/app/src/main/java/com/your-project/app/SdyPlayerState.java';
+const ENGINE = 'mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerEngine.java';
+const STATE = 'mobile/android/app/src/main/java/com/tenonrail/app/SdyPlayerState.java';
 
 function read(root, rel) {
     const abs = path.join(baseFor(root, rel), rel);

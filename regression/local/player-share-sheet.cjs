@@ -12,7 +12,7 @@ function read(rel) {
 
 function shareUrlOf(id) {
   if (!id) return '';
-  return 'https://example.com/your-project/?id=' + encodeURIComponent(id);
+  return 'https://example.com/tenonrail/?id=' + encodeURIComponent(id);
 }
 
 function emptyToast(id) {
@@ -51,7 +51,7 @@ function run() {
   pass('open', vm.runInNewContext("name === 'open'", { name: 'open' }) === true);
   pass('openShare', vm.runInNewContext("name === 'openShare'", { name: 'openShare' }) === true);
   pass('SdyPlayerShareSheet', vm.runInNewContext("mod === 'SdyPlayerShareSheet'", { mod: 'SdyPlayerShareSheet' }) === true);
-  pass('shareUrl', vm.runInNewContext("shareUrlOf('') === '' && shareUrlOf('9') === 'https://example.com/your-project/?id=9'", { shareUrlOf: shareUrlOf }) === true);
+  pass('shareUrl', vm.runInNewContext("shareUrlOf('') === '' && shareUrlOf('9') === 'https://example.com/tenonrail/?id=9'", { shareUrlOf: shareUrlOf }) === true);
   pass('空 id', vm.runInNewContext("emptyToast('') === '暂无作品' && emptyToast('9') === ''", { emptyToast: emptyToast }) === true);
   pass('L2 bodyStays', !/function openShare\(\) \{[^\}]*hideCommentsNow/.test(view));
   pass('L2 toastRewrite', /暂无作品/.test(part) && !/没有歌/.test(part));
@@ -59,7 +59,7 @@ function run() {
   var ban = '!/ bodyStays toastRewrite secondShare';
   pass('!/ bodyStays', ban.indexOf('bodyStays') >= 0 && ban.indexOf('!/') >= 0);
   pass('!/ toastRewrite', ban.indexOf('toastRewrite') >= 0);
-  pass('同一份', plan.indexOf('函数体只留新文件一份') >= 0 && part.indexOf('https://example.com/your-project/?id=') >= 0);
+  pass('同一份', plan.indexOf('函数体只留新文件一份') >= 0 && part.indexOf('https://example.com/tenonrail/?id=') >= 0);
   return { ok: ok, lines: lines };
 }
 

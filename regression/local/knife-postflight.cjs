@@ -83,7 +83,7 @@ async function run() {
   }
   try {
     gf(['init', '-q', '.']);
-    gf(['config', 'user.email', 'fix@tenonrail']);
+    gf(['config', 'user.email', 'fix@sdy']);
     gf(['config', 'user.name', 'fix']);
     gf(['config', 'core.autocrlf', 'true']);
     fs.writeFileSync(path.join(repo, 'a.md'), 'line1\nline2\n');
@@ -364,7 +364,7 @@ async function run() {
       if (bSeeded) return;
       bSeeded = true;
       bf(['init', '-q', '.']);
-      bf(['config', 'user.email', 'fix@tenonrail']);
+      bf(['config', 'user.email', 'fix@sdy']);
       bf(['config', 'user.name', 'fix']);
       /* 夹具那枚「在本刀面」的红：件面＝它自己＋另一件工具，归属落在 FIXTURE-ONFACE 条目上，
          这样甲（件面只点名套件本体）走放行、乙（件面点名它）走必拦，两形才分得开。 */
@@ -555,7 +555,7 @@ async function run() {
     const HLOCK_GAP = 'docs/wip/区间甲-2026-11-04-gap3.lock';
     const HLOCK_CHK = 'docs/wip/区间甲-2026-11-04-check3.lock';
     hg(['init', '-q', '.']);
-    hg(['config', 'user.email', 'fix@tenonrail']);
+    hg(['config', 'user.email', 'fix@sdy']);
     hg(['config', 'user.name', 'fix']);
     hw('regression/ci-subset.json', JSON.stringify({
       total: E.total, incloud: Array.apply(null, new Array(E.incloud)).map(function (x, i) { return 'h' + i; }), localOnly: []

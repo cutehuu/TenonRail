@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 const baseFor = require('../lib/product-root.cjs').baseFor;
-/* tenonrail:suite-machine repaired=2026-12-06T20:30:33.300Z */
+/* sdy:suite-machine repaired=2026-12-06T20:30:33.300Z */
 /* @forge-generated level=4 — 写稿机 --fill 按稿内拍板产出的预修改负锁；被测即产品文件文本 */
 /** 写稿机 --fill 焊的预修改负锁。替换锚按开刀相位核验。
  * 形状由套件机单点给（scripts/tenonrail-suite-machine.cjs）：pass 记结果不抛错、ok 由结果算、name 带 local/。 */

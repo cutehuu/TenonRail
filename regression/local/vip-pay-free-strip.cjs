@@ -182,7 +182,7 @@ var PAY_FILES = [
   'api/redemption-code.php',
   'api/list-my-redemption-codes.php',
   'api/list-invitees.php',
-  'mobile/android/app/src/main/java/com/your-project/app/SdyPayReturn.java'
+  'mobile/android/app/src/main/java/com/tenonrail/app/SdyPayReturn.java'
 ];
 
 var BAN_WORDS = [
@@ -374,7 +374,7 @@ async function run() {
   var NARROW_OK = {
     'includes/tenonrail_session.php': 'function tenonrail_session_writer_scripts(): array',
     /* 5-3 单源：App 启动载荷迁到 include；vip_purchase_url 是载荷字段，不是免费域引用付费功能 */
-    'includes/sdy_app_state.php': 'function sdy_app_state_payload(): array',
+    'includes/tenonrail_app_state.php': 'function tenonrail_app_state_payload(): array',
   };
   var scanned = [];
   ['content', 'api', 'includes'].forEach(function (d) {
@@ -549,7 +549,7 @@ async function run() {
   if (deploySrv.indexOf('tenonrail_listing_refuse.php') < 0) fail('DEPLOY_FILES missing listing_refuse.php');
   var siteAuth = read('api/tenonrail_site_auth.php');
   if (siteAuth.indexOf('function tenonrail_profile_vip_expire_text') < 0) fail('missing vip expire helper');
-  var bootPhp = read('includes/sdy_app_state.php');
+  var bootPhp = read('includes/tenonrail_app_state.php');
   if (!/vip_expire_text.*= listingFree\(\) \? ''/.test(bootPhp.replace(/\s+/g, ' '))) {
     fail('bootstrap expire must empty when listingFree');
   }
@@ -631,7 +631,7 @@ async function run() {
     { file: 'content/js/tenonrailVipGate.js', acts: ['allowPlay', 'denyPlay', '这是VIP作品，请升级会员等级收听。', 'canPlayVipWork'] },
     { file: 'content/player-shell/playerCore.js', acts: ['SdyVipGate', 'allowPlay'] },
     { file: 'api/get-doc-export.php', acts: ['永久会员可见', 'listingDocExportForbidden'] },
-    { file: 'includes/sdy_app_state.php', acts: ['vip_purchase_url', 'listingFree'] },
+    { file: 'includes/tenonrail_app_state.php', acts: ['vip_purchase_url', 'listingFree'] },
     { file: 'content/version.php', acts: ['jsFilesForExport', 'version-lists'] },
     { file: 'content/version-lists/js-12-app-tail.php', acts: ['js/tenonrailVipPay.js', 'js/tenonrailVipGate.js'] },
     { file: 'pay/notify_url.php', acts: ['tenonrail_pay_core.php', 'listingRefusePayIfFree'] }

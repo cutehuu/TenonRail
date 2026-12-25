@@ -32,9 +32,9 @@ async function run() {
   const after = read('content/js/tenonrailLyricPaintAfter.js') + read('content/js/tenonrailLyricPaintLand.js');
   /* 活路标改 content/js/tenonrailLyricPaintAfter.js updateNativePlayerUi runPaintEmpty */
   /* 活路标改 content/player-shell/playerCore.js prototype.load settlePlayStartAccept */
-  /* 活路标改 mobile/android/app/src/main/java/com/your-project/app/SdyPluginReady.java reject await */
+  /* 活路标改 mobile/android/app/src/main/java/com/tenonrail/app/SdyPluginReady.java reject await */
   const lane = read('content/js/tenonrailNextLane.js');
-  const ready = read('mobile/android/app/src/main/java/com/your-project/app/SdyPluginReady.java');
+  const ready = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyPluginReady.java');
   const core = ['tenonrailPlayerUtils','tenonrailPlayerSource','tenonrailPlayerNative','tenonrailPlayerHtml','playerCore'].map(function (n) { return read('content/player-shell/' + n + '.js'); }).join('\n');
   const start = read('content/player-shell/tenonrailPlayStartAccept.js');
   /* 活路标改：content/js/tenonrailLyricPaintAfter.js runPaintEmpty( */

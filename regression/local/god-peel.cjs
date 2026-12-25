@@ -16,7 +16,7 @@ const GODS = [
   'content/js/profileCenterModule.js',
   'content/js/divineModeEarlyInit/divineModeManager.js',
   'includes/tenonrail_crash_log.php',
-  'includes/sdy_device_marketing_map.php',
+  'includes/tenonrail_device_marketing_map.php',
   'content/js/content-app.js',
   'content/js/homeShell.js',
   'content/js/messageDetailModule.js',
@@ -26,7 +26,7 @@ const GODS = [
   'content/js/divineModeEarlyInit/plugins/background/starfieldBackgroundPlugin.js',
   'content/js/momentsModule.js',
   'content/js/divineModeEarlyInit/pluginSelectorUI.js',
-  'mobile/android/app/src/main/java/com/your-project/app/SdyOverlayMetrics.java',
+  'mobile/android/app/src/main/java/com/tenonrail/app/SdyOverlayMetrics.java',
   'content/js/tenonrailVideoPager.js',
   'content/player-shell/playerCore.js',
   'content/js/divineModeEarlyInit.js',
@@ -34,7 +34,7 @@ const GODS = [
   'content/js/divineModeEarlyInit/plugins/background/volumetricCloudBackgroundPlugin.js',
   'content/js/divineModeEarlyInit/divineModeAnimations.js',
   'content/js/nativePlayerClose.js',
-  'includes/sdy_user_behavior_log.php',
+  'includes/tenonrail_user_behavior_log.php',
   'content/js/nativePlayerAcceptOrient.js',
   'content/js/nativePlayerEnterColor.js',
 ];
@@ -77,26 +77,26 @@ async function run() {
   pass('现网 checkOtaHotUpdate 仍在', /function checkOtaHotUpdate/.test(ota));
   pass('现网 afterBg 仍在 EnterColor', /function afterBg/.test(read('content/js/nativePlayerEnterColor.js')));
   pass('禁止热更自动 location.replace', !/checkOtaHotUpdate[\s\S]{0,800}location\.replace/.test(ota));
-  pass('稳妥刀点名机型表', /sdy_device_marketing_map\.php/.test(plan));
-  pass('稳妥刀点名 issue_desk', /sdy_crash_log_issue_desk/.test(plan));
+  pass('稳妥刀点名机型表', /tenonrail_device_marketing_map\.php/.test(plan));
+  pass('稳妥刀点名 issue_desk', /tenonrail_crash_log_issue_desk/.test(plan));
   pass('DEPLOY_FILES 仍有 crash_log', /includes\/tenonrail_crash_log\.php/.test(deploy));
   pass('$jsFiles 仍有 profileCenter', /profileCenterModule\.js/.test(require('../../scripts/lib/tenonrail-version-js-files.cjs').collectJsFiles(repoRoot()).join('\n')));
   pass('方案状态可解析', /状态：/.test(plan));
   pass('半截后续见', /半截\/后续见/.test(plan));
-  const map = read('includes/sdy_device_marketing_map.php');
-  const mapA = read('includes/sdy_device_marketing_map_a.php');
-  const mapB = read('includes/sdy_device_marketing_map_b.php');
-  const desk = read('includes/sdy_crash_log_issue_desk.php');
+  const map = read('includes/tenonrail_device_marketing_map.php');
+  const mapA = read('includes/tenonrail_device_marketing_map_a.php');
+  const mapB = read('includes/tenonrail_device_marketing_map_b.php');
+  const desk = read('includes/tenonrail_crash_log_issue_desk.php');
   const crash = read('includes/tenonrail_crash_log.php');
-  pass('主函数 array_merge 两片', /array_merge\(/.test(map) && /sdy_device_marketing_map_a\.php/.test(map) && /sdy_device_marketing_map_b\.php/.test(map));
+  pass('主函数 array_merge 两片', /array_merge\(/.test(map) && /tenonrail_device_marketing_map_a\.php/.test(map) && /tenonrail_device_marketing_map_b\.php/.test(map));
   pass('禁止主表再堆整数组', !/'2012051' => '小米 1S 联通版'/.test(map));
   pass('数据片保留首键', /'2012051' => '小米 1S 联通版'/.test(mapA));
   pass('数据片保留荣耀30', /BMH-AN20' => '荣耀 30/.test(mapA + mapB));
   pass('数据片行数不超过1500', mapA.split(/\n/).length <= 1500 && mapB.split(/\n/).length <= 1500);
-  pass('issue_desk 只在新文件', /function sdy_crash_log_issue_desk/.test(desk));
-  pass('禁止主 crash_log 仍留 issue_desk 体', !/function sdy_crash_log_issue_desk/.test(crash));
-  pass('主文件末尾 require issue_desk', /sdy_crash_log_issue_desk\.php/.test(crash));
-  pass('DEPLOY_FILES 含两片与 desk', /sdy_device_marketing_map_a\.php/.test(deploy) && /sdy_crash_log_issue_desk\.php/.test(deploy));
+  pass('issue_desk 只在新文件', /function tenonrail_crash_log_issue_desk/.test(desk));
+  pass('禁止主 crash_log 仍留 issue_desk 体', !/function tenonrail_crash_log_issue_desk/.test(crash));
+  pass('主文件末尾 require issue_desk', /tenonrail_crash_log_issue_desk\.php/.test(crash));
+  pass('DEPLOY_FILES 含两片与 desk', /tenonrail_device_marketing_map_a\.php/.test(deploy) && /tenonrail_crash_log_issue_desk\.php/.test(deploy));
   pass('禁止本方案改 openShare', /function openShare/.test(fp));
 
   return { ok: ok, lines: lines };

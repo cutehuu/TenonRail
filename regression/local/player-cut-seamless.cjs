@@ -33,10 +33,10 @@ async function run() {
   const seek = read('content/player-shell/nativePlaylistSeek.js')
     + read('content/player-shell/nativePlaylistSeekHit.js');
   const core = ['tenonrailPlayerUtils','tenonrailPlayerSource','tenonrailPlayerNative','tenonrailPlayerHtml','playerCore'].map(function (n) { return read('content/player-shell/' + n + '.js'); }).join('\n');
-  const plug = read('mobile/android/app/src/main/java/com/your-project/app/PlaybackKeepAlivePlugin.java');
-  const engQ = read('mobile/android/app/src/main/java/com/your-project/app/SdyEngineQueue.java');
-  const engSeek = read('mobile/android/app/src/main/java/com/your-project/app/SdyEngineSeek.java');
-  const eng = read('mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerEngine.java');
+  const plug = read('mobile/android/app/src/main/java/com/tenonrail/app/PlaybackKeepAlivePlugin.java');
+  const engQ = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyEngineQueue.java');
+  const engSeek = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyEngineSeek.java');
+  const eng = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerEngine.java');
   const suiteSelf = read('regression/local/player-cut-seamless.cjs');
   const opened = /状态：已开刀/.test(plan);
   const half = /半截/.test(plan.split(/\r?\n/).slice(0, 12).join('\n'));

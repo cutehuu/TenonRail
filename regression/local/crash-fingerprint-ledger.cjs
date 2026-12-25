@@ -36,8 +36,8 @@ async function run() {
   const manifestText = read('regression/manifests/crash-fingerprints.json');
   const manifest = JSON.parse(manifestText);
   const toolText = read('scripts/tenonrail-crash-fingerprint.cjs');
-  const sessionText = read('mobile/android/app/src/main/java/com/your-project/app/SdySessionPlayer.java');
-  const keepText = read('mobile/android/app/src/main/java/com/your-project/app/PlaybackKeepAlivePlugin.java');
+  const sessionText = read('mobile/android/app/src/main/java/com/tenonrail/app/SdySessionPlayer.java');
+  const keepText = read('mobile/android/app/src/main/java/com/tenonrail/app/PlaybackKeepAlivePlugin.java');
 
   pass('C1 manifest 形状合规', tool.validateManifest(manifest).length === 0);
   const m3 = manifest.fingerprints.filter(function (x) { return x.id === 'FP-M3-PLAYERINFO-INDEX'; })[0];
@@ -47,7 +47,7 @@ async function run() {
     && !!m3.firstSeen && !!m3.evidence);
   const evidenceRoot=require('../../scripts/lib/tenonrail-paths.cjs').projectHome(m3.evidenceProject);
   const evidence=require('../../scripts/lib/tenonrail-project-git.cjs').gitAt(evidenceRoot,['rev-parse','--verify',m3.evidence]);
-  pass('已撤稿的原证可由登记产品的提交及原路径定位，且 blob 一致',m3.evidenceProject==='your-project'
+  pass('已撤稿的原证可由登记产品的提交及原路径定位，且 blob 一致',m3.evidenceProject==='tenonrail'
     && /^[0-9a-f]{40}:docs\/wip\/_drafts\/.+\.md$/.test(m3.evidence)
     && evidence.status===0 && evidence.stdout.trim()===m3.evidenceBlob);
   /* C2b＝收口态的凭据形状（CRASH-AVD-EVID 2026-11-02）：翻 fixed 必须带对账窗＋窗内带栈行读数

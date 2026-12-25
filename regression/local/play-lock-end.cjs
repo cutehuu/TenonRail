@@ -31,16 +31,16 @@ async function run() {
   pass('plan no bigger LoadControl', /不加大 LoadControl/.test(plan) && /AUDIO_CONTENT_TYPE_SPEECH/.test(plan));
   pass('contracts dead copy', /锁屏没有下一首可播，当前曲结束/.test(read('regression/domains/play-lock-end/contracts.json')));
 
-  const svc = read('mobile/android/app/src/main/java/com/your-project/app/MediaPlaybackService.java');
-  const lock = read('mobile/android/app/src/main/java/com/your-project/app/SdyLockEnd.java');
-  const qe = read('mobile/android/app/src/main/java/com/your-project/app/SdyEngineQueue.java');
-  const pq = read('mobile/android/app/src/main/java/com/your-project/app/SdyPlayQueue.java');
+  const svc = read('mobile/android/app/src/main/java/com/tenonrail/app/MediaPlaybackService.java');
+  const lock = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyLockEnd.java');
+  const qe = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyEngineQueue.java');
+  const pq = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyPlayQueue.java');
   const skip = read('content/js/tenonrailRandomSkip.js');
   const list = read('content/player-shell/nativePlaylistSeek.js');
   const lockJs = read('content/player-shell/nativeLockEnd.js');
   const core = ['tenonrailPlayerUtils','tenonrailPlayerSource','tenonrailPlayerNative','tenonrailPlayerHtml','playerCore'].map(function (n) { return read('content/player-shell/' + n + '.js'); }).join('\n');
-  const focus = read('mobile/android/app/src/main/java/com/your-project/app/SdyEngineFocus.java');
-  const eng = read('mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerEngine.java');
+  const focus = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyEngineFocus.java');
+  const eng = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerEngine.java');
   const deploy = read('scripts/deploy-native-app-server.cjs');
   const oss = read('includes/oss-signed-url.php');
 

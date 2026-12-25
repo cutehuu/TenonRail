@@ -60,7 +60,7 @@ async function run() {
   const shared = readMaybe(path.join(root, 'content/js/tenonrailYinDuiYiSplit.js'));
   const panel = lyricsPanelSrc.bundle(root);
   const sync = readMaybe(path.join(root, 'scripts/sync-yin-dui-yi-split-to-kezhan.cjs'));
-  const kezhanJs = readMaybe('<PROJECT_HOME>\\js\\tenonrailYinDuiYiSplit.js');
+  const kezhanJs = readMaybe('E:\\songduke\\js\\tenonrailYinDuiYiSplit.js');
 
   pass('方案存在', /先本机出壳/.test(plan));
   pass('prophecy', /tenonrailKzSplitLocal/.test(prophecy));
@@ -173,8 +173,8 @@ async function run() {
   );
 
   const opened = /状态：[^\n]*已开刀/.test(plan) && !/状态：[^\n]*未开刀/.test(plan);
-  const ypb = readMaybe('<PROJECT_HOME>\\ypb.php');
-  const pc = readMaybe('<PROJECT_HOME>\\ypb-pc.php');
+  const ypb = readMaybe('E:\\songduke\\ypb.php');
+  const pc = readMaybe('E:\\songduke\\ypb-pc.php');
 
   if (ypb || pc) {
     if (!opened) {

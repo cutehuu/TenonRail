@@ -54,7 +54,7 @@ async function run() {
       && /function fetchPackBuffer/.test(read('content/js/tenonrailThemePackFetch.js'))
   );
   pass('short progress still probes progressInline', /progressInline/.test(read('content/js/nativePlayerAcceptSplit.js')));
-  pass('Java still reports chromeProgressInline', /chromeProgressInline/.test(read('mobile/android/app/src/main/java/com/your-project/app/SdyOverlayMetrics.java')));
+  pass('Java still reports chromeProgressInline', /chromeProgressInline/.test(read('mobile/android/app/src/main/java/com/tenonrail/app/SdyOverlayMetrics.java')));
   pass('readHomeTopChrome still measures catH', /catH/.test(read('content/js/nativePlayerHost.js')));
   pass('close still catnav-short', /catnav-short/.test(read('content/js/tenonrailRepairDanRound.js')));
   pass('close showNav before catH', /prepHomeClose/.test(read('content/js/tenonrailRepairDanRound.js'))
@@ -65,13 +65,13 @@ async function run() {
     && /fog-hollow/.test(read('content/js/nativePlayerAcceptCloud.js')));
   pass('java-miss extra has overlayLive', /overlayLive/.test(read('content/js/nativePlayerAcceptMode.js')));
   pass('web fog still activate', /async activate\(manager, context\)/.test(read('content/js/divineModeEarlyInit/plugins/background/volumetricCloudWebGLPlugin.js')));
-  pass('fireReuse still in SdyFireBg', /fireReuse = 1/.test(read('mobile/android/app/src/main/java/com/your-project/app/SdyFireBg.java')));
-  pass('short progress pin time-seek-duration', /sdy_native_player_time/.test(read('mobile/android/app/src/main/java/com/your-project/app/SdyProgressRow.java'))
-    && /SdyProgressRow\.applyShort/.test(read('mobile/android/app/src/main/java/com/your-project/app/SdyCockpitChromePart.java')));
+  pass('fireReuse still in SdyFireBg', /fireReuse = 1/.test(read('mobile/android/app/src/main/java/com/tenonrail/app/SdyFireBg.java')));
+  pass('short progress pin time-seek-duration', /tenonrail_native_player_time/.test(read('mobile/android/app/src/main/java/com/tenonrail/app/SdyProgressRow.java'))
+    && /SdyProgressRow\.applyShort/.test(read('mobile/android/app/src/main/java/com/tenonrail/app/SdyCockpitChromePart.java')));
   const shortStyle=cssRules(read('content/css/content-app.css'));
   pass('web short progress order 1-2-3', ['#full-time-current','#full-seek-bar','#full-time-duration'].every((item,i)=>
     shortStyle.has('.panel-player:not(.is-long-lyrics) '+item,{order:String(i+1)},'')));
-  pass('portrait fire reuse only same path', /nextPath\.equals\(bgBmpPath\)/.test(read('mobile/android/app/src/main/java/com/your-project/app/SdyFireBg.java')));
+  pass('portrait fire reuse only same path', /nextPath\.equals\(bgBmpPath\)/.test(read('mobile/android/app/src/main/java/com/tenonrail/app/SdyFireBg.java')));
   pass('enterNativeIfOpen still skip-closed', /native-skip-closed/.test(read('content/player-shell/mode/playerModeRegistry.js')));
   pass('player-skin-store still locks fetch and hold', /SdyThemePackFetch/.test(read('regression/local/player-skin-store.cjs'))
     && /nativePlayerEnterGifHold/.test(read('regression/local/player-skin-store.cjs')));

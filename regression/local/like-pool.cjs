@@ -43,7 +43,7 @@ async function run() {
   });
 
   const src = [
-    'function tokenMap() { return "sdy_random_like_share_map"; }',
+    'function tokenMap() { return "tenonrail_random_like_share_map"; }',
     'function durCol() { return "ypf.duration"; }',
     'function likeShareQuota(total, part, n) {',
     '  if (!(total > 0) || !(n > 0)) return 0;',
@@ -53,18 +53,18 @@ async function run() {
     'function srtFn() { return "tenonrailWorkHasSrtSqlCondition"; }',
     'function homeFn() { return "tenonrailBuildHomeRecommend"; }',
     'function homeHalf() { return 0.5; }',
-    'function mixFn() { return "sdy_random_mix_items_stagger"; }',
+    'function mixFn() { return "tenonrail_random_mix_items_stagger"; }',
     'function mixCap() { return 1.0; }',
-    'function pickFn() { return "sdy_random_pick_mix"; }',
-    'function seedFn() { return "sdy_random_seed_items"; }',
-    'function homeRandFn() { return "sdy_home_rec_random_ids"; }',
+    'function pickFn() { return "tenonrail_random_pick_mix"; }',
+    'function seedFn() { return "tenonrail_random_seed_items"; }',
+    'function homeRandFn() { return "tenonrail_home_rec_random_ids"; }',
     'function padTarget() { return 100; }',
     'function allRandHome() { return "allRandHome"; }',
   ].join('\n');
   const ctx = {};
   vm.runInNewContext(src + '; this.tokenMap=tokenMap; this.durCol=durCol; this.likeShareQuota=likeShareQuota; this.forYouFn=forYouFn; this.srtFn=srtFn; this.homeFn=homeFn; this.homeHalf=homeHalf; this.mixFn=mixFn; this.mixCap=mixCap; this.pickFn=pickFn; this.seedFn=seedFn; this.homeRandFn=homeRandFn; this.padTarget=padTarget; this.allRandHome=allRandHome;', ctx);
 
-  pass('map token', ctx.tokenMap() === 'sdy_random_like_share_map');
+  pass('map token', ctx.tokenMap() === 'tenonrail_random_like_share_map');
   pass('duration col', ctx.durCol() === 'ypf.duration');
   pass('quota 10', ctx.likeShareQuota(100000, 10000, 100) === 10);
   pass('likeShareQuota name', ctx.likeShareQuota.name === 'likeShareQuota' || typeof ctx.likeShareQuota === 'function');
@@ -72,62 +72,62 @@ async function run() {
   pass('srt fn', ctx.srtFn() === 'tenonrailWorkHasSrtSqlCondition');
   pass('home fn', ctx.homeFn() === 'tenonrailBuildHomeRecommend');
   pass('home half', ctx.homeHalf() === 0.5);
-  pass('mix fn', ctx.mixFn() === 'sdy_random_mix_items_stagger');
+  pass('mix fn', ctx.mixFn() === 'tenonrail_random_mix_items_stagger');
   pass('mix cap 1.0', ctx.mixCap() === 1.0);
-  pass('pick fn', ctx.pickFn() === 'sdy_random_pick_mix');
-  pass('seed fn', ctx.seedFn() === 'sdy_random_seed_items');
-  pass('home rand fn', ctx.homeRandFn() === 'sdy_home_rec_random_ids');
+  pass('pick fn', ctx.pickFn() === 'tenonrail_random_pick_mix');
+  pass('seed fn', ctx.seedFn() === 'tenonrail_random_seed_items');
+  pass('home rand fn', ctx.homeRandFn() === 'tenonrail_home_rec_random_ids');
   pass('pad 100', ctx.padTarget() === 100);
   pass('allRandHome token', ctx.allRandHome() === 'allRandHome');
 
-  const map = read('includes/sdy_random_like_share_map.php');
-  const quota = read('includes/sdy_random_like_share_quota.php');
-  const items = read('includes/sdy_random_like_share_items.php');
-  const skip = read('includes/sdy_random_skip.php');
-  const pref = read('includes/sdy_user_listen_pref.php');
-  const half = read('includes/sdy_home_rec_like_half.php');
+  const map = read('includes/tenonrail_random_like_share_map.php');
+  const quota = read('includes/tenonrail_random_like_share_quota.php');
+  const items = read('includes/tenonrail_random_like_share_items.php');
+  const skip = read('includes/tenonrail_random_skip.php');
+  const pref = read('includes/tenonrail_user_listen_pref.php');
+  const half = read('includes/tenonrail_home_rec_like_half.php');
   const foryou = read('api/library/home-foryou.php');
-  const pickOne = read('includes/sdy_random_pick_one.php');
-  const seed = read('includes/sdy_random_pool.php');
-  const pickMix = read('includes/sdy_random_pick.php');
+  const pickOne = read('includes/tenonrail_random_pick_one.php');
+  const seed = read('includes/tenonrail_random_pool.php');
+  const pickMix = read('includes/tenonrail_random_pick.php');
   pass('map no $each', !/\$each/.test(map) && /\$share\[\$key\] = \(\$share\[\$key\] \?\? 0\.0\) \+ \$dur/.test(map));
   pass('quota php', /function likeShareQuota/.test(quota));
-  pass('items use quota+lib', /likeShareQuota\(\$share, \$limit\)/.test(items) && /sdy_random_like_share_key_ids/.test(items));
+  pass('items use quota+lib', /likeShareQuota\(\$share, \$limit\)/.test(items) && /tenonrail_random_like_share_key_ids/.test(items));
   const fyFn = (pref.match(/function tenonrailHomeForYouPick[\s\S]*?\n\}/) || [])[0] || '';
-  pass('ForYou like share', /sdy_random_like_share_items/.test(fyFn));
-  pass('ForYou no listen weights', fyFn !== '' && !/sdy_listen_pref_weights/.test(fyFn));
-  pass('foryou seed fill', /sdy_random_seed_items/.test(read('includes/sdy_home_foryou_fill.php')) && /\$likeN/.test(read('includes/sdy_home_foryou_fill.php')));
-  pass('home half 0.5', /\* 0\.5/.test(half) && /sdy_home_rec_grid_ids/.test(pref));
+  pass('ForYou like share', /tenonrail_random_like_share_items/.test(fyFn));
+  pass('ForYou no listen weights', fyFn !== '' && !/tenonrail_listen_pref_weights/.test(fyFn));
+  pass('foryou seed fill', /tenonrail_random_seed_items/.test(read('includes/tenonrail_home_foryou_fill.php')) && /\$likeN/.test(read('includes/tenonrail_home_foryou_fill.php')));
+  pass('home half 0.5', /\* 0\.5/.test(half) && /tenonrail_home_rec_grid_ids/.test(pref));
   pass('no first4', !/\$first4Like = 3/.test(pref));
   pass('no allRandHome call', !/allRandHome/.test(pref) && !/allRandHome/.test(half));
   pass('mix 1.0', /\$prefCap = \$limit;/.test(skip) && !/0\.6/.test(skip));
   pass('need seed', /\$need = \$limit - count\(\$pref\)/.test(skip));
   pass('pick random_int', /\$tag = \$tags\[random_int\(0, \$nTag - 1\)\]/.test(pickMix));
   pass('pick srt', /tenonrailWorkHasSrtSqlCondition/.test(pickOne));
-  pass('seed srt', /has_srt/.test(read('includes/sdy_random_seed_srt.php')));
+  pass('seed srt', /has_srt/.test(read('includes/tenonrail_random_seed_srt.php')));
   pass('plan forbids $each', /`\$each`/.test(plan));
   pass('plan forbids 0.6', /`0\.6`/.test(plan));
-  pass('plan forbids seed', /`sdy_random_seed_items`/.test(plan));
+  pass('plan forbids seed', /`tenonrail_random_seed_items`/.test(plan));
   pass('plan forbids first4', /`\$first4Like = 3`/.test(plan));
-  pass('DEPLOY quota', /sdy_random_like_share_quota\.php/.test(read('scripts/deploy-native-app-server.cjs')));
-  pass('DEPLOY fill', /sdy_home_foryou_fill\.php/.test(read('scripts/deploy-native-app-server.cjs')));
-  pass('DEPLOY opts', /sdy_random_like_share_opts\.php/.test(read('scripts/deploy-native-app-server.cjs')));
-  pass('opts skip sql', /function sdy_random_like_share_opts_sql/.test(read('includes/sdy_random_like_share_opts.php')));
+  pass('DEPLOY quota', /tenonrail_random_like_share_quota\.php/.test(read('scripts/deploy-native-app-server.cjs')));
+  pass('DEPLOY fill', /tenonrail_home_foryou_fill\.php/.test(read('scripts/deploy-native-app-server.cjs')));
+  pass('DEPLOY opts', /tenonrail_random_like_share_opts\.php/.test(read('scripts/deploy-native-app-server.cjs')));
+  pass('opts skip sql', /function tenonrail_random_like_share_opts_sql/.test(read('includes/tenonrail_random_like_share_opts.php')));
   pass('items pass opts', /array_keys\(\$used\), \$opts\)/.test(items));
-  pass('key_ids opts', /array \$opts = \[\]/.test(read('includes/sdy_random_like_share_key_ids.php')));
-  pass('like.pool accept', /like\.pool/.test(read('includes/sdy_like_pool_none.php')));
-  pass('like.home accept', /like\.home/.test(read('includes/sdy_home_rec_like_left.php')));
+  pass('key_ids opts', /array \$opts = \[\]/.test(read('includes/tenonrail_random_like_share_key_ids.php')));
+  pass('like.pool accept', /like\.pool/.test(read('includes/tenonrail_like_pool_none.php')));
+  pass('like.home accept', /like\.home/.test(read('includes/tenonrail_home_rec_like_left.php')));
   pass('like.pick accept', /like\.pick/.test(pickMix));
   pass('like.random accept', /like\.random/.test(read('api/random/pool.php')));
-  pass('foryou empty copy', /为你推荐还没有带字幕的喜欢池作品/.test(read('includes/sdy_home_foryou_fill.php')));
+  pass('foryou empty copy', /为你推荐还没有带字幕的喜欢池作品/.test(read('includes/tenonrail_home_foryou_fill.php')));
   pass('homeShell empty', /layer && layer\.empty/.test(require('../lib/home-shell-src.cjs').bundle()));
-  pass('pick empty copy', /自选词还没有带字幕的作品/.test(read('includes/sdy_random_skip.php')));
+  pass('pick empty copy', /自选词还没有带字幕的作品/.test(read('includes/tenonrail_random_skip.php')));
 
   const suiteSelf = fs.readFileSync(__filename, 'utf8');
   pass('suite !/ present', /!\//.test(suiteSelf));
   pass('suite 队列', suiteSelf.indexOf('队列') >= 0);
   pass('suite 0.6 word', suiteSelf.indexOf('0.6') >= 0);
-  pass('suite seed word', suiteSelf.indexOf('sdy_random_seed_items') >= 0);
+  pass('suite seed word', suiteSelf.indexOf('tenonrail_random_seed_items') >= 0);
 
   console.log(lines.join('\n'));
   if (!ok) throw new Error('like-pool failed');
@@ -137,32 +137,32 @@ async function run() {
 module.exports = { name: 'like-pool', run };
 
 // L2 反锁样本 !/ `$each` !/ `0.6mix` !/ `allRandHome` !/ `$first4Like = 3`
-// !/ `function sdy_random_like_share_map(array $rows): array` !/ `$each = $dur / count($hit);` !/ `$share[$key] += $dur`
-// !/ `$share[$key] = ($share[$key] ?? 0.0) + $dur;` !/ `return sdy_random_like_share_items($pdo, $userId, $limit, []);`
-// !/ `$seed = sdy_random_seed_items($pdo, $need, $skip);` !/ `$prefCap = $limit;`
-// !/ `$r = $sum * (mt_rand() / mt_getrandmax());` !/ `$weights = sdy_listen_pref_weights($pdo, $userId);`
-// !/ `$items = sdy_random_seed_items($pdo, 18, []);` !/ `$prefCap = max(1, (int) floor($limit * 0.6`
+// !/ `function tenonrail_random_like_share_map(array $rows): array` !/ `$each = $dur / count($hit);` !/ `$share[$key] += $dur`
+// !/ `$share[$key] = ($share[$key] ?? 0.0) + $dur;` !/ `return tenonrail_random_like_share_items($pdo, $userId, $limit, []);`
+// !/ `$seed = tenonrail_random_seed_items($pdo, $need, $skip);` !/ `$prefCap = $limit;`
+// !/ `$r = $sum * (mt_rand() / mt_getrandmax());` !/ `$weights = tenonrail_listen_pref_weights($pdo, $userId);`
+// !/ `$items = tenonrail_random_seed_items($pdo, 18, []);` !/ `$prefCap = max(1, (int) floor($limit * 0.6`
 // !/ `$tag = $tags[random_int(0, $nTag - 1)];` !/ `$sql = "SELECT y.id FROM yp y WHERE (y.zid = ?`
 // !/ `$sql = "SELECT y.id FROM yp y WHERE (y.zid = ? OR y.zid2 = ?) $not ORDER BY RAND() LIMIT 1";`
-// !/ `$need = $limit - count($pref);` !/ `$gridIds = sdy_home_rec_random_ids($pdo, $seed . ':g`
-// !/ `$gridIds = sdy_home_rec_grid_ids($pdo, $personalized, $userId, $perPage, $seed . ':p' . $page, $pool, $used);`
-// !/ `return (int) floor(max(0, $perPage) * 0.5);` !/ `mt_getrandmax` 队列 sdy_random_seed_items
+// !/ `$need = $limit - count($pref);` !/ `$gridIds = tenonrail_home_rec_random_ids($pdo, $seed . ':g`
+// !/ `$gridIds = tenonrail_home_rec_grid_ids($pdo, $personalized, $userId, $perPage, $seed . ':p' . $page, $pool, $used);`
+// !/ `return (int) floor(max(0, $perPage) * 0.5);` !/ `mt_getrandmax` 队列 tenonrail_random_seed_items
 // !/ `$not = ' AND ' . tenonrailWorkHasSrtSqlCondition();`
-// !/ `sdy_random_like_share_opts_sql` !/ `like.home` !/ `like.pick` !/ `like.random` !/ `like.pool`
+// !/ `tenonrail_random_like_share_opts_sql` !/ `like.home` !/ `like.pick` !/ `like.random` !/ `like.pool`
 
 /*
  | 一半一半 | first4 |
-| 随机 60% | includes/sdy_random_skip.php:231 
+| 随机 60% | includes/tenonrail_random_skip.php:231 
 ---
  | 先满喜欢 | 零点六mix |
-| 自选各半 | includes/sdy_random_pick.php:81 
+| 自选各半 | includes/tenonrail_random_pick.php:81 
 ---
  | 等权标签 | 听秒加权 |
-| 自选字幕 | includes/sdy_random_pick_one.php:13 
+| 自选字幕 | includes/tenonrail_random_pick_one.php:13 
 ---
  | 字幕门 | 无srt |
-| 种子补尾 | includes/sdy_random_skip.php:239 
+| 种子补尾 | includes/tenonrail_random_skip.php:239 
 ---
  | 不够才seed | 零点六mix |
-| 首页无池 | includes/sdy_home_rec_like_half.php:8 
+| 首页无池 | includes/tenonrail_home_rec_like_half.php:8 
 */

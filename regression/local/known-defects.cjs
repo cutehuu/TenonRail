@@ -1,13 +1,13 @@
 'use strict';
 const baseFor = require('../lib/product-root.cjs').baseFor;
-/* 防：!/status: '已修'/（假已修不得通过）；防：!/已修标记/；样本 global.__tenonrailStandbyHandoff */
+/* 防：!/status: '已修'/（假已修不得通过）；防：!/已修标记/；样本 global.__sdyStandbyHandoff */
 const fs = require('fs');
 const path = require('path');
 const { repoRoot } = require('../lib/repo-root.cjs');
 
 const TABLE = 'regression/domains/known-defects.json';
 const IDS = ['A1'];
-const SAMPLE = 'global.__tenonrailStandbyHandoff';
+const SAMPLE = 'global.__sdyStandbyHandoff';
 
 function read(rel) {
   return fs.readFileSync(path.join(baseFor(repoRoot(), rel || ''), rel), 'utf8');

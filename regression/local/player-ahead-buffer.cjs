@@ -24,7 +24,7 @@ async function run() {
   const plan = read('docs/鲁班锁-切曲前方缓冲实施方案.md');
   const contracts = read('regression/domains/player-ahead-buffer/contracts.json');
   const prophecy = read('regression/domains/player-ahead-buffer/prophecy.md');
-  const engine = read('mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerEngine.java');
+  const engine = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerEngine.java');
   const seek = read('content/player-shell/nativePlaylistSeek.js');
   const skip = read('content/js/tenonrailRandomSkip.js');
   const buf = read('content/js/tenonrailAheadBuffer.js');

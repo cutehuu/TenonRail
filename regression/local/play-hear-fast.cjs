@@ -4,7 +4,7 @@ const baseFor = require('../lib/product-root.cjs').baseFor;
    !/seekToTrack({ trackId: id })/ !/tenonrail_session_release()/
    防：过期签被 waitHit 再 seek 后 403，换签又被后一首掐掉，主人看见报错且不出声
    防：get_audio 整段占着会话，下一次要点地址在门口等几秒
-   content/js/tenonrailCutMissHit.js api/get_audio.php includes/audio-access.php includes/sdy_list_signed_url.php content/js/home/home-recommend.js
+   content/js/tenonrailCutMissHit.js api/get_audio.php includes/audio-access.php includes/tenonrail_list_signed_url.php content/js/home/home-recommend.js
    DEPLOY_FILES get_audio.php */
 const fs = require('fs');
 const path = require('path');
@@ -30,7 +30,7 @@ async function run() {
   }
   const miss = read('content/js/tenonrailCutMissHit.js');
   const audio = read('includes/audio-access.php');
-  const sign = read('includes/sdy_list_signed_url.php');
+  const sign = read('includes/tenonrail_list_signed_url.php');
   const home = read('content/js/home/home-recommend.js');
   const seek = read('content/player-shell/nativePlaylistSeekHit.js');
   pass('trySeekHit 仍认过期', /seek-stale-exp/.test(seek));

@@ -27,22 +27,22 @@ async function run() {
   const lockLy = read('content/js/nativePlayerAcceptLockLyrics.js');
   const acceptUi = read('content/js/nativePlayerAcceptUi.js');
   const lockJava = read(
-    'mobile/android/app/src/main/java/com/your-project/app/SdyLockChrome.java'
+    'mobile/android/app/src/main/java/com/tenonrail/app/SdyLockChrome.java'
   );
   const fab = read(
-    'mobile/android/app/src/main/java/com/your-project/app/SdyFabChromePart.java'
+    'mobile/android/app/src/main/java/com/tenonrail/app/SdyFabChromePart.java'
   );
   const lyric = read(
-    'mobile/android/app/src/main/java/com/your-project/app/SdyLyricLayout.java'
+    'mobile/android/app/src/main/java/com/tenonrail/app/SdyLyricLayout.java'
   );
   const fire = read(
-    'mobile/android/app/src/main/java/com/your-project/app/SdyFireBg.java'
+    'mobile/android/app/src/main/java/com/tenonrail/app/SdyFireBg.java'
   );
   const prog = read(
-    'mobile/android/app/src/main/java/com/your-project/app/SdyProgressRow.java'
+    'mobile/android/app/src/main/java/com/tenonrail/app/SdyProgressRow.java'
   );
   const pyBind = read(
-    'mobile/android/app/src/main/java/com/your-project/app/SdyLyricChromeBind.java'
+    'mobile/android/app/src/main/java/com/tenonrail/app/SdyLyricChromeBind.java'
   );
   const seek = read('content/js/nativePlayerAcceptSeek.js');
   const vis = read('regression/local/visual-same-spec.json');

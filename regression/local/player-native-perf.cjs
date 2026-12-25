@@ -23,19 +23,19 @@ async function run() {
     }
   }
 
-  const eng = read('mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerEngine.java');
-  const tee = read('mobile/android/app/src/main/java/com/your-project/app/SdyEngineTee.java');
-  const plug = read('mobile/android/app/src/main/java/com/your-project/app/PlaybackKeepAlivePlugin.java');
-  const sess = read('mobile/android/app/src/main/java/com/your-project/app/SdySessionPlayer.java');
-  const svc = read('mobile/android/app/src/main/java/com/your-project/app/MediaPlaybackService.java');
+  const eng = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerEngine.java');
+  const tee = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyEngineTee.java');
+  const plug = read('mobile/android/app/src/main/java/com/tenonrail/app/PlaybackKeepAlivePlugin.java');
+  const sess = read('mobile/android/app/src/main/java/com/tenonrail/app/SdySessionPlayer.java');
+  const svc = read('mobile/android/app/src/main/java/com/tenonrail/app/MediaPlaybackService.java');
   const core = ['tenonrailPlayerUtils','tenonrailPlayerSource','tenonrailPlayerNative','tenonrailPlayerHtml','playerCore'].map(function (n) { return read('content/player-shell/' + n + '.js'); }).join('\n');
-  const focus = read('mobile/android/app/src/main/java/com/your-project/app/SdyEngineFocus.java');
-  const clock = read('mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerClock.java');
-  const q = read('mobile/android/app/src/main/java/com/your-project/app/SdyPlayQueue.java');
+  const focus = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyEngineFocus.java');
+  const clock = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerClock.java');
+  const q = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyPlayQueue.java');
   const deploy = read('scripts/deploy-native-app-server.cjs');
   const hot = read('regression/manifests/web-hotfiles.cjs');
   const contracts = read('regression/domains/player-native/contracts.json');
-  const video = read('mobile/android/app/src/main/java/com/your-project/app/SdyNativeVideoEngine.java');
+  const video = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyNativeVideoEngine.java');
   const opt = read('regression/local/native-page-opt.cjs');
 
   pass('REPEAT_MODE_OFF', /setRepeatMode\(Player\.REPEAT_MODE_OFF\)/.test(eng));

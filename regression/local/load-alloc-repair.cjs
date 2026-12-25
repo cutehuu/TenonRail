@@ -10,7 +10,7 @@
    活路标改 content/js/tenonrailShellOtaStay.js applyOtaDiskStay
    活路标改 content/js/tenonrailContentBoot.js setFocus
    活路标改 content/js/tenonrailContentNav.js switchTab
-   活路标改 mobile/android/app/src/main/java/com/your-project/app/SdyBootEntry.java choose
+   活路标改 mobile/android/app/src/main/java/com/tenonrail/app/SdyBootEntry.java choose
    活路标改 mobile/www/tenonrailNativeOta.js resolveEntry
    活路标改 docs/鲁班锁-全站车道说明.md 切焦点只改 focus
    活路标改 docs/鲁班锁-行为表.md 不准掐这次推荐请求
@@ -86,7 +86,7 @@ async function run() {
   const acc = read('content/js/tenonrailAudioAccess.js');
   const stay = read('content/js/tenonrailShellOtaStay.js');
   const spec = read('docs/鲁班锁-全站车道说明.md');
-  const boot = read('mobile/android/app/src/main/java/com/your-project/app/SdyBootEntry.java');
+  const boot = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyBootEntry.java');
   const bootJs = read('content/js/tenonrailContentBoot.js');
   const nav = read('content/js/tenonrailContentNav.js');
   const otaJs = read('mobile/www/tenonrailNativeOta.js');

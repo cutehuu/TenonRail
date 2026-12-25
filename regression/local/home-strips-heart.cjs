@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 const baseFor = require('../lib/product-root.cjs').baseFor;
-/* tenonrail:suite-machine repaired=2026-11-23T22:49:07.223Z */
+/* sdy:suite-machine repaired=2026-11-23T22:49:07.223Z */
 /** 写稿机 --fill 焊的预修改负锁。开工后翻正锁。
  * 形状由套件机单点给（scripts/tenonrail-suite-machine.cjs）：pass 记结果不抛错、ok 由结果算、name 带 local/。 */
 // 源稿：docs/wip/_drafts/首页接闸第二批-2026-11-24.md

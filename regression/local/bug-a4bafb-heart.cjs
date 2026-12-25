@@ -24,7 +24,7 @@ function run() {
   const s2 = fs.readFileSync(path.join(baseFor(ROOT, 'content/player-shell/tenonrailPlayerOpenClose.js'), 'content/player-shell/tenonrailPlayerOpenClose.js'), 'utf8');
   pass('content/player-shell/tenonrailPlayerOpenClose.js:302 仍有现网原文（负锁）', s2.indexOf("pendingMini.reason = 'closed';") >= 0, lines);
   n += 1;
-  const s3 = fs.readFileSync(path.join(baseFor(ROOT, 'mobile/android/app/src/main/java/com/your-project/app/MainActivity.java'), 'mobile/android/app/src/main/java/com/your-project/app/MainActivity.java'), 'utf8');
+  const s3 = fs.readFileSync(path.join(baseFor(ROOT, 'mobile/android/app/src/main/java/com/tenonrail/app/MainActivity.java'), 'mobile/android/app/src/main/java/com/tenonrail/app/MainActivity.java'), 'utf8');
   pass('MainActivity.java 补帧已恢复（11-30主人实测回退后闪仍在,11-28负锁作废）', s3.indexOf("if (w != null) w.postInvalidateOnAnimation();") >= 0, lines);
   n += 1;
   // 网页枝没有系统开屏

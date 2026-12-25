@@ -62,12 +62,12 @@ function headBlob(ref, rel) {
 
 /* 六件产品 JS 的三镜像（相对 ROOT 的完整路径，落刀轮按此核字节一致） */
 const TWINS = [
-  ['content/js/tenonrailCrashLog.js', 'app/mobile/native/js/tenonrailCrashLog.js', 'mobile/www/app/your-project/js/tenonrailCrashLog.js'],
-  ['content/js/native/native-ota.js', 'app/mobile/native/js/native/native-ota.js', 'mobile/www/app/your-project/js/native/native-ota.js'],
-  ['content/js/tenonrailShellOtaStay.js', 'app/mobile/native/js/tenonrailShellOtaStay.js', 'mobile/www/app/your-project/js/tenonrailShellOtaStay.js'],
-  ['content/js/tenonrailProfileUpdate.js', 'app/mobile/native/js/tenonrailProfileUpdate.js', 'mobile/www/app/your-project/js/tenonrailProfileUpdate.js'],
-  ['content/js/tenonrailAppBuildInfo.js', 'app/mobile/native/js/tenonrailAppBuildInfo.js', 'mobile/www/app/your-project/js/tenonrailAppBuildInfo.js'],
-  ['content/js/tenonrailNativeApp.js', 'app/mobile/native/js/tenonrailNativeApp.js', 'mobile/www/app/your-project/js/tenonrailNativeApp.js'],
+  ['content/js/tenonrailCrashLog.js', 'app/mobile/native/js/tenonrailCrashLog.js', 'mobile/www/app/tenonrail/js/tenonrailCrashLog.js'],
+  ['content/js/native/native-ota.js', 'app/mobile/native/js/native/native-ota.js', 'mobile/www/app/tenonrail/js/native/native-ota.js'],
+  ['content/js/tenonrailShellOtaStay.js', 'app/mobile/native/js/tenonrailShellOtaStay.js', 'mobile/www/app/tenonrail/js/tenonrailShellOtaStay.js'],
+  ['content/js/tenonrailProfileUpdate.js', 'app/mobile/native/js/tenonrailProfileUpdate.js', 'mobile/www/app/tenonrail/js/tenonrailProfileUpdate.js'],
+  ['content/js/tenonrailAppBuildInfo.js', 'app/mobile/native/js/tenonrailAppBuildInfo.js', 'mobile/www/app/tenonrail/js/tenonrailAppBuildInfo.js'],
+  ['content/js/tenonrailNativeApp.js', 'app/mobile/native/js/tenonrailNativeApp.js', 'mobile/www/app/tenonrail/js/tenonrailNativeApp.js'],
 ];
 
 /* §4.2-127：逻辑链「必改」列的每个标识符都必须在本套件里点名（域套件正锁） */
@@ -264,7 +264,7 @@ function run() {
       /showOtaPendingReloadBanner\(readNeedReload\(\)\)/.test(fnBody(ota, 'stageOtaHotReload'))
         && /function showOtaPendingReloadBanner/.test(ota)
         && /addEventListener\('click'/.test(ota) && /banner-tap/.test(ota));
-    /* 2026-11-17 修正：原断言要求 `/__TENONRAIL_PAGE_BOOT_REV__/` 出现在**崩溃日志本件**里。
+    /* 2026-11-17 修正：原断言要求 `/__SDY_PAGE_BOOT_REV__/` 出现在**崩溃日志本件**里。
        那条链早已拆成三件——native-ota 把全局号 register 进 `native.pageBootRev`，
        崩溃日志的 pageBootRevision() 再从那个 part 读。断言停在旧落位，于是报了一条假红：
        产品三处都在，只是不再挤在同一个文件里。改成核整条数据链的四段，任一段断掉仍红。 */
@@ -273,7 +273,7 @@ function run() {
         && /extra\.bootMiss = bootNow \? 0 : 1;/.test(log)
         && /var bootNow = pageBootRevision\(\);/.test(log)
         && /crashPart\('native\.pageBootRev'\)/.test(log)
-        && (ota.match(/global\.TenonRailCrashLog\.register\('native\.pageBootRev', global\.__TENONRAIL_PAGE_BOOT_REV__\)/g) || []).length >= 2);
+        && (ota.match(/global\.TenonRailCrashLog\.register\('native\.pageBootRev', global\.__SDY_PAGE_BOOT_REV__\)/g) || []).length >= 2);
     pass('目标：补记口放宽（能取到 active 就记，检查完成那一轮也调）',
       /var own = src === 'ota' \|\| !revNum\(info\.bundledRev\) \? active : info\.bundledRev;/.test(build)
         && /rememberPageBootRevision\(\)/.test(fnBody(ota, 'checkOtaHotUpdate'))
@@ -292,18 +292,18 @@ function run() {
       let pack = o.pack;
       const ctx = {
         global: {
-          __TENONRAIL_PAGE_BOOT_REV__: o.boot == null ? '' : String(o.boot),
-          __TENONRAIL_OTA_REVISION__: o.disk == null ? '' : String(o.disk),
+          __SDY_PAGE_BOOT_REV__: o.boot == null ? '' : String(o.boot),
+          __SDY_OTA_REVISION__: o.disk == null ? '' : String(o.disk),
           localStorage: { getItem: function (k) { return k === 'tenonrail_ota_revision_v1' ? String(o.applied) : null; } },
           sessionStorage: {
             getItem(k) {
               if (k === 'tenonrail_ota_need_reload_v1') return pack ? JSON.stringify(pack) : null;
-              return k === 'sdy_ota_reload_try_v1' && o.attempt ? JSON.stringify(o.attempt) : null;
+              return k === 'tenonrail_ota_reload_try_v1' && o.attempt ? JSON.stringify(o.attempt) : null;
             },
             setItem(k, value) { if (k === 'tenonrail_ota_need_reload_v1') pack = JSON.parse(value); },
             removeItem(k) { if (k === 'tenonrail_ota_need_reload_v1') pack = null; },
           },
-          location: { href: 'https://localhost/app/your-project/index.html' },
+          location: { href: 'https://localhost/app/tenonrail/index.html' },
           TenonRailCrashLog: { accept: function (probe, extra) { notes.push(String(extra && extra.reason)); } },
         },
         appliedThisSession: o.appliedThisSession === true,

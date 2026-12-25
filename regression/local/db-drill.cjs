@@ -63,9 +63,9 @@ async function run() {
     const r = runCase(box, null, null);
     pass('D1 形一：三键齐＋两枚库名含 staging ⇒ 真走执行腿且退 0', r.ok === true && r.code === 0);
     const dumpCall = r.calls.filter(function (x) { return /mysqldump/.test(String(x.bin)); })[0];
-    pass('D2 形一：dump 命令行逐字只点 staging 源库（不带 --databases＝不许把源库名带进恢复）', !!dumpCall && dumpCall.args[dumpCall.args.length - 1] === 'sdy_demo_staging' && dumpCall.args.indexOf('--databases') < 0);
+    pass('D2 形一：dump 命令行逐字只点 staging 源库（不带 --databases＝不许把源库名带进恢复）', !!dumpCall && dumpCall.args[dumpCall.args.length - 1] === 'tenonrail_demo_staging' && dumpCall.args.indexOf('--databases') < 0);
     const restoreCall = r.calls.filter(function (x) { return String(x.input || '') === DUMP_TEXT; })[0];
-    pass('D3 形一：restore 打 staging 目标库、喂的是本刀自产备份件原文', !!restoreCall && restoreCall.args[restoreCall.args.length - 1] === 'sdy_demo_staging_restore');
+    pass('D3 形一：restore 打 staging 目标库、喂的是本刀自产备份件原文', !!restoreCall && restoreCall.args[restoreCall.args.length - 1] === 'tenonrail_demo_staging_restore');
     pass('D4 形一：每一枚调用的参数里都带 staging（不存在不带 staging 的那一枚）', r.calls.length > 0 && r.calls.every(function (x) { return /staging/.test(x.args.join(' ')); }));
     pass('D5 口令只走 MYSQL_PWD：命令行与凭据件都不许出现口令原文', r.calls.every(function (x) { return String(x.args.join(' ')).indexOf(PWD) < 0; }) && String(r.record && JSON.stringify(r.record)).indexOf(PWD) < 0);
     pass('D6 凭据件逐字含 dumpedAt／restoredAt／tablesChecked／counts 且 driftOk 为真', (function () {
@@ -90,15 +90,15 @@ async function run() {
     const r2 = runCase(box2, { TENONRAIL_DB_STAGING_DB: 'tenonrail_main' }, null);
     pass('D9b dump 源库名不含 staging 同样拒（只挡恢复口不算过）', r2.ok === false && r2.code === 2 && r2.calls.length === 0);
     const box3 = makeBox('form3c');
-    const r3 = runCase(box3, { TENONRAIL_DB_STAGING_RESTORE_DB: 'tenonrail staging; DROP' }, null);
+    const r3 = runCase(box3, { TENONRAIL_DB_STAGING_RESTORE_DB: 'sdy staging; DROP' }, null);
     pass('D9c 库名形状不合法（带空格/分号）⇒ 拒，不许拼进 -e', r3.ok === false && r3.code === 2 && r3.calls.length === 0 && String(r3.lines.join('\n')).indexOf('形状不合法') >= 0);
     const box4 = makeBox('form3d');
-    const r4 = runCase(box4, { TENONRAIL_DB_STAGING_RESTORE_DB: 'sdy_demo_staging' }, null);
+    const r4 = runCase(box4, { TENONRAIL_DB_STAGING_RESTORE_DB: 'tenonrail_demo_staging' }, null);
     pass('D9d 源库与目标库同名 ⇒ 拒（账漂无从对比）', r4.ok === false && r4.code === 2 && r4.calls.length === 0);
   }
   {
     const box = makeBox('form4');
-    const r = runCase(box, null, { 'sdy_demo_staging': { demo_a: 7, demo_b: 3 }, 'sdy_demo_staging_restore': { demo_a: 6, demo_b: 3 } });
+    const r = runCase(box, null, { 'tenonrail_demo_staging': { demo_a: 7, demo_b: 3 }, 'tenonrail_demo_staging_restore': { demo_a: 6, demo_b: 3 } });
     pass('D10 形四：恢复成功但账漂数字不等 ⇒ 退非零（不许只打 WARN）', r.ok === false && r.code === 8 && !!r.record && r.record.driftOk === false);
     pass('D10b 账漂那一跑不许落成成功凭据', fs.existsSync(path.join(box.root, 'regression', 'emu', 'evidence', 'db-drill-run.json')) === false);
     const box2 = makeBox('form4b');
@@ -148,8 +148,8 @@ function fullEnv(box, over) {
     TENONRAIL_DB_STAGING_PORT: '3307',
     TENONRAIL_DB_STAGING_USER: 'driller',
     TENONRAIL_DB_STAGING_PASSWORD: PWD,
-    TENONRAIL_DB_STAGING_DB: 'sdy_demo_staging',
-    TENONRAIL_DB_STAGING_RESTORE_DB: 'sdy_demo_staging_restore'
+    TENONRAIL_DB_STAGING_DB: 'tenonrail_demo_staging',
+    TENONRAIL_DB_STAGING_RESTORE_DB: 'tenonrail_demo_staging_restore'
   };
   Object.keys(over || {}).forEach(function (k) { if (over[k] === null || over[k] === undefined) { delete e[k]; } else { e[k] = over[k]; } });
   return e;
@@ -172,8 +172,8 @@ function stubSpawn(dumpText) {
 function runCase(box, over, counts, dumpText) {
   const drill = require('../../scripts/tenonrail-db-drill.cjs');
   stubSpawn.counts = counts || {
-    'sdy_demo_staging': { demo_a: 7, demo_b: 3 },
-    'sdy_demo_staging_restore': { demo_a: 7, demo_b: 3 }
+    'tenonrail_demo_staging': { demo_a: 7, demo_b: 3 },
+    'tenonrail_demo_staging_restore': { demo_a: 7, demo_b: 3 }
   };
   const text = dumpText || DUMP_TEXT;
   const st = { env: fullEnv(box, over), root: box.root, calls: [], spawn: stubSpawn(text), now: Date.parse('2026-11-05T03:20:00+08:00') };

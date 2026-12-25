@@ -127,7 +127,7 @@ async function run() {
     && /engine-other/.test(read('content/js/tenonrailLyricPaintRepush.js')));
   pass('表计数零件', /packLandedWait/.test(read('content/js/tenonrailLyricPaintWait.js'))
     && /javaCueN/.test(read('content/js/tenonrailLyricPaintAfter.js'))
-    && /out.put\("javaCueN"/.test(read('mobile/android/app/src/main/java/com/your-project/app/SdyPlayerProbeJavaCue.java')));
+    && /out.put\("javaCueN"/.test(read('mobile/android/app/src/main/java/com/tenonrail/app/SdyPlayerProbeJavaCue.java')));
   pass('取消在飞保留字幕 URL', /keepUrl/.test(read('content/js/tenonrailFetchLaneLeave.js'))
     && /keepUrl/.test(nextPref));
   pass('!/ prefetchIncludeLyrics 产品', !/prefetchIncludeLyrics/.test(nextPref + pref + nextLane));

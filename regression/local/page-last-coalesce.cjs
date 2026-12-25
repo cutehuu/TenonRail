@@ -79,7 +79,7 @@ function runTimers(env) {
 }
 
 function bagOf(env) {
-  const raw = env.store['sdy_page_last_v1'];
+  const raw = env.store['tenonrail_page_last_v1'];
   if (!raw) return null;
   try { return JSON.parse(raw); } catch (e) { return null; }
 }
@@ -113,7 +113,7 @@ async function run() {
     for (let i = 0; i < 19; i++) env.api.deliver('u' + i + '&' + UA, 'home', Promise.resolve({ i: i, pad: 'x'.repeat(64) }));
     await Promise.resolve();
     runTimers(env);
-    pass('L2 19 写合一次', env.c.sets === 1 && env.c.gets === 1 && env.c.setKeys[0] === 'sdy_page_last_v1');
+    pass('L2 19 写合一次', env.c.sets === 1 && env.c.gets === 1 && env.c.setKeys[0] === 'tenonrail_page_last_v1');
 
     const env3 = makeEnv({});
     for (let i = 0; i < 13; i++) env3.api.deliver('k' + i + '&' + UA, 'home', Promise.resolve({ i: i }));

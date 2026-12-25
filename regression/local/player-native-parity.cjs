@@ -23,18 +23,18 @@ async function run() {
     }
   }
 
-  const eng = read('mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerEngine.java');
-  const focus = read('mobile/android/app/src/main/java/com/your-project/app/SdyEngineFocus.java');
+  const eng = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerEngine.java');
+  const focus = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyEngineFocus.java');
   const cache = read('content/js/tenonrailAudioCache.js');
-  const disk = read('mobile/android/app/src/main/java/com/your-project/app/SdyWorkAudioFile.java');
+  const disk = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyWorkAudioFile.java');
   const core = ['tenonrailPlayerUtils','tenonrailPlayerSource','tenonrailPlayerNative','tenonrailPlayerHtml','playerCore'].map(function (n) { return read('content/player-shell/' + n + '.js'); }).join('\n');
   const list = read('content/player-shell/nativePlaylist.js')
     + read('content/player-shell/nativePlaylistPrepare.js');
   const deploy = read('scripts/deploy-native-app-server.cjs');
   const contracts = read('regression/domains/player-native/contracts.json');
-  const video = read('mobile/android/app/src/main/java/com/your-project/app/SdyNativeVideoEngine.java');
-  const q = read('mobile/android/app/src/main/java/com/your-project/app/SdyPlayQueue.java');
-  const plug = read('mobile/android/app/src/main/java/com/your-project/app/PlaybackKeepAlivePlugin.java');
+  const video = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyNativeVideoEngine.java');
+  const q = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyPlayQueue.java');
+  const plug = read('mobile/android/app/src/main/java/com/tenonrail/app/PlaybackKeepAlivePlugin.java');
 
   pass('setMediaItems', /setMediaItems\(/.test(eng));
   pass('no audio prepareStandby', !/void prepareStandby\(/.test(eng));

@@ -44,8 +44,8 @@ async function run() {
   const repush = read('content/js/tenonrailLyricPaintRepush.js');
   const settle = read('content/js/tenonrailLyricPaintSettleCut.js');
   const after = read('content/js/tenonrailLyricPaintAfter.js');
-  const clock = read('mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerClock.java');
-  const titleGate = read('mobile/android/app/src/main/java/com/your-project/app/SdyNativeTitleGate.java');
+  const clock = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerClock.java');
+  const titleGate = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyNativeTitleGate.java');
   /* 活路标改：content/js/nativePlayerPush.js plug.updateTrack( pushNativePlayerUi( */
   /* 活路标改：content/js/tenonrailLyricPaintRepush.js run( updateNativePlayerUi( */
   /* 活路标改：SdyNativePlayerClock.java openTitle */

@@ -29,7 +29,7 @@ async function run() {
   });
   pass('L2 禁旧 session 引导', srcs.every(function (s) { return !/require_once __DIR__ \. '\/\.\.\/_session\.php';/.test(s); }));
   pass('L2 禁旧 json 引导', srcs.every(function (s) { return !/require_once __DIR__ \. '\/\.\.\/_json\.php';/.test(s); }));
-  pass('C2 方言仍 sdy_api', fams.every(function (f) { return f === 'sdy_api'; }));
+  pass('C2 方言仍 tenonrail_api', fams.every(function (f) { return f === 'tenonrail_api'; }));
   pass('C3 注册', read('regression/run.cjs').indexOf("require('./local/n2-route-batch6b.cjs'),") >= 0);
   return { ok: ok, lines: lines };
 }

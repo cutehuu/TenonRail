@@ -72,7 +72,7 @@ function checkPublication(pass) {
     fs.writeFileSync(full, content);
   }
   try {
-    for (const file of [audit, book, 'regression/lib/red-prevention-baseline.cjs', 'scripts/lib/tenonrail-console-gate.cjs', 'scripts/lib/tenonrail-release-write-guard.cjs', 'scripts/lib/tenonrail-deploy-state.cjs']) {
+    for (const file of [audit, book, 'scripts/lib/tenonrail-console-gate.cjs', 'scripts/lib/tenonrail-release-write-guard.cjs', 'scripts/lib/tenonrail-deploy-state.cjs']) {
       writeFixture(file, fs.readFileSync(path.join(ROOT, file)));
     }
     // 隔离项目只登记两个类。使用真实审计、令牌、账本发布与文件系统。

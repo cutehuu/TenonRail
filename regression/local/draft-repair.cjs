@@ -18,14 +18,13 @@ function run() {
     if (good) pass++; else fail++;
   }
   /* 2026-11-29 宿主路径根治：被测 REP.diagnose() 用 path.join(ROOT, planRel) 解析，
-     夹具必须落在 ROOT 内——旧版放 os.tmpdir()（跨盘）⇒ path.relative 得到 <LOCAL_E>/... ⇒
-     join(ROOT,...) 拼成 <PROJECT_HOME>\<LOCAL_E>/... 读不到 ⇒ symptoms=[] ⇒ 6 条全红（判据自身病，非产品）。
-     改在 ROOT 内建独占临时目录，结束时只清理本次生成的稿。 */
+     夹具必须落在 ROOT 内——旧版放 os.tmpdir()（跨盘）⇒ path.relative 得到 E:\... ⇒
+     join(ROOT,...) 拼成 <PROJECT_HOME>\E:\... 读不到 ⇒ symptoms=[] ⇒ 6 条全红（判据自身病，非产品）。
+     改在 ROOT 内建临时目录，测完第 79 行照常 rmSync 删。 */
   const tmpBase = path.join(ROOT, 'docs', 'wip', '__selftest-tmp');
   try { fs.mkdirSync(tmpBase, { recursive: true }); } catch (e) {}
   const d = fs.mkdtempSync(path.join(tmpBase, 'tenonrail-repair-suite-'));
 
-  try {
   /* 夹具：正常稿（有甲乙节+正文） */
   const good = path.join(d, 'good.md');
   fs.writeFileSync(good, '# 好稿\n\n体裁：产品刀\n状态：未开刀\n\n## 甲\n\n- 正文一行足够长能过判定\n- 正文二行足够长能过判定\n\n## 已拍板\n\n- 拍板一行足够长能过判定\n\n## 乙\n\n- 正文三行足够长能过判定\n');
@@ -82,14 +81,7 @@ function run() {
   ok('唯一入口串 repair 阶段', /tenonrail-draft-repair\.cjs/.test(askSrc) && /log\('repair'/.test(askSrc));
   ok('修稿输出人话不教语法', /修稿诊断/.test(askSrc) && /需要你/.test(askSrc));
 
-  } finally {
-    for (const name of ['good.md', 'empty.md', 'wrong.md', 'fresh.md']) {
-      const file = path.join(d, name);
-      try { fs.unlinkSync(file); } catch (e) { if (e.code !== 'ENOENT') throw e; }
-    }
-    fs.rmdirSync(d);
-    if (fs.existsSync(d)) throw Error('修稿测试临时目录未清理');
-  }
+  try { fs.rmSync(d, { recursive: true, force: true }); } catch (e) {}
   return { name: 'local/draft-repair', ok: fail === 0, pass: pass, fail: fail, lines: lines };
 }
 module.exports = { name: 'local/draft-repair', run: run };

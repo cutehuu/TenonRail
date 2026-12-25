@@ -31,7 +31,7 @@ async function run() {
   pass('无着色器记 no-shader', /reason = 'no-shader'/.test(cloud));
   const color = read('content/js/tenonrailNativeEnterColor.js');
   pass('播放键高度为 0 记 play-hidden', /playVisH > 0/.test(color) && /play-hidden/.test(color));
-  const colorBg = read('mobile/android/app/src/main/java/com/your-project/app/SdyColorBg.java');
+  const colorBg = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyColorBg.java');
   pass('铺色不再等播放键高度', !/chromePlayVisH/.test(colorBg));
   return { ok: ok, lines: lines };
 }

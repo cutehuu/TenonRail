@@ -33,7 +33,7 @@ const prepare = read('content/player-shell/nativePlaylistPrepare.js');
 const grid = read('content/js/homeWorkGridItem.js');
 const access = read('content/js/tenonrailAudioAccess.js');
 const actCommit = read('content/js/tenonrailActCommit.js');
-const engine = read('mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerEngine.java');
+const engine = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerEngine.java');
 assert.ok(/snapshotPlay/.test(slots), 'snapshotPlay(player) 目标入口');
 assert.ok(/toggle\(\)/.test(core), 'toggle() 同曲快路入口');
 // 防：!/leaveRun/

@@ -59,7 +59,7 @@ function configRemoteOk(src) {
   const m = String(src || '').match(/remoteUrl:\s*'([^']+)'/);
   if (!m) return false;
   const u = m[1];
-  if (/songduke\.com\/index\.php/.test(u) && !/your-project/.test(u)) return false;
+  if (/songduke\.com\/index\.php/.test(u) && !/tenonrail/.test(u)) return false;
   return livingRoomUrl(u);
 }
 
@@ -225,7 +225,7 @@ function knife2Eval(boot, cfgA, cfgB) {
 }
 
 function knife2Hold(root, lines, fail) {
-  const main = readRel(root, 'mobile/android/app/src/main/java/com/your-project/app/MainActivity.java') || '';
+  const main = readRel(root, 'mobile/android/app/src/main/java/com/tenonrail/app/MainActivity.java') || '';
   const cap = readRel(root, 'mobile/capacitor.config.ts') || '';
   const indexPhp = require('../lib/index-src.cjs').bundle() || '';
   const nativeApp = readRel(root, 'content/js/native/native-splash.js') || '';
@@ -241,7 +241,7 @@ function knife2Hold(root, lines, fail) {
   } else {
     fail('knife2 must not touch splash: capacitor launchAutoHide false, launchShowDuration > 0');
   }
-  if (/__tenonrailSplashSkipShow/.test(indexPhp) && !/tenonrailSp\.show\s*\(/.test(indexPhp)) {
+  if (/__sdySplashSkipShow/.test(indexPhp) && !/tenonrailSp\.show\s*\(/.test(indexPhp)) {
     lines.push('[OK] knife2 hold content/index.php tryShow still skipShow, no SplashScreen.show');
   } else {
     fail('knife2 must not touch tryShow: keep skipShow, do not SplashScreen.show');
@@ -265,7 +265,7 @@ function knife2Hold(root, lines, fail) {
 function knife2(root, lines, fail, mode) {
   const src = readRel(root, 'mobile/www/bootstrap.js');
   const cfgA = readRel(root, 'mobile/www/tenonrail-app-config.js');
-  const cfgB = readRel(root, 'mobile/www/app/your-project/js/tenonrail-app-config.js');
+  const cfgB = readRel(root, 'mobile/www/app/tenonrail/js/tenonrail-app-config.js');
   if (!src) return fail('missing mobile/www/bootstrap.js');
   if (!cfgA || !cfgB) return fail('missing tenonrail-app-config.js (www + app copy)');
   knife2Hold(root, lines, fail);
@@ -297,7 +297,7 @@ function knife3Hold(root, lines, fail) {
   hold(/LOGIN_REQUIRED/.test(acc) && /QUOTA_EXCEEDED/.test(acc) && /audioAccessDailyLimits/.test(acc), lines, fail,
     'knife3 hold quota/login codes still in audioAccessEvaluate',
     'knife3 must not rewrite guest/login quota (keep LOGIN_REQUIRED / QUOTA_EXCEEDED / DailyLimits)');
-  hold(/X-TenonRail-Session|HTTP_X_TENONRAIL_SESSION/.test(sess), lines, fail,
+  hold(/X-TenonRail-Session|HTTP_X_tenonrail_SESSION/.test(sess), lines, fail,
     'knife3 hold native session header still in tenonrail_session.php',
     'knife3 must not remove X-TenonRail-Session');
 }
@@ -393,7 +393,7 @@ function knife12Hold(root, lines, fail) {
 function knife13Hold(root, lines, fail) {
   const mom = (readRel(root, 'api/moments/actions/delete.php') || '') + (readRel(root, 'api/moments/helpers.php') || '');
   const up = readRel(root, 'api/upload_moment_image.php') || '';
-  hold(/sdy_moments_require_login/.test(mom) && /\$_SESSION\['user_id'\]/.test(mom), lines, fail,
+  hold(/tenonrail_moments_require_login/.test(mom) && /\$_SESSION\['user_id'\]/.test(mom), lines, fail,
     'knife13 hold delete still session',
     'knife13 must not drop delete session');
   hold(/IMAGETYPE_JPEG/.test(up) && /IMAGETYPE_PNG/.test(up), lines, fail,
@@ -463,7 +463,7 @@ function knife4FileOk(src, needStartFn) {
   return hasSessionUser(src) &&
     noCookieIdentity(src) &&
     noBodyUserIdOverride(src) &&
-    (!needStartFn || /tenonrail_session_start\s*\(|sdy_chazuo_api_boot|_session\.php/.test(src || ''));
+    (!needStartFn || /tenonrail_session_start\s*\(|tenonrail_chazuo_api_boot|_session\.php/.test(src || ''));
 }
 
 function knife4Eval(msg, conv, unread, mark) {
@@ -593,16 +593,16 @@ function knife8(root, lines, fail) {
     fail('knife8 Manifest must declare microphone required=false');
     return;
   }
-  if (!/sdy_perm_mic/.test(strings) || !/跟读/.test(strings)) {
+  if (!/tenonrail_perm_mic/.test(strings) || !/跟读/.test(strings)) {
     fail('knife8 strings.xml must explain follow-read mic');
     return;
   }
-  lines.push('[OK] knife8 microphone required=false and sdy_perm_mic');
+  lines.push('[OK] knife8 microphone required=false and tenonrail_perm_mic');
 }
 
 function knife9Eval(src) {
   const started = hasSessionUser(src);
-  const ok = started && noCookieIdentity(src) && /session_status|sdy_chazuo_api_boot|_session\.php/.test(src || '');
+  const ok = started && noCookieIdentity(src) && /session_status|tenonrail_chazuo_api_boot|_session\.php/.test(src || '');
   return { started, ok };
 }
 
@@ -703,7 +703,7 @@ function knife13Eval(src) {
   const started = !/catch\s*\(\s*Exception\s+\$e\s*\)\s*\{[\s\S]{0,500}hasSensitive'\s*=>\s*false/.test(src || '');
   const ok =
     started &&
-    /sdy_moments/.test(src || '') &&
+    /tenonrail_moments/.test(src || '') &&
     !/\['DOCUMENT_ROOT'\]\s*\.\s*\$image/.test(src || '');
   return { started, ok };
 }
@@ -720,7 +720,7 @@ function knife13(root, lines, fail, mode) {
   if (ev.ok) {
     lines.push('[OK] knife13 sensitive fail-closed; moment image not DOCUMENT_ROOT.$image');
   } else {
-    fail('knife13 checkSensitiveWords must not fail-open; publish image must be uploads/sdy_moments only');
+    fail('knife13 checkSensitiveWords must not fail-open; publish image must be uploads/tenonrail_moments only');
   }
 }
 

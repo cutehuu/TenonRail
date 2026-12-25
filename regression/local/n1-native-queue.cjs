@@ -30,10 +30,10 @@ async function run() {
   function pass(n, c) { if (c) lines.push('[OK] ' + n); else { ok = false; lines.push('[FAIL] ' + n); } }
   const base = JSON.parse(read(BASE));
   const src = {
-    keep: read('mobile/android/app/src/main/java/com/your-project/app/PlaybackKeepAlivePlugin.java'),
-    state: read('mobile/android/app/src/main/java/com/your-project/app/SdyPlayerState.java'),
-    session: read('mobile/android/app/src/main/java/com/your-project/app/SdySessionPlayer.java'),
-    timeline: read('mobile/android/app/src/main/java/com/your-project/app/SdySnapshotTimeline.java'),
+    keep: read('mobile/android/app/src/main/java/com/tenonrail/app/PlaybackKeepAlivePlugin.java'),
+    state: read('mobile/android/app/src/main/java/com/tenonrail/app/SdyPlayerState.java'),
+    session: read('mobile/android/app/src/main/java/com/tenonrail/app/SdySessionPlayer.java'),
+    timeline: read('mobile/android/app/src/main/java/com/tenonrail/app/SdySnapshotTimeline.java'),
     js: read('content/player-shell/playerCore.js'),
     native: read('content/player-shell/tenonrailPlayerNative.js'),
     util: read('content/player-shell/tenonrailPlayerUtils.js'),

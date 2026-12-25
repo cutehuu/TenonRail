@@ -267,23 +267,23 @@ async function run() {
   }
   try {
     const webRoot = evalBundleRoot(
-      'https://example.com/your-project/content/index.php',
-      '/your-project/content/index.php'
+      'https://example.com/tenonrail/content/index.php',
+      '/tenonrail/content/index.php'
     );
     const appRoot = evalBundleRoot(
-      'https://localhost/app/your-project/index.html',
-      '/app/your-project/index.html'
+      'https://localhost/app/tenonrail/index.html',
+      '/app/tenonrail/index.html'
     );
     const otaRoot = evalBundleRoot(
       'https://localhost/_capacitor_file_/data/user/0/com.tenonrail.app/files/ota/current/index.html',
       '/_capacitor_file_/data/user/0/com.tenonrail.app/files/ota/current/index.html'
     );
-    if (webRoot !== 'https://example.com/your-project/content/') {
+    if (webRoot !== 'https://example.com/tenonrail/content/') {
       ok = false;
       lines.push('[FAIL] web bundle root expected .../content/ got ' + webRoot);
-    } else if (/index\.html/i.test(appRoot) || appRoot !== 'https://localhost/app/your-project/') {
+    } else if (/index\.html/i.test(appRoot) || appRoot !== 'https://localhost/app/tenonrail/') {
       ok = false;
-      lines.push('[FAIL] app bundle root must be .../app/your-project/ got ' + appRoot);
+      lines.push('[FAIL] app bundle root must be .../app/tenonrail/ got ' + appRoot);
     } else if (/index\.html/i.test(otaRoot) || !/\/ota\/current\/$/.test(otaRoot)) {
       ok = false;
       lines.push('[FAIL] OTA bundle root must be the current directory got ' + otaRoot);
@@ -345,7 +345,7 @@ async function run() {
   }
 
   const audioProxy = fs.readFileSync(path.join(baseFor(root, 'api/audio_proxy.php'), 'api/audio_proxy.php'), 'utf8');
-  if (!/sdy_audio_proxy_stream/.test(audioProxy) || !/stream/.test(audioProxy)) {
+  if (!/tenonrail_audio_proxy_stream/.test(audioProxy) || !/stream/.test(audioProxy)) {
     ok = false;
     lines.push('[FAIL] audio_proxy.php must stream bytes when stream=1');
   } else {
@@ -446,7 +446,7 @@ async function run() {
   if (/full-btn-player-mode/.test(pluginMgr)
       || !/不要拿互动条/.test(pluginMgr)
       || !/if \(pluginInstance\.audioToggleManager\) \{\s*return;/.test(pluginMgr)
-      || /_tenonrailAudioToggleBusy/.test(pluginMgr)
+      || /_sdyAudioToggleBusy/.test(pluginMgr)
       || /document\.body\.contains\(created\)/.test(pluginMgr)) {
     ok = false;
     lines.push('[FAIL] audio toggle must occupy a fixed slot and not use the player-mode button as reference');

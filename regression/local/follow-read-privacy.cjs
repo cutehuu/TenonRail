@@ -23,9 +23,9 @@ async function run() {
 
   const audio = read('api/follow-read/audio.php');
   pass('foreign work 403 copy', /不能看别人的录音/.test(audio) && /403/.test(audio));
-  pass('assert_self helper', /function sdy_follow_read_assert_self/.test(read('includes/sdy_follow_read.php')));
-  pass('has uses assert_self', /sdy_follow_read_assert_self/.test(read('api/follow-read/has.php')));
-  pass('delete-account purges follow-read', /sdy_follow_read_purge_user/.test(read('api/delete-account.php')));
+  pass('assert_self helper', /function tenonrail_follow_read_assert_self/.test(read('includes/tenonrail_follow_read.php')));
+  pass('has uses assert_self', /tenonrail_follow_read_assert_self/.test(read('api/follow-read/has.php')));
+  pass('delete-account purges follow-read', /tenonrail_follow_read_purge_user/.test(read('api/delete-account.php')));
   pass('export blocks myRead', /audioKind === 'myRead'/.test(read('content/player-shell/tenonrailPlayerAudioExport.js')));
   const probes = read('regression/local/accept-node-probes.json');
   ['follow-read.list', 'follow-read.ask', 'follow-read.rec', 'follow-read.cue', 'follow-read.lock', 'follow-read.glyph', 'follow-read.play', 'follow-read.work-play', 'follow-read.fab', 'follow-read.webmic', 'follow-read.export'].forEach(function (p) {

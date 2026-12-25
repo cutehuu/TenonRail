@@ -5,7 +5,7 @@ const baseFor = require('../lib/product-root.cjs').baseFor;
  *
  * 目标字面量（活路表标改的 token，闸核 body.indexOf(c.act)）：
  *   content/serve-bundle.php    in_array($list, $allowed, true)
- *   content/serve-bundle.php    sdy_private_storage_dir('js_bundle')
+ *   content/serve-bundle.php    tenonrail_private_storage_dir('js_bundle')
  *   content/serve-bundle.php    listingJsFilesForExport
  *   content/version.php         foreach ($order as $name) {
  *   content/version.php         serve-bundle.php?list=
@@ -13,7 +13,7 @@ const baseFor = require('../lib/product-root.cjs').baseFor;
  * 覆盖三把产品刀（A/B/D）的目标赋值 + 两条契约保留（OTA Node 版 renderJsTags 不改；crashLog/swRegister 独立标签保留）。
  *
  * A：新建 `content/serve-bundle.php`：白名单来自 `version-lists/manifest.php`；应用 `listingJsFilesForExport`；
- *    跳过 `tenonrailServiceWorkerRegister.js`/`tenonrailCrashLog.js`；缓存路径 `sdy_private_storage_dir('js_bundle')`；
+ *    跳过 `tenonrailServiceWorkerRegister.js`/`tenonrailCrashLog.js`；缓存路径 `tenonrail_private_storage_dir('js_bundle')`；
  *    hash 输入含清单名 + mode + 每文件 mtime。
  * B：`content/version.php::renderJsTags` 从 foreach 500 个 jsFiles() 展平 → foreach 12 张清单名拼 bundle URL。
  * C：无产品改动，OTA 走 Node 版 renderJsTags 单文件形态，本刀不改。
@@ -85,8 +85,8 @@ function run() {
     /listingFree\s*\(\s*\)/.test(bundle));
 
   // A-c：缓存路径
-  pass('A 目标：serve-bundle.php 缓存路径用 sdy_private_storage_dir',
-    /sdy_private_storage_dir\(\s*'js_bundle'\s*\)/.test(bundle));
+  pass('A 目标：serve-bundle.php 缓存路径用 tenonrail_private_storage_dir',
+    /tenonrail_private_storage_dir\(\s*'js_bundle'\s*\)/.test(bundle));
   pass('A L2 禁旧：!/serve-bundle.php 缓存写到 dist/ 或 sys_get_temp_dir 根/',
     !/['"]dist\/['"]/.test(bundle) && !/sys_get_temp_dir\s*\(\s*\)\s*\.\s*['"]\/[^s]/.test(bundle));
 

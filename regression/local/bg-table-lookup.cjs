@@ -29,11 +29,11 @@ function run() {
     }
   }
   const plan = read('docs/鲁班锁-背景按表查件实施方案.md');
-  const playerBg = read('mobile/android/app/src/main/java/com/your-project/app/SdyPlayerBg.java');
-  const face = read('mobile/android/app/src/main/java/com/your-project/app/SdyNativeBg.java');
-  const fog = read('mobile/android/app/src/main/java/com/your-project/app/SdyFogBg.java');
-  const fire = read('mobile/android/app/src/main/java/com/your-project/app/SdyFireBg.java');
-  const wave = read('mobile/android/app/src/main/java/com/your-project/app/SdyWaveBg.java');
+  const playerBg = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyPlayerBg.java');
+  const face = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyNativeBg.java');
+  const fog = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyFogBg.java');
+  const fire = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyFireBg.java');
+  const wave = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyWaveBg.java');
   const ofAt = playerBg.indexOf('static SdyNativeBg of');
   const hexAt = playerBg.indexOf('static String attachHex');
   const ofBody = playerBg.slice(ofAt, hexAt > ofAt ? hexAt : ofAt + 900);

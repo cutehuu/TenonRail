@@ -76,8 +76,8 @@ const FILES = [
   'content/js/tenonrailNativeEnterColor.js', 'content/js/nativePlayDiagProbe.js', 'content/js/tenonrailPlayWorkSettle.js',
   'content/version.php', 'docs/鲁班锁-行为表.md', 'docs/plan-exec/正确性缺口台账.md',
   'regression/locks/player-native-debt.cjs',
-  'mobile/android/app/src/main/java/com/your-project/app/SdyPluginReady.java',
-  'mobile/android/app/src/main/java/com/your-project/app/PlayerUiPlugin.java',
+  'mobile/android/app/src/main/java/com/tenonrail/app/SdyPluginReady.java',
+  'mobile/android/app/src/main/java/com/tenonrail/app/PlayerUiPlugin.java',
   'regression/local/play-family-fixes.cjs', PLAN_REL,
 ];
 
@@ -106,8 +106,8 @@ function run() {
   const ACCESS = 'content/js/tenonrailAudioAccess.js';
   const COLOR = 'content/js/tenonrailNativeEnterColor.js';
   const BRIDGE = 'content/js/native/native-player-bridge.js';
-  const JAVA_READY = 'mobile/android/app/src/main/java/com/your-project/app/SdyPluginReady.java';
-  const JAVA_UI = 'mobile/android/app/src/main/java/com/your-project/app/PlayerUiPlugin.java';
+  const JAVA_READY = 'mobile/android/app/src/main/java/com/tenonrail/app/SdyPluginReady.java';
+  const JAVA_UI = 'mobile/android/app/src/main/java/com/tenonrail/app/PlayerUiPlugin.java';
 
   // ---- 契约：现网既有面 + 七条撤据（任何时候真读，不写死结论）----
   pass('契约：方案在盘且产品清单点名 6 个件（八点／六件）',

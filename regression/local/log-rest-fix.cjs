@@ -92,7 +92,7 @@ async function run() {
   pass('sleep-shown noise + web follow', /sleep-shown/.test(follow)
     && /sleep-shown/.test(crash) && /sleep-shown/.test(phpNoise));
   pass('follow probe.php still inserts sleep probe', /follow-read\.sleep/.test(probePhp)
-    && /sdy_accept_event_insert/.test(probePhp));
+    && /tenonrail_accept_event_insert/.test(probePhp));
   pass('no-zhuokai only zhuokai lyric', /st\.lyric === 'zhuokai' && !st\.zhuokai/.test(cloud));
   pass('home.guji-face ff zhuokai ok', /home\.guji-face/.test(home)
     && /江西拙楷/.test(home) && /\/江西拙楷\/\.test\(ff\)/.test(home));
@@ -118,17 +118,17 @@ async function run() {
   pass('disk-miss not before fetch', !/disk-miss/.test(theme) && /ensurePackFetch/.test(theme));
   pass('apk.oss custom domain', /apk\.oss/.test(nativeApp) && /oss\.songdu\.yun/.test(nativeApp)
     && /blocked: oss \? 0 : 1/.test(nativeApp));
-  pass('php noise bucket still lists ok', /sdy_crash_log_reason_bucket/.test(phpLevel)
+  pass('php noise bucket still lists ok', /tenonrail_crash_log_reason_bucket/.test(phpLevel)
     && /return 'ok /.test(phpLevel) && /cut-ok/.test(phpNoise) && /defer/.test(phpNoise));
   const jsBlob = (crash.match(/'ok ok-ui[\s\S]*?'/) || [''])[0];
   const phpBlob = (phpNoise.match(/return 'ok ok-ui[\s\S]*?'/) || [''])[0].replace(/^return /, '');
   pass('js php noise blob identical', jsBlob !== '' && jsBlob === phpBlob);
-  pass('accept insert skips noise row', /function sdy_accept_event_insert[\s\S]*sdy_accept_event_is_noise_row/.test(phpLevel)
+  pass('accept insert skips noise row', /function tenonrail_accept_event_insert[\s\S]*tenonrail_accept_event_is_noise_row/.test(phpLevel)
     && /stable prefetch-ok net-ok after-ok unauth hidden dead work-slow/.test(phpNoise));
-  pass('presence messages skip crash table', /function sdy_crash_log_is_presence_message[\s\S]*\[login\] app/.test(phpNoise)
-    && /sdy_crash_log_is_presence_message/.test(read('api/crash-log.php')));
-  const paint = read('mobile/android/app/src/main/java/com/your-project/app/SdyLyricChromeBind.java');
-  const lyricsPlugin = read('mobile/android/app/src/main/java/com/your-project/app/PlayerUiPlugin.java');
+  pass('presence messages skip crash table', /function tenonrail_crash_log_is_presence_message[\s\S]*\[login\] app/.test(phpNoise)
+    && /tenonrail_crash_log_is_presence_message/.test(read('api/crash-log.php')));
+  const paint = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyLyricChromeBind.java');
+  const lyricsPlugin = read('mobile/android/app/src/main/java/com/tenonrail/app/PlayerUiPlugin.java');
   const lyricsJs = read('content/js/nativePlayerAcceptLyrics.js');
   pass('immersive canYi', /lyricImmersive\(\)/.test(paint) && /boolean canYi = SdyLyricPaint\.hasTransData/.test(paint));
   pass('chrome extra layout modeId', /settleNativeChromeAccept/.test(lyricsJs)

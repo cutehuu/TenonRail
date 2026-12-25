@@ -190,11 +190,11 @@ async function splitReleaseOwnership(pass) {
     git(machine,'-c','user.name=Fixture','-c','user.email=test@example.invalid','commit','-qm','repair','--only','--','repair.txt');
     const head=git(machine,'rev-parse','HEAD'), before=machineCommit;
     const rhythm=require(path.join(machine,rhythmFile));
-    const handoff=failed=>rhythm.dispatchFailedRound(failed,{dir:path.join(machine,'.sdy','release-repairs'),queue:r=>r,diagnose:r=>r,
+    const handoff=failed=>rhythm.dispatchFailedRound(failed,{dir:path.join(machine,'.tenonrail','release-repairs'),queue:r=>r,diagnose:r=>r,
       git:(...args)=>gitAt(machine,args),readProof(key,red,anchor){
         const proof={anchor,origin:failed.runId,product:productHead,before,commit:head,groups:[key]};
         const proofDigest=require('node:crypto').createHash('sha256').update(JSON.stringify(proof)).digest('hex');
-        put(machine,'.sdy/release-repairs/'+failed.runId+'/source-proof.json',JSON.stringify(proof));
+        put(machine,'.tenonrail/release-repairs/'+failed.runId+'/source-proof.json',JSON.stringify(proof));
         return {key,anchor,proof:{gate:red.gate,before,commit:head,command:['regression/run.cjs','local','--only=shell-probe'],
           producer:'source-proof',proofDigest}};
       }});

@@ -78,7 +78,7 @@ async function run() {
   const land = read('content/js/tenonrailLyricPaintLand.js');
   const align = read('content/js/tenonrailCutAlign.js');
   const native = read('content/player-shell/tenonrailPlayerNative.js');
-  const wave = read('mobile/android/app/src/main/java/com/your-project/app/SdyWaveBg.java');
+  const wave = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyWaveBg.java');
 
   pass('plan cutLyricLandSuite', /cutLyricLandSuite/.test(plan));
   for (const s of ['字幕不得仍是第一首', '波形不得闪回旧作品', '包有句必须落稳']) {

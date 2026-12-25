@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 const baseFor = require('../lib/product-root.cjs').baseFor;
-/* tenonrail:suite-machine repaired=2026-11-26T18:22:38.701Z */
+/* sdy:suite-machine repaired=2026-11-26T18:22:38.701Z */
 /** 写稿机 --fill 焊的预修改负锁。开工后翻正锁。
  * 形状由套件机单点给（scripts/tenonrail-suite-machine.cjs）：pass 记结果不抛错、ok 由结果算、name 带 local/。 */
 // 源稿：docs/wip/_drafts/写稿-修热更后刷新机制的2个产品bug-问题3-问题5残留-刷新后个人中-2026-11-26.md

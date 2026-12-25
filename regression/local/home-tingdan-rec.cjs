@@ -29,7 +29,7 @@ async function run() {
   const lib = read('content/js/tenonrailLibrary.js');
   const html = require('../lib/index-src.cjs').bundle();
   const css = read('content/css/content-app.css');
-  pass('CREATE TABLE sdy_home_tingdan', /CREATE TABLE IF NOT EXISTS sdy_home_tingdan/.test(inc));
+  pass('CREATE TABLE tenonrail_home_tingdan', /CREATE TABLE IF NOT EXISTS tenonrail_home_tingdan/.test(inc));
   pass('pick shuffles then slices limit', /function tenonrailHomeTingdanPick[\s\S]*shuffle\(\$rows\)[\s\S]*array_slice\(\$rows, 0, \$limit\)/.test(inc));
   pass('GET picks up to 12', /tenonrailHomeTingdanPick\(\$pdo, 12\)/.test(api));
   pass('POST staff gate', /tenonrailHomeTingdanCanRecommend/.test(api) && /没有权限/.test(api));

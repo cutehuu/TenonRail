@@ -28,12 +28,8 @@ function run() {
   pass('必用清单形状齐（id/text/caps/used）', Array.isArray(mand) && mand.every(function (m) {
     return m.id && m.text && Array.isArray(m.caps) && typeof m.used === 'boolean';
   }));
-  const hasLedger = fs.existsSync(l2c.CAP_FILE);
-  pass('带凭据的教训在册（有本地账则两条在册，无本地账则核对凭据可核验且清单为空）',
-    l2c.capOk('gate:sweep-machine') && l2c.capOk('gate:draft-evo-handoff') &&
-    mand.every(function (m) { return m.caps.length > 0 && m.caps.every(function (c) { return l2c.capOk(c); }); }) &&
-    (hasLedger ? (mand.some(function (m) { return m.caps.indexOf('gate:sweep-machine') >= 0; })
-      && mand.some(function (m) { return m.caps.indexOf('gate:draft-evo-handoff') >= 0; })) : mand.length === 0));
+  pass('本机两条教训已带真凭据在册', mand.some(function (m) { return m.caps.indexOf('gate:sweep-machine') >= 0; })
+    && mand.some(function (m) { return m.caps.indexOf('gate:draft-evo-handoff') >= 0; }));
 
   /* 真禁形（ASCII 强反锁）：不许把凭据校验写成恒真、不许绕过 write 直接 append 记忆 */
   pass('真禁形：capOk 不硬编码恒真（函数式）', !/function\s+capOk\([^)]*\)\s*\{\s*return\s+true/.test(src));

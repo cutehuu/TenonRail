@@ -38,29 +38,29 @@ async function run() {
     + read('content/js/nativePlayerPush.js');
   const enterJs = read('content/js/nativePlayerEnter.js');
   const host = read('content/js/nativePlayerHost.js');
-  const page = read('mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerPage.java');
-  const session = read('mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerSession.java')
+  const page = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerPage.java');
+  const session = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerSession.java')
     + '\n'
-    + read('mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerLife.java')
+    + read('mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerLife.java')
     + '\n'
-    + read('mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerClock.java')
+    + read('mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerClock.java')
     + '\n'
-    + read('mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerSeek.java');
+    + read('mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerSeek.java');
   const overlayJava = page + '\n' + session;
-  const chrome = read('mobile/android/app/src/main/java/com/your-project/app/SdyPlayerChrome.java');
-  const probe = read('mobile/android/app/src/main/java/com/your-project/app/SdyPlayerProbe.java')
+  const chrome = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyPlayerChrome.java');
+  const probe = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyPlayerProbe.java')
     + '\n'
-    + read('mobile/android/app/src/main/java/com/your-project/app/SdyPlayerProbeCore.java')
+    + read('mobile/android/app/src/main/java/com/tenonrail/app/SdyPlayerProbeCore.java')
     + '\n'
-    + read('mobile/android/app/src/main/java/com/your-project/app/SdyPlayerProbeLayout.java')
+    + read('mobile/android/app/src/main/java/com/tenonrail/app/SdyPlayerProbeLayout.java')
     + '\n'
-    + read('mobile/android/app/src/main/java/com/your-project/app/SdyPlayerProbeFog.java')
+    + read('mobile/android/app/src/main/java/com/tenonrail/app/SdyPlayerProbeFog.java')
     + '\n'
-    + read('mobile/android/app/src/main/java/com/your-project/app/SdyPlayerProbeLyrics.java')
+    + read('mobile/android/app/src/main/java/com/tenonrail/app/SdyPlayerProbeLyrics.java')
     + '\n'
-    + read('mobile/android/app/src/main/java/com/your-project/app/SdyPlayerProbeLyricPaint.java');
-  const fabs = read('mobile/android/app/src/main/java/com/your-project/app/SdyPlayerFabs.java');
-  const followChrome = read('mobile/android/app/src/main/java/com/your-project/app/SdyFollowReadChrome.java');
+    + read('mobile/android/app/src/main/java/com/tenonrail/app/SdyPlayerProbeLyricPaint.java');
+  const fabs = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyPlayerFabs.java');
+  const followChrome = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyFollowReadChrome.java');
   const pendingSrc = read('regression/local/crash-pending.cjs');
   const noGap = read('regression/local/native-page-no-gap.cjs');
   const peelGate = read('regression/local/native-page-peel.cjs');
@@ -160,7 +160,7 @@ async function run() {
   pass('arch plan knife M glyph facade', /刀 M Glyph门面已开/.test(plan));
   pass('arch plan knife M visibleLayoutBox facade', /刀 M VisibleLayoutBox门面已开/.test(plan));
   pass('arch plan knife M view facade', /刀 M View门面已开/.test(plan));
-  pass('arch knife B clicks on ActionChrome', /emitAction\("play"\)/.test(read('mobile/android/app/src/main/java/com/your-project/app/SdyActionChrome.java')) && /SdyActionChrome\.bindActionClicks\(\)/.test(session) && !/setOnClickListener/.test(session));
+  pass('arch knife B clicks on ActionChrome', /emitAction\("play"\)/.test(read('mobile/android/app/src/main/java/com/tenonrail/app/SdyActionChrome.java')) && /SdyActionChrome\.bindActionClicks\(\)/.test(session) && !/setOnClickListener/.test(session));
   pass('arch plan unfreezes ownership in this contract', /本方案是新合同/.test(plan) && /解冻/.test(plan));
   pass('peel plan stays frozen', /状态：\*\*已剥完/.test(peelPlan));
   pass('peel gate still locks letter table', /peel freeze table knives locked/.test(peelGate));
@@ -178,7 +178,7 @@ async function run() {
   pass('chromeTick 250 removed by knife C', !/overlay\.postDelayed\(chromeTick, 250\)/.test(overlayJava));
   pass(
     'knife C engine pulse',
-    /onIsPlayingChanged/.test(read('mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerEngine.java'))
+    /onIsPlayingChanged/.test(read('mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerEngine.java'))
       && /void startPositionPulse\(\)/.test(session)
       && /Choreographer/.test(session)
       && !/postDelayed\(this, 500\)/.test(session)
@@ -211,7 +211,7 @@ async function run() {
     /kind == null \|\| kind\.isEmpty\(\) \? "layout"/.test(probe)
       && /kind \|\| 'layout'/.test(openJs)
   );
-  const lyrics = read('mobile/android/app/src/main/java/com/your-project/app/SdyPlayerLyrics.java');
+  const lyrics = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyPlayerLyrics.java');
   pass(
     'knife F lyric metrics on Lyrics',
     /static int chromeLyricsCount\(/.test(lyrics)
@@ -239,7 +239,7 @@ async function run() {
       && !/static String chromeLyricStrokeHex\(/.test(page)
       && !/static int chromeLyricBodyH\(/.test(page)
       && /static void show\(Activity activity, String title, String artist, String cuesJson/.test(page)
-      && /SdyNativePlayerPage\.show\(act,/.test(read('mobile/android/app/src/main/java/com/your-project/app/PlayerUiPlugin.java'))
+      && /SdyNativePlayerPage\.show\(act,/.test(read('mobile/android/app/src/main/java/com/tenonrail/app/PlayerUiPlugin.java'))
   );
   pass(
     'knife M py chrome not on Page',
@@ -553,7 +553,7 @@ async function run() {
     !/static String chromeLayout\(/.test(page)
       && !/SdyNativePlayerSession.current\(\).chromeLayout\(\)/.test(probe)
       && /SdyOverlayMetrics\.chromeLayout\(\)/.test(
-        read('mobile/android/app/src/main/java/com/your-project/app/SdyLyricClicks.java')
+        read('mobile/android/app/src/main/java/com/tenonrail/app/SdyLyricClicks.java')
       )
   );
   pass(
@@ -787,7 +787,7 @@ async function run() {
     'knife M glyph chrome not on Page',
     !/static int chromeGlyphPx\(/.test(page)
       && /SdyOverlayMetrics\.chromeGlyphPx\(/.test(
-        read('mobile/android/app/src/main/java/com/your-project/app/SdyCloudIcons.java')
+        read('mobile/android/app/src/main/java/com/tenonrail/app/SdyCloudIcons.java')
       )
       && !/SdyNativePlayerSession.current\(\).chromeGlyphPx/.test(probe)
   );
@@ -803,7 +803,7 @@ async function run() {
       && !/static int chromeViewH\(/.test(page)
       && !/SdyNativePlayerSession.current\(\).chromeView/.test(probe)
   );
-  const layout = read('mobile/android/app/src/main/java/com/your-project/app/SdyLyricLayout.java');
+  const layout = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyLyricLayout.java');
   pass(
     'knife G layout on SdyLyricLayout',
     /static void applyLayout\(\)/.test(layout)
@@ -817,7 +817,7 @@ async function run() {
       && /static void applyPaint\(\)/.test(lyrics)
       && !/setRotation\(90f\)/.test(lyrics)
   );
-  const paint = read('mobile/android/app/src/main/java/com/your-project/app/SdyLyricPaint.java');
+  const paint = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyLyricPaint.java');
   pass(
     'knife G paint on SdyLyricPaint',
     /static void applyPaint\(\)/.test(paint)
@@ -827,7 +827,7 @@ async function run() {
       && /static void applyCues\(/.test(lyrics)
       && /static void highlight\(/.test(lyrics)
   );
-  const cues = read('mobile/android/app/src/main/java/com/your-project/app/SdyLyricCues.java');
+  const cues = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyLyricCues.java');
   pass(
     'knife G cues on SdyLyricCues',
     /static void applyCues\(String cuesJson, boolean timed\)/.test(cues)
@@ -837,7 +837,7 @@ async function run() {
       && /static void highlight\(/.test(lyrics)
       && /onCloudLyricAreaClick/.test(lyrics)
   );
-  const clicks = read('mobile/android/app/src/main/java/com/your-project/app/SdyLyricClicks.java');
+  const clicks = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyLyricClicks.java');
   pass(
     'knife G clicks on SdyLyricClicks',
     /static void onCloudLyricAreaClick\(\)/.test(clicks)
@@ -846,9 +846,9 @@ async function run() {
       && !/isBelowLyricToggleLine/.test(lyrics)
       && /static void highlight\(/.test(lyrics)
   );
-  const fogSurface = read('mobile/android/app/src/main/java/com/your-project/app/SdyGlFogSurface.java');
-  const glHost = read('mobile/android/app/src/main/java/com/your-project/app/SdyGlBgHost.java');
-  const coverHex = read('mobile/android/app/src/main/java/com/your-project/app/SdyGlCoverHex.java');
+  const fogSurface = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyGlFogSurface.java');
+  const glHost = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyGlBgHost.java');
+  const coverHex = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyGlCoverHex.java');
   pass(
     'knife H fog surface is slot not inner class',
     /final class SdyGlFogSurface extends GLSurfaceView/.test(fogSurface)
@@ -867,7 +867,7 @@ async function run() {
       && /bbc7a4/.test(coverHex)
       && /0x747b66/.test(coverHex)
   );
-  const renderer = read('mobile/android/app/src/main/java/com/your-project/app/SdyGlCloudRenderer.java');
+  const renderer = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyGlCloudRenderer.java');
   pass(
     'knife H draw metrics on renderer',
     /static int fogLumMin\(\)/.test(renderer)
@@ -887,7 +887,7 @@ async function run() {
       && /bbc7a4/.test(coverHex)
       && /0x747b66/.test(coverHex)
   );
-  const webStack = read('mobile/android/app/src/main/java/com/your-project/app/SdyGlWebStack.java');
+  const webStack = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyGlWebStack.java');
   pass(
     'knife H web stack on SdyGlWebStack',
     /static void raiseWebForSheet\(\)/.test(webStack)
@@ -1223,9 +1223,9 @@ async function run() {
       && /function acceptOnce\(/.test(accJs)
       && !/function settle/.test(accJs)
   );
-  const lyricsJava = read('mobile/android/app/src/main/java/com/your-project/app/SdyPlayerLyrics.java')
+  const lyricsJava = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyPlayerLyrics.java')
     + '\n'
-    + read('mobile/android/app/src/main/java/com/your-project/app/SdyLyricPaint.java');
+    + read('mobile/android/app/src/main/java/com/tenonrail/app/SdyLyricPaint.java');
   const pulseClockFn = session.match(/static void pulseClock\(\) \{[\s\S]*?\n    \}/);
   const highlightFn = lyricsJava.match(/static void highlight\(double time\) \{[\s\S]*?\n    \}/);
   const corePoll = ['tenonrailPlayerUtils','tenonrailPlayerSource','tenonrailPlayerNative','tenonrailPlayerHtml','playerCore'].map(function (n) { return read('content/player-shell/' + n + '.js'); }).join('\n');
@@ -1254,7 +1254,7 @@ async function run() {
   );
   pass(
     'knife J skip_sample body stays',
-    /function sdy_crash_log_should_skip_sample\(PDO \$pdo, array \$row\): bool/.test(
+    /function tenonrail_crash_log_should_skip_sample\(PDO \$pdo, array \$row\): bool/.test(
       read('includes/crash-log/crash-log-sample.php')
     )
   );
@@ -1279,7 +1279,7 @@ async function run() {
   pass('arch plan accept slim', /位置脉冲/.test(plan) && /acceptOnce/.test(plan) && /Accept 瘦身/.test(plan));
   pass('plan empty plugin facade', /Page 上只留 Plugin 入口 static，chrome 度量不在 Page/.test(plan));
   pass('plan empty no pulse accept', /位置脉冲里不上报 acceptOnce/.test(plan));
-  const plugin = read('mobile/android/app/src/main/java/com/your-project/app/PlayerUiPlugin.java');
+  const plugin = read('mobile/android/app/src/main/java/com/tenonrail/app/PlayerUiPlugin.java');
   pass(
     'knife L core plugin to page',
     /SdyNativePlayerPage\.show\(act,/.test(plugin)

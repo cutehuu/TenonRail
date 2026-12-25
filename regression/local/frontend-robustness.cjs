@@ -11,7 +11,7 @@ const baseFor = require('../lib/product-root.cjs').baseFor;
  *   content/js/searchPage.js      state.generation = (state.generation || 0) + 1;
  *   content/js/searchPage.js      if (myGen !== state.generation) return null;
  *
- * 覆盖三把产品刀（A/B/C）的目标赋值 + 三条契约保留（native-auth currentUser / __tenonrailFetchPatched 全局旗 / playerCore _loadToken 现网守卫）。
+ * 覆盖三把产品刀（A/B/C）的目标赋值 + 三条契约保留（native-auth currentUser / __sdyFetchPatched 全局旗 / playerCore _loadToken 现网守卫）。
  *
  * A：`content/js/content-app.js:25` `box.app = window.TenonRailNativeApp;` 一行直赋改成 shape 兜底三段式；
  *    rawApp 有 currentUser 时零拷贝走原引用；缺失时 Object.assign 拷贝 + 兜 currentUser 函数返 `{logged_in: false}`。
@@ -66,8 +66,8 @@ function run() {
     || /try\s*\{[\s\S]{0,300}new\s+Request/.test(social));
   pass('B L2 禁旧：!/bodyUsed 未判直接 new Request(next, input)/',
     !/else\s+if\s*\(\s*input\s*&&\s*next\s*!==\s*url\s*\)\s*\{\s*input\s*=\s*new\s+Request\(\s*next\s*,\s*input\s*\)\s*;\s*\}/.test(social));
-  pass('B 契约：__tenonrailFetchPatched 全局旗保留',
-    /global\.__tenonrailFetchPatched\s*=\s*true/.test(social) && /if\s*\(\s*!\s*global\.__tenonrailFetchPatched\s*\)/.test(social));
+  pass('B 契约：__sdyFetchPatched 全局旗保留',
+    /global\.__sdyFetchPatched\s*=\s*true/.test(social) && /if\s*\(\s*!\s*global\.__sdyFetchPatched\s*\)/.test(social));
 
   // 刀 C：searchPage generation token
   pass('C 目标：searchPage state.generation 递增起手',

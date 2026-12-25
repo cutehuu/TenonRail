@@ -22,7 +22,7 @@ const baseFor = require('../lib/product-root.cjs').baseFor;
  * 防：!/delete-account 四步 purge 无事务/ 防中途错留下半删状态：follow/share 清了但 users 行未匿名化。
  * 防：!/send-message 会话 SELECT 无 FOR UPDATE/ 防两用户同秒互发首消息建两条 conversations 分裂消息历史。
  * 防：!/rate_limit 读判写整段无 flock/ 防 file_get_contents → 判 → file_put_contents 之间的 TOCTOU 让限流阈值翻倍。
- * 防：!/本刀把 refresh_like_count 挪进事务/ 防 sdy_moments_refresh_like_count 双查询持锁时长变长（现网在事务外保持）。
+ * 防：!/本刀把 refresh_like_count 挪进事务/ 防 tenonrail_moments_refresh_like_count 双查询持锁时长变长（现网在事务外保持）。
  * 防：!/本刀改了 conversation 校验段/ 防撞 security-idor-msg.cjs 契约锁字面。
  */
 const fs = require('fs');
@@ -51,21 +51,21 @@ function run() {
   pass('A 目标：like.php 起手 $link->beginTransaction();',
     /\$link->beginTransaction\(\);/.test(like));
   pass('A 目标：like.php SELECT 尾 FOR UPDATE',
-    /SELECT id FROM sdy_moment_likes[^"]*FOR UPDATE/.test(like));
+    /SELECT id FROM tenonrail_moment_likes[^"]*FOR UPDATE/.test(like));
   pass('A 目标：like.php commit 收尾',
     /\$link->commit\(\);/.test(like));
   pass('A 目标：like.php catch 内 inTransaction() + rollBack',
     /inTransaction\(\)[^}]*rollBack/.test(like));
   pass('A L2 禁旧：!/like.php SELECT 后无事务/ (begin 前不放 SELECT)',
     like.indexOf('$link->beginTransaction();') >= 0
-    && like.indexOf('SELECT id FROM sdy_moment_likes') > like.indexOf('$link->beginTransaction();'));
+    && like.indexOf('SELECT id FROM tenonrail_moment_likes') > like.indexOf('$link->beginTransaction();'));
   pass('A 目标：notify 在事务外（if ($isLiked) 判后跑）',
-    /if\s*\(\s*\$isLiked\s*\)\s*\{[^}]*sdy_moments_notify_like/.test(like)
+    /if\s*\(\s*\$isLiked\s*\)\s*\{[^}]*tenonrail_moments_notify_like/.test(like)
     && /\$link->commit\(\);[\s\S]*if\s*\(\s*\$isLiked\s*\)/.test(like));
 
   // 刀 B：delete-account.php 事务
   pass('B 目标：delete-account.php 起手 $link->beginTransaction();',
-    /\$link->beginTransaction\(\);[\s\S]*sdy_follow_read_purge_user/.test(del));
+    /\$link->beginTransaction\(\);[\s\S]*tenonrail_follow_read_purge_user/.test(del));
   pass('B 目标：delete-account.php 4 步后 $link->commit();',
     /UPDATE users SET[\s\S]{0,400}\$upd->execute[\s\S]{0,200}\$link->commit\(\);/.test(del));
   pass('B 目标：delete-account.php catch 内 inTransaction() + rollBack',
@@ -96,8 +96,8 @@ function run() {
     /flock\(\s*\$fh\s*,\s*LOCK_EX\s*\)/.test(rate));
   pass('D 契约：fopen 失败 fallback file_get_contents + file_put_contents LOCK_EX',
     /file_get_contents\(\$path\)/.test(rate) && /file_put_contents\(\$path,\s*\$payload,\s*LOCK_EX\s*\)/.test(rate));
-  pass('D 契约：sdy_private_storage_dir 保留 + 无 .cache 字面',
-    /sdy_private_storage_dir\(/.test(rate) && !/\.cache/.test(rate));
+  pass('D 契约：tenonrail_private_storage_dir 保留 + 无 .cache 字面',
+    /tenonrail_private_storage_dir\(/.test(rate) && !/\.cache/.test(rate));
 
   // 契约：security-idor-msg 校验段字面保留
   pass('契约：security-idor-msg 锁的 conversation 校验段字面保留',
@@ -107,15 +107,15 @@ function run() {
     && /if \(\$conversationId && !\$conversationExists\) \{/.test(send)
     && send.indexOf('if (!$conversationExists || !$conversationId) {') < 0);
 
-  // 契约：sdy_moments_refresh_like_count 双查询保留
+  // 契约：tenonrail_moments_refresh_like_count 双查询保留
   const helpers = read('api/moments/helpers.php');
-  pass('契约：sdy_moments_refresh_like_count UPDATE + SELECT 双查询保留',
-    /UPDATE sdy_moments SET like_count[\s\S]{0,300}?SELECT like_count FROM sdy_moments/.test(helpers));
+  pass('契约：tenonrail_moments_refresh_like_count UPDATE + SELECT 双查询保留',
+    /UPDATE tenonrail_moments SET like_count[\s\S]{0,300}?SELECT like_count FROM tenonrail_moments/.test(helpers));
 
   return { ok: ok, lines: lines };
 }
 
-// 逻辑链必改字面（须与产品一致）：$link->beginTransaction(); $link->commit(); $link->rollBack(); FOR UPDATE sdy_moments_refresh_like_count fopen($path, 'c+') flock($fh, LOCK_EX) stream_get_contents ftruncate($fh, 0) rewind($fh) fwrite($fh, $payload) flock($fh, LOCK_UN) fclose($fh) file_get_contents($path) file_put_contents($path, $payload, LOCK_EX)
+// 逻辑链必改字面（须与产品一致）：$link->beginTransaction(); $link->commit(); $link->rollBack(); FOR UPDATE tenonrail_moments_refresh_like_count fopen($path, 'c+') flock($fh, LOCK_EX) stream_get_contents ftruncate($fh, 0) rewind($fh) fwrite($fh, $payload) flock($fh, LOCK_UN) fclose($fh) file_get_contents($path) file_put_contents($path, $payload, LOCK_EX)
 // !/fopen($path, 'w')/ !/flock(LOCK_UN)/
 
 module.exports = { name: 'backend-transaction-fix', run: run };

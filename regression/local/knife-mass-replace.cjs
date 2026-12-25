@@ -2,7 +2,7 @@
 /**
  * 判据：落刀机的「同形多处替换」新零件（2026-11-24）
  *
- * 事故背景：B-2b 要把 `global.__tenonrailOpenSplit` 的 30 处收成一处，落刀机只认
+ * 事故背景：B-2b 要把 `global.__sdyOpenSplit` 的 30 处收成一处，落刀机只认
  * 「旧句恰好 1 处」，于是 30 处一个词根本落不了刀——只能写 30 个块（噪声）或手改产品（违规）。
  *
  * 新零件：块头写「…全 30 处…原文：」即声明预期次数 ⇒ 解析成 count=30，
@@ -48,7 +48,7 @@ function suite() {
     lines.push((ok ? '[OK] ' : '[FAIL] ') + name + (detail ? '　' + detail : ''));
   }
 
-  const OLD = 'global.__tenonrailOpenSplit';
+  const OLD = 'global.__sdyOpenSplit';
   const NEW = 'openSplit';
 
   /* ① 声明次数 */

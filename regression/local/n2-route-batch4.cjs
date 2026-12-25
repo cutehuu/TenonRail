@@ -174,7 +174,7 @@ async function run() {
       && hits(feedPhp, /\$playlistsDegraded = false;/g) === 1);
   pass('N26 落地页 browse 失败出位：catch 里 error_log 之后置 $browseDegraded = true',
     /catch \(Throwable \$e\) \{\s*error_log\('\[tenonrail\] content\/search landing[\s\S]{0,140}?\$browseDegraded = true;/.test(searchPhp));
-  pass('N27 落地页成功不出位：browse_degraded 随 sdy_api_ok 出，true／false 各恰一处',
+  pass('N27 落地页成功不出位：browse_degraded 随 tenonrail_api_ok 出，true／false 各恰一处',
     /'browse_degraded' => \$browseDegraded,/.test(searchPhp)
       && hits(searchPhp, /\$browseDegraded = true;/g) === 1
       && hits(searchPhp, /\$browseDegraded = false;/g) === 1);
@@ -210,7 +210,7 @@ async function run() {
     'api/get-target-user-info.php:59|isBlockedByViewer'];
   pass('N33 分组腿失败出位：catch 里 error_log 之后先回退 emptyGroups 再置 $groupsDegraded = true',
     /catch \(Throwable \$e\) \{\s*error_log\('\[tenonrail\] content\/search groups[\s\S]{0,160}?\$groupsDegraded = true;/.test(searchPhp));
-  pass('N34 分组腿成功不出位：groups_degraded 随 sdy_api_ok 出，true／false 各恰一处',
+  pass('N34 分组腿成功不出位：groups_degraded 随 tenonrail_api_ok 出，true／false 各恰一处',
     /'groups_degraded' => \$groupsDegraded,/.test(searchPhp)
       && hits(searchPhp, /\$groupsDegraded = true;/g) === 1
       && hits(searchPhp, /\$groupsDegraded = false;/g) === 1);

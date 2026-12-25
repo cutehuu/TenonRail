@@ -37,7 +37,7 @@ async function run() {
   cases.lines.forEach((line) => lines.push(line));
   if (!cases.ok) ok = false;
 
-  const javaRel = 'mobile/android/app/src/main/java/com/your-project/app/SdyBootEntry.java';
+  const javaRel = 'mobile/android/app/src/main/java/com/tenonrail/app/SdyBootEntry.java';
   const java = readRel(root, javaRel);
   if (java == null) {
     ok = false;
@@ -69,7 +69,7 @@ async function run() {
     lines.push('[FAIL] choose must use otaRev >= bundledRev');
   }
 
-  const main = readRel(root, 'mobile/android/app/src/main/java/com/your-project/app/MainActivity.java') || '';
+  const main = readRel(root, 'mobile/android/app/src/main/java/com/tenonrail/app/MainActivity.java') || '';
   if (/registerPlugin\(SdyBootPlugin\.class\)/.test(main)) {
     lines.push('[OK] MainActivity registers SdyBootPlugin');
   } else {
@@ -130,7 +130,7 @@ async function run() {
     ok = false;
     lines.push('[FAIL] stripQueryHash must peel # then ?');
   }
-  if (webBody && /BUNDLED_PATH/.test(webBody) && !/\+\s*['"]\?/.test(webBody) && !/app\/tenonrail\/app\/your-project/.test(webBody)) {
+  if (webBody && /BUNDLED_PATH/.test(webBody) && !/\+\s*['"]\?/.test(webBody) && !/app\/tenonrail\/app\/tenonrail/.test(webBody)) {
     lines.push('[OK] toWebUrl bundled is literal, no query, no double path');
   } else {
     ok = false;

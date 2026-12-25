@@ -105,7 +105,7 @@ async function run() {
     var okAt = dialogFn.indexOf('data-tenonrail-ota="ok"');
     return dialogFn.indexOf('display:flex') >= 0 && cancelAt >= 0 && okAt > cancelAt;
   })());
-  pass('refresh holds playback', ota.indexOf("sdy_ota_hold_play") >= 0 && ota.indexOf('np.pause') >= 0);
+  pass('refresh holds playback', ota.indexOf("tenonrail_ota_hold_play") >= 0 && ota.indexOf('np.pause') >= 0);
   if (apk.indexOf('installSocket') < 0) {
     pass('download still calls openExternalUrl(', installFn.indexOf('openExternalUrl(') >= 0);
     pass('offer still calls installLatestApk(', offerFn.indexOf('installLatestApk(') >= 0);

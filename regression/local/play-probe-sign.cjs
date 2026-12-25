@@ -42,7 +42,7 @@ async function run() {
   const core = read('content/player-shell/playerCore.js');
   const foryou = read('api/library/home-foryou.php');
   const search = read('api/content/search.php');
-  const sign = read('includes/sdy_list_signed_url.php');
+  const sign = read('includes/tenonrail_list_signed_url.php');
   const order = read('content/version-lists/js-12-app-tail.php');
   const armSync = read('content/js/tenonrailPrefetchArmSync.js');
 

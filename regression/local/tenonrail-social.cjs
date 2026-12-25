@@ -86,7 +86,7 @@ async function run() {
   }
 
   const required = [
-    'includes/sdy_chazuo_api_boot.php',
+    'includes/tenonrail_chazuo_api_boot.php',
     'api/moments.php',
     'api/get-unread-messages.php',
     'api/get-conversations.php',
@@ -108,8 +108,8 @@ async function run() {
   });
 
   const momentsApi = (read(root, 'api/moments.php') || '') + (read(root, 'api/moments/helpers.php') || '') + (read(root, 'api/moments/actions/publish.php') || '');
-  if (momentsApi.indexOf('sdy_moments') === -1) fail('moments.php must query sdy_moments');
-  else pass('moments.php uses sdy_moments');
+  if (momentsApi.indexOf('tenonrail_moments') === -1) fail('moments.php must query tenonrail_moments');
+  else pass('moments.php uses tenonrail_moments');
   if (/\bFROM moments\b/.test(momentsApi) || /\bINTO moments\b/.test(momentsApi)) {
     fail('moments.php still queries tea house moments table');
   } else {
@@ -119,8 +119,8 @@ async function run() {
   const unread = read(root, 'api/get-unread-messages.php') || '';
   if (unread.indexOf('conversations') === -1) fail('unread API must reuse conversations table');
   else pass('unread API reuses conversations');
-  if (unread.indexOf('sdy_comment_notifications') === -1) fail('unread API must count sdy_comment_notifications');
-  else pass('unread API uses tenonrail moment notifications');
+  if (unread.indexOf('tenonrail_comment_notifications') === -1) fail('unread API must count tenonrail_comment_notifications');
+  else pass('unread API uses sdy moment notifications');
 
   const conv = read(root, 'api/get-conversations.php') || '';
   if (conv.indexOf('FROM') !== -1 && conv.indexOf('conversations') === -1) fail('get-conversations must use conversations');
@@ -164,7 +164,7 @@ async function run() {
     pass('message stack lives in tenonrail-message-root');
   }
 
-  const exported = read(root, 'mobile/www/app/your-project/index.html') || '';
+  const exported = read(root, 'mobile/www/app/tenonrail/index.html') || '';
   if (!/id="messageList"/.test(exported) || !/id="notificationEntries"/.test(exported)) {
     fail('exported index.html must inline message-list-container.php (App otherwise opens a blank overlay)');
   } else {
@@ -174,8 +174,8 @@ async function run() {
   const css = read(root, 'content/css/tenonrail-chazuo-social.css') || '';
   const header=inspectHeader(read(root,'content/partials/topbar.php') || '',css,read(root,'content/js/tenonrailStatusBar.js') || '');
   const contrast=inspectContrast(read(root,'content/js/tenonrailStatusBar.js'),
-    read(root,'mobile/android/app/src/main/java/com/your-project/app/StatusBarPlugin.java'),
-    read(root,'mobile/android/app/src/main/java/com/your-project/app/SdyPageLayout.java'));
+    read(root,'mobile/android/app/src/main/java/com/tenonrail/app/StatusBarPlugin.java'),
+    read(root,'mobile/android/app/src/main/java/com/tenonrail/app/SdyPageLayout.java'));
   for(const [key,value] of Object.entries(contrast)) (value ? pass : fail)('status '+key);
   for(const [key,value] of Object.entries(header)) (value ? pass : fail)('header '+key);
   if (!cssRules(css).has('#tenonrail-message-root .message-detail-page .message-header',{top:'auto'},'')) {
@@ -233,7 +233,7 @@ async function run() {
 
   const overlayStack = read(root, 'content/js/overlayStack.js') || '';
   if (!/SdyOverlayStack/.test(overlayStack) || !/rememberResumeTab/.test(overlayStack)
-      || !/sdy_resume_tab/.test(overlayStack)) {
+      || !/tenonrail_resume_tab/.test(overlayStack)) {
     fail('overlayStack must remember resume tab and close overlays on popstate');
   } else {
     pass('overlay stack coordinates back-to-close');

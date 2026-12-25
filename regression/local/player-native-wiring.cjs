@@ -23,7 +23,7 @@ const path = require('path');
 const ROOT = path.resolve(__dirname, '..', '..');
 const DOMAIN = 'player-native';
 const BASE_DOM_WRITERS = 5;
-/* 2026-11-23 实测：批3 删掉 __tenonrailNativeLyric（两处同名赋值、符号集合只算一枚）后死出口 36→35，
+/* 2026-11-23 实测：批3 删掉 __sdyNativeLyric（两处同名赋值、符号集合只算一枚）后死出口 36→35，
    不是 36→34（取证器表头「可删 7」与列出的 6 个也差这一枚）。棘轮按**实测**收：35。 */
 const BASE_DEAD_EXPORTS = 40;
 
@@ -62,7 +62,7 @@ function run() {
   const accept = (dom.paths || []).filter(function (p) { return /\/nativePlayerAccept[^/]*\.js$/.test(p); }).sort();
   pass('接受流水线在册（' + accept.length + ' 件，期望 17）', accept.length === 17, '实测 ' + accept.length);
 
-  const ENGINE_READ = /(?:global|window)\.(?:SdyEngine|SdyPlayerEngine|__tenonrailEngine)\b|\bengine\s*\.\s*(?:currentTime|duration|paused)/;
+  const ENGINE_READ = /(?:global|window)\.(?:SdyEngine|SdyPlayerEngine|__sdyEngine)\b|\bengine\s*\.\s*(?:currentTime|duration|paused)/;
   const DOM_WRITE = /\.(?:innerHTML|textContent|className)\s*=|\.style\s*\[?\s*\S+\s*\]?\s*=|classList\s*\.\s*(?:add|remove|toggle)|querySelector(?:All)?\s*\(/;
 
   const engineReaders = [];

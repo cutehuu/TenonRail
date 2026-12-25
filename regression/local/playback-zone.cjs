@@ -89,7 +89,7 @@ function wallWrites(text) {
   return Object.keys(names).filter(function (n) {
     if (GENERIC[n]) return false;
     if (n.charAt(0) === '_') return false;
-    return n.length >= 6 || /^(paint|Sdy|tenonrail|close)/.test(n);
+    return n.length >= 6 || /^(paint|Sdy|sdy|close)/.test(n);
   });
 }
 
@@ -245,7 +245,7 @@ function run() {
      ③require 漏件判据本体没被改弱（不许改判据换放行）。 */
   const closeMd = read('docs/02-在途-鲁班锁-收口总图纸-2026-11-19.md');
   const five = ['api/get_audio.php', 'api/audio_proxy.php', 'includes/audio-access.php',
-    'includes/sdy_list_signed_url.php', 'includes/sdy_lyric_split.php'];
+    'includes/tenonrail_list_signed_url.php', 'includes/tenonrail_lyric_split.php'];
   const marked = five.every(function (f) {
     const line = String(closeMd).split(/\r?\n/).filter(function (l) { return l.indexOf(f) >= 0; })[0] || '';
     return /证伪/.test(line) && /主干/.test(line);

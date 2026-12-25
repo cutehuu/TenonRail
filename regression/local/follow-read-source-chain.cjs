@@ -54,7 +54,7 @@ const EXTRA_MIRROR_REL = ['content/player-shell/tenonrailPlayerFollowChrome.js',
 const FORBIDS = [
   "!/if (typeof armAtZero === 'function') armAtZero(fromMyRead);/",
   "!/var pick = this._myReadTakeId || (this._myReadTakeByWork && this._myReadTakeByWork[workKey]) || 0;/",
-  "!/if (!this._nativeReady && this.track && !global.__tenonrailStandbyHandoff/",
+  "!/if (!this._nativeReady && this.track && !global.__sdyStandbyHandoff/",
   "!/if (!ok && next === 'myRead') {/",
   '!/function fromHomePlay(track, player, source) { return; }/',
   "!/els.btnPrev.classList.add('is-follow-dim')/",
@@ -78,14 +78,14 @@ const ACTS = [
   'tryStep(pickChain(track), 0, track, player)',
   'applyList(pend.tab, pend.items, pend.track, player)',
   'fromHomePlay(w, box.player,',
-  '__tenonrailUserQueueTab',
+  '__sdyUserQueueTab',
   '.full-transport-btn:disabled',
   '.full-transport-btn:disabled { opacity:.35; pointer-events:none; }',
   'opacity:.35',
   'pointer-events:none',
   'follow-read.chrome reason=transport-lock',
-  'sdy_native_random_prev',
-  'sdy_native_random_next',
+  'tenonrail_native_random_prev',
+  'tenonrail_native_random_next',
   'is-follow-dim',
   'tryStep(pickChain(track), 0, track, player);',
 ];
@@ -209,8 +209,8 @@ function run() {
     ACTS.every(function (a) { return count(readSelf(), a) >= 1; }));
   pass('契约：活路点名的十六件产品文件全在盘（含 CSS 与两件 Java）',
     JS_MIRROR_REL.concat(EXTRA_MIRROR_REL).concat([PHP_REL,
-      'mobile/android/app/src/main/java/com/your-project/app/SdyActionChrome.java',
-      'mobile/android/app/src/main/java/com/your-project/app/SdyFollowReadChrome.java',
+      'mobile/android/app/src/main/java/com/tenonrail/app/SdyActionChrome.java',
+      'mobile/android/app/src/main/java/com/tenonrail/app/SdyFollowReadChrome.java',
     ]).every(function (r) { return fs.existsSync(localPath(r)); }));
   pass('契约：十三件 JS/CSS 全在登记面（JS 走 version-lists、CSS 走 content/version.php），漏一条即红',
     (function () {
@@ -311,7 +311,7 @@ function run() {
     const box = {
       global: {
         TenonRailAudioAccess: {
-          resolveFollowReadUrl: function (t) { box.__seen.push({ take_id: t.take_id, id: t.id }); return Promise.resolve('/your-project/api/follow-read/audio.php?work_id=' + t.id); },
+          resolveFollowReadUrl: function (t) { box.__seen.push({ take_id: t.take_id, id: t.id }); return Promise.resolve('/tenonrail/api/follow-read/audio.php?work_id=' + t.id); },
           resolveTrackUrl: function (t) { box.__seen.push({ take_id: 'work', id: t.id }); return Promise.resolve('/yp/x.mp3'); },
         },
         TenonRailAudioCache: { resolveOfflineUrl: function () { return Promise.resolve(''); } },
@@ -443,14 +443,14 @@ function run() {
     count(queue, 'return tryStep(pickChain(track), 0, track, player, activateTok);') === 1);
   pass('落刀：`flushPending` 转 `applyList`',
     count(queue, 'applyList(pend.tab, pend.items, pend.track, player, pend.activateTok)') >= 1);
-  pass('落刀：点播枝接 `fromHomePlay`，`__tenonrailUserQueueTab` 写入点仍 3 处',
-    count(play, 'fromHomePlay(w, box.player,') >= 1 && count(queue, '__tenonrailUserQueueTab =') === 3);
+  pass('落刀：点播枝接 `fromHomePlay`，`__sdyUserQueueTab` 写入点仍 3 处',
+    count(play, 'fromHomePlay(w, box.player,') >= 1 && count(queue, '__sdyUserQueueTab =') === 3);
   pass('现场：`resolveNext` 的体裁那一枝至今是死枝（`if (tab && items.length) {` 在位且全天 `queue.activate` 实测 0 条）',
     count(queue, 'if (tab && items.length) {') === 1);
-  pass('现场：链的接口与默认高亮两半都还活着（`works.php` 认 cid/gid/zid/per_page，`miniPlayerBar.js:229` 读 `__tenonrailUserQueueTab`）',
+  pass('现场：链的接口与默认高亮两半都还活着（`works.php` 认 cid/gid/zid/per_page，`miniPlayerBar.js:229` 读 `__sdyUserQueueTab`）',
     count(readRel('api/content/works.php'), '$cid') >= 1 && count(readRel('api/content/works.php'), '$gid') >= 1
       && readRel('api/content/works.php').indexOf('per_page') >= 0
-      && readRel('content/player-shell/miniPlayerBar.js').indexOf('global.__tenonrailUserQueueTab') >= 0);
+      && readRel('content/player-shell/miniPlayerBar.js').indexOf('global.__sdyUserQueueTab') >= 0);
 
   /* —— 十一、钮灰化（刀 I 的靶面；§已拍板 6＝主人明令变灰不可点） —— */
   pass('落刀：网页 disabled 仍由原两行写，并有灰化规则',
@@ -459,12 +459,12 @@ function run() {
   pass('现场：灰化没有第二个主人（`is-follow-dim` 全仓 0 处）',
     count(readAll(), 'is-follow-dim') === 0);
   pass('落刀：随机页两条进同一灰化名单（须发壳才对外）',
-    count(readRel('mobile/android/app/src/main/java/com/your-project/app/SdyFollowReadChrome.java'), 'sdy_native_random_prev') === 1
-      && count(readRel('mobile/android/app/src/main/java/com/your-project/app/SdyFollowReadChrome.java'), 'R.id.sdy_native_player_prev') === 1
-      && count(readRel('mobile/android/app/src/main/java/com/your-project/app/SdyActionChrome.java'), 'if (SdyPlayerState.followReadOn) {') === 4);
+    count(readRel('mobile/android/app/src/main/java/com/tenonrail/app/SdyFollowReadChrome.java'), 'tenonrail_native_random_prev') === 1
+      && count(readRel('mobile/android/app/src/main/java/com/tenonrail/app/SdyFollowReadChrome.java'), 'R.id.tenonrail_native_player_prev') === 1
+      && count(readRel('mobile/android/app/src/main/java/com/tenonrail/app/SdyActionChrome.java'), 'if (SdyPlayerState.followReadOn) {') === 4);
   pass('落刀：随机宿主挂载只在跟读开时补灰（条件守卫，不许无条件盖 enabled）',
     (function () {
-      var src = readRel('mobile/android/app/src/main/java/com/your-project/app/SdyRandomHostMount.java');
+      var src = readRel('mobile/android/app/src/main/java/com/tenonrail/app/SdyRandomHostMount.java');
       return count(src, 'SdyFollowReadChrome.applyFollowNavLock();') === 1
         && /SdyRandomHostClicks\.show\(host\);[\s\S]{0,200}if \(SdyPlayerState\.followReadOn\) \{[\s\S]{0,120}SdyFollowReadChrome\.applyFollowNavLock\(\);/.test(src);
     })());
@@ -523,7 +523,7 @@ function run() {
     (function () {
       function mirror(rel) {
         const base = rel.replace('content/', '');
-        return ['app/mobile/native/' + base, 'mobile/www/app/your-project/' + base];
+        return ['app/mobile/native/' + base, 'mobile/www/app/tenonrail/' + base];
       }
       return JS_MIRROR_REL.concat(EXTRA_MIRROR_REL).every(function (rel) {
         const a = crypto.createHash('sha256').update(exportedSource(rel)).digest('hex');

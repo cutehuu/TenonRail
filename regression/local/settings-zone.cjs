@@ -87,7 +87,7 @@ function wallWrites(text) {
   return Object.keys(names).filter(function (n) {
     if (GENERIC[n]) return false;
     if (n.charAt(0) === '_') return false;
-    return n.length >= 6 || /^(paint|Sdy|tenonrail|close)/.test(n);
+    return n.length >= 6 || /^(paint|Sdy|sdy|close)/.test(n);
   });
 }
 

@@ -31,18 +31,18 @@ async function run() {
   const host = read('content/js/nativePlayerHost.js');
   const openJs = read('content/js/nativePlayerOpen.js');
   const enterJs = read('content/js/nativePlayerEnter.js');
-  const page = read('mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerPage.java')
+  const page = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerPage.java')
     + '\n'
-    + read('mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerSession.java')
+    + read('mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerSession.java')
     + '\n'
-    + read('mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerLife.java')
+    + read('mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerLife.java')
     + '\n'
-    + read('mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerClock.java')
+    + read('mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerClock.java')
     + '\n'
-    + read('mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerSeek.java');
-  const loopChrome = read('mobile/android/app/src/main/java/com/your-project/app/SdyLoopSleepChrome.java');
-  const state = read('mobile/android/app/src/main/java/com/your-project/app/SdyPlayerState.java');
-  const cover = read('mobile/android/app/src/main/java/com/your-project/app/SdyCoverCache.java');
+    + read('mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerSeek.java');
+  const loopChrome = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyLoopSleepChrome.java');
+  const state = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyPlayerState.java');
+  const cover = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyCoverCache.java');
   const pendingSrc = read('regression/local/crash-pending.cjs');
 
   pass('close plan exists', /对照标准：docs\/鲁班锁-实施方案标准规范.md/.test(plan));
@@ -91,17 +91,17 @@ async function run() {
   const bindFn = (loopChrome.match(/static void bindLoopSleepChrome\(\) \{[\s\S]*?\n    \}/) || [])[0] || '';
   pass(
     'bindLoopSleepChrome uses pageView',
-    /pageView\(R\.id\.sdy_native_player_loop\)/.test(bindFn)
-      && /pageView\(R\.id\.sdy_native_player_sleep\)/.test(bindFn)
-      && /pageView\(R\.id\.sdy_native_cloud_sleep\)/.test(bindFn)
+    /pageView\(R\.id\.tenonrail_native_player_loop\)/.test(bindFn)
+      && /pageView\(R\.id\.tenonrail_native_player_sleep\)/.test(bindFn)
+      && /pageView\(R\.id\.tenonrail_native_cloud_sleep\)/.test(bindFn)
       && !/overlay\.findViewById/.test(bindFn)
   );
   pass(
     'pinCloudSleep keeps overlay findViewById',
-    /void pinCloudSleep\(\)[\s\S]*overlay\.findViewById\(R\.id\.sdy_native_cloud_sleep\)/.test(loopChrome)
+    /void pinCloudSleep\(\)[\s\S]*overlay\.findViewById\(R\.id\.tenonrail_native_cloud_sleep\)/.test(loopChrome)
   );
   pass('bindChrome still engine pulse', /Choreographer/.test(page) && /positionPulse/.test(page) && /pulseClock/.test(page) && !/overlay\.postDelayed\(chromeTick, 250\)/.test(page) && !/postDelayed\(this, 500\)/.test(page));
-  pass('bindChrome title uses pageView', /void bindChrome\(\) \{[\s\S]*pageView\(R\.id\.sdy_native_player_title\)/.test(page));
+  pass('bindChrome title uses pageView', /void bindChrome\(\) \{[\s\S]*pageView\(R\.id\.tenonrail_native_player_title\)/.test(page));
 
   return { ok: ok, lines: lines };
 }

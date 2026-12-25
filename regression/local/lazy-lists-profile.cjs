@@ -16,7 +16,7 @@ const path = require('path');
 const vm = require('vm');
 const { repoRoot } = require('../lib/repo-root.cjs');
 
-/* 逻辑链必改字面（与方案逐字）：content/version-lists/js-06-profile.php / <script> / window.__TENONRAIL_LAZY_LISTS__
+/* 逻辑链必改字面（与方案逐字）：content/version-lists/js-06-profile.php / <script> / window.__SDY_LAZY_LISTS__
    / ensure(list) / s.async = false / switchTab(name) / name === 'profile' / tenonrailContentNav.js */
 const EXPORT = 'scripts/content-export-html.cjs';
 const NAV = 'content/js/tenonrailContentNav.js';
@@ -45,7 +45,7 @@ function sliceDecl(src, marker) {
   return '';
 }
 
-/* 逻辑链必改字面（与方案逐字）：__TENONRAIL_LAZY_LISTS__ / function ensure( / injected /
+/* 逻辑链必改字面（与方案逐字）：__SDY_LAZY_LISTS__ / function ensure( / injected /
    switchTabNow( / LAZY_BY_TAB[name]（断言写作正则 /LAZY_BY_TAB\[name\]/）/ 'js/tenonrailLazyLists.js', / return global.SdyLazyLists.ensure( */
 
 function makeLoaderEnv(loaderSrc, failIdx) {
@@ -63,7 +63,7 @@ function makeLoaderEnv(loaderSrc, failIdx) {
   const sandbox = {
     Promise: Promise, setTimeout: setTimeout, console: console,
     document: { head: head, createElement: function () { return { src: '', defer: false, onload: null, onerror: null }; } },
-    __TENONRAIL_LAZY_LISTS__: {},
+    __SDY_LAZY_LISTS__: {},
   };
   sandbox.globalThis = sandbox;
   sandbox.window = sandbox;
@@ -113,7 +113,7 @@ async function run() {
     ['L2 注入并等齐、二次不重复', 'L3 缺清单立即 resolve', 'L4 switchTab 只在 profile 前等'].forEach(function (n) { pass(n, false); });
   } else {
     const env = makeLoaderEnv(loader);
-    env.sandbox.__TENONRAIL_LAZY_LISTS__['js-06-profile'] = ['js/a.js', 'js/b.js', 'js/c.js'];
+    env.sandbox.__SDY_LAZY_LISTS__['js-06-profile'] = ['js/a.js', 'js/b.js', 'js/c.js'];
     await env.api.ensure('js-06-profile');
     const first = env.scripts.length;
     await env.api.ensure('js-06-profile');
@@ -122,7 +122,7 @@ async function run() {
     /* 方案 §实现审计 漏洞：单文件 onerror 也 resolve ⇒ 某文件失败不卡死整条 tab */
     const envErr = makeLoaderEnv(loader, 1);
     let rErr = 'pending';
-    envErr.sandbox.__TENONRAIL_LAZY_LISTS__['js-06-profile'] = ['js/a.js', 'js/bad.js', 'js/c.js'];
+    envErr.sandbox.__SDY_LAZY_LISTS__['js-06-profile'] = ['js/a.js', 'js/bad.js', 'js/c.js'];
     envErr.api.ensure('js-06-profile').then(function () { rErr = 'resolved'; });
     await new Promise(function (r) { setTimeout(r, 10); });
     pass('L2 单文件 onerror 也 resolve（fail-open）', rErr === 'resolved' && envErr.scripts.length === 3);

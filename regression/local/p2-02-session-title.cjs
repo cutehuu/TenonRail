@@ -2,7 +2,7 @@ const { baseFor } = require('../lib/product-root.cjs');
 'use strict';
 // regression/local/p2-02-session-title.cjs
 // reads content/js/tenonrailMediaSession.js
-// reads mobile/android/app/src/main/java/com/your-project/app/SdySnapshotTimeline.java
+// reads mobile/android/app/src/main/java/com/tenonrail/app/SdySnapshotTimeline.java
 const fs = require('fs');
 const path = require('path');
 function run() {
@@ -15,14 +15,14 @@ function run() {
   const root = path.join(__dirname, '..', '..');
   function load(rel) { return fs.readFileSync(path.join(baseFor(root, rel), rel), 'utf8'); }
   const js = load('content/js/tenonrailMediaSession.js');
-  const java = load('mobile/android/app/src/main/java/com/your-project/app/SdySnapshotTimeline.java');
+  const java = load('mobile/android/app/src/main/java/com/tenonrail/app/SdySnapshotTimeline.java');
   pass('anchor-held', js.indexOf('if (webMediaSessionBlocked()) return;') >= 0 && java.indexOf('.setTitle(row.title)') >= 0);
   lines.forEach(function (ln) { console.log(ln); });
   /* 2026-11-15 收编准入：两把对产品体的真禁形，旧写法回潮即红。
      扫描面与本件 anchor-held 同源（读本套件声明的产品件原文），不复制判据。 */
   var guardRoot = path.join(__dirname, '..', '..');
   var guardSrc = '';
-  ["content/js/tenonrailMediaSession.js","mobile/android/app/src/main/java/com/your-project/app/SdySnapshotTimeline.java"].forEach(function (relG) {
+  ["content/js/tenonrailMediaSession.js","mobile/android/app/src/main/java/com/tenonrail/app/SdySnapshotTimeline.java"].forEach(function (relG) {
     guardSrc += fs.readFileSync(path.join(guardRoot, relG.replace(/\//g, path.sep)), 'utf8') + '\n';
   });
   pass('L2 禁 播放用户意图被引擎态反向点亮',

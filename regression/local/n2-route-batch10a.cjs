@@ -1,6 +1,6 @@
 'use strict';
 const countLib = require('../../scripts/lib/tenonrail-suite-count-lib.cjs');
-/* 防：!/echo json_encode/（十件收口后不得回裸写）；防：!/http_response_code/（路由状态不得回裸写）；防：!/require_once[^;]*_boot\.php/（动作只经派发器，不得另加直引导）；防：!/require_once[^;]*sdy_chazuo_api_boot\.php/ */
+/* 防：!/echo json_encode/（十件收口后不得回裸写）；防：!/http_response_code/（路由状态不得回裸写）；防：!/require_once[^;]*_boot\.php/（动作只经派发器，不得另加直引导）；防：!/require_once[^;]*tenonrail_chazuo_api_boot\.php/ */
 const fs = require('fs');
 const path = require('path');
 const { repoRoot } = require('../lib/repo-root.cjs');
@@ -29,9 +29,9 @@ async function run() {
   FILES.forEach(function (rel, i) {
     pass('D1-' + (i + 1) + ' ' + rel + ' 仅经派发器（boot=dispatched）', dialects[i].boot === 'dispatched');
   });
-  pass('D2 十件方言收 sdy_api', dialects.every(function (d) { return d.family === 'sdy_api'; }));
+  pass('D2 十件方言收 tenonrail_api', dialects.every(function (d) { return d.family === 'tenonrail_api'; }));
   pass('D3 十件裸 echo 清零', srcs.every(function (s) { return s.indexOf('echo json_encode') < 0 && !/echo\s+json_encode\s*\(/.test(s); }));
-  pass('D4 九动作成功体 sdy_api_ok 且键在', ACTIONS.every(function (f) { return read(f).indexOf('sdy_api_ok([') >= 0; })
+  pass('D4 九动作成功体 tenonrail_api_ok 且键在', ACTIONS.every(function (f) { return read(f).indexOf('tenonrail_api_ok([') >= 0; })
     && srcs[1].indexOf("'comment'") >= 0 && srcs[2].indexOf("'message'") >= 0 && srcs[4].indexOf("'comments'") >= 0
     && srcs[5].indexOf("'users'") >= 0 && srcs[6].indexOf("'is_liked'") >= 0 && srcs[6].indexOf("'like_count'") >= 0
     && srcs[7].indexOf("'moments'") >= 0 && srcs[7].indexOf("'page'") >= 0 && srcs[7].indexOf("'limit'") >= 0
@@ -39,8 +39,8 @@ async function run() {
   pass('D5 路由 400 键/状态不变', srcs[0].indexOf("'code' => $e->getCode()") >= 0 && srcs[0].indexOf("], 400)") >= 0 && srcs[0].indexOf("'success' => false") >= 0);
   pass('L2 禁 路由回 http_response_code', !/http_response_code\s*\(/.test(srcs[0]));
   pass('D6 派发器链仍在', srcs[0].indexOf("require_once __DIR__ . '/moments/bootstrap.php';") >= 0
-    && read('api/moments/bootstrap.php').indexOf('sdy_chazuo_api_boot.php') >= 0
-    && ACTIONS.every(function (f) { const s = read(f); return s.indexOf('_boot.php') < 0 && s.indexOf('sdy_chazuo_api_boot.php') < 0; }));
+    && read('api/moments/bootstrap.php').indexOf('tenonrail_chazuo_api_boot.php') >= 0
+    && ACTIONS.every(function (f) { const s = read(f); return s.indexOf('_boot.php') < 0 && s.indexOf('tenonrail_chazuo_api_boot.php') < 0; }));
   pass('D7 成功键 25/32/58 且九动作在册', (function () {
     const j = JSON.parse(read('regression/domains/api-success-keys.json'));
     const live = successKeys.build(successKeys.scan(), successKeys.clientFiles());
@@ -55,7 +55,7 @@ async function run() {
   })());
   pass('D10 九动作直接访问不另引导', ACTIONS.every(function (f) { return !/require_once[^;]*_boot\.php/.test(read(f)); }));
   pass('L2 禁 十件回裸 echo', !/echo\s+json_encode\s*\(/.test(srcs.join('\n')));
-  pass('L2 禁 动作另加直引导', ACTIONS.every(function (f) { return !/require_once[^;]*sdy_chazuo_api_boot\.php/.test(read(f)); }));
+  pass('L2 禁 动作另加直引导', ACTIONS.every(function (f) { return !/require_once[^;]*tenonrail_chazuo_api_boot\.php/.test(read(f)); }));
   return { ok: ok, lines: lines };
 }
 module.exports = { name: 'local/n2-route-batch10a', run: run };

@@ -136,11 +136,11 @@ function parseEnvFile(filePath) {
 }
 
 /**
- * 真实账号：TENONRAIL_REGRESSION_* → XIMU_REGRESSION_* → 同机 other-project/scripts/deploy.local.env
+ * 真实账号：TENONRAIL_REGRESSION_* → XIMU_REGRESSION_* → 同机 ximu/scripts/deploy.local.env
  */
 function resolveRegressionAccounts() {
   const accounts = [];
-  const ximuEnv = parseEnvFile(path.join(repoRoot(), '..', 'other-project', 'scripts', 'deploy.local.env'));
+  const ximuEnv = parseEnvFile(path.join(repoRoot(), '..', 'ximu', 'scripts', 'deploy.local.env'));
 
   const u1 =
     process.env.TENONRAIL_REGRESSION_LOGIN_USER ||
@@ -187,7 +187,7 @@ function isRateLimitedMessage(message) {
 }
 
 function regressionAccountsHint() {
-  return 'Set TENONRAIL_REGRESSION_LOGIN_USER + TENONRAIL_REGRESSION_LOGIN_PASS in scripts/deploy.local.env (or XIMU_* / other-project deploy.local.env)';
+  return 'Set TENONRAIL_REGRESSION_LOGIN_USER + TENONRAIL_REGRESSION_LOGIN_PASS in scripts/deploy.local.env (or XIMU_* / ximu deploy.local.env)';
 }
 
 async function loginWebSession(base, account) {

@@ -7,7 +7,7 @@ const { baseFor } = require('../lib/product-root.cjs');
 const BASE = 'regression/domains/a1-native-url-baseline.json';
 const NATIVE = 'content/player-shell/tenonrailPlayerNative.js';
 const UTILS = 'content/player-shell/tenonrailPlayerUtils.js';
-const JAVA = 'mobile/android/app/src/main/java/com/your-project/app/SdyPlayQueue.java';
+const JAVA = 'mobile/android/app/src/main/java/com/tenonrail/app/SdyPlayQueue.java';
 function read(rel) { return fs.readFileSync(path.join(baseFor(repoRoot(), rel), rel), 'utf8'); }
 async function run() {
   const lines = []; let ok = true;

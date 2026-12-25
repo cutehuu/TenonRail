@@ -20,13 +20,13 @@ async function run() {
     }
   }
   const start = read('content/js/tenonrailRandomOpen.js');
-  const vinyl = read('mobile/android/app/src/main/java/com/your-project/app/SdyRandomVinyl.java');
+  const vinyl = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyRandomVinyl.java');
   pass('L2 先出声再开页', /finishOpen\(null/.test(start)
     && /SdyRandomFinishOpen\.go/.test(read('content/js/tenonrailActCommit.js'))
     && /return playP\.then/.test(read('content/js/tenonrailRandomFinishOpen.js'))
     && /openFullPlayer/.test(read('content/js/tenonrailRandomFinishOpen.js'))
     && !/fullView\.open\(true\)/.test(start));
-  const ring = read('mobile/android/app/src/main/java/com/your-project/app/SdyRandomRingBind.java');
+  const ring = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyRandomRingBind.java');
   pass('L2 软件层只在光圈上，不在唱片父层', /LAYER_TYPE_SOFTWARE/.test(ring)
     && /LAYER_TYPE_NONE/.test(ring)
     && !/LAYER_TYPE_SOFTWARE/.test(vinyl));

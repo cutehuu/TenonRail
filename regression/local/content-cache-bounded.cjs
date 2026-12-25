@@ -32,7 +32,7 @@ function makeCache(source, opts) {
     JSON: JSON,
     Date: { now: function () { return clock.t; } },
     TENONRAIL_CONTENT_CACHE_LIMIT: (opts && opts.limit) || undefined,
-    __TENONRAIL_OTA_REVISION__: (opts && opts.revision) || '',
+    __SDY_OTA_REVISION__: (opts && opts.revision) || '',
     console: console,
   };
   sandbox.globalThis = sandbox;
@@ -105,7 +105,7 @@ async function run() {
     const rstart = function () { revCalls += 1; return Promise.resolve({ items: [revCalls] }); };
     await rev.api.fetchJson('r1', rstart);
     await rev.api.fetchJson('r1', rstart);
-    rev.sandbox.__TENONRAIL_OTA_REVISION__ = '101';
+    rev.sandbox.__SDY_OTA_REVISION__ = '101';
     await rev.api.fetchJson('r1', rstart);
     pass('L5 revision 变化回源', revCalls === 2);
 

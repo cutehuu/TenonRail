@@ -1,5 +1,5 @@
 'use strict';
-/* tenonrail:suite-machine seed=2026-11-24T17:54:31.872Z */
+/* sdy:suite-machine seed=2026-11-24T17:54:31.872Z */
 /**
  * read-recorder-blindspots —— 锁 2c 三盲区根治：子进程回写 / 探询入轨 / SKIP generated 标
  *

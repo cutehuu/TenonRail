@@ -112,7 +112,7 @@ async function run() {
   pass('L2 禁 契约拒绝枝直接返回 API（挂上旧播放器＝契约失效）',
     !/if \(shellContractRefused\) \{\s*return nativePlayerApi;/.test(bridge));
   pass('L2 禁 入口件里两种挂法并存（＝另开第二套进入）', !/global\.SdyNativePlayerBridge\.bindNativePlayer\(\);/.test(app));
-  pass('L2 禁 全局拒绝标记回来（写全局名＝加新边，见 §边成因逐条）', !/if \(global\.__tenonrailShellRefuse\)/.test(bridge));
+  pass('L2 禁 全局拒绝标记回来（写全局名＝加新边，见 §边成因逐条）', !/if \(global\.__sdyShellRefuse\)/.test(bridge));
   pass('取数通道逐字核：走件内 fetchJson 取清单，不在调用方判 res.ok',
     bridge.indexOf("global.SdyNativeBootstrap.fetchJson('api/native-ota-manifest.php')") >= 0
     && bridge.indexOf('function bindAfterShell() {') >= 0

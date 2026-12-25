@@ -92,8 +92,8 @@ async function run() {
   const timeout = read('content/player-shell/nativePlaylistTimeout.js');
   pass('afterPrepare 不等 4000 再放行', /var waitP = Promise\.resolve\(true\)/.test(timeout)
     && !/waitFn\(/.test(timeout));
-  const plugin = read('mobile/android/app/src/main/java/com/your-project/app/PlaybackKeepAlivePlugin.java');
-  const engine = read('mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerEngine.java');
+  const plugin = read('mobile/android/app/src/main/java/com/tenonrail/app/PlaybackKeepAlivePlugin.java');
+  const engine = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerEngine.java');
   pass('Plugin.prepare 不等 READY', /SdyEnginePrepareNow\.fromCall/.test(plugin)
     && !/public void prepare\(PluginCall call\) \{[\s\S]{0,800}SdyPluginReady\.await/.test(plugin));
   pass('pendingPlay 立刻 play', /if \(pendingPlay\) \{/.test(engine) && /player\.play\(\);/.test(engine));

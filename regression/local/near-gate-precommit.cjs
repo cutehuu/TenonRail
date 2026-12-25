@@ -26,7 +26,7 @@ function run() {
 
   /* N2 真仓现状：原生件到底动没动、号到底升没升（不是看名字，是看纯函数判定） */
   pass('N2 判据认原生面（.java/.kt/gradle）',
-    gate.NATIVE_RE.test('mobile/android/app/src/main/java/com/your-project/app/SdyBootEntry.java')
+    gate.NATIVE_RE.test('mobile/android/app/src/main/java/com/tenonrail/app/SdyBootEntry.java')
     && gate.NATIVE_RE.test('mobile/android/app/build.gradle')
     && gate.NATIVE_RE.test('content/js/tenonrailPlayerNative.js') === false);
 

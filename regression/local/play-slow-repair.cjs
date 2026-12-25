@@ -45,7 +45,7 @@ async function run() {
   const miss = read('content/js/tenonrailMissWait.js');
   const grid = read('content/js/homeWorkGridItem.js');
   const shell = require('../lib/home-shell-src.cjs').bundle();
-  const java = read('mobile/android/app/src/main/java/com/your-project/app/SdyAudioStandby.java');
+  const java = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyAudioStandby.java');
   const contracts = read('regression/domains/play-slow-repair/contracts.json');
 
   pass('方案在', /出声变慢维修/.test(plan));

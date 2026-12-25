@@ -193,7 +193,7 @@ function run() {
 
     /* ── 第四格（REVIEW-DIFF-ZERO-FALSEPOS，11-03 11:2x）：同一块内容的 git 全形与短形必须同一条路、
        净零红语必须自带诊断。现读成因：重放目录由 os.tmpdir() 开，本机 tmpdir 落在另一枚仓库工作树里
-       （<LOCAL_ENV_HOME>\.cache\tmp ⊂ <LOCAL_ENV_HOME> 是 git 工作树）⇒ 带 `diff --git` 头的块被 git 判成"不在这棵树里"
+       （E:\ximu\.cache\tmp ⊂ E:/ximu 是 git 工作树）⇒ 带 `diff --git` 头的块被 git 判成"不在这棵树里"
        而整份 Skipped 且退 0（不带 -v 时零输出），只写 `--- /+++ /@@` 的短形走普通补丁路径照常打上。
        于是同一份内容两形各说一套，而字节比对只能报「净零块」——把工具没打进去算在作者头上。 ── */
     const ctxOf = function (from, take) { return asrc.slice(from, from + take).map(function (l) { return ' ' + l; }); };

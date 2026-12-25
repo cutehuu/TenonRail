@@ -37,22 +37,22 @@ async function run() {
   const srcs = FILES.map(read);
   const dialects = srcs.map(function (s) { return dialect.dialectOf(s); });
   FILES.forEach(function (rel, i) {
-    pass('D1-' + (i + 1) + ' ' + rel + ' 方言 sdy_api', dialects[i].family === 'sdy_api');
+    pass('D1-' + (i + 1) + ' ' + rel + ' 方言 tenonrail_api', dialects[i].family === 'tenonrail_api');
   });
   pass('D2 十件裸 echo 清零', srcs.every(function (s) { return s.indexOf('echo json_encode') < 0 && !/echo\s+json_encode\s*\(/.test(s); }));
-  pass('D3 十件 helper 出口在', srcs.every(function (s) { return /sdy_api_(?:ok|json|error)\s*\(/.test(s); }));
-  pass('D4 键/状态原样', srcs[0].indexOf('sdy_api_json($out') >= 0 && srcs[0].indexOf('? 400 : 200') >= 0
-    && srcs[1].indexOf('sdy_api_ok([') >= 0 && srcs[1].indexOf('退出成功') >= 0
-    && srcs[2].indexOf('sdy_api_json($out') >= 0 && srcs[2].indexOf('? 404 : 200') >= 0
-    && srcs[3].indexOf('$status = 500') >= 0 && srcs[3].indexOf("sdy_api_json($out, $status, null, 'no-store')") >= 0 && srcs[3].indexOf(", 403, null, 'no-store')") >= 0
-    && srcs[4].indexOf("$prog['success'] = true") >= 0 && srcs[4].indexOf("sdy_api_json($prog, 200, null, 'no-store')") >= 0 && srcs[4].indexOf(", 403, null, 'no-store')") >= 0
-    && srcs[5].split('sdy_api_ok([').length - 1 === 2 && srcs[5].indexOf("'access'") >= 0 && srcs[5].indexOf("'remaining_seconds'") >= 0 && srcs[5].indexOf("'video_remaining_seconds'") >= 0
-    && srcs[5].indexOf("sdy_api_error('Method Not Allowed', 405, [], 'no-store')") >= 0 && srcs[5].indexOf("sdy_api_error('音频服务不可用', 500, [], 'no-store')") >= 0
-    && srcs[6].indexOf('sdy_api_ok([') >= 0 && srcs[6].indexOf("'level'") >= 0 && srcs[6].indexOf("'promoter_pending'") >= 0 && srcs[6].indexOf('], 30)') >= 0
-    && srcs[6].indexOf("sdy_api_error('未登录', 401)") >= 0 && srcs[6].indexOf("sdy_api_error('未找到用户', 404)") >= 0
-    && srcs[7].indexOf("sdy_api_json(['ok' => false], 200, null, 'public, max-age=86400')") >= 0 && srcs[7].indexOf("sdy_api_json(['ok' => true, 'hex' => $hex], 200, null, 'public, max-age=86400')") >= 0
-    && srcs[8].indexOf("sdy_api_json(['ok' => $ok, 'reason' => $reason, 'url' => $url], $status, null, 'no-store')") >= 0
-    && srcs[9].split('sdy_api_json([').length - 1 === 4 && srcs[9].split("'available' =>").length - 1 === 4);
+  pass('D3 十件 helper 出口在', srcs.every(function (s) { return /tenonrail_api_(?:ok|json|error)\s*\(/.test(s); }));
+  pass('D4 键/状态原样', srcs[0].indexOf('tenonrail_api_json($out') >= 0 && srcs[0].indexOf('? 400 : 200') >= 0
+    && srcs[1].indexOf('tenonrail_api_ok([') >= 0 && srcs[1].indexOf('退出成功') >= 0
+    && srcs[2].indexOf('tenonrail_api_json($out') >= 0 && srcs[2].indexOf('? 404 : 200') >= 0
+    && srcs[3].indexOf('$status = 500') >= 0 && srcs[3].indexOf("tenonrail_api_json($out, $status, null, 'no-store')") >= 0 && srcs[3].indexOf(", 403, null, 'no-store')") >= 0
+    && srcs[4].indexOf("$prog['success'] = true") >= 0 && srcs[4].indexOf("tenonrail_api_json($prog, 200, null, 'no-store')") >= 0 && srcs[4].indexOf(", 403, null, 'no-store')") >= 0
+    && srcs[5].split('tenonrail_api_ok([').length - 1 === 2 && srcs[5].indexOf("'access'") >= 0 && srcs[5].indexOf("'remaining_seconds'") >= 0 && srcs[5].indexOf("'video_remaining_seconds'") >= 0
+    && srcs[5].indexOf("tenonrail_api_error('Method Not Allowed', 405, [], 'no-store')") >= 0 && srcs[5].indexOf("tenonrail_api_error('音频服务不可用', 500, [], 'no-store')") >= 0
+    && srcs[6].indexOf('tenonrail_api_ok([') >= 0 && srcs[6].indexOf("'level'") >= 0 && srcs[6].indexOf("'promoter_pending'") >= 0 && srcs[6].indexOf('], 30)') >= 0
+    && srcs[6].indexOf("tenonrail_api_error('未登录', 401)") >= 0 && srcs[6].indexOf("tenonrail_api_error('未找到用户', 404)") >= 0
+    && srcs[7].indexOf("tenonrail_api_json(['ok' => false], 200, null, 'public, max-age=86400')") >= 0 && srcs[7].indexOf("tenonrail_api_json(['ok' => true, 'hex' => $hex], 200, null, 'public, max-age=86400')") >= 0
+    && srcs[8].indexOf("tenonrail_api_json(['ok' => $ok, 'reason' => $reason, 'url' => $url], $status, null, 'no-store')") >= 0
+    && srcs[9].split('tenonrail_api_json([').length - 1 === 4 && srcs[9].split("'available' =>").length - 1 === 4);
   pass('D5 成功体 25/32/58 且五件体数不变', (function () {
     const j = JSON.parse(read('regression/domains/api-success-keys.json'));
     const live = successKeys.build(successKeys.scan(), successKeys.clientFiles());

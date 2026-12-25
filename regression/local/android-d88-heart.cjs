@@ -18,23 +18,23 @@ function run() {
   let n = 0;
   const s0 = fs.readFileSync(path.join(baseFor(ROOT, 'content/js/nativePlayerOpen.js'), 'content/js/nativePlayerOpen.js'), 'utf8');
   n += 1;
-  const s1 = fs.readFileSync(path.join(baseFor(ROOT, 'mobile/android/app/src/main/java/com/your-project/app/PlayerUiPlugin.java'), 'mobile/android/app/src/main/java/com/your-project/app/PlayerUiPlugin.java'), 'utf8');
-  pass('mobile/android/app/src/main/java/com/your-project/app/PlayerUiPlugin.java:209 仍有现网原文（负锁）', s1.indexOf("SdyNativePlayerPage.show(act, title, artist, cuesJson, timed, pinyin, translation, hasPinyin, hasTrans);") >= 0, lines);
+  const s1 = fs.readFileSync(path.join(baseFor(ROOT, 'mobile/android/app/src/main/java/com/tenonrail/app/PlayerUiPlugin.java'), 'mobile/android/app/src/main/java/com/tenonrail/app/PlayerUiPlugin.java'), 'utf8');
+  pass('mobile/android/app/src/main/java/com/tenonrail/app/PlayerUiPlugin.java:209 仍有现网原文（负锁）', s1.indexOf("SdyNativePlayerPage.show(act, title, artist, cuesJson, timed, pinyin, translation, hasPinyin, hasTrans);") >= 0, lines);
   n += 1;
-  const s2 = fs.readFileSync(path.join(baseFor(ROOT, 'mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerLife.java'), 'mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerLife.java'), 'utf8');
+  const s2 = fs.readFileSync(path.join(baseFor(ROOT, 'mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerLife.java'), 'mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerLife.java'), 'utf8');
   n += 1;
-  const s3 = fs.readFileSync(path.join(baseFor(ROOT, 'mobile/android/app/src/main/java/com/your-project/app/SdyPageVisual.java'), 'mobile/android/app/src/main/java/com/your-project/app/SdyPageVisual.java'), 'utf8');
-  pass('mobile/android/app/src/main/java/com/your-project/app/SdyPageVisual.java:44 仍有现网原文（负锁）', s3.indexOf("static void setSheetSlide(boolean on) {") >= 0, lines);
+  const s3 = fs.readFileSync(path.join(baseFor(ROOT, 'mobile/android/app/src/main/java/com/tenonrail/app/SdyPageVisual.java'), 'mobile/android/app/src/main/java/com/tenonrail/app/SdyPageVisual.java'), 'utf8');
+  pass('mobile/android/app/src/main/java/com/tenonrail/app/SdyPageVisual.java:44 仍有现网原文（负锁）', s3.indexOf("static void setSheetSlide(boolean on) {") >= 0, lines);
   n += 1;
-  const s4 = fs.readFileSync(path.join(baseFor(ROOT, 'mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerSession.java'), 'mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerSession.java'), 'utf8');
-  pass('mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerSession.java:46 仍有现网原文（负锁）', s4.indexOf("boolean sheetSlide = true;") >= 0, lines);
+  const s4 = fs.readFileSync(path.join(baseFor(ROOT, 'mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerSession.java'), 'mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerSession.java'), 'utf8');
+  pass('mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerSession.java:46 仍有现网原文（负锁）', s4.indexOf("boolean sheetSlide = true;") >= 0, lines);
   n += 1;
   let plan = null;
   try { plan = fs.readFileSync(path.join(ROOT, "docs/wip/_drafts/修复-Android-迷你条展开旧动画-用户确认从约-70-展开位置淡入-20261201185808-215d88.md"), 'utf8'); }
   catch (error) { if (error.code !== 'ENOENT') throw error; }
   const beforeCut = plan !== null && !require('../../scripts/lib/tenonrail-draft-check.cjs').headOpened(plan);
   pass("content/js/nativePlayerOpen.js:45 替换锚符合开刀相位（负锁/反向锁）", s0.includes("env.nativeOpenWait = Promise.resolve(plug.open(env.nativePlayerUiFields(curOpen, { lite: true }))).then(function (res) {") === beforeCut, lines);
-  pass("mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerLife.java:149 替换锚符合开刀相位（负锁/反向锁）", s2.includes("s().overlay.post(SdyNativePlayerLife::playSheetIn);") === beforeCut, lines);
+  pass("mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerLife.java:149 替换锚符合开刀相位（负锁/反向锁）", s2.includes("s().overlay.post(SdyNativePlayerLife::playSheetIn);") === beforeCut, lines);
   // 网页枝 七个按钮
   // 防：!/不把 env.nativeOpenWait = Promise.resolve(plug.open(env.nativePlayerUiFields(curOpen, { lite: true }))).then(function (res) { 留给邻居/
   // 防：!/不把 SdyNativePlayerPage.show(act, title, artist, cuesJson, timed, pinyin, translation, hasPinyin, hasTrans); 留给邻居/

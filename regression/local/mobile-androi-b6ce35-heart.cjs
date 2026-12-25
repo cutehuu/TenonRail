@@ -16,8 +16,8 @@ function run() {
   results.length = 0;
   const lines = [];
   let n = 0;
-  const s0 = fs.readFileSync(path.join(PROJ, 'mobile/android/app/src/main/java/com/your-project/app/MainActivity.java'), 'utf8');
-  pass("mobile/android/app/src/main/java/com/your-project/app/MainActivity.java:31 仍有现网原文（负锁）", s0.includes("SplashScreen.installSplashScreen(this);"), lines);
+  const s0 = fs.readFileSync(path.join(PROJ, 'mobile/android/app/src/main/java/com/tenonrail/app/MainActivity.java'), 'utf8');
+  pass("mobile/android/app/src/main/java/com/tenonrail/app/MainActivity.java:31 仍有现网原文（负锁）", s0.includes("SplashScreen.installSplashScreen(this);"), lines);
   n += 1;
   pass('L2 装上 SplashScreen.installSplashScreen(this)', /SplashScreen\.installSplashScreen\(this\);/.test(s0), lines);
   // 网页枝没有系统开屏

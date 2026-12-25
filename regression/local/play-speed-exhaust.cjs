@@ -132,9 +132,9 @@ async function run() {
     keep: read('content/player-shell/tenonrailKeepSource.js'),
     cues: read('content/js/nativePlayerCues.js'),
     access: read('content/js/tenonrailAudioAccess.js'),
-    insert: read('mobile/android/app/src/main/java/com/your-project/app/SdyInsertAfter.java'),
-    listPhp: read('includes/sdy_list_signed_url.php'),
-    standbyJava: read('mobile/android/app/src/main/java/com/your-project/app/SdyAudioStandby.java'),
+    insert: read('mobile/android/app/src/main/java/com/tenonrail/app/SdyInsertAfter.java'),
+    listPhp: read('includes/tenonrail_list_signed_url.php'),
+    standbyJava: read('mobile/android/app/src/main/java/com/tenonrail/app/SdyAudioStandby.java'),
     packZip: read('scripts/deploy-pack-zip.cjs'),
     upload: read('scripts/upload-native-deploy-fast.cjs'),
     discover: read('content/js/discoverRank.js'),
@@ -198,7 +198,7 @@ async function run() {
   pass('!/missNoPendingGate', /!pending\[id\]/.test(files.miss) || /pending\[id\]/.test(files.miss));
   pass('!/missWaitTooShort', !/reason: 'miss-wait'/.test(files.miss) && !/Date\.now\(\) - t0 > 3200/.test(files.miss));
   pass('!/missTickMsRaise', !/setTimeout\(function \(\) \{ resolve\(tick\(\)\)/.test(files.miss));
-  pass('!/wrapNoGuard', /ready\.start\._tenonrailMissWait/.test(files.miss) && /start\._tenonrailMissWait = 1/.test(files.miss));
+  pass('!/wrapNoGuard', /ready\.start\._sdyMissWait/.test(files.miss) && /start\._sdyMissWait = 1/.test(files.miss));
   pass('!/missSeekHitWrong', /reason:\s*'miss'[\s\S]{0,80}seekHit:\s*0/.test(files.miss));
 
   /* —— 字幕 —— */

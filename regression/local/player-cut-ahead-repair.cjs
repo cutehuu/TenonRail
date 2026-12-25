@@ -29,10 +29,10 @@ async function run() {
   const buf = read('content/js/tenonrailAheadBuffer.js');
   const extra = read('content/js/tenonrailAheadProbeExtra.js');
   const plugin = read(
-    'mobile/android/app/src/main/java/com/your-project/app/PlaybackKeepAlivePlugin.java'
+    'mobile/android/app/src/main/java/com/tenonrail/app/PlaybackKeepAlivePlugin.java'
   );
   const engine = read(
-    'mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerEngine.java'
+    'mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerEngine.java'
   );
 
   pass('方案存在', /切曲前方缓冲维修/.test(plan));

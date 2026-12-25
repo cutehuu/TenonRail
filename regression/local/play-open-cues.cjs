@@ -32,8 +32,8 @@ async function run() {
   const split = read('content/js/nativePlayerAcceptSplit.js');
   const enter = read('content/js/nativePlayerEnter.js');
   const panel = lyricsPanelSrc.bundle();
-  const paint = read('mobile/android/app/src/main/java/com/your-project/app/SdyLyricPaint.java')
-    + read('mobile/android/app/src/main/java/com/your-project/app/SdyLyricHighlight.java');
+  const paint = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyLyricPaint.java')
+    + read('mobile/android/app/src/main/java/com/tenonrail/app/SdyLyricHighlight.java');
   const deploy = read('scripts/deploy-native-app-server.cjs');
   const hot = read('regression/manifests/web-hotfiles.cjs');
   const video = require('../lib/video-pager-src.cjs').bundle();

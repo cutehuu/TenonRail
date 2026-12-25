@@ -22,21 +22,21 @@ async function run() {
   }
 
   const files = [
-    'includes/sdy_follow_read.php',
+    'includes/tenonrail_follow_read.php',
     'api/follow-read/list.php',
     'api/follow-read/has.php',
     'api/follow-read/audio.php',
     'api/follow-read/delete.php',
     'api/follow-read/upload.php',
     'api/follow-read/probe.php',
-    'uploads/sdy_follow_read/.gitkeep',
+    'uploads/tenonrail_follow_read/.gitkeep',
   ];
   files.forEach(function (rel) {
     pass(rel + ' exists', fs.existsSync(path.join(baseFor(repoRoot(), rel.replace(/\//g, path.sep)), rel.replace(/\//g, path.sep))));
   });
 
-  const inc = read('includes/sdy_follow_read.php');
-  pass('CREATE TABLE sdy_follow_read', /CREATE TABLE IF NOT EXISTS sdy_follow_read/.test(inc));
+  const inc = read('includes/tenonrail_follow_read.php');
+  pass('CREATE TABLE tenonrail_follow_read', /CREATE TABLE IF NOT EXISTS tenonrail_follow_read/.test(inc));
   pass('unauth 请先登录', /请先登录/.test(inc));
   pass('follow-read.list probe', /'follow-read\.list'/.test(read('api/follow-read/list.php')));
   pass('list cover uses tenonrailWorkCoverUrl', /tenonrailWorkCoverUrl/.test(read('api/follow-read/list.php')));
@@ -59,16 +59,16 @@ async function run() {
   });
   pass('crashLog posts follow probe.php', /follow-read\/probe\.php/.test(read('content/js/tenonrailCrashLog.js')));
   pass('follow probe keepalive', /keepalive:\s*true/.test(read('content/js/tenonrailCrashLog.js')));
-  pass('probe.php inserts accept events', /sdy_accept_event_insert/.test(probePhp) && /sdy_crash_log_should_skip_sample/.test(probePhp));
+  pass('probe.php inserts accept events', /tenonrail_accept_event_insert/.test(probePhp) && /tenonrail_crash_log_should_skip_sample/.test(probePhp));
   pass('list unauth reason', /'unauth'/.test(read('api/follow-read/list.php')));
   pass('list empty copy in app', /还没有录音/.test(read('content/js/tenonrailUserWorks.js')));
   pass('playlist myread tab', /type: 'myread'/.test(read('content/player-shell/miniPlayerBar.js')));
   pass('web mic getUserMedia', /getUserMedia/.test(read('content/player-shell/followReadWebMic.js')) && /visibilitychange/.test(read('content/player-shell/followReadWebMic.js')));
   pass('web mic in version.php', /followReadWebMic\.js/.test(versionJsText()));
-  pass('has calls require_login', /sdy_follow_read_require_login/.test(read('api/follow-read/has.php')));
-  pass('audio calls require_login', /sdy_follow_read_require_login/.test(read('api/follow-read/audio.php')));
+  pass('has calls require_login', /tenonrail_follow_read_require_login/.test(read('api/follow-read/has.php')));
+  pass('audio calls require_login', /tenonrail_follow_read_require_login/.test(read('api/follow-read/audio.php')));
   pass('audio 404 JSON not work audio', /还没有录音/.test(read('api/follow-read/audio.php')));
-  pass('audio json ticket for exo', /json=1/.test(read('api/follow-read/audio.php')) && /sdy_follow_read_mint_ticket/.test(read('api/follow-read/audio.php')));
+  pass('audio json ticket for exo', /json=1/.test(read('api/follow-read/audio.php')) && /tenonrail_follow_read_mint_ticket/.test(read('api/follow-read/audio.php')));
   pass('resolveFollowReadUrl', /function resolveFollowReadUrl/.test(read('content/js/tenonrailAudioAccess.js')));
   pass('playbackSource myRead', /setPlaybackSource/.test(['tenonrailPlayerUtils','tenonrailPlayerSource','tenonrailPlayerNative','tenonrailPlayerHtml','playerCore'].map(function (n) { return read('content/player-shell/' + n + '.js'); }).join('\n')) && /resolveFollowReadUrl/.test(['tenonrailPlayerUtils','tenonrailPlayerSource','tenonrailPlayerNative','tenonrailPlayerHtml','playerCore'].map(function (n) { return read('content/player-shell/' + n + '.js'); }).join('\n')));
   pass('follow passHeld after last', /passHeld/.test(read('content/player-shell/followRead.js')) && /holdPass\(\)/.test(read('content/player-shell/followRead.js')));
@@ -81,11 +81,11 @@ async function run() {
   pass('upload transcodes ffmpeg m4a', /ffmpeg/.test(read('api/follow-read/upload.php')) && /\$takeId \. '\.m4a'/.test(read('api/follow-read/upload.php')));
   pass('upload writes wav-check', /'follow-read\.wav-check'/.test(read('api/follow-read/upload.php')));
   pass('upload writes stitch', /'follow-read\.stitch'/.test(read('api/follow-read/upload.php')));
-  pass('wave_check on m4a', /function sdy_follow_read_wave_check/.test(read('includes/sdy_follow_read.php')));
+  pass('wave_check on m4a', /function tenonrail_follow_read_wave_check/.test(read('includes/tenonrail_follow_read.php')));
   pass('save url uses /api/follow-read/upload', /api\/follow-read\/upload\.php/.test(read('content/player-shell/tenonrailPlayerFollowSaveSheet.js')));
   pass('audio Accept-Ranges', /Accept-Ranges/.test(read('api/follow-read/audio.php')));
   const getAudio = read('api/get_audio.php');
-  pass('get_audio must not serve follow-read', !/follow-read/.test(getAudio) && !/sdy_follow_read/.test(getAudio));
+  pass('get_audio must not serve follow-read', !/follow-read/.test(getAudio) && !/tenonrail_follow_read/.test(getAudio));
   const listJs = read('content/player-shell/nativePlaylist.js')
     + read('content/player-shell/nativePlaylistPrepare.js');
   const viewJs = require('../lib/full-player-src.cjs').bundle()
@@ -116,7 +116,7 @@ async function run() {
 
   const deploy = read('scripts/deploy-native-app-server.cjs');
   const hot = read('regression/manifests/web-hotfiles.cjs');
-  ['api/follow-read/list.php', 'api/follow-read/has.php', 'api/follow-read/audio.php', 'api/follow-read/upload.php', 'api/follow-read/probe.php', 'api/follow-read/delete.php', 'includes/sdy_follow_read.php'].forEach(function (rel) {
+  ['api/follow-read/list.php', 'api/follow-read/has.php', 'api/follow-read/audio.php', 'api/follow-read/upload.php', 'api/follow-read/probe.php', 'api/follow-read/delete.php', 'includes/tenonrail_follow_read.php'].forEach(function (rel) {
     pass('DEPLOY_FILES ' + rel, deploy.indexOf("'" + rel + "'") !== -1);
     pass('WEB_HOTFILES ' + rel, hot.indexOf("'" + rel + "'") !== -1);
   });

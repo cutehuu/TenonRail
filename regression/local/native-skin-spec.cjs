@@ -118,7 +118,7 @@ async function run() {
   }
 
   const registry = read(root, 'content/player-shell/mode/playerModeRegistry.js');
-  const javaSrc = read(root, 'mobile/android/app/src/main/java/com/your-project/app/SdyPlayerMode.java');
+  const javaSrc = read(root, 'mobile/android/app/src/main/java/com/tenonrail/app/SdyPlayerMode.java');
   const nativePlayer = read(root, 'content/js/nativePlayerEnter.js')
     + '\n' + read(root, 'content/js/nativePlayerEnterFog.js')
     + '\n' + read(root, 'content/js/nativePlayerEnterColor.js')
@@ -126,9 +126,9 @@ async function run() {
     + '\n' + read(root, 'content/js/nativePlayerOpen.js');
   const nativeMode = read(root, 'content/js/nativePlayerMode.js');
   const nativeFx = read(root, 'content/js/nativePlayerFx.js');
-  const playerBg = read(root, 'mobile/android/app/src/main/java/com/your-project/app/SdyPlayerBg.java');
-  const ambient = read(root, 'mobile/android/app/src/main/java/com/your-project/app/SdyAmbientAudio.java');
-  const starsBg = read(root, 'mobile/android/app/src/main/java/com/your-project/app/SdyStarsBg.java');
+  const playerBg = read(root, 'mobile/android/app/src/main/java/com/tenonrail/app/SdyPlayerBg.java');
+  const ambient = read(root, 'mobile/android/app/src/main/java/com/tenonrail/app/SdyAmbientAudio.java');
+  const starsBg = read(root, 'mobile/android/app/src/main/java/com/tenonrail/app/SdyStarsBg.java');
   const pond = read(root, 'content/js/divineModeEarlyInit/plugins/background/pondBackgroundPlugin.js');
   const fireplace = read(root, 'content/js/divineModeEarlyInit/plugins/background/fireplaceBackgroundPlugin.js');
   const starfield = require('../lib/starfield-src.cjs').bundle(root);

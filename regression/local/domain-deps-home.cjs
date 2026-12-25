@@ -1,12 +1,12 @@
 'use strict';
 const baseFor = require('../lib/product-root.cjs').baseFor;
-/* 防：!/(?:__tenonrailHomePaintIds|__tenonrailHomeRecBusy)/（共享名不得新增写者） */
+/* 防：!/(?:__sdyHomePaintIds|__sdyHomeRecBusy)/（共享名不得新增写者） */
 const fs = require('fs');
 const path = require('path');
 const { repoRoot } = require('../lib/repo-root.cjs');
 const gen = require('../../scripts/tenonrail-domain-deps.cjs');
 const DOMAIN = 'home';
-const SHARED = ['__tenonrailHomePaintIds', '__tenonrailHomeRecBusy'];
+const SHARED = ['__sdyHomePaintIds', '__sdyHomeRecBusy'];
 function read(rel) { return fs.readFileSync(path.join(baseFor(repoRoot(), rel), rel), 'utf8'); }
 function inDomain(rel, paths) { return paths.some(function (p) { return p.endsWith('/') ? rel.indexOf(p) === 0 : rel === p; }); }
 async function run() {

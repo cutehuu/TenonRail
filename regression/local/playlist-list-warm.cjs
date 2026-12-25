@@ -123,7 +123,7 @@ async function run() {
     && /scheduleCenter\(host, curId, sheetEl\)/.test(read('content/player-shell/miniPlaylistWindow.js'))
     && /maxSt/.test(read('content/player-shell/tenonrailPlaylistEdgeScroll.js'))
     && /edge/.test(read('content/player-shell/tenonrailPlaylistEdgeScroll.js'))
-    && /host\._tenonrailPad/.test(read('content/player-shell/tenonrailPlaylistEdgeScroll.js'))
+    && /host\._sdyPad/.test(read('content/player-shell/tenonrailPlaylistEdgeScroll.js'))
     && /paddingTop/.test(read('content/player-shell/tenonrailPlaylistEdgeScroll.js'))
     && /tenonrailPlaylistEdgeScroll\.js/.test(read('content/version-lists/js-08-player-shell.php'))
     && /tenonrailPlaylistPadCenter\.js/.test(read('content/version-lists/js-08-player-shell.php'))

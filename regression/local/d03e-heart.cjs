@@ -22,7 +22,7 @@ function run() {
   // 网页枝 七个按钮
   // 防：!/不把 * 播放页整页打开/收起：open / close / finishClose / settleClose。 留给邻居/
   // 防：!/不把 function isNativeSurfaceNow() { 留给邻居/
-  // 防：!/不把 if (!isNativeSurfaceNow()) global.__tenonrailMiniExpandPending = null; 留给邻居/
+  // 防：!/不把 if (!isNativeSurfaceNow()) global.__sdyMiniExpandPending = null; 留给邻居/
   // 防：!/不把 拍板2 留给邻居/
   // 防：!/不把 拍板3 留给邻居/
   const selfSrc = (function () { try { return fs.readFileSync(__filename, 'utf8'); } catch (e) { return ''; } })();

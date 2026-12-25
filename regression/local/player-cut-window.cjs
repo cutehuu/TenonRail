@@ -80,7 +80,7 @@ async function run() {
       + read('content/player-shell/miniPlaylistWindow.js');
     const works = read('api/content/works.php') + read('includes/media/works_around.php');
     const worksQ = read('includes/media/works_query.php');
-    const eng = read('mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerEngine.java');
+    const eng = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerEngine.java');
 
   // —— 下列 L2：已开刀才对产品红；未开刀时仍解析进 strongForbid 计数 ——
   if (unopened) {
@@ -126,7 +126,7 @@ async function run() {
       || /is-open|afterOpen|centerCurrent|scrollTop/.test(mini));
     pass('L2 H：playlist.window 探针', /playlist\.window/.test(mini));
     pass('L2 H：开层顶底夹紧 scrollTop 中间才居中', /paddingTop/.test(read('content/player-shell/tenonrailPlaylistEdgeScroll.js'))
-      && /_tenonrailPad/.test(read('content/player-shell/tenonrailPlaylistEdgeScroll.js'))
+      && /_sdyPad/.test(read('content/player-shell/tenonrailPlaylistEdgeScroll.js'))
       && /offsetTop/.test(read('content/player-shell/tenonrailPlaylistEdgeScroll.js'))
       && /maxSt/.test(read('content/player-shell/tenonrailPlaylistEdgeScroll.js'))
       && /edge/.test(read('content/player-shell/tenonrailPlaylistEdgeScroll.js')));
