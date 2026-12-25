@@ -15,7 +15,7 @@ const historyHash='4e3fba6d4de8dbebfc879d6e5a7a69a57f9e67dcc3b18649685d15232948c
 const inputsHash='771716de8e8b3fbb2102016c7427c582eb4ed1ac66a86c9a7673d24482dd1c5d';
 
 function fixedInputs(version) {
-  const dir=path.join(ROOT,'.sdy','acceptance',source);
+  const dir=path.join(ROOT,'.tenonrail','acceptance',source);
   const bytes=fs.readFileSync(path.join(dir,'evidence.json'));
   if (sha(bytes)!==historyHash) throw Error('第十轮原件失配');
   const log=JSON.parse(bytes),session=log.sessions[0].sessionId;
@@ -191,7 +191,7 @@ async function run(request) {
   if (repeat.executed.length || repeat.state.stage!=='verified') throw Error('同一份输入重复执行');
   if(!same(requireDispatch(),issued))throw Error('提交前派发变化');
   const submission=git.finish(candidate);
-  const archive=fs.mkdtempSync(path.join(ROOT,'.sdy','acceptance','candidate-'));
+  const archive=fs.mkdtempSync(path.join(ROOT,'.tenonrail','acceptance','candidate-'));
   const proof=path.join(archive,'evidence.json');
   fs.writeFileSync(proof,JSON.stringify({kind:'managed-synthetic-only',binding,source,historyHash,inputsHash,
     before,proposal,drafts,writes,held,prior,change,submission,final,repeat:repeat.executed,after,checkpoint:chain.file},null,2)+'\n',{flag:'wx',flush:true});
