@@ -227,14 +227,30 @@ function cleanTarget(to) {
 function verifyAt(to,text,head) {
   if (canonical(git(TARGET,['show',head+':'+to]).toString())!==text) throw Error('提交内容与候选不一致：'+to);
 }
+function unlockTarget(to) {
+  const abs=path.join(TARGET,to);
+  let mode=null;
+  try {
+    const st=fs.statSync(abs);
+    if(st.isFile() && !(st.mode & 0o200)){ mode=st.mode; fs.chmodSync(abs, st.mode | 0o200); }
+  } catch(e) { if(e.code!=='ENOENT') throw e; }
+  return () => {
+    if(mode===null) return;
+    try { fs.chmodSync(abs, mode); } catch(_) {}
+  };
+}
 function commitPublish(item,head) {
   const {to,from,text}=item;
   const expect=cleanTarget(to);
   const before=rev(TARGET);
-  const args=['scripts/tenonrail-console.cjs','改机器件','--exec','--path='+to,
-    '--expect-source='+expect,'--why='+describe(from,head)];
-  const r=cp.spawnSync(process.execPath,args,{cwd:TARGET,env:childEnv(),input:text,
-    encoding:'utf8',timeout:600000,windowsHide:true,maxBuffer:32*1024*1024});
+  const unlock=unlockTarget(to);
+  let r;
+  try {
+    const args=['scripts/tenonrail-console.cjs','改机器件','--exec','--path='+to,
+      '--expect-source='+expect,'--why='+describe(from,head)];
+    r=cp.spawnSync(process.execPath,args,{cwd:TARGET,env:childEnv(),input:text,
+      encoding:'utf8',timeout:600000,windowsHide:true,maxBuffer:32*1024*1024});
+  } finally { unlock(); }
   const rows=String(r.stdout||'').split(/\r?\n/).filter(s=>s.startsWith('[修改口回执] '));
   const receipt=rows.length===1 ? JSON.parse(rows[0].slice('[修改口回执] '.length)) : null;
   const after=rev(TARGET);
@@ -483,9 +499,15 @@ function runSync(opts={}) {
       push:()=>pushPublish(),confirm:confirmRemote
     });
     if (auto && !opts.dry) writeState(head,{manualFailures,pushedHead:st?.pushedHead});
-    if (!auto && !opts.dry && st?.manualFailures &&
-        Object.keys(st.manualFailures).length!==Object.keys(manualFailures).length)
-      writeState(st.head,{...st,manualFailures});
+    if (!auto && !opts.dry && st) {
+      const had = Object.keys(st.manualFailures||{}).length;
+      const left = Array.isArray(st.pending) ? st.pending.filter(f=>f!==manual) : [];
+      if (left.length !== (st.pending||[]).length || had !== Object.keys(manualFailures).length || st.error) {
+        const next = {...st, manualFailures, pending:left};
+        delete next.error;
+        writeState(st.head, next);
+      }
+    }
     return {...result,mode:auto?'auto':'sync',source:head};
   } catch(e) {
     if (auto && !opts.dry) {
