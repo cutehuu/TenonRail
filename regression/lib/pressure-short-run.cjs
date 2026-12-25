@@ -3,7 +3,7 @@
 const path=require('node:path'),fs=require('node:fs');
 const cp=require('node:child_process'),A=require('node:assert/strict');
 const obs=require('./pressure-observer.cjs'),review=require('./pressure-short-review.cjs');
-const root=path.resolve(__dirname,'../..'),archive=path.join(root,'.sdy','acceptance');
+const root=path.resolve(__dirname,'../..'),archive=path.join(root,'.tenonrail','acceptance');
 const order=['S6','S2','S3','S4','S1','S5'];
 const actions={S6:'candidate',S2:'queue',S3:'cover',S4:'recovery',S1:'page',S5:'behavior'};
 const digest=obj=>obs.sha(JSON.stringify(obj));
