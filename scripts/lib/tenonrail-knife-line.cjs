@@ -191,7 +191,7 @@ function selfCheck() {
   pass('快稿仍可落刀（层不是通道）', fastCut.code === 'apply-one' && fastCut.apply === true);
   pass('旧字幕锁是冻住的', touchesFrozen({ id: 'P2-01' }, ['regression/local/cut-lyric-land.cjs']));
   pass('升壳只有 P2-05 可以碰到安卓目录', touchesFrozen({ id: 'P4-01' }, ['mobile/android/app/build.gradle']) && !touchesFrozen({ id: 'P2-05' }, ['mobile/android/app/build.gradle']));
-  pass('日常开屏格可碰安卓', !touchesFrozen({ id: 'D-SPLASH' }, ['mobile/android/app/src/main/java/com/tenonrail/app/MainActivity.java']));
+  pass('日常开屏格可碰安卓', !touchesFrozen({ id: 'D-SPLASH' }, ['mobile/android/app/src/main/java/com/your-project/app/MainActivity.java']));
   const cut = classifyCut('[可执行] replace a.js\n[用法红] 不改\n[FAIL] 门\n');
   pass('拆步结果认得出待写和红', cut.pending && cut.bad && cut.usageRed && !cut.dirtyTree);
   const onlyDirty = classifyCut('[FAIL] 第二道门闸未过，按闸改方案，禁止退回改回归\n[FAIL] C3 工作树改动没写入审结 content/js/a.js\n');
