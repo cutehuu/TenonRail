@@ -118,7 +118,7 @@ function buildClosePlan(opts) {
     '| `content/js/tenonrailContentOverlay.js` | 首页和发现打开听单都经过这里的 `openPlaylistFromHome`。它不在任何一块围墙里 |',
     '| `api/library/favorites.php` | 播放壳 `content/player-shell/miniPlaylistLoad.js:55` 和 `content/js/tenonrailCatalogIndex.js:209` 都在拉。不是个人库私有 |',
     '| `api/library/history.php` | 播放壳 `content/player-shell/miniPlaylistLoad.js:70` 和首页 `content/js/tenonrailHomeWarm.js:69` 都在拉 |',
-    '| `includes/media/user_works_library.php` | `favorites.php`、`history.php` 的实现。`includes/tenonrail_random_like_share_items.php` 和 `includes/tenonrail_work_count_bump.php` 也 require 它 |',
+    '| `includes/media/user_works_library.php` | `favorites.php`、`history.php` 的实现。`includes/sdy_random_like_share_items.php` 和 `includes/sdy_work_count_bump.php` 也 require 它 |',
     '',
     '## 播放状态',
     '',
