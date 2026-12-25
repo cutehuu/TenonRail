@@ -42,7 +42,7 @@ function verified(rows,prior,short,decision) {
 // 新建预试的派发号与进化任务号分属两段。按中控原始参数摘要核验两段，不给新批补造上一轮。
 function pilotOrder(rows,row) {
   const {project,consoleRunId:id,sourceRunId,taskId,binding}=row;
-  A.equal(project,'your-project');
+  A.equal(project,'tenonrail');
   A.match(binding,/^[a-f0-9]{64}$/);
   A.equal(taskId,'pressure-'+binding.slice(0,24));
   A.equal(row.originTask,'');
@@ -153,7 +153,7 @@ function confirm(db,prior,short,checkOriginal) {
 }
 function checkPilotOrder(hash){
   const binding=hash('sample-root'),id='console-123-123456789abc';
-  const event={actor:'console',project:'your-project',runId:id,taskId:'initial',intentId:'pressure',machine:'tenonrail-red-lab'};
+  const event={actor:'console',project:'tenonrail',runId:id,taskId:'initial',intentId:'pressure',machine:'tenonrail-red-lab'};
   const command='scripts/tenonrail-red-lab.cjs';
   const orderHash=hash(JSON.stringify([id,'pressure','压测',event.machine,event.project,event.taskId,'','',command,['--pressure-pilot']]));
   const row={project:event.project,binding,sourceRunId:'pressure-'+binding,consoleRunId:id,originTask:'',originRun:'',
