@@ -3443,9 +3443,32 @@
       "events": [],
       "call": "",
       "deps": [
-        "scripts/lib/tenonrail-change-analysis.cjs"
+        "scripts/lib/tenonrail-console-bus.cjs",
+        "scripts/lib/tenonrail-console-gate.cjs",
+        "scripts/lib/tenonrail-edit-guard.cjs",
+        "scripts/lib/tenonrail-impact-spread.cjs",
+        "scripts/lib/tenonrail-intent-policy.cjs",
+        "scripts/lib/tenonrail-product-surface.cjs",
+        "scripts/lib/tenonrail-change-order.cjs",
+        "scripts/lib/tenonrail-config-readers.cjs",
+        "scripts/lib/tenonrail-task-baseline.cjs"
       ],
-      "name": "变更前只读分析。按任务"
+      "name": "变更前只读分析。按任务",
+      "activation": "写稿分析收到任务基线与显示配置修改诉求，编排步骤前比较配置读取接口",
+      "callers": [
+        "scripts/lib/tenonrail-draft-analyze.cjs#forDraft",
+        "scripts/lib/tenonrail-first-body.cjs#draftReview",
+        "scripts/lib/tenonrail-change-decision.cjs#fromBaseline"
+      ],
+      "builtins": [
+        "node:crypto",
+        "node:fs",
+        "node:path",
+        "node:util"
+      ],
+      "selfCheck": "node scripts/lib/tenonrail-change-analysis.cjs --self-check",
+      "ir": "无（查询型：原话、改前基线、项目约束 → 影响、备选改法和不确定项，不写盘）",
+      "readFace": "analyzeChange / forDraft / draftReview / fromBaseline"
     },
     {
       "id": "change-decision",
@@ -3498,10 +3521,21 @@
       "triggers": "见分册手册；需要时 --match 查询本册",
       "events": [],
       "call": "",
-      "deps": [
-        "scripts/lib/tenonrail-config-readers.cjs"
+      "deps": [],
+      "name": "不加载项目代码。",
+      "activation": "比较读取接口时核对同目录调用方的配置来源与默认值",
+      "callers": [
+        "scripts/lib/tenonrail-change-analysis.cjs#readers",
+        "scripts/lib/tenonrail-first-evidence.cjs#firstRead"
       ],
-      "name": "不加载项目代码。"
+      "builtins": [
+        "node:child_process",
+        "node:crypto",
+        "node:path"
+      ],
+      "selfCheck": "node scripts/lib/tenonrail-config-readers.cjs --self-check",
+      "ir": "无（查询型：配置目标和源码读口 → 读取来源、引用与歧义，不写盘）",
+      "readFace": "readers / firstRead"
     },
     {
       "id": "dialog-status",
@@ -3596,10 +3630,24 @@
       "triggers": "见分册手册；需要时 --match 查询本册",
       "events": [],
       "call": "",
-      "deps": [
-        "scripts/lib/tenonrail-part-links.cjs"
+      "deps": [],
+      "name": "源码依赖和自检方式",
+      "activation": "登记或复查声明直调关系的库文件时，读取源文件并核对接线",
+      "callers": [
+        "scripts/lib/tenonrail-part-registry.cjs#describe",
+        "scripts/lib/tenonrail-part-registry.cjs#declared",
+        "scripts/lib/tenonrail-part-registry.cjs#rows",
+        "scripts/lib/tenonrail-part-registry.cjs#refresh",
+        "scripts/tenonrail-wiring.cjs#audit"
       ],
-      "name": "源码依赖和自检方式"
+      "builtins": [
+        "node:fs",
+        "node:module",
+        "node:path"
+      ],
+      "selfCheck": "node scripts/lib/tenonrail-part-links.cjs --self-check",
+      "ir": "无（查询型：源码和实际调用 → 登记字段、手册行与不符项，不写盘）",
+      "readFace": "describe / rows / refresh / audit"
     },
     {
       "id": "task-baseline",
