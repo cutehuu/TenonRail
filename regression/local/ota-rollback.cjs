@@ -241,6 +241,22 @@ async function proveRollbackCheckpoint(tool, pass) {
 
 
 async function run() {
+  // 回滚故障演练只用临时归档和注入的 IO。公开示例无线上地址，
+  // 演练目标与登记表同源，绝不回落到真实项目的站点。
+  const entry = require('../../scripts/lib/tenonrail-project-config.cjs').project();
+  if (entry.project !== 'sample' || entry.server?.host !== 'sample.invalid' || entry.server.verifyBase) {
+    return runChecks();
+  }
+  const key = 'TENONRAIL_VERIFY_BASE', before = process.env[key];
+  try {
+    process.env[key] = 'https://' + entry.server.host + '/' + entry.project;
+    return await runChecks();
+  } finally {
+    if (before === undefined) delete process.env[key]; else process.env[key] = before;
+  }
+}
+
+async function runChecks() {
   const lines = [];
   let ok = true;
   function pass(name, cond) {

@@ -28,7 +28,7 @@ function load(src) {
   if (!head) return null;
   var code = head + '\n' + grab(src, 'bareItemUrl') + '\n' + grab(src, 'sameSiteSkinUrl');
   if (code.indexOf('function sameSiteSkinUrl') < 0) return null;
-  return new Function('siteBase', code + '\nreturn sameSiteSkinUrl;')(function () { return 'https://example.com/tenonrail'; });
+  return new Function('siteBase', code + '\nreturn sameSiteSkinUrl;')(function () { return 'https://example.com/your-project'; });
 }
 function judge(s) {
   var t = String(s), f = [];
@@ -53,11 +53,11 @@ async function run() {
   pass('X2 负向：空源码红', judge('').length > 0);
   const fn = load(src);
   const rewritten = fn ? String(fn('https://example.invalid/skins/previews/yuetan.jpg')) : '';
-  pass('X3 example.invalid 改写到 siteBase', rewritten === 'https://example.com/tenonrail/skins/previews/yuetan.jpg');
+  pass('X3 example.invalid 改写到 siteBase', rewritten === 'https://example.com/your-project/skins/previews/yuetan.jpg');
   pass('L2 禁 改写后仍指死域', !/songdu\.yun/.test(rewritten));
   pass('L2 禁 改写空返回', rewritten.length > 0 && !/undefined/.test(rewritten));
   const legacy = fn ? String(fn('https://example.com/skins/thumbs/yuetan.jpg')) : '';
-  pass('X4 旧 example.com 仍归一到 siteBase', legacy === 'https://example.com/tenonrail/skins/thumbs/yuetan.jpg' && !/songduke\.com\/skins\/thumbs/.test(legacy));
+  pass('X4 旧 example.com 仍归一到 siteBase', legacy === 'https://example.com/your-project/skins/thumbs/yuetan.jpg' && !/songduke\.com\/skins\/thumbs/.test(legacy));
   pass('X5 known-red 退场且不回潮', judgeBaseline(read('regression/domains/ui-smoke-baseline.json')).length === 0);
   pass('X6 点名套件已注册', read('regression/run.cjs').indexOf("require('./local/a13-immersive-cover.cjs'),") >= 0);
   return { ok: ok, lines: lines };

@@ -118,7 +118,7 @@ async function run() {
       escapeHtml: function (s) { return String(s == null ? '' : s); },
       switchTab: function () {},
       SEARCH_CATS: [],
-      SEARCH_RECENT_KEY: 'tenonrail_recent_probe',
+      SEARCH_RECENT_KEY: 'sdy_recent_probe',
       openPlaylistFromHome: function () {},
       prefetchWork: function () {},
       setTingdanCtx: function () {},

@@ -31,12 +31,12 @@ async function run() {
   pass('B3 旧 json 直连已清', oldJson === 0);
   pass('B4 工具分旧/统一', dialect.dialectOf("require_once __DIR__ . '/../_session.php';").boot === 'session' && dialect.dialectOf(BOOT).boot === 'unified');
   const cfg = read('content/js/native/native-config.js');
-  pass('B5 方言仍走 tenonrail_api', srcs.every(function (s) { return /tenonrail_api_(ok|error|json)\(/.test(s); }));
+  pass('B5 方言仍走 sdy_api', srcs.every(function (s) { return /sdy_api_(ok|error|json)\(/.test(s); }));
   pass('B7 产品读锚仍在', cfg.indexOf('if (!r.ok)') >= 0);
   pass('B6 注册', read('regression/run.cjs').indexOf("require('./local/n2-route-batch5.cjs'),") >= 0);
   pass('L2 禁旧 session 引导', srcs.every(function (s) { return !/require_once __DIR__ \. '\/\.\.\/_session\.php';/.test(s); }));
   pass('L2 禁旧 json 引导', srcs.every(function (s) { return !/require_once __DIR__ \. '\/\.\.\/_json\.php';/.test(s); }));
-  pass('L2 禁失败体改 200', srcs.every(function (s) { return s.indexOf('tenonrail_api_error(') >= 0 && !/http_response_code\(\s*200\s*\)/.test(s); }));
+  pass('L2 禁失败体改 200', srcs.every(function (s) { return s.indexOf('sdy_api_error(') >= 0 && !/http_response_code\(\s*200\s*\)/.test(s); }));
   return { ok: ok, lines: lines };
 }
 module.exports = { name: 'local/n2-route-batch5', run: run };

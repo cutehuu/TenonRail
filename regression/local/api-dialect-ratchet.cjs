@@ -2,7 +2,7 @@
 
 /**
  * API 响应方言棘轮（阶段 5-2）。
- * 活路动作：tenonrail_api_json / tenonrail_api_error / tenonrail_api_ok
+ * 活路动作：sdy_api_json / sdy_api_error / sdy_api_ok
  * 现网基线：regression/manifests/api-dialect-baseline.json（scripts/tenonrail-api-dialect-baseline.cjs 生成）。
  * 改后应绿；改前本件在 get_audio 迁移项上红。
  * 防：!/echo json_encode\(/（get_audio 仍直出）
@@ -57,7 +57,7 @@ async function run() {
   pass('L2 须 出口支持 no-store', /cacheControl/.test(exitSrc) && /no-store/.test(hot)
     && /flags/.test(exitSrc) && /JSON_UNESCAPED_UNICODE/.test(hot));
 
-  pass('L2 禁 get_audio 直出', !/echo json_encode\(/.test(hot) && /tenonrail_api_json(_ex)?\(/.test(hot));
+  pass('L2 禁 get_audio 直出', !/echo json_encode\(/.test(hot) && /sdy_api_json(_ex)?\(/.test(hot));
   pass('L2 须 get_audio 同载荷', /'success'\s*=>\s*true/.test(hot) && /'timing'\s*=>/.test(hot));
   const fresh = base && base.files ? Object.keys(snap.files).filter(function (rel) {
     return !base.files[rel];
@@ -135,9 +135,9 @@ async function run() {
   const mergedRows = rows.filter(function (f) { return MERGED.indexOf(f.file) >= 0; });
   pass('L2 须 并档三件现扫都判 unified', mergedRows.length === MERGED.length && mergedRows.every(function (f) { return f.boot === 'unified'; }));
   pass('L2 须 并档三件正文都有 _boot.php 那一行', MERGED.every(function (rel) { return mergedSrc(rel).indexOf(BOOT_LINE) >= 0; }));
-  pass('L2 须 并档三件仍有真出口（tenonrail_api_json／tenonrail_api_ok／tenonrail_api_error 至少一处被调用）', MERGED.every(function (rel) {
-    return /tenonrail_api_(json|ok|error)\(/.test(mergedSrc(rel));
-  }) && mergedSrc('api/app_bootstrap.php').indexOf('tenonrail_api_json(') >= 0);
+  pass('L2 须 并档三件仍有真出口（sdy_api_json／sdy_api_ok／sdy_api_error 至少一处被调用）', MERGED.every(function (rel) {
+    return /sdy_api_(json|ok|error)\(/.test(mergedSrc(rel));
+  }) && mergedSrc('api/app_bootstrap.php').indexOf('sdy_api_json(') >= 0);
   /* 防：!/require_once __DIR__ . '/_session.php';/ —— 并档件不许留裸 session 引导（那等于绕过统一入口自己开会话） */
   pass('L2 禁 并档三件留裸 session 引导', !MERGED.some(function (rel) {
     return /require_once __DIR__ \. '\/_session\.php';/.test(mergedSrc(rel));

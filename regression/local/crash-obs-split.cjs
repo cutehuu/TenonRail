@@ -71,20 +71,20 @@ async function run() {
 
   pass('persist still exists', /function persist\(item\)/.test(js));
   pass('accept fail-only', /function acceptIsFailReason/.test(js) && /if \(!acceptIsFailReason\(reason\)\)/.test(js) && !/var everyHit/.test(js));
-  pass('insert still tenonrail_crash_logs', /INSERT INTO tenonrail_crash_logs/.test(php));
-  pass('redact still on insert', /tenonrail_crash_log_redact_extra/.test(php) && /function tenonrail_crash_log_secret_keys/.test(php));
-  pass('sample skip still heartbeat only', /function tenonrail_crash_log_should_skip_sample/.test(php));
-  pass('follow-read probe still insert', /tenonrail_accept_event_insert/.test(fr) && /POST api\/follow-read\/probe\.php/.test(fr));
-  pass('desk home does not insert crash.obs.desk', /\$deskProbe = 'crash\.obs\.desk'/.test(api) && !/tenonrail_crash_log_insert\(\$pdo, \$deskRow\)/.test(api) && !/tenonrail_accept_event_insert\(\$pdo, \$deskRow\)/.test(api));
-  pass('accept events table insert', /INSERT INTO tenonrail_accept_events/.test(php) && /function tenonrail_accept_event_insert/.test(php));
+  pass('insert still sdy_crash_logs', /INSERT INTO sdy_crash_logs/.test(php));
+  pass('redact still on insert', /sdy_crash_log_redact_extra/.test(php) && /function sdy_crash_log_secret_keys/.test(php));
+  pass('sample skip still heartbeat only', /function sdy_crash_log_should_skip_sample/.test(php));
+  pass('follow-read probe still insert', /sdy_accept_event_insert/.test(fr) && /POST api\/follow-read\/probe\.php/.test(fr));
+  pass('desk home does not insert crash.obs.desk', /\$deskProbe = 'crash\.obs\.desk'/.test(api) && !/sdy_crash_log_insert\(\$pdo, \$deskRow\)/.test(api) && !/sdy_accept_event_insert\(\$pdo, \$deskRow\)/.test(api));
+  pass('accept events table insert', /INSERT INTO sdy_accept_events/.test(php) && /function sdy_accept_event_insert/.test(php));
   pass('accept_events view empty copy', /view === 'accept_events'/.test(api) && /验收事件表还没有行/.test(api));
   pass('qa-change-gate still uses hasAcceptHook', /hasAcceptHook/.test(gate) && /function hasAcceptHook/.test(map));
   pass('qa-change-gate missing hook is FAIL', /pass\('挂钩 ' \+ rel, false\)/.test(gate) && !/挂钩不强制/.test(gate));
   pass('settle still forbids reply without fill', /不准回人/.test(settle));
   pass('query settle spawn is opt-in', /TENONRAIL_SETTLE/.test(query) && /--debug/.test(query) && /if \(!wantSettle\)/.test(query));
-  pass('query-crash-logs reads tenonrail_accept_events', /tenonrail_accept_events/.test(query));
+  pass('query-crash-logs reads sdy_accept_events', /sdy_accept_events/.test(query));
   pass('persist off returns without throw', /obsKnownOff/.test(js) && /catch \(ePersist\)/.test(js));
-  pass('api GET obs_gate before login', /viewEarly === 'obs_gate'/.test(api) && /function tenonrail_obs_gate_enabled/.test(php));
+  pass('api GET obs_gate before login', /viewEarly === 'obs_gate'/.test(api) && /function sdy_obs_gate_enabled/.test(php));
   pass('api POST obs_gate staff', /\$action === 'obs_gate'/.test(api));
   pass(
     'local regression does not require query-crash-logs suite',

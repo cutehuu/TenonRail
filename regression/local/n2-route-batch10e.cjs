@@ -1,6 +1,6 @@
 'use strict';
 const countLib = require('../../scripts/lib/tenonrail-suite-count-lib.cjs');
-/* 防：!/tenonrail_api_ok/（redemption/log-user/get-messages/send-message 未裁定前不得静默收口） */
+/* 防：!/sdy_api_ok/（redemption/log-user/get-messages/send-message 未裁定前不得静默收口） */
 const fs = require('fs');
 const path = require('path');
 const { repoRoot } = require('../lib/repo-root.cjs');
@@ -48,18 +48,18 @@ async function run() {
   pass('D4 get-messages 大响应链冻结', msg.indexOf('Content-Length') >= 0 && msg.indexOf('ob_end_clean') >= 0 && msg.indexOf('$jsonOutput') >= 0);
   const send = read('api/send-message.php');
   pass('D5 send-message 通知/不终止冻结', send.indexOf('fastcgi_finish_request') >= 0
-    && send.indexOf('tenonrail_message_ws_notify_new') >= 0 && send.indexOf('$receiverUnread = 1') >= 0);
+    && send.indexOf('sdy_message_ws_notify_new') >= 0 && send.indexOf('$receiverUnread = 1') >= 0);
   const redeem = read('api/redemption-code.php');
-  pass('D6 redemption-code 待裁定冻结', redeem.indexOf("echo json_encode(['status' => 'success'") >= 0 && redeem.indexOf('tenonrail_api_ok') < 0);
+  pass('D6 redemption-code 待裁定冻结', redeem.indexOf("echo json_encode(['status' => 'success'") >= 0 && redeem.indexOf('sdy_api_ok') < 0);
   pass('D7 计数自洽（现读）', (function () {
     const j = JSON.parse(read('regression/ci-subset.json'));
     return countLib.verify(path.join(__dirname, '..', '..')).ok && j.incloud.indexOf('regression/local/n2-route-batch10e.cjs') >= 0;
   })());
   pass('D8 注册', read('regression/run.cjs').indexOf("require('./local/n2-route-batch10e.cjs'),") >= 0);
-  pass('L2 禁 redemption-code 未裁定收口', !/tenonrail_api_ok\s*\(/.test(redeem));
-  pass('L2 禁 log-user-event 未裁定收口', !/tenonrail_api_ok\s*\(/.test(log));
-  pass('L2 禁 get-messages 未裁定收口', !/tenonrail_api_ok\s*\(/.test(msg));
-  pass('L2 禁 send-message 未裁定收口', !/tenonrail_api_ok\s*\(/.test(send));
+  pass('L2 禁 redemption-code 未裁定收口', !/sdy_api_ok\s*\(/.test(redeem));
+  pass('L2 禁 log-user-event 未裁定收口', !/sdy_api_ok\s*\(/.test(log));
+  pass('L2 禁 get-messages 未裁定收口', !/sdy_api_ok\s*\(/.test(msg));
+  pass('L2 禁 send-message 未裁定收口', !/sdy_api_ok\s*\(/.test(send));
   const upl = read('api/upload_moment_image.php');
   const hotManifest = read('regression/manifests/web-hotfiles.cjs');
   const deploySrc = read('scripts/deploy-native-app-server.cjs');

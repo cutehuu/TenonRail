@@ -32,7 +32,7 @@ async function run() {
   pass('web tab persist skips native hash', /function persistWebTab[\s\S]*if \(box\.isNativeApp\(\)\) return/.test(app)
     && /replaceState/.test(app));
   pass('web tab hold hides home first paint', /tenonrail-web-tab-hold/.test(index)
-    && /tenonrail_web_tab/.test(index)
+    && /sdy_web_tab/.test(index)
     && /html\.tenonrail-web-tab-hold #panel-home/.test(index));
   pass('boot restores tab before home show', /readPersistedWebTab/.test(app)
     && /acceptWebTabRestore/.test(app)

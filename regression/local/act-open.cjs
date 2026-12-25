@@ -80,20 +80,20 @@ function run() {
     ['content/js/nativePlayerPush.js', 'resolveFogHex(coverUrl)'],
     ['api/work-like.php', '操作过快'],
     ['api/work-like.php', "$mode = 'toggle'"],
-    ['includes/tenonrail_work_count_bump.php', 'if ($mine)'],
-    ['includes/tenonrail-work-likes.php', 'tenonrail_work_like_step('],
+    ['includes/sdy_work_count_bump.php', 'if ($mine)'],
+    ['includes/tenonrail-work-likes.php', 'sdy_work_like_step('],
     ['includes/media/user_works_library.php', '无效操作'],
-    ['includes/tenonrail_random_pool.php', 'tenonrail_random_fill_fog_hex'],
+    ['includes/sdy_random_pool.php', 'sdy_random_fill_fog_hex'],
     ['content/player-shell/mode/coverColorExtractor.js', 'ingestPoolFog'],
     ['content/css/content-app.css', '#full-btn-like.is-on .tenonrail-act-count'],
-    ['includes/tenonrail-work-likes.php', 'tenonrail_discover_on_like('],
-    ['includes/tenonrail_discover_snap.php', 'tenonrail_discover_maybe_rebuild_snaps('],
-    ['includes/tenonrail_work_count_bump.php', 'tenonrailUserToggleFavorite('],
-    ['includes/tenonrail_work_count_bump.php', 'tenonrail_work_count_bump('],
-    ['includes/tenonrail_discover_snap.php', 'tenonrail_work_count_bump('],
-    ['mobile/android/app/src/main/java/com/tenonrail/app/SdyRandomActCount.java', 'w * 0.36f'],
-    ['mobile/android/app/src/main/java/com/tenonrail/app/SdyRandomActCount.java', 'r * 0.22f'],
-    ['mobile/android/app/src/main/java/com/tenonrail/app/SdyRandomActCount.java', 'tenonrail_native_player_like), SdyPlayerState']
+    ['includes/tenonrail-work-likes.php', 'sdy_discover_on_like('],
+    ['includes/sdy_discover_snap.php', 'sdy_discover_maybe_rebuild_snaps('],
+    ['includes/sdy_work_count_bump.php', 'tenonrailUserToggleFavorite('],
+    ['includes/sdy_work_count_bump.php', 'sdy_work_count_bump('],
+    ['includes/sdy_discover_snap.php', 'sdy_work_count_bump('],
+    ['mobile/android/app/src/main/java/com/your-project/app/SdyRandomActCount.java', 'w * 0.36f'],
+    ['mobile/android/app/src/main/java/com/your-project/app/SdyRandomActCount.java', 'r * 0.22f'],
+    ['mobile/android/app/src/main/java/com/your-project/app/SdyRandomActCount.java', 'sdy_native_player_like), SdyPlayerState']
   ];
   live.forEach(function (pair) {
     pass('live ' + pair[1], read(pair[0]).indexOf(pair[1]) >= 0);
@@ -102,13 +102,13 @@ function run() {
   const must = [
     "$mode !== 'add'", 'paintFogHex', 'bindCover', 'resumePlaySlot', 'font-size: 22px', 'font-size: 26px',
     'circle 9px', 'circle 9px at 100% 0%', 'circle 14px at 100% 0%', 'tenonrailUserGetWorkIds(',
-    'tenonrail_discover_rebuild_ranks_snap(', 'tenonrail_discover_maybe_rebuild_snaps(', 'w * 0.28f', 'r * 0.15f',
+    'sdy_discover_rebuild_ranks_snap(', 'sdy_discover_maybe_rebuild_snaps(', 'w * 0.28f', 'r * 0.15f',
     'w * 0.42f', 'r * 0.42f', '0.28f', '0.15f', '0.42', '14px', '22px', '26px', 'action=set', 'action=toggle',
     'liked', 'if ($mine)', 'itemsToShow', 'paint(random)', 'getDominantColor', 'resolveFogHex', 'setQueue(',
-    'player.setQueue', 'SdyPlayerState.liked, 26', "tenonrail_api_error('操作过快', 429)", '操作过快', 'fog_hex',
-    'tenonrail_work_count_bump', 'tenonrailUserToggleFavorite(', 'tenonrailUserToggleFavorite($pdo, $userId, $workId, $action)',
-    "tenonrail_work_count_bump($pdo, $workId, 'like_count', $likeCount)",
-    "tenonrail_work_count_bump($pdo, $workId, 'fav_count', $delta)"
+    'player.setQueue', 'SdyPlayerState.liked, 26', "sdy_api_error('操作过快', 429)", '操作过快', 'fog_hex',
+    'sdy_work_count_bump', 'tenonrailUserToggleFavorite(', 'tenonrailUserToggleFavorite($pdo, $userId, $workId, $action)',
+    "sdy_work_count_bump($pdo, $workId, 'like_count', $likeCount)",
+    "sdy_work_count_bump($pdo, $workId, 'fav_count', $delta)"
   ].join(' ');
   pass('must named', must.indexOf('paintFogHex') >= 0 && must.indexOf('bindCover') >= 0 && must.indexOf('resumePlaySlot') >= 0 && must.indexOf('circle 9px') >= 0);
   pass('like file has no toggle', read('content/js/tenonrailWorkLikeBtn.js').indexOf('action=toggle') < 0);

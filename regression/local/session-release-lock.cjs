@@ -58,8 +58,8 @@ function run() {
         pass(rel + ' 自己不写 $_SESSION', !hasSessionWrite(src));
     });
 
-    pass('音频代理在 tenonrail_audio_proxy_stream 之前放锁',
-        releaseBefore(audio, 'tenonrail_audio_proxy_stream($target)'));
+    pass('音频代理在 sdy_audio_proxy_stream 之前放锁',
+        releaseBefore(audio, 'sdy_audio_proxy_stream($target)'));
     pass('音频代理自己不写 $_SESSION（放锁后不丢写）', !hasSessionWrite(audio));
     pass('视频代理在 curl 执行前放锁', releaseBefore(video, 'curl_exec('));
     pass('视频代理自己不写 $_SESSION', !hasSessionWrite(video));
@@ -72,9 +72,9 @@ function run() {
         /^tenonrail_session_start_for_read\(\);/m.test(entry) && /tenonrail_session_release\(\);/m.test(getAudio));
 
     // 反向夹具：把放锁放到转发之后必须判红
-    const wrong = 'tenonrail_audio_proxy_stream($target);\ntenonrail_session_release();';
-    pass('反向：放锁在转发之后判红', !releaseBefore(wrong, 'tenonrail_audio_proxy_stream($target)'));
-    pass('反向：没有放锁判红', !releaseBefore('tenonrail_audio_proxy_stream($target);', 'tenonrail_audio_proxy_stream($target)'));
+    const wrong = 'sdy_audio_proxy_stream($target);\ntenonrail_session_release();';
+    pass('反向：放锁在转发之后判红', !releaseBefore(wrong, 'sdy_audio_proxy_stream($target)'));
+    pass('反向：没有放锁判红', !releaseBefore('sdy_audio_proxy_stream($target);', 'sdy_audio_proxy_stream($target)'));
     pass('反向：清单放锁放到读清单之后判红',
         !releaseBefore('tenonrail_native_ota_read_manifest_for_request();\ntenonrail_session_release();', 'tenonrail_native_ota_read_manifest_for_request()'));
     const mutated = read('api/library/comments.php').replace('tenonrail_session_release();', '');

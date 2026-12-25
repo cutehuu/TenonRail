@@ -370,7 +370,7 @@ async function run() {
   pass('L2 反锁①：滚动值不得写进 localStorage／sessionStorage／后端',
     !/tabScrollMemo[^;\n]{0,120}(setItem|localStorage|sessionStorage)/.test(navSrc)
     && !/(localStorage|sessionStorage)\.setItem\(\s*['"][^'"]*[Ss]croll/.test(navSrc)
-    && !/tenonrail_tab_scroll|tenonrail_scroll_memo/.test(navSrc)
+    && !/sdy_tab_scroll|sdy_scroll_memo/.test(navSrc)
     && !/fetch\([^)]{0,60}scroll/.test(navSrc));
   /* 反锁②（真 !/re/.test()）：未开的两形（后台返回／深链）不得留半成品分支 */
   pass('L2 反锁②：后台返回与深链不得留半成品分支（本刀只开底栏切页那一形）',
@@ -405,12 +405,12 @@ async function run() {
     return m.pageY() !== 640;
   })());
   const mutPersist = navSrc.replace(THRESH,
-    "if (maxY > 8) { global.sessionStorage.setItem('tenonrail_tab_scroll', String(maxY)); " + THRESH.replace('if (maxY > 8) ', '') + ' }');
+    "if (maxY > 8) { global.sessionStorage.setItem('sdy_tab_scroll', String(maxY)); " + THRESH.replace('if (maxY > 8) ', '') + ' }');
   pass('手术四：把账塞进 sessionStorage 时反锁①会红（不是摆设）',
     mutPersist !== navSrc
     && (/tabScrollMemo[^;\n]{0,120}(setItem|localStorage|sessionStorage)/.test(mutPersist)
       || /(localStorage|sessionStorage)\.setItem\(\s*['"][^'"]*[Ss]croll/.test(mutPersist)
-      || /tenonrail_tab_scroll|tenonrail_scroll_memo/.test(mutPersist)));
+      || /sdy_tab_scroll|sdy_scroll_memo/.test(mutPersist)));
   const mutBackground = navSrc.replace('var tabScrollMemo = {};',
     "var tabScrollMemo = {};\n        global.document.addEventListener && global.document.addEventListener('visibilitychange', function () { tabScrollMemo.resume = 1; });");
   pass('手术五：给后台返回留一条写账分支时反锁②会红（未开的形不留半成品）',

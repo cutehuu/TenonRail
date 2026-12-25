@@ -39,32 +39,32 @@ async function run() {
     + '\n'
     + read('content/js/nativePlayerPush.js');
   const enterJs = read('content/js/nativePlayerEnter.js');
-  const page = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerPage.java')
+  const page = read('mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerPage.java')
     + '\n'
-    + read('mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerSession.java')
+    + read('mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerSession.java')
     + '\n'
-    + read('mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerLife.java')
+    + read('mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerLife.java')
     + '\n'
-    + read('mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerClock.java')
+    + read('mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerClock.java')
     + '\n'
-    + read('mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerSeek.java');
-  const followChrome = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyFollowReadChrome.java');
-  const probe = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyPlayerProbe.java')
+    + read('mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerSeek.java');
+  const followChrome = read('mobile/android/app/src/main/java/com/your-project/app/SdyFollowReadChrome.java');
+  const probe = read('mobile/android/app/src/main/java/com/your-project/app/SdyPlayerProbe.java')
     + '\n'
-    + read('mobile/android/app/src/main/java/com/tenonrail/app/SdyPlayerProbeCore.java')
+    + read('mobile/android/app/src/main/java/com/your-project/app/SdyPlayerProbeCore.java')
     + '\n'
-    + read('mobile/android/app/src/main/java/com/tenonrail/app/SdyPlayerProbeLayout.java')
+    + read('mobile/android/app/src/main/java/com/your-project/app/SdyPlayerProbeLayout.java')
     + '\n'
-    + read('mobile/android/app/src/main/java/com/tenonrail/app/SdyPlayerProbeFog.java')
+    + read('mobile/android/app/src/main/java/com/your-project/app/SdyPlayerProbeFog.java')
     + '\n'
-    + read('mobile/android/app/src/main/java/com/tenonrail/app/SdyPlayerProbeLyrics.java')
+    + read('mobile/android/app/src/main/java/com/your-project/app/SdyPlayerProbeLyrics.java')
     + '\n'
-    + read('mobile/android/app/src/main/java/com/tenonrail/app/SdyPlayerProbeLyricPaint.java');
-  const state = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyPlayerState.java');
-  const eng = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerEngine.java')
+    + read('mobile/android/app/src/main/java/com/your-project/app/SdyPlayerProbeLyricPaint.java');
+  const state = read('mobile/android/app/src/main/java/com/your-project/app/SdyPlayerState.java');
+  const eng = read('mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerEngine.java')
     + '\n'
-    + read('mobile/android/app/src/main/java/com/tenonrail/app/SdyEngineTee.java');
-  const cover = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyCoverCache.java');
+    + read('mobile/android/app/src/main/java/com/your-project/app/SdyEngineTee.java');
+  const cover = read('mobile/android/app/src/main/java/com/your-project/app/SdyCoverCache.java');
   const debt = read('regression/locks/player-native-debt.cjs');
 
   pass(
@@ -104,12 +104,12 @@ async function run() {
     'plan forbids shrinking PENDING',
     /PENDING 条数本刀不得减少/.test(plan) || /PENDING 不减少/.test(plan)
   );
-  const coverChrome = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyCoverChrome.java');
+  const coverChrome = read('mobile/android/app/src/main/java/com/your-project/app/SdyCoverChrome.java');
   const bgFn = coverChrome;
   pass(
     'knife A bindBgCover pageView',
-    /pageView\(R\.id\.tenonrail_native_player_bg\)/.test(bgFn)
-      && /pageView\(R\.id\.tenonrail_native_player_scrim\)/.test(bgFn)
+    /pageView\(R\.id\.sdy_native_player_bg\)/.test(bgFn)
+      && /pageView\(R\.id\.sdy_native_player_scrim\)/.test(bgFn)
       && !/overlay\.findViewById/.test(bgFn)
   );
   pass(

@@ -27,7 +27,7 @@ async function run() {
   const home = require('../lib/home-shell-src.cjs').bundle() + read('content/js/catalogHomeRecBtn.js');
   const html = require('../lib/index-src.cjs').bundle();
   const css = read('content/css/content-app.css');
-  const pref = read('includes/tenonrail_user_listen_pref.php');
+  const pref = read('includes/sdy_user_listen_pref.php');
   const authorInc = read('includes/media/author_home_query.php');
 
   pass('types no ava/len filter', /ava NOT LIKE '%\/山水.jpg'/.test(catalog) === false && /CHAR_LENGTH\(TRIM\(zhiding\)\) BETWEEN/.test(catalog) === false);
@@ -37,17 +37,17 @@ async function run() {
   pass('collection leaf level1', /if \(\!\$items && \$attachNonLevel1\)/.test(group) && /\$items\[\] = \['id' => \$pid, 'name' => \$selfName\]/.test(group));
   pass('collection leaf opens works', /var sole = kind === 'collection'/.test(home) && /openCatalogFromList\(kind, group\.id\)/.test(home));
   pass('DEPLOY_FILES catalog group', read('scripts/deploy-native-app-server.cjs').indexOf("'includes/media/catalog_directory_group.php'") !== -1);
-  pass('author pool table', /CREATE TABLE IF NOT EXISTS tenonrail_home_author/.test(authorInc));
+  pass('author pool table', /CREATE TABLE IF NOT EXISTS sdy_home_author/.test(authorInc));
   pass('author pick 12', /tenonrailHomeAuthorPick\(\$pdo, 12\)/.test(read('api/library/home-author.php')));
   pass('author rec markup', /id="home-author-rec"/.test(html) && /id="home-author-rec-scroller"/.test(html));
   pass('ticai after author', /id="home-author-rec"[\s\S]*id="home-ticai-rec"[\s\S]*id="home-foryou"/.test(html) && /推荐体裁/.test(html));
-  pass('ticai pool only', /tenonrail_home_ticai/.test(read('includes/media/ticai_home_query.php')) && !/FROM fenlei WHERE name IS NOT NULL/.test(read('includes/media/ticai_home_query.php')));
+  pass('ticai pool only', /sdy_home_ticai/.test(read('includes/media/ticai_home_query.php')) && !/FROM fenlei WHERE name IS NOT NULL/.test(read('includes/media/ticai_home_query.php')));
   const styles=cssRules(css);
   pass('author card 72px', styles.has('#home-author-rec-scroller .home-work-item',{flex:'0 0 72px',width:'72px'},''));
   pass('author square + name center', styles.has('#home-author-rec-scroller .home-work-image',{'aspect-ratio':/^1\s*\/\s*1$/},'')
     && styles.has('#home-author-rec-scroller .home-work-title',{'text-align':'center'},''));
   pass('author catalog flags', /tenonrailHomeAuthorIsIn/.test(catalog) && /author: function/.test(home) && /home-author.php/.test(home));
-  pass('foryou like-only', /function tenonrailHomeForYouPick/.test(pref) && /tenonrail_home_rec_like_rows/.test(pref));
+  pass('foryou like-only', /function tenonrailHomeForYouPick/.test(pref) && /sdy_home_rec_like_rows/.test(pref));
   pass('foryou markup', /id="home-foryou"/.test(html) && /为你推荐/.test(html));
   pass('foryou after author', /id="home-author-rec"[\s\S]*id="home-foryou"/.test(html) && /id="home-foryou"[\s\S]*id="home-tingdan-rec"/.test(html) === false);
   pass('foryou group 228px', styles.has('.home-foryou-group',{flex:'0 0 228px',width:'228px'},''));

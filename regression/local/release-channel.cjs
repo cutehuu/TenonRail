@@ -27,7 +27,7 @@ function verifyStableStaging() {
     const native = path.join(mobile, 'native');
     const stable = path.join(mobile, 'native-stable');
     [includes, native, stable].forEach(dir => fs.mkdirSync(dir, { recursive: true }));
-    for (const name of ['tenonrail_release_channel.php', 'tenonrail_native_ota_core.php', 'tenonrail_private_storage.php']) {
+    for (const name of ['tenonrail_release_channel.php', 'tenonrail_native_ota_core.php', 'sdy_private_storage.php']) {
       fs.copyFileSync(path.join(repoRoot(), 'includes', name), path.join(includes, name));
     }
     const original = readRel('includes/tenonrail_release_promote_run.php');
@@ -59,7 +59,7 @@ function verifyStableStaging() {
       'require_once __DIR__ . "/includes/tenonrail_release_promote_run.php";',
       'echo json_encode(StablePromotionFixture\\tenonrail_release_promote_run(__DIR__, "fixture"));',
     ].join('\n'));
-    const shared = 'G:/php/php.exe';
+    const shared = '<PHP_HOME>/php.exe';
     const php = process.env.TENONRAIL_PHP || (process.platform === 'win32' && fs.existsSync(shared) ? shared : 'php');
     function invoke(fail) {
       const result = spawnSync(php, [request], { cwd: fixture, encoding: 'utf8', timeout: 15000,
@@ -113,8 +113,8 @@ function verifyUnpackAuthority() {
       '  return ["ok" => true];',
       '}',
     ].join('\n'));
-    fs.copyFileSync(path.join(repoRoot(), 'includes/tenonrail_private_storage.php'),
-      path.join(includes, 'tenonrail_private_storage.php'));
+    fs.copyFileSync(path.join(repoRoot(), 'includes/sdy_private_storage.php'),
+      path.join(includes, 'sdy_private_storage.php'));
     const script = path.join(fixture, 'request.php');
     fs.writeFileSync(script, [
       '<?php',
@@ -127,7 +127,7 @@ function verifyUnpackAuthority() {
       '$body = json_decode(ob_get_clean(), true, 512, JSON_THROW_ON_ERROR);',
       'echo json_encode(["status" => http_response_code(), "body" => $body]);',
     ].join('\n'));
-    const sharedPhp = 'G:/php/php.exe';
+    const sharedPhp = '<PHP_HOME>/php.exe';
     const php = process.env.TENONRAIL_PHP || (process.platform === 'win32' && fs.existsSync(sharedPhp) ? sharedPhp : 'php');
     const options = { cwd: fixture, encoding: 'utf8', timeout: 15000 };
     const probe = ['-r', 'exit(class_exists("ZipArchive") ? 0 : 1);'];

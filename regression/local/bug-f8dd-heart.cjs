@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 const baseFor = require('../lib/product-root.cjs').baseFor;
-/* sdy:suite-machine repaired=2026-11-28T05:59:11.917Z */
+/* tenonrail:suite-machine repaired=2026-11-28T05:59:11.917Z */
 /* @forge-generated level=4 — 写稿机 --fill 按稿内拍板产出的预修改负锁；被测即产品文件文本 */
 /** 写稿机 --fill 焊的预修改负锁。开工后翻正锁。
  * 形状由套件机单点给（scripts/tenonrail-suite-machine.cjs）：pass 记结果不抛错、ok 由结果算、name 带 local/。 */
@@ -16,8 +16,8 @@ function pass(name, ok, lines) {
 function run() {
   const lines = [];
   let n = 0;
-  const s0 = fs.readFileSync(path.join(baseFor(ROOT, 'mobile/android/app/src/main/java/com/tenonrail/app/MainActivity.java'), 'mobile/android/app/src/main/java/com/tenonrail/app/MainActivity.java'), 'utf8');
-  pass('mobile/android/app/src/main/java/com/tenonrail/app/MainActivity.java:16 仍有现网原文（负锁）', s0.indexOf("public class MainActivity extends BridgeActivity {") >= 0, lines);
+  const s0 = fs.readFileSync(path.join(baseFor(ROOT, 'mobile/android/app/src/main/java/com/your-project/app/MainActivity.java'), 'mobile/android/app/src/main/java/com/your-project/app/MainActivity.java'), 'utf8');
+  pass('mobile/android/app/src/main/java/com/your-project/app/MainActivity.java:16 仍有现网原文（负锁）', s0.indexOf("public class MainActivity extends BridgeActivity {") >= 0, lines);
   n += 1;
   /* 2026-11-29 策略配合（同 ad5484）：commit 5ba9a9232 翻策略为"Android12 开屏走
      installSplashScreen"，现网照实现。旧锁"不装"是初版策略，翻成正：要求存在且在 super.onCreate 之前。 */

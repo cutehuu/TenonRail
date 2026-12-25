@@ -47,7 +47,7 @@ async function run() {
     }
   }
   const plan = read('docs/鲁班锁-点播放闪退维修实施方案.md');
-  const java = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyAudioStandby.java');
+  const java = read('mobile/android/app/src/main/java/com/your-project/app/SdyAudioStandby.java');
   pass('方案在', /点播放闪退/.test(plan) && /已开刀/.test(plan));
   pass('空文案 进程不退出', plan.indexOf('进程不退出') >= 0);
   pass('第1条 mainLooper', vm.runInNewContext('mainLooper(true) === true && mainLooper(false) === false', { mainLooper: mainLooper }) === true);
@@ -58,7 +58,7 @@ async function run() {
   pass('之上 ===', vm.runInNewContext('"之上" === "之上"', {}) === true);
   pass('现网交接暂停主播放器', /svc\.engine\.pause\(\)/.test(java));
   pass('创建绑主线程', /setLooper\(Looper\.getMainLooper\(\)\)/.test(java));
-  const mainJava = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyAudioStandbyMain.java');
+  const mainJava = read('mobile/android/app/src/main/java/com/your-project/app/SdyAudioStandbyMain.java');
   pass('onMainGate', onMainGate(java + '\n' + mainJava) === true);
   pass('!/ readOnMain', !/readOnMain/.test(java));
   pass('!/ CapacitorPlugins 当创建线程', !/CapacitorPlugins/.test(java));

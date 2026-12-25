@@ -31,8 +31,8 @@ async function run() {
   const log = read('content/js/tenonrail-behavior-logger.js');
   const api = read('api/log-user-event.php');
   const bf = read('scripts/backfill-chazuo-behavior-daily.php');
-  const beh = read('includes/tenonrail_chazuo_behavior.php');
-  const pack = read('includes/tenonrail_user_rank_pack.php');
+  const beh = read('includes/sdy_chazuo_behavior.php');
+  const pack = read('includes/sdy_user_rank_pack.php');
   const rank = read('api/user-ranking.php');
   const statsJs = read('content/js/profileUserStats.js');
   const plan = read('docs/鲁班锁-累计收听天文数字实施方案-2026-10-29.md');
@@ -67,8 +67,8 @@ async function run() {
       && /min\(120, \$duration_seconds\)/.test(api));
     pass('第2条 details 原样写入', /details/.test(api));
     pass('第2条 event.duration-clamp 探针', /event\.duration-clamp/.test(api));
-    pass('第3条 tenonrail_bf_upsert_day 调 tenonrail_chazuo_daily_upsert_day', /tenonrail_chazuo_daily_upsert_day\(\$pdo, \$day\)/.test(bf));
-    pass('第3条 tenonrail_bf_verify_day 比封顶和', /function tenonrail_bf_verify_day/.test(bf) && /LEAST\(15, slot_sec\)/.test(bf));
+    pass('第3条 sdy_bf_upsert_day 调 sdy_chazuo_daily_upsert_day', /sdy_chazuo_daily_upsert_day\(\$pdo, \$day\)/.test(bf));
+    pass('第3条 sdy_bf_verify_day 比封顶和', /function sdy_bf_verify_day/.test(bf) && /LEAST\(15, slot_sec\)/.test(bf));
     pass('第3条 禁止 SUM(CASE …) 回写', !/SUM\(CASE WHEN COALESCE\(duration_seconds,0\) > 0/.test(bf));
     pass('第4条 LEAST(86400, ...) 覆盖三个读侧', /LEAST\(86400, listening_seconds\)/.test(beh)
       && /LEAST\(86400, listening_seconds\)/.test(pack)

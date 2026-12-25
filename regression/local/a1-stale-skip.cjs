@@ -5,10 +5,10 @@ var path = require('path');
 var root = path.join(__dirname, '..', '..');
 function read(rel) { return fs.readFileSync(path.join(baseFor(root, rel || ''), rel), 'utf8'); }
 function run() {
-  var lock = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyLockEnd.java');
-  var eng = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyEngineQueue.java');
-  var plug = read('mobile/android/app/src/main/java/com/tenonrail/app/PlaybackKeepAlivePlugin.java');
-  var ready = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyPluginReady.java');
+  var lock = read('mobile/android/app/src/main/java/com/your-project/app/SdyLockEnd.java');
+  var eng = read('mobile/android/app/src/main/java/com/your-project/app/SdyEngineQueue.java');
+  var plug = read('mobile/android/app/src/main/java/com/your-project/app/PlaybackKeepAlivePlugin.java');
+  var ready = read('mobile/android/app/src/main/java/com/your-project/app/SdyPluginReady.java');
   var js = read('content/player-shell/tenonrailPlayerNative.js');
   var lines = [];
   var ok = true;

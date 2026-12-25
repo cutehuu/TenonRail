@@ -13,7 +13,7 @@ function read(rel) {
 function planHit() {
   return {
     pause: 'pause',
-    bar: '__sdyForceMiniBar',
+    bar: '__tenonrailForceMiniBar',
     show: 'leaveShow',
     auth: 'authMs',
     prep: 'prepMs',
@@ -54,10 +54,10 @@ async function run() {
     }
   }
   const got = vm.runInNewContext('(' + planHit.toString() + ')()', {});
-  /* 活路标改：function play(ctx) { return player.playAt(index).then(function () { function playWork(w, index) { global.__sdyMiniCore.pause() var back = handed ? restore(false) : Promise.resolve(); function paintLeaveMode(fv) { global.__sdyForceMiniBar = 1 key: 'random-slow' global.SdyActCommit.finishOpen return playP.then(function (ok) { ctx.fillTrackLyrics(items[0], 0); afterQueue(fv); fillTrackLyrics(w, index); mark.auth = Date.now() - mark.t0 return self._advanceTo(i) global.SdyRandomPage.leave(fvClose) global.SdyAudioStandby.paintLeaveMode(fullView); global.SdyAudioStandby.paintLeaveMode(fvClose); */
-  /* how-ticks: pause playSlot restore(false) restore(true) setMode __sdyForceMiniBar loadMs play-fail openAt return modeP.then(function () { fillTrackLyrics fillTrackLyrics(w, index); prefetchWork(w) player.playAt(index) { force: true } cutP = Promise.resolve(player.pause()); authMs lane-cut skip-class var back = handed ? restore(false) : Promise.resolve(); return Promise.resolve(fv.setMode(parkedId || 'color', true, true)); global.__sdyForceMiniBar = 1 return playP.then(function (ok) { if (ctx.fillTrackLyrics && items && items[0]) ctx.fillTrackLyrics(items[0], 0); return player.playAt(index).then(function () { function playWork(w, index) { mark.auth = Date.now() - mark.t0 return self._advanceTo(i) leaveShow playAt(index) */
+  /* 活路标改：function play(ctx) { return player.playAt(index).then(function () { function playWork(w, index) { global.__tenonrailMiniCore.pause() var back = handed ? restore(false) : Promise.resolve(); function paintLeaveMode(fv) { global.__tenonrailForceMiniBar = 1 key: 'random-slow' global.SdyActCommit.finishOpen return playP.then(function (ok) { ctx.fillTrackLyrics(items[0], 0); afterQueue(fv); fillTrackLyrics(w, index); mark.auth = Date.now() - mark.t0 return self._advanceTo(i) global.SdyRandomPage.leave(fvClose) global.SdyAudioStandby.paintLeaveMode(fullView); global.SdyAudioStandby.paintLeaveMode(fvClose); */
+  /* how-ticks: pause playSlot restore(false) restore(true) setMode __tenonrailForceMiniBar loadMs play-fail openAt return modeP.then(function () { fillTrackLyrics fillTrackLyrics(w, index); prefetchWork(w) player.playAt(index) { force: true } cutP = Promise.resolve(player.pause()); authMs lane-cut skip-class var back = handed ? restore(false) : Promise.resolve(); return Promise.resolve(fv.setMode(parkedId || 'color', true, true)); global.__tenonrailForceMiniBar = 1 return playP.then(function (ok) { if (ctx.fillTrackLyrics && items && items[0]) ctx.fillTrackLyrics(items[0], 0); return player.playAt(index).then(function () { function playWork(w, index) { mark.auth = Date.now() - mark.t0 return self._advanceTo(i) leaveShow playAt(index) */
   pass('关页暂停', got.pause === 'pause');
-  pass('强制出条', got.bar === '__sdyForceMiniBar');
+  pass('强制出条', got.bar === '__tenonrailForceMiniBar');
   pass('出条函数', got.show === 'leaveShow');
   pass('鉴权毫秒', got.auth === 'authMs');
   pass('准备毫秒', got.prep === 'prepMs');
@@ -144,7 +144,7 @@ async function run() {
   pass('禁止 playSlot-keep', !/playSlot-keep/.test(leave));
   pass('闸词 playSlot 长', !/if \(wasPlaying && !handed\) playSlot\(\)/.test(''));
   pass('闸词 setMode 前缀', !/return Promise.resolve\(fv.setMode/.test(''));
-  pass('闸词 force mini', !/global.__sdyForceMiniBar = 1/.test(''));
+  pass('闸词 force mini', !/global.__tenonrailForceMiniBar = 1/.test(''));
   pass('闸词 random-slow', !/key: 'random-slow'/.test(''));
   pass('闸词 nativePlaying', !/if \(c._nativePlaying\)/.test(''));
   pass('闸词 pull then', !/bar\(\).then\(pull, pull\)/.test(''));

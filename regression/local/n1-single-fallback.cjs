@@ -11,9 +11,9 @@ async function run() {
   const native = read('content/player-shell/tenonrailPlayerNative.js');
   const core = read('content/player-shell/playerCore.js');
   const util = read('content/player-shell/tenonrailPlayerUtils.js');
-  const keep = read('mobile/android/app/src/main/java/com/tenonrail/app/PlaybackKeepAlivePlugin.java');
-  const state = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyPlayerState.java');
-  const timeline = read('mobile/android/app/src/main/java/com/tenonrail/app/SdySnapshotTimeline.java');
+  const keep = read('mobile/android/app/src/main/java/com/your-project/app/PlaybackKeepAlivePlugin.java');
+  const state = read('mobile/android/app/src/main/java/com/your-project/app/SdyPlayerState.java');
+  const timeline = read('mobile/android/app/src/main/java/com/your-project/app/SdySnapshotTimeline.java');
   const base = JSON.parse(read('regression/domains/n1-single-fallback.json'));
   pass('S1 _snapPosAt 定时写点整体删除', !/_snapPosAt/.test(native));
   pass('S2 W25 submitQueue 在', core.indexOf('PlayerCore.prototype.submitQueue') >= 0);

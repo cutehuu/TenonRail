@@ -20,8 +20,8 @@ function run() {
   /* 2026-12-07 翻：本刀已落，预修改负锁改成落刀后的不变量——新文必须在、旧文必须不在。 */
   pass("content/js/video-pager/video-pager-playback.js:109 已换成目标字面（落刀后锁）", s0.includes("if (state.nativePlug && typeof state.nativePlug.prepare === 'function' && !landSrc) {") && !s0.includes("if (state.nativePlug && typeof state.nativePlug.prepare === 'function') {"), lines);
   n += 1;
-  const s1 = fs.readFileSync(path.join(baseFor(ROOT, 'mobile/android/app/src/main/java/com/tenonrail/app/SdyVideoHost.java'), 'mobile/android/app/src/main/java/com/tenonrail/app/SdyVideoHost.java'), 'utf8');
-  pass("mobile/android/app/src/main/java/com/tenonrail/app/SdyVideoHost.java:81 仍有现网原文（负锁）", s1.includes("if (wrap == null || surface == null || videoW <= 0 || videoH <= 0) {"), lines);
+  const s1 = fs.readFileSync(path.join(baseFor(ROOT, 'mobile/android/app/src/main/java/com/your-project/app/SdyVideoHost.java'), 'mobile/android/app/src/main/java/com/your-project/app/SdyVideoHost.java'), 'utf8');
+  pass("mobile/android/app/src/main/java/com/your-project/app/SdyVideoHost.java:81 仍有现网原文（负锁）", s1.includes("if (wrap == null || surface == null || videoW <= 0 || videoH <= 0) {"), lines);
   n += 1;
   // 网页枝 七个按钮
   // 防：!/不把 if (state.nativePlug && typeof state.nativePlug.prepare === 'function') { 留给邻居/

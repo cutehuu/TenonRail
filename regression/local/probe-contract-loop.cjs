@@ -102,7 +102,7 @@ function run() {
   const plan = read(PLAN_REL);
   const surf = productSurface();
   const behavior = read('docs/鲁班锁-行为表.md');
-  const catalog = read('includes/tenonrail_accept_probes.json');
+  const catalog = read('includes/sdy_accept_probes.json');
   const own = read('regression/local/probe-contract-loop.cjs');
 
   // ---- 契约：本刀不许动的现网面（先跑，保证「现网既有」是真的）----

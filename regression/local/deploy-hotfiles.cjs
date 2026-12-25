@@ -2,12 +2,11 @@
 
 const fs = require('fs');
 const path = require('path');
-const { productRoot } = require('../lib/product-root.cjs');
+const { repoRoot } = require('../lib/repo-root.cjs');
 const { WEB_HOTFILES } = require('../manifests/web-hotfiles.cjs');
 
 async function run() {
-  /* 拆家后网页热更件在项目根（<PROJECT_HOME>），不在机器根；用 productRoot 而非 repoRoot。 */
-  const root = productRoot();
+  const root = repoRoot();
   const lines = [];
   let missing = 0;
 

@@ -50,15 +50,15 @@ async function run() {
   pass('sleep-sheet probe', /native-play.sleep-sheet/.test(read('content/js/nativePlaySleepProbe.js')));
   pass('openNativeWebSheet sleep kind', /kind === 'sleep'|return 'sleep'/.test(sleepJs));
 
-  const life = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerLife.java');
-  const host = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyGlBgHost.java');
+  const life = read('mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerLife.java');
+  const host = read('mobile/android/app/src/main/java/com/your-project/app/SdyGlBgHost.java');
   pass('sleep skip revealWeb', /kind !== 'sleep'/.test(read('content/js/nativePlayerWebSheet.js')));
   pass('fog sheet keep', /prepareSheetOut[\s\S]*pauseFogSurface\(\)/.test(host) && /prepareSheetOut/.test(life));
   pass('fog-stuck not lie', /nativeUsesFog/.test(read('content/js/tenonrailNativeCloseBind.js')));
   pass('sheet web not grey', /usesFogBg\(\) \? Color.TRANSPARENT/.test(host));
-  const randomChrome = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyRandomChromePart.java');
+  const randomChrome = read('mobile/android/app/src/main/java/com/your-project/app/SdyRandomChromePart.java');
   pass('random keep GL fog', /goneOverlayChrome[\s\S]*GLSurfaceView/.test(randomChrome));
-  pass('random hide slot on fog', /tenonrail_native_gl_slot[\s\S]*usesFogBg\(\)/.test(randomChrome));
+  pass('random hide slot on fog', /sdy_native_gl_slot[\s\S]*usesFogBg\(\)/.test(randomChrome));
   pass('load cuts by engine tid', /_nativeTrackId \|\| this\._htmlTrackId/.test(['tenonrailPlayerUtils','tenonrailPlayerSource','tenonrailPlayerNative','tenonrailPlayerHtml','playerCore'].map(function (n) { return read('content/player-shell/' + n + '.js'); }).join('\n')));
   pass('push track ui without waiting cover', /return Promise.resolve\(plug.updateTrack\(fields\)\)\.then\(function \(\) \{/.test(read('content/js/nativePlayerPush.js'))
     && !/Promise\.all\(\[coverP, uiP\]\)/.test(read('content/js/nativePlayerPush.js')));

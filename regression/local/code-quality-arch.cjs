@@ -38,8 +38,8 @@ async function run() {
 
   const rule = read('.cursor/rules/tenonrail-code-quality.mdc');
   const plan = read('docs/鲁班锁-原生页组件化实施方案.md');
-  const bg = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyPlayerBg.java');
-  const chrome = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyPlayerChrome.java');
+  const bg = read('mobile/android/app/src/main/java/com/your-project/app/SdyPlayerBg.java');
+  const chrome = read('mobile/android/app/src/main/java/com/your-project/app/SdyPlayerChrome.java');
   const attach = read('content/js/nativePlayerAttach.js');
   const enter = read('content/js/tenonrailNativePlayer.js');
   const scan = read('scripts/tenonrail-quality-scan.cjs');
@@ -71,8 +71,8 @@ async function run() {
     pass('Q-REG bg detach count must not grow', detachN > 0 && detachN <= BG_DETACH_MAX);
   }
 
-  const parts = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyChromeParts.java');
-  const partIf = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyChromePart.java');
+  const parts = read('mobile/android/app/src/main/java/com/your-project/app/SdyChromeParts.java');
+  const partIf = read('mobile/android/app/src/main/java/com/your-project/app/SdyChromePart.java');
   /* 未开刀态的防退化读数：Chrome 里 pinCloud 出现次数。da8f452f0 把这两行换成了刀 B 的断言，
      却留下 knife D 的 else 分支仍在引用 ⇒ 该提交起，只要方案档读不到（knifeOpen 恒 false）就抛
      ReferenceError，整把套件连红都报不出来。补回定义，恢复原意（PIN_MAX 6 与 a10fddf9c 一致）。 */
@@ -98,7 +98,7 @@ async function run() {
   pass('Q-FAN bg dispatcher has no Chrome', !/SdyPlayerChrome/.test(bg));
   pass('Q-FAN Chrome has no Bg impl',
     !/SdyPlayerBg/.test(chrome) && !/SdyFogBg/.test(chrome) && !/SdyGifBg/.test(chrome));
-  const javaDir = path.join(baseFor(repoRoot(), 'mobile', 'android', 'app', 'src', 'main', 'java', 'com', 'tenonrail', 'app'), 'mobile', 'android', 'app', 'src', 'main', 'java', 'com', 'tenonrail', 'app');
+  const javaDir = path.join(baseFor(repoRoot(), 'mobile', 'android', 'app', 'src', 'main', 'java', 'com', 'your-project', 'app'), 'mobile', 'android', 'app', 'src', 'main', 'java', 'com', 'your-project', 'app');
   const CHROME_FANS = {
     'SdyPlayerProbeLayout.java': 1,
     'SdyPageVisual.java': 1,
@@ -114,7 +114,7 @@ async function run() {
   const bgChrome = [];
   fs.readdirSync(javaDir).forEach(function (name) {
     if (!/\.java$/.test(name)) return;
-    const src = read('mobile/android/app/src/main/java/com/tenonrail/app/' + name);
+    const src = read('mobile/android/app/src/main/java/com/your-project/app/' + name);
     if (name !== 'SdyPlayerChrome.java' && /SdyPlayerChrome/.test(src) && !CHROME_FANS[name]) {
       extraFans.push(name);
     }
@@ -126,7 +126,7 @@ async function run() {
   if (extraFans.length) lines.push('[FAIL] extra Chrome fans: ' + extraFans.join(','));
   pass('Q-FAN *Bg.java 不许依赖 Chrome', bgChrome.length === 0);
 
-  const page = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerPage.java');
+  const page = read('mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerPage.java');
   const enterJs = read('content/js/nativePlayerEnter.js');
   const hostJs = read('content/js/nativePlayerHost.js');
   pass('Q-CONTRACT show arity frozen',

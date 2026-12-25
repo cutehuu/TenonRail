@@ -143,7 +143,7 @@ async function run() {
   pass('活路标改 fillTrackLyrics.run', /function run\(env\)/.test(read('content/js/tenonrailFillTrackLyrics.js')));
   pass('点击 addEventListener', /addEventListener\('click', function \(\) \{/.test(read('content/player-shell/tenonrailPlayerBind.js')));
   pass('tenonrailPlayWork 点播', /fillTrackLyrics\(w, index\)/.test(read('content/js/tenonrailPlayWork.js')));
-  pass('PlayerUiPlugin getLyricsState', /getLyricsState/.test(read('mobile/android/app/src/main/java/com/tenonrail/app/PlayerUiPlugin.java')));
+  pass('PlayerUiPlugin getLyricsState', /getLyricsState/.test(read('mobile/android/app/src/main/java/com/your-project/app/PlayerUiPlugin.java')));
   pass('updateTrack 仍在', /updateTrack/.test(read('content/js/nativePlayerPush.js')));
   pass('work.php DEPLOY_FILES', /api\/content\/work\.php/.test(read('scripts/deploy-native-app-server.cjs')));
   pass('进页字幕正文 行为表', /进页字幕正文/.test(read('docs/鲁班锁-行为表.md')));
@@ -167,13 +167,13 @@ async function run() {
   /* !/clear 同步后立刻装 防：空包正文交错 */
   pass('paintLand wantStill', /function wantStill/.test(read('content/js/tenonrailLyricPaintLand.js')));
   /* !/飞链不比 want 防：连点旧包压屏 */
-  pass('loadedPush 产品', /_sdyLyricsLoaded/.test(read('content/js/tenonrailLyricRetry.js'))
+  pass('loadedPush 产品', /_tenonrailLyricsLoaded/.test(read('content/js/tenonrailLyricRetry.js'))
     && /flushAfterAlign/.test(read('content/js/tenonrailLyricRetry.js')));
   pass('afterPush getLyricsState', /getLyricsState/.test(read('content/js/tenonrailLyricRetry.js')));
   pass('missPrepareWant 产品', /function missPrepareWant/.test(read('content/js/tenonrailAheadWant.js')));
-  pass('SdyEnginePrepareSame 产品', /shouldReuse/.test(read('mobile/android/app/src/main/java/com/tenonrail/app/SdyEnginePrepareSame.java')));
-  pass('prepare 转调 shouldReuse', /SdyEnginePrepareSame\.shouldReuse/.test(read('mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerEngine.java')));
-  pass('addNext 不认谎 tid', !/tid\.equals\(preparedTrackId\)/.test(read('mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerEngine.java')));
+  pass('SdyEnginePrepareSame 产品', /shouldReuse/.test(read('mobile/android/app/src/main/java/com/your-project/app/SdyEnginePrepareSame.java')));
+  pass('prepare 转调 shouldReuse', /SdyEnginePrepareSame\.shouldReuse/.test(read('mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerEngine.java')));
+  pass('addNext 不认谎 tid', !/tid\.equals\(preparedTrackId\)/.test(read('mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerEngine.java')));
 
   /* !/skipClicked */
   /* !/keepPrevCue */
@@ -194,7 +194,7 @@ async function run() {
     && /missKeepWindow/.test(self));
   pass('!/ skipClicked 产品未用错名', !/skipClicked/.test(read('content/js/tenonrailAheadBuffer.js')));
   pass('!/ keepPrevCue 产品未用错名', !/keepPrevCue/.test(read('content/js/tenonrailNextLane.js')));
-  pass('!/ sameUrlTidLie 产品未用错名', !/sameUrlTidLie/.test(read('mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerEngine.java')));
+  pass('!/ sameUrlTidLie 产品未用错名', !/sameUrlTidLie/.test(read('mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerEngine.java')));
   pass('!/ prefetchIncludeLyrics 产品', !/prefetchIncludeLyrics/.test(read('content/js/tenonrailPrefetchReady.js')));
   pass('同一 保留 当前曲', /同一/.test(self) && /保留/.test(self) && /当前曲/.test(self));
   /* 界面 */

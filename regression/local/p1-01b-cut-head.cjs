@@ -19,7 +19,7 @@ function run() {
     const push = readRel('content/js/nativePlayerPush.js');
     const css = readRel('content/css/content-app.css');
     const cplay = readRel('content/js/tenonrailContentPlay.js');
-    const nativeLife = readRel('mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerLife.java');
+    const nativeLife = readRel('mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerLife.java');
 
     const lines = [];
     let fails = 0;
@@ -62,8 +62,8 @@ function run() {
         !/updateNativePlayerUi\(src, \{ cutHead: true \}\)/.test(cp));
     pass('X3c 首屏 lite 时 cuesJson 与整篇不同 ⇒ 去重 key 不吞整篇',
         /nativePlayerCuesPayload\(track, !!opts\.lite/.test(push));
-    pass('X3d 探针 __sdyNativeLyric.at 仍在推送同一函数内（判据读它）',
-        /__sdyNativeLyric = \{[\s\S]{0,120}at: Date\.now\(\)/.test(push));
+    pass('X3d 探针 __tenonrailNativeLyric.at 仍在推送同一函数内（判据读它）',
+        /__tenonrailNativeLyric = \{[\s\S]{0,120}at: Date\.now\(\)/.test(push));
 
     /* ---------- X4 半透明归零（content-app.css） ---------- */
     const cutTitleBlock = (css.match(/\.mini-player\.is-cut-loading \.mini-title \{[^}]*\}/) || [''])[0];

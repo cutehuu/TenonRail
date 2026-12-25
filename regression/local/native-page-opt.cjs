@@ -41,23 +41,23 @@ async function run() {
   const verList = versionJsList();
   function vIdx(rel) { return verList.indexOf(rel); }
   const ver = versionJsText();
-  const pageOnly = readRel(root, 'mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerPage.java');
-  const session = readRel(root, 'mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerSession.java')
+  const pageOnly = readRel(root, 'mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerPage.java');
+  const session = readRel(root, 'mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerSession.java')
     + '\n'
-    + readRel(root, 'mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerLife.java')
+    + readRel(root, 'mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerLife.java')
     + '\n'
-    + readRel(root, 'mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerClock.java')
+    + readRel(root, 'mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerClock.java')
     + '\n'
-    + readRel(root, 'mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerSeek.java');
+    + readRel(root, 'mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerSeek.java');
   const page = pageOnly + '\n' + session;
-  const action = readRel(root, 'mobile/android/app/src/main/java/com/tenonrail/app/SdyActionChrome.java');
-  const badge = readRel(root, 'mobile/android/app/src/main/java/com/tenonrail/app/SdyCommentBadge.java');
-  const followChrome = readRel(root, 'mobile/android/app/src/main/java/com/tenonrail/app/SdyFollowReadChrome.java');
-  const state = readRel(root, 'mobile/android/app/src/main/java/com/tenonrail/app/SdyPlayerState.java');
-  const eng = readRel(root, 'mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerEngine.java')
+  const action = readRel(root, 'mobile/android/app/src/main/java/com/your-project/app/SdyActionChrome.java');
+  const badge = readRel(root, 'mobile/android/app/src/main/java/com/your-project/app/SdyCommentBadge.java');
+  const followChrome = readRel(root, 'mobile/android/app/src/main/java/com/your-project/app/SdyFollowReadChrome.java');
+  const state = readRel(root, 'mobile/android/app/src/main/java/com/your-project/app/SdyPlayerState.java');
+  const eng = readRel(root, 'mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerEngine.java')
     + '\n'
-    + readRel(root, 'mobile/android/app/src/main/java/com/tenonrail/app/SdyEngineTee.java');
-  const crashStore = readRel(root, 'mobile/android/app/src/main/java/com/tenonrail/app/SdyCrashLogStore.java');
+    + readRel(root, 'mobile/android/app/src/main/java/com/your-project/app/SdyEngineTee.java');
+  const crashStore = readRel(root, 'mobile/android/app/src/main/java/com/your-project/app/SdyCrashLogStore.java');
 
   pass('attach export', /TenonRailNativePlayer = \{ attach: attach \}/.test(js));
   pass('enterNativeSurface', /function enterNativeSurface\(/.test(js));
@@ -168,27 +168,27 @@ async function run() {
   const chromeFn = (session.match(/static void bindChrome\(\) \{[\s\S]*?\n    static void startPositionPulse/) || [''])[0];
   pass(
     'bindChrome main chrome uses pageView',
-    /pageView\(R\.id\.tenonrail_native_player_title\)/.test(chromeFn)
-      && /pageView\(R\.id\.tenonrail_native_player_artist\)/.test(chromeFn)
-      && /pageView\(R\.id\.tenonrail_native_player_play\)/.test(chromeFn)
-      && /pageView\(R\.id\.tenonrail_native_player_time\)/.test(chromeFn)
-      && /pageView\(R\.id\.tenonrail_native_player_duration\)/.test(chromeFn)
-      && /pageView\(R\.id\.tenonrail_native_player_seek\)/.test(chromeFn)
-      && /pageView\(R\.id\.tenonrail_native_player_cover\)/.test(chromeFn)
+    /pageView\(R\.id\.sdy_native_player_title\)/.test(chromeFn)
+      && /pageView\(R\.id\.sdy_native_player_artist\)/.test(chromeFn)
+      && /pageView\(R\.id\.sdy_native_player_play\)/.test(chromeFn)
+      && /pageView\(R\.id\.sdy_native_player_time\)/.test(chromeFn)
+      && /pageView\(R\.id\.sdy_native_player_duration\)/.test(chromeFn)
+      && /pageView\(R\.id\.sdy_native_player_seek\)/.test(chromeFn)
+      && /pageView\(R\.id\.sdy_native_player_cover\)/.test(chromeFn)
   );
   pass(
     'bindChrome does not findViewById main chrome',
-    !/overlay\.findViewById\(R\.id\.tenonrail_native_player_title\)/.test(chromeFn)
-      && !/overlay\.findViewById\(R\.id\.tenonrail_native_player_seek\)/.test(chromeFn)
-      && !/overlay\.findViewById\(R\.id\.tenonrail_native_player_cover\)/.test(chromeFn)
+    !/overlay\.findViewById\(R\.id\.sdy_native_player_title\)/.test(chromeFn)
+      && !/overlay\.findViewById\(R\.id\.sdy_native_player_seek\)/.test(chromeFn)
+      && !/overlay\.findViewById\(R\.id\.sdy_native_player_cover\)/.test(chromeFn)
   );
   pass('bindChrome heartbeat is engine pulse not 250', !/postDelayed\(chromeTick, 250\)/.test(chromeFn) && /onIsPlayingChanged/.test(eng));
-  const coverChrome = readRel(root, 'mobile/android/app/src/main/java/com/tenonrail/app/SdyCoverChrome.java');
+  const coverChrome = readRel(root, 'mobile/android/app/src/main/java/com/your-project/app/SdyCoverChrome.java');
   const bgFn = coverChrome;
   pass(
     'bindBgCover uses pageView for bg and scrim',
-    /pageView\(R\.id\.tenonrail_native_player_bg\)/.test(bgFn)
-      && /pageView\(R\.id\.tenonrail_native_player_scrim\)/.test(bgFn)
+    /pageView\(R\.id\.sdy_native_player_bg\)/.test(bgFn)
+      && /pageView\(R\.id\.sdy_native_player_scrim\)/.test(bgFn)
   );
   pass(
     'bindBgCover does not overlay.findViewById',

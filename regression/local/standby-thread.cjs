@@ -44,7 +44,7 @@ async function run() {
   );
   pass('三函数返回值', judged === true);
   /* 活路标改：tab.addEventListener('click', function () { */
-  const take = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyAudioStandbyTake.java');
+  const take = read('mobile/android/app/src/main/java/com/your-project/app/SdyAudioStandbyTake.java');
   pass('套件读交接', /readFileSync/.test(read('regression/local/standby-thread.cjs')) && take.indexOf('getPlaybackState') >= 0 && /static void take\(PluginCall call\)/.test(take));
   pass('禁止主线程读', !/readOnMain/.test(take) && !/miniFallback/.test(read('content/js/tenonrailAudioStandby.js')));
   pass('禁止放大在飞', !/raiseMax/.test(read('content/js/tenonrailFetchLane.js')) && !/audioTwelve/.test(read('content/js/tenonrailPlayAuthFetch.js')) && /12000/.test(read('content/js/tenonrailPlayAuthFetch.js')) && /var MAX = 4;/.test(read('content/js/tenonrailFetchLane.js')));

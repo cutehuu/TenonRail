@@ -43,9 +43,9 @@ async function run() {
     && !/SdyScrollHold\.restore/.test(read('content/js/nativePlayerCloseChrome.js'))
     && /reason: 'flashed'/.test(read('content/js/tenonrailScrollHoldRestore.js'))
     && /tabName\(\) === 'home'/.test(read('content/js/tenonrailScrollHold.js')));
-  pass('开刀后 keep 进 setLoopChrome（禁止只收 list/single/once）', /"keep"\.equals\(mode\)/.test(read('mobile/android/app/src/main/java/com/tenonrail/app/SdyPageVisual.java'))
-    && /"single"\.equals\(mode\) \|\| "once"\.equals\(mode\) \|\| "list"\.equals\(mode\) \|\| "keep"\.equals\(mode\)/.test(read('mobile/android/app/src/main/java/com/tenonrail/app/SdyPageVisual.java'))
-    && /tenonrail_btn_loop_keep/.test(read('mobile/android/app/src/main/java/com/tenonrail/app/SdyCloudIcons.java'))
+  pass('开刀后 keep 进 setLoopChrome（禁止只收 list/single/once）', /"keep"\.equals\(mode\)/.test(read('mobile/android/app/src/main/java/com/your-project/app/SdyPageVisual.java'))
+    && /"single"\.equals\(mode\) \|\| "once"\.equals\(mode\) \|\| "list"\.equals\(mode\) \|\| "keep"\.equals\(mode\)/.test(read('mobile/android/app/src/main/java/com/your-project/app/SdyPageVisual.java'))
+    && /sdy_btn_loop_keep/.test(read('mobile/android/app/src/main/java/com/your-project/app/SdyCloudIcons.java'))
     && (/loopKeep/.test(require('../lib/full-player-src.cjs').bundle())
       || /loopKeep/.test(read('content/player-shell/tenonrailPlayerSyncUi.js')))
     && (/loop_keep/.test(require('../lib/full-player-src.cjs').bundle())
@@ -54,9 +54,9 @@ async function run() {
   pass('开刀后古籍左右 padding 对称（禁止 0 3px）', books.has('.tenonrail-guji-book .name-box',{padding:'0 0 15px 0'},'')
     && books.has('.tenonrail-guji-book .home-guji-names',{'justify-content':'center'},'')
     && !books.any(cssRules.scope('.tenonrail-guji-book .name-box'),'padding','0 3px 15px 3px'));
-  pass('开刀后学习钉只改水平（禁止 overlayH-queueBottom）', /transport_queue/.test(read('mobile/android/app/src/main/java/com/tenonrail/app/SdyStudyQueuePin.java'))
-    && /bottom = aulp\.bottomMargin/.test(read('mobile/android/app/src/main/java/com/tenonrail/app/SdyStudyQueuePin.java'))
-    && !/overlayH - queueBottom/.test(read('mobile/android/app/src/main/java/com/tenonrail/app/SdyStudyQueuePin.java')));
+  pass('开刀后学习钉只改水平（禁止 overlayH-queueBottom）', /transport_queue/.test(read('mobile/android/app/src/main/java/com/your-project/app/SdyStudyQueuePin.java'))
+    && /bottom = aulp\.bottomMargin/.test(read('mobile/android/app/src/main/java/com/your-project/app/SdyStudyQueuePin.java'))
+    && !/overlayH - queueBottom/.test(read('mobile/android/app/src/main/java/com/your-project/app/SdyStudyQueuePin.java')));
   function stripJsComments(s) {
     return String(s||'').replace(/\/\*[\s\S]*?\*\//g,'').replace(/\/\/[^\n]*/g,'');
   }

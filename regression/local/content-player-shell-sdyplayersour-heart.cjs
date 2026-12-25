@@ -15,10 +15,10 @@ function run() {
   const lines = [];
   let n = 0;
   const s0 = fs.readFileSync(path.join(baseFor(ROOT, 'content/player-shell/tenonrailPlayerSource.js'), 'content/player-shell/tenonrailPlayerSource.js'), 'utf8');
-  pass('content/player-shell/tenonrailPlayerSource.js:13 已换掉（机器翻向·2026-11-24）', s0.indexOf("if (!global.TenonRailAudioAccess && !this._sdyAudioEnsured") < 0, lines);
+  pass('content/player-shell/tenonrailPlayerSource.js:13 已换掉（机器翻向·2026-11-24）', s0.indexOf("if (!global.TenonRailAudioAccess && !this._tenonrailAudioEnsured") < 0, lines);
   n += 1;
   // 网页枝 七个按钮
-  // 防：!/不把 if (!global.TenonRailAudioAccess && !this._sdyAudioEnsured 留给邻居/
+  // 防：!/不把 if (!global.TenonRailAudioAccess && !this._tenonrailAudioEnsured 留给邻居/
   // 防：!/不把 拍板2 留给邻居/
   if (n < 1) results.push({ name: '套件没读到产品文件', ok: false });
   const ok = results.every(function (r) { return r.ok; });

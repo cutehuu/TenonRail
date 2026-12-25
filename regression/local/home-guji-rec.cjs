@@ -37,7 +37,7 @@ async function run() {
   const home = require('../lib/home-shell-src.cjs').bundle();
   const html = require('../lib/index-src.cjs').bundle();
   const css = read('content/css/content-app.css');
-  pass('CREATE TABLE tenonrail_home_guji', /CREATE TABLE IF NOT EXISTS tenonrail_home_guji/.test(inc));
+  pass('CREATE TABLE sdy_home_guji', /CREATE TABLE IF NOT EXISTS sdy_home_guji/.test(inc));
   pass('pick shuffles then slices limit', /function tenonrailHomeGujiPick[\s\S]*shuffle\(\$rows\)[\s\S]*array_slice\(\$rows, 0, \$limit\)/.test(inc));
   pass('parent_name from 二级 book', /p\.jibie = 2/.test(inc) && /parent_name/.test(inc));
   pass('pick skips 一级', /g\.jibie = 2 OR \(g\.jibie = 3 AND p\.id IS NOT NULL\)/.test(inc));

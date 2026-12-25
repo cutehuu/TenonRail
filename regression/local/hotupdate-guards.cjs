@@ -50,7 +50,7 @@ async function run() {
 
   /* 反锁：热更清单里不许出现字体与服务端文件（字体只随壳走；.php 进清单等于把源码发出去）。
      开屏动图里被 splash-pack 白名单保留的几张是故意进包的，16MB 整包量级就来自它们，不设反锁。 */
-  const manifestText = JSON.stringify((buildNativeOtaManifest(path.join(root, 'mobile', 'www', 'app', 'tenonrail')) || {}).files || []);
+  const manifestText = JSON.stringify((buildNativeOtaManifest(path.join(root, 'mobile', 'www', 'app', 'your-project')) || {}).files || []);
   pass('L2 forbid 字体成员进热更清单', !/"path":\s*"fonts\//.test(manifestText));
   pass('L2 forbid 服务端源码成员进热更清单', !/"path":\s*"[^"]+\.php"/.test(manifestText));
 
@@ -90,7 +90,7 @@ async function run() {
     pass('vendor Font Awesome ttf is not treated as heavy');
   }
 
-  const apkDakai = path.join(root, 'mobile', 'android', 'app', 'src', 'main', 'assets', 'public', 'app', 'tenonrail', 'fonts', 'dakai.ttf');
+  const apkDakai = path.join(root, 'mobile', 'android', 'app', 'src', 'main', 'assets', 'public', 'app', 'your-project', 'fonts', 'dakai.ttf');
   if (fs.existsSync(apkDakai)) {
     fail('dakai.ttf must not ship in APK (download on pick)');
   } else {
@@ -103,11 +103,11 @@ async function run() {
     pass('XuandongKaishu.otf is not in the APK assets root');
   }
 
-  const bundle = path.join(root, 'mobile', 'www', 'app', 'tenonrail');
+  const bundle = path.join(root, 'mobile', 'www', 'app', 'your-project');
   if (!fs.existsSync(bundle)) {
     fail('missing mobile/www/app/tenonrail');
   } else {
-    const manifest = buildNativeOtaManifest(bundle, { app: 'tenonrail' });
+    const manifest = buildNativeOtaManifest(bundle, { app: 'your-project' });
     if (hasZhuokai(manifest.files)) {
       fail('OTA index from APK bundle still lists zhuokai');
     } else {
@@ -190,7 +190,7 @@ async function run() {
   } else if (!/function isRunningFromOtaDir/.test(otaApp) || !/force: true/.test(otaApp)) {
     fail('OTA disk check on resume / 2.5s still required; must not remount');
   } else if (
-    /#tenonrail_ota=/.test(otaApp)
+    /#sdy_ota=/.test(otaApp)
     || /searchParams\.set\('_sdy_ota'/.test(otaApp)
     || !/split\('#'\)\[0\]\.split\('\?'\)\[0\]/.test(otaApp)
   ) {
@@ -210,13 +210,13 @@ async function run() {
   ) {
     fail('OTA success must stay on the current page; no click-to-refresh remount');
   } else if (
-    !/__SDY_ON_OTA_BACKGROUND_READY__/.test(otaApp)
+    !/__TENONRAIL_ON_OTA_BACKGROUND_READY__/.test(otaApp)
     || !/tenonrail-ota-background-ready/.test(otaApp)
     || !/consumePendingBackgroundHot/.test(otaApp)
   ) {
     fail('bootFast background OTA must still write disk and notify; must not remount');
   } else if (
-    !/__SDY_OTA_POLL_BOUND__/.test(otaApp)
+    !/__TENONRAIL_OTA_POLL_BOUND__/.test(otaApp)
   ) {
     fail('OTA poll must remain so disk updates keep happening');
   } else if (
@@ -468,16 +468,16 @@ async function run() {
     pass('sync outbox serial enqueue + retry');
   }
 
-  const svc = path.join(root, 'mobile', 'android', 'app', 'src', 'main', 'java', 'com', 'tenonrail', 'app', 'MediaPlaybackService.java');
-  const plug = path.join(root, 'mobile', 'android', 'app', 'src', 'main', 'java', 'com', 'tenonrail', 'app', 'PlaybackKeepAlivePlugin.java');
-  const act = path.join(root, 'mobile', 'android', 'app', 'src', 'main', 'java', 'com', 'tenonrail', 'app', 'MainActivity.java');
+  const svc = path.join(root, 'mobile', 'android', 'app', 'src', 'main', 'java', 'com', 'your-project', 'app', 'MediaPlaybackService.java');
+  const plug = path.join(root, 'mobile', 'android', 'app', 'src', 'main', 'java', 'com', 'your-project', 'app', 'PlaybackKeepAlivePlugin.java');
+  const act = path.join(root, 'mobile', 'android', 'app', 'src', 'main', 'java', 'com', 'your-project', 'app', 'MainActivity.java');
   if (!fs.existsSync(svc) || !fs.existsSync(plug) || !fs.existsSync(act)) {
     fail('missing MediaPlaybackService / PlaybackKeepAlivePlugin');
   } else {
-    const notifJava = path.join(root, 'mobile', 'android', 'app', 'src', 'main', 'java', 'com', 'tenonrail', 'app', 'SdyMediaNotification.java');
-    const readyJava = path.join(root, 'mobile', 'android', 'app', 'src', 'main', 'java', 'com', 'tenonrail', 'app', 'SdyPluginReady.java');
-    const queueJava = path.join(root, 'mobile', 'android', 'app', 'src', 'main', 'java', 'com', 'tenonrail', 'app', 'SdyEngineQueue.java');
-    const nowJava = path.join(root, 'mobile', 'android', 'app', 'src', 'main', 'java', 'com', 'tenonrail', 'app', 'SdyEnginePrepareNow.java');
+    const notifJava = path.join(root, 'mobile', 'android', 'app', 'src', 'main', 'java', 'com', 'your-project', 'app', 'SdyMediaNotification.java');
+    const readyJava = path.join(root, 'mobile', 'android', 'app', 'src', 'main', 'java', 'com', 'your-project', 'app', 'SdyPluginReady.java');
+    const queueJava = path.join(root, 'mobile', 'android', 'app', 'src', 'main', 'java', 'com', 'your-project', 'app', 'SdyEngineQueue.java');
+    const nowJava = path.join(root, 'mobile', 'android', 'app', 'src', 'main', 'java', 'com', 'your-project', 'app', 'SdyEnginePrepareNow.java');
     const plugSrc = fs.readFileSync(plug, 'utf8')
       + '\n'
       + (fs.existsSync(readyJava) ? fs.readFileSync(readyJava, 'utf8') : '');
@@ -507,11 +507,11 @@ async function run() {
       fail('Huawei SystemUI kills the app if notification RemoteViews contain SeekBar');
     } else if (/preferCustomNotificationLayout/.test(svcSrc)) {
       fail('notification layout must not branch by manufacturer');
-    } else if (!/buildCompactViews/.test(svcSrc) || !/tenonrail_media_notification_compact/.test(svcSrc) || !/DecoratedCustomViewStyle/.test(svcSrc) || !/buildCustomMediaNotification/.test(svcSrc) || !/setCustomContentView/.test(svcSrc) || !/setCustomBigContentView/.test(svcSrc) || !/setCustomHeadsUpContentView/.test(svcSrc) || !/heartBitmap/.test(svcSrc) || !/setShowWhen\(false\)/.test(svcSrc) || !/setWhen\(0\)/.test(svcSrc)) {
+    } else if (!/buildCompactViews/.test(svcSrc) || !/sdy_media_notification_compact/.test(svcSrc) || !/DecoratedCustomViewStyle/.test(svcSrc) || !/buildCustomMediaNotification/.test(svcSrc) || !/setCustomContentView/.test(svcSrc) || !/setCustomBigContentView/.test(svcSrc) || !/setCustomHeadsUpContentView/.test(svcSrc) || !/heartBitmap/.test(svcSrc) || !/setShowWhen\(false\)/.test(svcSrc) || !/setWhen\(0\)/.test(svcSrc)) {
       fail('all OEMs use custom compact+expanded notification (cover, progress, heart)');
-    } else if (!/seekPending\(/.test(svcSrc) || !/tenonrail_notif_seek_0/.test(svcSrc) || !/bindProgressSeekHits/.test(svcSrc)) {
+    } else if (!/seekPending\(/.test(svcSrc) || !/sdy_notif_seek_0/.test(svcSrc) || !/bindProgressSeekHits/.test(svcSrc)) {
       fail('custom notification progress must bind tap-to-seek hit zones without SeekBar');
-    } else if (!/playPauseBitmap/.test(svcSrc) || !/skipBitmap/.test(svcSrc) || /setImageViewResource\(\s*R\.id\.tenonrail_notif_play/.test(svcSrc)) {
+    } else if (!/playPauseBitmap/.test(svcSrc) || !/skipBitmap/.test(svcSrc) || /setImageViewResource\(\s*R\.id\.sdy_notif_play/.test(svcSrc)) {
       fail('transport buttons must be solid black bitmaps, not system ic_media gray outlines');
     } else if (!/buildSystemMediaNotification/.test(svcSrc) || !/buildBareNotification/.test(svcSrc) || !/getSessionCompatToken/.test(svcSrc)) {
       fail('custom notification must fall back to system MediaStyle then bare');
@@ -536,8 +536,8 @@ async function run() {
     }
   }
 
-    const engineJava = path.join(root, 'mobile', 'android', 'app', 'src', 'main', 'java', 'com', 'tenonrail', 'app', 'SdyNativePlayerEngine.java');
-  const focusJava = path.join(root, 'mobile', 'android', 'app', 'src', 'main', 'java', 'com', 'tenonrail', 'app', 'SdyEngineFocus.java');
+    const engineJava = path.join(root, 'mobile', 'android', 'app', 'src', 'main', 'java', 'com', 'your-project', 'app', 'SdyNativePlayerEngine.java');
+  const focusJava = path.join(root, 'mobile', 'android', 'app', 'src', 'main', 'java', 'com', 'your-project', 'app', 'SdyEngineFocus.java');
   if (!fs.existsSync(engineJava)) {
     fail('missing SdyNativePlayerEngine');
   } else {
@@ -546,7 +546,7 @@ async function run() {
       + (fs.existsSync(focusJava) ? fs.readFileSync(focusJava, 'utf8') : '');
     if (!/pendingPlay/.test(engineSrc) || !/getPlayWhenReady\(\)/.test(engineSrc)) {
       fail('native engine must queue play() before prepare() and report playWhenReady as playing');
-    } else if (/tenonrail_engine_probe|asset:\/\/probe/.test(engineSrc)) {
+    } else if (/sdy_engine_probe|asset:\/\/probe/.test(engineSrc)) {
       fail('native engine must not map URLs to retired probe wav');
     } else if (!/pendingSeekSec/.test(engineSrc) || !/isPrefOn/.test(engineSrc) || !/onPlayerError/.test(engineSrc)) {
       fail('native engine must queue seek until seekable and report player errors');
@@ -571,58 +571,58 @@ async function run() {
       pass('engine posts flushWaitersOk off ExoPlayer listener');
     }
   }
-  const notifLayout = path.join(root, 'mobile', 'android', 'app', 'src', 'main', 'res', 'layout', 'tenonrail_media_notification.xml');
+  const notifLayout = path.join(root, 'mobile', 'android', 'app', 'src', 'main', 'res', 'layout', 'sdy_media_notification.xml');
   if (!fs.existsSync(notifLayout)) {
-    fail('missing tenonrail_media_notification layout');
+    fail('missing sdy_media_notification layout');
   } else {
     const notifXml = fs.readFileSync(notifLayout, 'utf8');
-    if (/ic_launcher_background|tenonrail_ic_heart|SeekBar|@mipmap\/ic_launcher/.test(notifXml)) {
+    if (/ic_launcher_background|sdy_ic_heart|SeekBar|@mipmap\/ic_launcher/.test(notifXml)) {
       fail('media notification layout must not embed app vectors, launcher mipmap, or SeekBar (Huawei SystemUI crash)');
-    } else if (/tenonrail_notif_app/.test(notifXml)) {
+    } else if (/sdy_notif_app/.test(notifXml)) {
       fail('expanded notification must not draw a second app icon inside the custom card');
-    } else if (!/tenonrail_notif_cover/.test(notifXml) || !/72dp/.test(notifXml) || !/tenonrail_notif_progress/.test(notifXml) || !/tenonrail_notif_fav/.test(notifXml) || !/16sp/.test(notifXml)) {
+    } else if (!/sdy_notif_cover/.test(notifXml) || !/72dp/.test(notifXml) || !/sdy_notif_progress/.test(notifXml) || !/sdy_notif_fav/.test(notifXml) || !/16sp/.test(notifXml)) {
       fail('media notification must use NetEase-like proportions: 72dp cover, large title, progress, app logo, favorite');
-    } else if (!/tenonrail_notif_seek_0/.test(notifXml) || !/tenonrail_notif_seek_9/.test(notifXml) || !/44dp/.test(notifXml)) {
+    } else if (!/sdy_notif_seek_0/.test(notifXml) || !/sdy_notif_seek_9/.test(notifXml) || !/44dp/.test(notifXml)) {
       fail('media notification must have tap-to-seek hit ImageViews and larger 44dp transport buttons');
     } else {
       pass('media notification layout uses large cover, app logo, ImageView progress, tap-to-seek hits, no SeekBar');
     }
   }
-  const compactLayout = path.join(root, 'mobile', 'android', 'app', 'src', 'main', 'res', 'layout', 'tenonrail_media_notification_compact.xml');
+  const compactLayout = path.join(root, 'mobile', 'android', 'app', 'src', 'main', 'res', 'layout', 'sdy_media_notification_compact.xml');
   if (!fs.existsSync(compactLayout)) {
-    fail('missing tenonrail_media_notification_compact layout (Samsung rejects tall collapsed custom views)');
+    fail('missing sdy_media_notification_compact layout (Samsung rejects tall collapsed custom views)');
   } else {
     const compactXml = fs.readFileSync(compactLayout, 'utf8');
-    if (/SeekBar|tenonrail_ic_heart|@mipmap\/ic_launcher/.test(compactXml)) {
+    if (/SeekBar|sdy_ic_heart|@mipmap\/ic_launcher/.test(compactXml)) {
       fail('compact notification must not embed SeekBar or launcher vectors');
-    } else if (!/48dp/.test(compactXml) || !/tenonrail_notif_cover/.test(compactXml) || !/tenonrail_notif_play/.test(compactXml)) {
+    } else if (!/48dp/.test(compactXml) || !/sdy_notif_cover/.test(compactXml) || !/sdy_notif_play/.test(compactXml)) {
       fail('compact notification must be a short cover+title+play row');
     } else {
       pass('compact notification layout is short enough for Samsung SystemUI');
     }
   }
-  const notifJava = (read(root, 'mobile/android/app/src/main/java/com/tenonrail/app/MediaPlaybackService.java') || '')
+  const notifJava = (read(root, 'mobile/android/app/src/main/java/com/your-project/app/MediaPlaybackService.java') || '')
     + '\n'
-    + (read(root, 'mobile/android/app/src/main/java/com/tenonrail/app/SdyMediaNotification.java') || '');
+    + (read(root, 'mobile/android/app/src/main/java/com/your-project/app/SdyMediaNotification.java') || '');
   if (
-    !/R\.drawable\.tenonrail_ic_heart_on/.test(notifJava)
-    || !/R\.drawable\.tenonrail_ic_heart/.test(notifJava)
+    !/R\.drawable\.sdy_ic_heart_on/.test(notifJava)
+    || !/R\.drawable\.sdy_ic_heart/.test(notifJava)
     || /s \* -0\.18f/.test(notifJava)
   ) {
-    fail('notification heart must rasterize tenonrail_ic_heart in-process, not a cubic path');
+    fail('notification heart must rasterize sdy_ic_heart in-process, not a cubic path');
   } else {
-    pass('notification heart uses standard tenonrail_ic_heart bitmaps');
+    pass('notification heart uses standard sdy_ic_heart bitmaps');
   }
-  const heartOffXml = read(root, 'mobile/android/app/src/main/res/drawable/tenonrail_ic_heart.xml') || '';
+  const heartOffXml = read(root, 'mobile/android/app/src/main/res/drawable/sdy_ic_heart.xml') || '';
   const heartOffFill = (heartOffXml.match(/android:fillColor="([^"]+)"/) || [])[1] || '';
   const heartOffHollow = /#00000000|#00[0-9A-Fa-f]{6}|@android:color\/transparent/.test(heartOffFill);
   if (!/android:strokeColor/.test(heartOffXml) || !/android:strokeWidth/.test(heartOffXml) || !heartOffHollow) {
-    fail('unfavorited tenonrail_ic_heart must be a hollow stroke, not a solid gray fill');
+    fail('unfavorited sdy_ic_heart must be a hollow stroke, not a solid gray fill');
   } else {
     pass('unfavorited notification heart is outline stroke');
   }
   const customNotif = (notifJava.match(/Notification buildCustomMediaNotification\([^)]*boolean[\s\S]*?return builder\.build\(\);/) || [''])[0];
-  if (!customNotif || /setLargeIcon/.test(customNotif) || /tenonrail_notif_app/.test(customNotif) || /appLogoBitmap/.test(notifJava)) {
+  if (!customNotif || /setLargeIcon/.test(customNotif) || /sdy_notif_app/.test(customNotif) || /appLogoBitmap/.test(notifJava)) {
     fail('custom notification must not setLargeIcon or bind a second app logo');
   } else {
     pass('custom notification cover stays in RemoteViews only');
@@ -635,7 +635,7 @@ async function run() {
     pass('native APK versionCode matches PHP and was bumped if Java/Manifest/layout changed');
   }
 
-  const sessionPlayer = path.join(root, 'mobile', 'android', 'app', 'src', 'main', 'java', 'com', 'tenonrail', 'app', 'SdySessionPlayer.java');
+  const sessionPlayer = path.join(root, 'mobile', 'android', 'app', 'src', 'main', 'java', 'com', 'your-project', 'app', 'SdySessionPlayer.java');
   const gradleApp = read(root, 'mobile/android/app/build.gradle');
   if (!fs.existsSync(sessionPlayer) || !/seekToNext/.test(fs.readFileSync(sessionPlayer, 'utf8'))) {
     fail('B2 SdySessionPlayer must intercept seekToNext for JS queue');
@@ -645,9 +645,9 @@ async function run() {
     pass('B2 session player intercepts next/prev');
     pass('media3 exoplayer + session 1.4.1');
   }
-  const probeWav = path.join(root, 'mobile', 'android', 'app', 'src', 'main', 'res', 'raw', 'tenonrail_engine_probe.wav');
+  const probeWav = path.join(root, 'mobile', 'android', 'app', 'src', 'main', 'res', 'raw', 'sdy_engine_probe.wav');
   if (fs.existsSync(probeWav)) {
-    fail('retired tenonrail_engine_probe.wav must be deleted from APK res/raw');
+    fail('retired sdy_engine_probe.wav must be deleted from APK res/raw');
   } else {
     pass('retired probe wav is not in APK res/raw');
   }
@@ -665,7 +665,7 @@ async function run() {
   } else if (/engineProbe/.test(nativeApp) || /asset:\/\/probe/.test(nativeApp)) {
     fail('native app must not keep retired engineProbe / asset://probe');
   } else if (!/syncEnginePrefFromFlag/.test(nativeApp) || !/removeAllListeners/.test(nativeApp)) {
-    fail('native app must sync tenonrail_player_engine pref and drop plugin listeners before OTA replace');
+    fail('native app must sync sdy_player_engine pref and drop plugin listeners before OTA replace');
   } else if (!/setQueueLive/.test(nativeApp)) {
     fail('native app must hide lock-screen skip keys before OTA replace');
   } else if (!/v === '0' \|\| v === 'off'/.test(nativeApp)
@@ -680,7 +680,7 @@ async function run() {
   }
 
   const sessionPhp = read(root, 'includes/tenonrail_session.php');
-  if (!sessionPhp || !/HTTP_X_tenonrail_SESSION/.test(sessionPhp) || !/session_id\(\$adoptSid\)/.test(sessionPhp)) {
+  if (!sessionPhp || !/HTTP_X_TENONRAIL_SESSION/.test(sessionPhp) || !/session_id\(\$adoptSid\)/.test(sessionPhp)) {
     fail('PHP session_start must restore native session id from header');
   } else {
     pass('PHP restores native session from X-TenonRail-Session');
@@ -692,7 +692,7 @@ async function run() {
     || !/audioAccessEvaluate/.test(getAudio)
     || /tenonrail_proxy_chazuo|wwwroot\/songduke\.com\/api\/get_audio/.test(getAudio)
   ) {
-    fail('get_audio.php must be self-contained under /tenonrail/ (no tea-house require/proxy)');
+    fail('get_audio.php must be self-contained under /your-project/ (no tea-house require/proxy)');
   } else {
     pass('get_audio.php is self-contained in tenonrail');
   }
@@ -701,7 +701,7 @@ async function run() {
   if (
     !audioAccessPhp
     || !/function audioAccessRememberWechatShareWork/.test(audioAccessPhp)
-    || !/tenonrail_wx_share_work_id/.test(audioAccessPhp)
+    || !/sdy_wx_share_work_id/.test(audioAccessPhp)
     || !/请先登录后再播放/.test(audioAccessPhp)
   ) {
     fail('wechat share play must remember one work id and still require login for others');
@@ -773,7 +773,7 @@ async function run() {
     pass('catalog API is self-contained (genre/author/collection/ancient/type/random)');
   }
 
-  const statusBar = read(root, 'mobile/android/app/src/main/java/com/tenonrail/app/StatusBarPlugin.java');
+  const statusBar = read(root, 'mobile/android/app/src/main/java/com/your-project/app/StatusBarPlugin.java');
   const nativeAppApk = apkSrc;
   if (
     !statusBar
@@ -874,7 +874,7 @@ async function run() {
     pass('网页发布只经主仓中控台');
   }
 
-  const statusJava = read(root, 'mobile/android/app/src/main/java/com/tenonrail/app/StatusBarPlugin.java');
+  const statusJava = read(root, 'mobile/android/app/src/main/java/com/your-project/app/StatusBarPlugin.java');
   const nativeJs = String(readNativeRuntime(root) || '')
     + String(read(root, 'content/js/tenonrailApkGate.js') || '');
   if (
@@ -902,31 +902,31 @@ async function run() {
     })
   ).join('\n');
   const crashJs = read(root, 'content/js/tenonrailCrashLog.js');
-  const crashJava = read(root, 'mobile/android/app/src/main/java/com/tenonrail/app/SdyCrashLogStore.java');
-  const crashPlug = read(root, 'mobile/android/app/src/main/java/com/tenonrail/app/CrashLogPlugin.java');
-  const crashMain = read(root, 'mobile/android/app/src/main/java/com/tenonrail/app/MainActivity.java');
+  const crashJava = read(root, 'mobile/android/app/src/main/java/com/your-project/app/SdyCrashLogStore.java');
+  const crashPlug = read(root, 'mobile/android/app/src/main/java/com/your-project/app/CrashLogPlugin.java');
+  const crashMain = read(root, 'mobile/android/app/src/main/java/com/your-project/app/MainActivity.java');
   const crashDeploy = read(root, 'scripts/deploy-native-app-server.cjs');
   const crashVersion = versionJsText(root);
   if (
     !crashApi
-    || !/tenonrail_crash_log_insert/.test(crashApi)
+    || !/sdy_crash_log_insert/.test(crashApi)
     || !/items/.test(crashApi)
     || !crashInc
-    || !/tenonrail_crash_logs/.test(crashInc)
-    || !/tenonrail_crash_log_send_html/.test(crashInc)
-    || !/tenonrail_crash_log_issue_desk/.test(crashInc)
-    || !/tenonrail_crash_log_is_chazuo/.test(crashInc)
-    || !/tenonrail_crash_log_should_skip_sample/.test(crashInc)
+    || !/sdy_crash_logs/.test(crashInc)
+    || !/sdy_crash_log_send_html/.test(crashInc)
+    || !/sdy_crash_log_issue_desk/.test(crashInc)
+    || !/sdy_crash_log_is_chazuo/.test(crashInc)
+    || !/sdy_crash_log_should_skip_sample/.test(crashInc)
     || !/alerts/.test(crashInc)
     || !/鲁班锁排障台/.test(crashInc)
-    || !/tenonrail_crash_log_probe_area/.test(crashInc)
+    || !/sdy_crash_log_probe_area/.test(crashInc)
     || !/view === 'probes'/.test(crashApi)
-    || !/tenonrail_accept_probes\.json/.test(crashDeploy)
+    || !/sdy_accept_probes\.json/.test(crashDeploy)
     || !crashJs
-    || !/tenonrail_crash_outbox_v1/.test(crashJs)
+    || !/sdy_crash_outbox_v1/.test(crashJs)
     || !crashJava
     || !/getFD\(\)\.sync/.test(crashJava)
-    || !/errorCodeName/.test(read(root, 'mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerEngine.java') || '')
+    || !/errorCodeName/.test(read(root, 'mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerEngine.java') || '')
     || !crashPlug
     || !/TenonRailCrashLog/.test(crashPlug)
     || !crashMain
@@ -942,23 +942,23 @@ async function run() {
     pass('crash log outbox + table + deploy whitelist');
   }
 
-  const prefPhp = read(root, 'includes/tenonrail_user_listen_pref.php') || '';
+  const prefPhp = read(root, 'includes/sdy_user_listen_pref.php') || '';
   const worksApi = read(root, 'api/content/works.php') || '';
   const reportListen = read(root, 'api/report_listen.php') || '';
   const deployList = read(root, 'scripts/deploy-native-app-server.cjs') || '';
   if (
     !/function tenonrailBuildHomeRecommend/.test(prefPhp)
-    || !/function tenonrail_home_rec_random_ids/.test(prefPhp)
+    || !/function sdy_home_rec_random_ids/.test(prefPhp)
     || !/CRC32\(CONCAT/.test(prefPhp)
     || /ORDER BY RAND\s*\(/.test(prefPhp)
-    || !/tenonrail_listen_pref_has_profile/.test(prefPhp)
+    || !/sdy_listen_pref_has_profile/.test(prefPhp)
   ) {
     fail('home recommend pref must score per-dim, CRC32 seed, no ORDER BY RAND()');
   } else {
     pass('tenonrailBuildHomeRecommend + CRC32 + no RAND()');
   }
-  if (!/tenonrail_user_listen_pref\.php/.test(deployList)) {
-    fail('includes/tenonrail_user_listen_pref.php must be in DEPLOY_FILES');
+  if (!/sdy_user_listen_pref\.php/.test(deployList)) {
+    fail('includes/sdy_user_listen_pref.php must be in DEPLOY_FILES');
   } else {
     pass('listen pref PHP is in deploy whitelist');
   }
@@ -967,8 +967,8 @@ async function run() {
   } else {
     pass('user privacy PHP is in deploy whitelist');
   }
-  if (!/tenonrail_message_ws_notify\.php/.test(deployList)) {
-    fail('includes/tenonrail_message_ws_notify.php must be in DEPLOY_FILES');
+  if (!/sdy_message_ws_notify\.php/.test(deployList)) {
+    fail('includes/sdy_message_ws_notify.php must be in DEPLOY_FILES');
   } else {
     pass('message ws notify PHP is in deploy whitelist');
   }
@@ -986,7 +986,7 @@ async function run() {
     pass('video PHP is in deploy whitelist');
   }
   if (
-    !/tenonrail_chazuo_behavior\.php/.test(deployList)
+    !/sdy_chazuo_behavior\.php/.test(deployList)
     || !/api\/user-stats\.php/.test(deployList)
     || !/api\/user-ranking\.php/.test(deployList)
     || !/api\/log-user-event\.php/.test(deployList)
@@ -1000,7 +1000,7 @@ async function run() {
   } else {
     pass('works.php recommend uses pool= and exclude=');
   }
-  const prefCall = reportListen.indexOf('tenonrail_listen_pref_add');
+  const prefCall = reportListen.indexOf('sdy_listen_pref_add');
   const vipShort = reportListen.indexOf("['is_vip']");
   if (
     prefCall < 0
@@ -1013,8 +1013,8 @@ async function run() {
     pass('report_listen writes pref before VIP short-circuit');
   }
   if (
-    !/tenonrail_rec_open_id/.test(homeShell)
-    || !/tenonrail_rec_pool/.test(homeShell)
+    !/sdy_rec_open_id/.test(homeShell)
+    || !/sdy_rec_pool/.test(homeShell)
     || !/[&?]pool=/.test(read(root, 'content/js/tenonrailHomeRecommend.js'))
     || /var keepGrid/.test(homeShell)
     || /keepGrid =/.test(homeShell)

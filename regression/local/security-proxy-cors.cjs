@@ -58,10 +58,10 @@ function run() {
   pass('契约：example.invalid 分支保留（player-web-debt 锁）', proxy.indexOf('songdu\\\\.yun') >= 0);
   pass('契约：开发源与 capacitor 分支保留', proxy.indexOf('localhost|127') >= 0
     && proxy.indexOf('capacitor|ionic') >= 0);
-  pass('契约：同源波形流不 302 保留', proxy.indexOf('tenonrail_audio_proxy_stream($target);') >= 0);
+  pass('契约：同源波形流不 302 保留', proxy.indexOf('sdy_audio_proxy_stream($target);') >= 0);
   pass('契约：微信分享记忆与登录门保留（player-web-debt 锁）',
     access.indexOf('function audioAccessRememberWechatShareWork') >= 0
-    && access.indexOf('tenonrail_wx_share_work_id') >= 0
+    && access.indexOf('sdy_wx_share_work_id') >= 0
     && access.indexOf('请先登录后再播放') >= 0);
   pass('契约：额度码保留（store-listing-gates 锁）', access.indexOf('LOGIN_REQUIRED') >= 0
     && access.indexOf('QUOTA_EXCEEDED') >= 0

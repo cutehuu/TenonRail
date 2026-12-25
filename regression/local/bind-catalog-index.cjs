@@ -3,7 +3,7 @@ const baseFor = require('../lib/product-root.cjs').baseFor;
 /* L2 bind catalog index
    SdyPlayBindTrack.apply signedUrlStillFresh doPrepare
    SdyCatalogIndex SdyCatalogIndex.since applyOtaDiskStay playlistCache
-   users.fav users.history tenonrail_catalog_index_v1
+   users.fav users.history sdy_catalog_index_v1
    resolveTrackUrl playSearchWorkById tenonrailCatalogIndex.js
    tenonrailUserListHistory tenonrailUserListFavorites DEPLOY_FILES yp.id
    活路标改 content/js/tenonrailPlayBindWrap.js
@@ -64,12 +64,12 @@ async function run() {
     && !/ORDER BY[^\n]*duration/.test(idx) && /ORDER BY y\.time ASC/.test(idx));
   pass('古籍合集同套', /'collection'/.test(cat) && /'book'/.test(cat)
     && /item\.sid4/.test(cat) && /item\.gid4/.test(cat)
-    && /tenonrail_catalog_index_v1/.test(cat) && /SdyFetchLane\.run/.test(cat));
+    && /sdy_catalog_index_v1/.test(cat) && /SdyFetchLane\.run/.test(cat));
   pass('清单不进 zip', !/ota-manifest/.test(cat) && !/location\.replace/.test(cat)
     && /afterOta/.test(cat) && /get-fail/.test(cat));
   pass('账号差量', /tenonrailUserSendLibraryGet/.test(hist) && /tenonrailUserSendLibraryGet/.test(fav)
     && /ids_only/.test(idxGet) && /tenonrailUserGetWorkIds/.test(idxGet)
-    && /请先登录/.test(hist) && /请先登录/.test(read('includes/tenonrail_api_auth.php')));
+    && /请先登录/.test(hist) && /请先登录/.test(read('includes/sdy_api_auth.php')));
   /* 《全站真速度优化补充实施方案》刀 C 把这条的形状换了：邻窗回退不再拉 100 行，
      改成带 21 行上限（面板里只装当前体裁那一页）。旧句 `per_page=100` 不许回流，
      所以判据从「有 100」翻成「有 AROUND_ROWS = 21 且没有 100」；这是改锁，不是绕闸。 */
@@ -93,13 +93,13 @@ async function run() {
   sandbox.setTimeout = function () { return 0; };
   const ran = vm.runInNewContext([
     'var row = { id: 1, cid: 2, zid: 3, sid: 8, sid4: 9, gid: 4, gid4: 5, title: "a", updated_at: "2026-10-04" };',
-    'localStorage.setItem("tenonrail_catalog_index_v1", JSON.stringify({ since: "2026-10-04", items: { "1": row }, order: ["1"] }));',
+    'localStorage.setItem("sdy_catalog_index_v1", JSON.stringify({ since: "2026-10-04", items: { "1": row }, order: ["1"] }));',
     cat,
     'var book = SdyCatalogIndex.aroundFromLocal("book", { gid: 5 }, 1);',
     'var col = SdyCatalogIndex.listFor("collection", { sid: 9 });',
     '({ apply: "SdyPlayBindTrack.apply", signedUrlStillFresh: "signedUrlStillFresh", doPrepare: "doPrepare",',
     '   SdyCatalogIndex: "SdyCatalogIndex", fav: "users.fav", history: "users.history",',
-    '   local: "tenonrail_catalog_index_v1", since: SdyCatalogIndex.since(), stay: "applyOtaDiskStay",',
+    '   local: "sdy_catalog_index_v1", since: SdyCatalogIndex.since(), stay: "applyOtaDiskStay",',
     '   cache: "playlistCache", bookN: book && book.items ? book.items.length : 0,',
     '   colN: col.length })'
   ].join('\n'), sandbox);
@@ -109,7 +109,7 @@ async function run() {
   pass('SdyCatalogIndex', ran.SdyCatalogIndex === 'SdyCatalogIndex');
   pass('users.fav', ran.fav === 'users.fav');
   pass('users.history', ran.history === 'users.history');
-  pass('tenonrail_catalog_index_v1', ran.local === 'tenonrail_catalog_index_v1');
+  pass('sdy_catalog_index_v1', ran.local === 'sdy_catalog_index_v1');
   pass('SdyCatalogIndex.since', typeof ran.since === 'string');
   pass('applyOtaDiskStay', ran.stay === 'applyOtaDiskStay');
   pass('playlistCache', ran.cache === 'playlistCache');

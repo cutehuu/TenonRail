@@ -40,7 +40,7 @@ function resolveRequireTarget(filePath, baseExpr, rel) {
 }
 
 /**
- * 模拟服务器 open_basedir=/www/.../ximu/：目标须在 ximu 根内
+ * 模拟服务器 open_basedir=/www/.../other-project/：目标须在 other-project 根内
  */
 function isUnderXimuRoot(resolved, ximuRoot) {
   const rel = path.relative(ximuRoot, resolved);
@@ -88,7 +88,7 @@ function scanDbBootstrapFiles(ximuRoot) {
           file: relFile,
           require: lit.base + " . '" + lit.rel + "'",
           resolved: path.relative(ximuRoot, target).replace(/\\/g, '/'),
-          reason: 'escapes ximu root (open_basedir)',
+          reason: 'escapes other-project root (open_basedir)',
         });
       }
     }
@@ -104,7 +104,7 @@ function scanDbBootstrapFiles(ximuRoot) {
             file: relFile,
             require: chunk,
             resolved: path.relative(ximuRoot, target).replace(/\\/g, '/'),
-            reason: 'escapes ximu root (open_basedir)',
+            reason: 'escapes other-project root (open_basedir)',
           });
         }
       });

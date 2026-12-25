@@ -37,33 +37,33 @@ async function run() {
     + '\n'
     + read('content/js/nativePlayerPush.js');
   const enterJs = read('content/js/nativePlayerEnter.js');
-  const page = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerPage.java')
+  const page = read('mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerPage.java')
     + '\n'
-    + read('mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerSession.java')
+    + read('mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerSession.java')
     + '\n'
-    + read('mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerSeek.java');
-  const life = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerLife.java');
-  const clock = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerClock.java');
-  const cover = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyCoverChrome.java');
-  const loop = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyLoopSleepChrome.java');
-  const follow = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyFollowReadChrome.java');
-  const cloud = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyCloudIcons.java');
-  const action = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyActionChrome.java');
-  const fxChrome = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyFxChrome.java');
-  const lock = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyLockChrome.java');
-  const layout = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyPageLayout.java');
+    + read('mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerSeek.java');
+  const life = read('mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerLife.java');
+  const clock = read('mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerClock.java');
+  const cover = read('mobile/android/app/src/main/java/com/your-project/app/SdyCoverChrome.java');
+  const loop = read('mobile/android/app/src/main/java/com/your-project/app/SdyLoopSleepChrome.java');
+  const follow = read('mobile/android/app/src/main/java/com/your-project/app/SdyFollowReadChrome.java');
+  const cloud = read('mobile/android/app/src/main/java/com/your-project/app/SdyCloudIcons.java');
+  const action = read('mobile/android/app/src/main/java/com/your-project/app/SdyActionChrome.java');
+  const fxChrome = read('mobile/android/app/src/main/java/com/your-project/app/SdyFxChrome.java');
+  const lock = read('mobile/android/app/src/main/java/com/your-project/app/SdyLockChrome.java');
+  const layout = read('mobile/android/app/src/main/java/com/your-project/app/SdyPageLayout.java');
   const cues = read('content/js/nativePlayerCues.js');
   const sheet = read('content/js/nativePlayerWebSheet.js');
-  const state = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyPlayerState.java');
-  const chrome = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyPlayerChrome.java');
-  const studyPart = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyStudyChromePart.java');
-  const myReadPart = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyMyReadChromePart.java');
-  const lyricsSrc = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyPlayerLyrics.java')
+  const state = read('mobile/android/app/src/main/java/com/your-project/app/SdyPlayerState.java');
+  const chrome = read('mobile/android/app/src/main/java/com/your-project/app/SdyPlayerChrome.java');
+  const studyPart = read('mobile/android/app/src/main/java/com/your-project/app/SdyStudyChromePart.java');
+  const myReadPart = read('mobile/android/app/src/main/java/com/your-project/app/SdyMyReadChromePart.java');
+  const lyricsSrc = read('mobile/android/app/src/main/java/com/your-project/app/SdyPlayerLyrics.java')
     + '\n'
-    + read('mobile/android/app/src/main/java/com/tenonrail/app/SdyLyricPaint.java');
-  const safe = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyPageSafe.java');
-  const visual = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyPageVisual.java');
-  const badge = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyCommentBadge.java');
+    + read('mobile/android/app/src/main/java/com/your-project/app/SdyLyricPaint.java');
+  const safe = read('mobile/android/app/src/main/java/com/your-project/app/SdyPageSafe.java');
+  const visual = read('mobile/android/app/src/main/java/com/your-project/app/SdyPageVisual.java');
+  const badge = read('mobile/android/app/src/main/java/com/your-project/app/SdyCommentBadge.java');
   const fx = read('content/js/nativePlayerFx.js');
   const closeJs = read('content/js/nativePlayerClose.js')
     + '\n'
@@ -157,7 +157,7 @@ async function run() {
       && !/void bindLoopSleepChrome\(\)/.test(page)
       && !/void pinCloudSleep\(\)/.test(chrome)
       && !/void pinCloudSleep\(/.test(page)
-      && /tenonrail_native_player_sleep/.test(loop)
+      && /sdy_native_player_sleep/.test(loop)
   );
   pass(
     'bindCover lives on SdyCoverChrome',
@@ -184,7 +184,7 @@ async function run() {
       && /void setNoSrtHint\(boolean on\)/.test(follow)
       && /void pinCloudFollowCount\(\)/.test(follow)
       && /setDuration\(280\)/.test(follow)
-      && /tenonrail_native_follow_exit/.test(follow)
+      && /sdy_native_follow_exit/.test(follow)
       && !/void applyFollowExitBtn\(/.test(page)
       && !/void setNoSrtHint\(/.test(page)
       && !/void pinCloudFollowCount\(/.test(page)

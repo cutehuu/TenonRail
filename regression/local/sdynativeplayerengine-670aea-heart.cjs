@@ -13,8 +13,8 @@ function run() {
   const lines = [];
   const results = [];
   let n = 0;
-  const s0 = fs.readFileSync(path.join(baseFor(ROOT, 'mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerEngine.java'), 'mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerEngine.java'), 'utf8');
-  pass('mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerEngine.java:196 仍有现网原文（负锁）', s0.indexOf("public void onMediaItemTransition(MediaItem mediaItem, int reason) {") >= 0, lines, results);
+  const s0 = fs.readFileSync(path.join(baseFor(ROOT, 'mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerEngine.java'), 'mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerEngine.java'), 'utf8');
+  pass('mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerEngine.java:196 仍有现网原文（负锁）', s0.indexOf("public void onMediaItemTransition(MediaItem mediaItem, int reason) {") >= 0, lines, results);
   pass('动作 onMediaItemTransition', s0.indexOf("onMediaItemTransition") >= 0, lines, results);
   n += 1;
   const s1 = fs.readFileSync(path.join(baseFor(ROOT, 'content/player-shell/tenonrailPlayerNative.js'), 'content/player-shell/tenonrailPlayerNative.js'), 'utf8');

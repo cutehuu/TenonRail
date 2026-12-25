@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 const baseFor = require('../lib/product-root.cjs').baseFor;
-/* sdy:suite-machine repaired=2026-11-28T05:59:10.113Z */
+/* tenonrail:suite-machine repaired=2026-11-28T05:59:10.113Z */
 /* @forge-generated level=4 — 写稿机 --fill 按稿内拍板产出的预修改负锁；被测即产品文件文本 */
 /** 写稿机 --fill 焊的预修改负锁。开工后翻正锁。
  * 形状由套件机单点给（scripts/tenonrail-suite-machine.cjs）：pass 记结果不抛错、ok 由结果算、name 带 local/。 */
@@ -19,8 +19,8 @@ function run() {
   const s0 = fs.readFileSync(path.join(baseFor(ROOT, 'content/player-shell/tenonrailPlayerSyncUi.js'), 'content/player-shell/tenonrailPlayerSyncUi.js'), 'utf8');
   pass('content/player-shell/tenonrailPlayerSyncUi.js:238 已换掉（机器翻向·2026-11-24）', s0.indexOf("try { playlistVueOn = global.localStorage.getItem('tenonrail-vue-playlist') === 'vue'; } catch (e) { /* 默认关 */ }") < 0, lines);
   n += 1;
-  const s1 = fs.readFileSync(path.join(baseFor(ROOT, 'mobile/android/app/src/main/java/com/tenonrail/app/MainActivity.java'), 'mobile/android/app/src/main/java/com/tenonrail/app/MainActivity.java'), 'utf8');
-  pass('mobile/android/app/src/main/java/com/tenonrail/app/MainActivity.java:16 仍有现网原文（负锁）', s1.indexOf("public class MainActivity extends BridgeActivity {") >= 0, lines);
+  const s1 = fs.readFileSync(path.join(baseFor(ROOT, 'mobile/android/app/src/main/java/com/your-project/app/MainActivity.java'), 'mobile/android/app/src/main/java/com/your-project/app/MainActivity.java'), 'utf8');
+  pass('mobile/android/app/src/main/java/com/your-project/app/MainActivity.java:16 仍有现网原文（负锁）', s1.indexOf("public class MainActivity extends BridgeActivity {") >= 0, lines);
   n += 1;
   const s2 = fs.readFileSync(path.join(baseFor(ROOT, 'content/js/vue-islands/player-playlist-host.js'), 'content/js/vue-islands/player-playlist-host.js'), 'utf8');
   pass('content/js/vue-islands/player-playlist-host.js:41 已换掉（机器翻向·2026-11-24）', s2.indexOf("oldBtn.hidden = true;") < 0, lines);

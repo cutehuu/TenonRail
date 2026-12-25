@@ -76,7 +76,7 @@ async function run() {
     pass('N2B2-03-' + (i + 1) + ' ' + pair[0] + ' 走统一引导', src.indexOf(BOOT_TOP) >= 0);
     pass('N2B2-04-' + (i + 1) + ' ' + pair[0] + ' 引导在第一个业务 include 前', src.indexOf(BOOT_TOP) < src.indexOf(pair[1]));
   });
-  const chazuo = read('includes/tenonrail_chazuo_api_boot.php');
+  const chazuo = read('includes/sdy_chazuo_api_boot.php');
   pass('N2B3-01 乙项目引导先走统一引导', chazuo.indexOf(CHAZUO_BOOT) >= 0);
   pass('N2B3-02 乙项目引导不再直连 _session', !/require_once dirname\(__DIR__\) \. '\/api\/_session\.php';/.test(chazuo));
   pass('N2B3-03 乙项目引导 _boot 在 PDO 之前', chazuo.indexOf(CHAZUO_BOOT) < chazuo.indexOf("require dirname(__DIR__) . '/api/db_connect.php'"));

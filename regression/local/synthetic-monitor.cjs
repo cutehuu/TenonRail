@@ -21,7 +21,7 @@ async function run() {
   const by = {};
   checks.forEach(function (c) { by[c.check] = c; });
   pass('E1 真实请求证据', checks.length >= 9 && !!by['version-status'] && !!by['manifest-status'] && !!by['failure-shape']);
-  pass('E2 产品/服务锚行级', deploymentIncludesVersion(deploy) && failBody.indexOf('tenonrail_api_error') >= 0);
+  pass('E2 产品/服务锚行级', deploymentIncludesVersion(deploy) && failBody.indexOf('sdy_api_error') >= 0);
   pass('E2 缺共享入口或缺版本接口都会红', !deploymentIncludesVersion(deploy, [])
     && !deploymentIncludesVersion('const files = [];'));
   pass('E3 版本/清单同 revision', by['revision-match'] && by['revision-match'].ok === true);

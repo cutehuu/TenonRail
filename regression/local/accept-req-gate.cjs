@@ -142,11 +142,11 @@ async function run() {
   ].join('\n');
   const before=probeModel.replace('report("light-bg-white-icons")','void probe');
   const change=after=>[{file:bar,before,after}];
-  const result=behavior.compare('tenonrail',change(probeModel),()=>before,()=>probeModel);
+  const result=behavior.compare('your-project',change(probeModel),()=>before,()=>probeModel);
   const proof=result.facts[0];
   pass('播放和浮层按冲突、正常和接口失败分别验，保留缺失场景和实落原件',result.ok &&
     proof?.before.cases.filter(c=>!c.ok).length===12 && proof.after.cases.length===33 &&
-    !behavior.compare('tenonrail',change(probeModel),()=>before,()=>before).ok);
+    !behavior.compare('your-project',change(probeModel),()=>before,()=>before).ok);
   pass('只留同名字符串、调换触发条件和丢失败回调均不能签收',[
     probeModel.replace('report("light-bg-white-icons")','void "light-bg-white-icons"'),
     probeModel.replace('whiteIcons===true','whiteIcons===false'),

@@ -17,7 +17,7 @@ const baseFor = require('../lib/product-root.cjs').baseFor;
    防：早跳无条件复用队列内下一首（可能还是同一位朗读者）＝接上前那一形
    防：路由写成 !/kind !== 'ended'/ 那一形（会把 'soft' 也吞进换作者腿）
    防：分枝写成常量形 return 'early'; ——自然播完与非随机页也会被算早跳
-   防：拿 skipIgnored 当"服务端已忽略"（现读只在 includes/tenonrail_random_skip.php:28 赋 0、:212 透传）
+   防：拿 skipIgnored 当"服务端已忽略"（现读只在 includes/sdy_random_skip.php:28 赋 0、:212 透传）
    防：把 const phase = 'after' 改成 before 绕开执行面（那是拿状态位凑绿）
    防：行为核写成 return on === true 那种自证桩
    防：拿零调用方的 author_top20 当"skip_zid 已被使用"的证据
@@ -273,16 +273,16 @@ async function run() {
     !/kind\s*!==\s*['"]ended['"]/.test(queue));
   pass('负锁-分枝不写常量 early（防 return 常量-early 那一形会把自然播完与非随机页也算早跳，读 tenonrailRandomSkip.js）',
     !/return\s+'early';/.test(skip));
-  pass('负锁-不拿 skipIgnored 当已忽略（防 if 里读它；现读只在 includes/tenonrail_random_skip.php:28 赋 0、:212 透传，读 tenonrailRandomSkip.js）',
+  pass('负锁-不拿 skipIgnored 当已忽略（防 if 里读它；现读只在 includes/sdy_random_skip.php:28 赋 0、:212 透传，读 tenonrailRandomSkip.js）',
     !/if\s*\([^)]*skipIgnored/.test(skip));
   pass('负锁-不拿零调用方的 author_top20 当 skip_zid 已使用的证据（读三件 JS 正文，钉的是调用形）',
-    !/tenonrail_random_author_top20\s*\(/.test(skip + queue + queuedSrc));
+    !/sdy_random_author_top20\s*\(/.test(skip + queue + queuedSrc));
   pass('闸-执行面恒 after（防把 const phase = \'after\' 改成 before 绕开执行面＝拿状态位凑绿）', phase === 'after');
   const queueSrc = queue;
   function mkSandbox(random) {
     const urls = [];
     const probes = [];
-    const store = { 'tenonrail_random_author_win_v1:7': JSON.stringify([111, 222]) };
+    const store = { 'sdy_random_author_win_v1:7': JSON.stringify([111, 222]) };
     const sb = {
       urls: urls, probes: probes,
       localStorage: {
@@ -291,7 +291,7 @@ async function run() {
       },
       document: { body: { classList: { contains: function (c) { return !!random && c === 'tenonrail-mode-random'; } } } },
       TenonRailNativeApp: { currentUser: function () { return { user_id: '7' }; } },
-      TENONRAIL_CONTENT_CONFIG: { apiBase: 'https://sdy.example' },
+      TENONRAIL_CONTENT_CONFIG: { apiBase: 'https://tenonrail.example' },
       SdyRandomPick: { appendQuery: function (u) { return u; } },
       SdyRandomPoolFetch: {
         fetchPool: function (url) {

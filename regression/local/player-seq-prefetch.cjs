@@ -40,8 +40,8 @@ async function run() {
   const viewRel = 'content/player-shell/fullPlayerView.js';
   const slotsRel = 'content/js/tenonrailPlaySlots.js';
   const coreRel = 'content/player-shell/playerCore.js';
-  const engineRel = 'mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerEngine.java';
-  const ypJavaRel = 'mobile/android/app/src/main/java/com/tenonrail/app/SdyUnsignedYp.java';
+  const engineRel = 'mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerEngine.java';
+  const ypJavaRel = 'mobile/android/app/src/main/java/com/your-project/app/SdyUnsignedYp.java';
 
   const plan = read(planRel);
   const contracts = read('regression/domains/player-seq-prefetch/contracts.json');

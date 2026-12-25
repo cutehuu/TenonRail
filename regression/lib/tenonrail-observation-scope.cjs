@@ -267,7 +267,7 @@ const crypto=require('node:crypto');
 const digest=text=>crypto.createHash('sha256').update(text).digest('hex');
 function namespace(book) {
   const local=path.resolve(book)===path.join(root,'docs','_机器账本','册','console-dispatch.jsonl');
-  return local?path.join(root,'.tenonrail','coverage'):path.resolve(book)+'.coverage';
+  return local?path.join(root,'.sdy','coverage'):path.resolve(book)+'.coverage';
 }
 function owner(row,book) {
   A.ok(row.runId && row.orderHash,'缺受理身份');

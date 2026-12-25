@@ -220,7 +220,7 @@ function run() {
     reg.listParseHealth(zeroMd).formatFails.length === 0 &&
       reg.listParseHealth(zeroMd).products.length === 0);
   const gaps = reg.registrationGaps(ROOT, [
-    'mobile/android/app/src/main/java/com/tenonrail/app/SdyVideoHost.java',
+    'mobile/android/app/src/main/java/com/your-project/app/SdyVideoHost.java',
     'content/version.php',
   ]);
   pass('B3 正锁：现网真值——松散前缀命中的文件确实不进棘轮字面（第四刀缺口 ④ 由工具指出来）',

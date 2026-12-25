@@ -6,14 +6,14 @@ const path = require('node:path');
 const { repoRoot } = require('../lib/repo-root.cjs');
 const productRoot = require('../lib/product-root.cjs');
 const name = 'local/mobile-android-app-src-main-java-fd75-heart';
-const nativePath = 'mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerLife.java';
+const nativePath = 'mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerLife.java';
 const webPath = 'content/css/content-app.css';
 
 function webDismissal(css) {
   const clean=css.replace(/\/\*[\s\S]*?\*\//g,'').replace(/\s+/g,' ');
   const normal=/\.panel-player\.is-collapsing \.full-player\s*\{\s*animation:\s*tenonrail-player-sheet-dismiss\s+280ms\s+cubic-bezier\([^)]*\)\s+both;\s*\}/u.test(clean);
   const keyframes=(clean.match(/@keyframes tenonrail-player-sheet-dismiss\s*\{(?:[^{}]|\{[^{}]*\})*\}/) || [''])[0].replace(/\s+/g,'');
-  const pathOk=keyframes==='@keyframessdy-player-sheet-dismiss{0%{transform:translate3d(0,0,0);opacity:1;}40%{transform:translate3d(0,10vh,0);opacity:1;}100%{transform:translate3d(0,10vh,0);opacity:0;}}';
+  const pathOk=keyframes==='@keyframestenonrail-player-sheet-dismiss{0%{transform:translate3d(0,0,0);opacity:1;}40%{transform:translate3d(0,10vh,0);opacity:1;}100%{transform:translate3d(0,10vh,0);opacity:0;}}';
   const hidden=[...clean.matchAll(/([^{}]+)\{([^{}]*)\}/g)].some(([,selector,body]) =>
     /\.panel-player\.is-collapsing(?![\w-])/.test(selector) && !selector.includes(':has(') &&
       /(?:display\s*:\s*none|visibility\s*:\s*hidden|opacity\s*:\s*0\b|animation\s*:\s*none|animation-duration\s*:\s*0(?:ms|s)?\b)/.test(body));

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 const baseFor = require('../lib/product-root.cjs').baseFor;
-/* sdy:suite-machine repaired=2026-11-30T05:46:23.976Z */
+/* tenonrail:suite-machine repaired=2026-11-30T05:46:23.976Z */
 /* @forge-generated level=4 — 写稿机 --fill 按稿内拍板产出的预修改负锁；被测即产品文件文本 */
 /** 写稿机 --fill 焊的预修改负锁。开工后翻正锁。
  * 形状由套件机单点给（scripts/tenonrail-suite-machine.cjs）：pass 记结果不抛错、ok 由结果算、name 带 local/。 */
@@ -25,8 +25,8 @@ function run() {
   const s2 = fs.readFileSync(path.join(baseFor(ROOT, 'content/js/tenonrailHomeRecommend.js'), 'content/js/tenonrailHomeRecommend.js'), 'utf8');
   pass('content/js/tenonrailHomeRecommend.js:82 仍有现网原文（负锁）', s2.indexOf("if (!stale) {") >= 0, lines);
   n += 1;
-  const s3 = fs.readFileSync(path.join(baseFor(ROOT, 'mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerLife.java'), 'mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerLife.java'), 'utf8');
-  pass('mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerLife.java:260 已换掉（机器翻向·2026-11-24）', s3.indexOf("s().overlay.setTranslationY(sheetHeightPx());") < 0, lines);
+  const s3 = fs.readFileSync(path.join(baseFor(ROOT, 'mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerLife.java'), 'mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerLife.java'), 'utf8');
+  pass('mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerLife.java:260 已换掉（机器翻向·2026-11-24）', s3.indexOf("s().overlay.setTranslationY(sheetHeightPx());") < 0, lines);
   n += 1;
   const s4 = fs.readFileSync(path.join(baseFor(ROOT, 'api/library/home-foryou.php'), 'api/library/home-foryou.php'), 'utf8');
   pass('api/library/home-foryou.php:23 仍有现网原文（负锁）', s4.indexOf("$items = tenonrailListAttachSignedPlayUrl($pdo, $pack['items']);") >= 0, lines);

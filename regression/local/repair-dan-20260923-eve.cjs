@@ -54,16 +54,16 @@ async function run() {
   pass('visual pair cut-from-zero', /cut-from-zero/.test(vis) && /pendingSeekSec = null/.test(vis));
   pass('visual pair short progress order', /short-progress-time/.test(vis) && /order: 1/.test(vis));
 
-  pass('engine still clears pendingSeekSec on prepare', /pendingSeekSec = null/.test(read('mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerEngine.java')));
+  pass('engine still clears pendingSeekSec on prepare', /pendingSeekSec = null/.test(read('mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerEngine.java')));
   pass('playerCore still zeros _nativeTime on load', /this\._nativeTime = 0/.test(['tenonrailPlayerUtils','tenonrailPlayerSource','tenonrailPlayerNative','tenonrailPlayerHtml','playerCore'].map(function (n) { return read('content/player-shell/' + n + '.js'); }).join('\n')));
   pass('repair-table fog-hollow is not-bug', /fog-hollow[\s\S]{0,200}not-bug|kind: 'not-bug'[\s\S]{0,400}fog-hollow/.test(read('scripts/tenonrail-repair-table.cjs')));
   pass('accept cloud skips fogFormula persist', /fogFormula/.test(read('content/js/nativePlayerAcceptCloud.js')));
   pass('cutCarry after prepare', /SdyNativePlayDiag\.cutCarry/.test(['tenonrailPlayerUtils','tenonrailPlayerSource','tenonrailPlayerNative','tenonrailPlayerHtml','playerCore'].map(function (n) { return read('content/player-shell/' + n + '.js'); }).join('\n')));
   pass('split layout-zero when not laid out', /layout-zero/.test(read('content/js/nativePlayerAcceptSplit.js')));
   pass('sleep nav-zero needs screenH', /nav-zero[\s\S]{0,80}screenH/.test(read('content/js/nativePlayerAcceptFollow.js')));
-  pass('engine error has expiresAt', /expiresAt/.test(read('mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerEngine.java')));
+  pass('engine error has expiresAt', /expiresAt/.test(read('mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerEngine.java')));
   pass('split still probes progressInline', /progressInline/.test(read('content/js/nativePlayerAcceptSplit.js')));
-  pass('ProgressRow.applyShort still short-only', /SdyProgressRow\.applyShort/.test(read('mobile/android/app/src/main/java/com/tenonrail/app/SdyCockpitChromePart.java')));
+  pass('ProgressRow.applyShort still short-only', /SdyProgressRow\.applyShort/.test(read('mobile/android/app/src/main/java/com/your-project/app/SdyCockpitChromePart.java')));
   const shortStyle=cssRules(read('content/css/content-app.css'));
   pass('web short progress order 1-2-3', ['#full-time-current','#full-seek-bar','#full-time-duration'].every((item,i)=>
     shortStyle.has('.panel-player:not(.is-long-lyrics) '+item,{order:String(i+1)},'')));

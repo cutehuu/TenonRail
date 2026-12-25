@@ -22,14 +22,14 @@
  *   防：!/不清 MAIN 待跑 Runnable/（防：旧代的 flushPendingOn 在新代头上落一刀）
  *
  * 目标动作契约（§4.2-174：套件须按方案点名的路径与动作字面读，不许只读半边）：
- *   mobile/android/app/src/main/java/com/tenonrail/app/SdyGlBgHost.java
+ *   mobile/android/app/src/main/java/com/your-project/app/SdyGlBgHost.java
  *     if (act != null && act != activity) {、dropStaleHost();、private static void dropStaleHost() {、
  *     fog = null;、web = null;、activity = null;、MAIN.removeCallbacks(flushPendingOn);
- *   mobile/android/app/src/main/java/com/tenonrail/app/SdyVideoHost.java
+ *   mobile/android/app/src/main/java/com/your-project/app/SdyVideoHost.java
  *     if (wrap != null && wrap.getContext() != act) {、dropStaleHost();、wrap = null;、surface = null;
- *   mobile/android/app/src/main/java/com/tenonrail/app/SdyGlWarm.java
+ *   mobile/android/app/src/main/java/com/your-project/app/SdyGlWarm.java
  *     if (act == null || (armed && act == SdyGlBgHost.activity)) {
- *   mobile/android/app/src/main/java/com/tenonrail/app/SdyRandomHostKeep.java（零改动，正锁自愈句）
+ *   mobile/android/app/src/main/java/com/your-project/app/SdyRandomHostKeep.java（零改动，正锁自愈句）
  *     if (kept != null && kept.getContext() != ctx) {
  *   mobile/android/app/build.gradle  versionCode 774、versionName "2.0.94"
  *   includes/tenonrail_app_version.php  'version_name' => '2.0.94', 与 'version_code' => 774,
@@ -43,10 +43,10 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const HOST_REL = 'mobile/android/app/src/main/java/com/tenonrail/app/SdyGlBgHost.java';
-const WARM_REL = 'mobile/android/app/src/main/java/com/tenonrail/app/SdyGlWarm.java';
-const VIDEO_REL = 'mobile/android/app/src/main/java/com/tenonrail/app/SdyVideoHost.java';
-const RAND_REL = 'mobile/android/app/src/main/java/com/tenonrail/app/SdyRandomHostKeep.java';
+const HOST_REL = 'mobile/android/app/src/main/java/com/your-project/app/SdyGlBgHost.java';
+const WARM_REL = 'mobile/android/app/src/main/java/com/your-project/app/SdyGlWarm.java';
+const VIDEO_REL = 'mobile/android/app/src/main/java/com/your-project/app/SdyVideoHost.java';
+const RAND_REL = 'mobile/android/app/src/main/java/com/your-project/app/SdyRandomHostKeep.java';
 
 /* 2026-12-10（拆家后读根）：gradle 与 version.php 是产品件。机器根那份 build.gradle 是旧副本，
    用 baseFor 会被「根优先」命中旧副本（780）⇒ E2 假红。这两处显式读产品根。其余用 baseFor。 */
@@ -166,7 +166,7 @@ function run() {
     return (list || []).filter(function (f) { return /必改未进代码/.test(f); });
   };
   // 夹具的必改字面是一句绝不存在于产品文件的假 token ⇒ 「不报」只可能来自判据时机，不可能来自巧合
-  const fakeTok = 'sdy' + 'NeverPresentInCodeToken' + '7q';
+  const fakeTok = 'tenonrail' + 'NeverPresentInCodeToken' + '7q';
   const fixture = [
     '文档版本：2026-10-16f',
     '状态：未开刀',

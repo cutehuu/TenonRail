@@ -59,7 +59,7 @@ async function run() {
   const f = judge(base, products, ctx);
   pass('F1 基线自洽（5 fail 在册、knownRed 不超生效上限、到期与审计同源）', f.length === 0);
   pass('F2 5 处失败体产品字面', base.fail.every(function (r) { return products[r.file].indexOf(r.expect) >= 0; }));
-  pass('F2b 消息失败体走统一出口 tenonrail_api_error', (products['api/get-messages.php'] || '').indexOf("tenonrail_api_error('消息加载失败'") >= 0);
+  pass('F2b 消息失败体走统一出口 sdy_api_error', (products['api/get-messages.php'] || '').indexOf("sdy_api_error('消息加载失败'") >= 0);
   pass('F3 消息外层不再裸 500 echo', !/http_response_code\(500\);\s*\n\s*echo json_encode/.test(products['api/get-messages.php'] || ''));
   pass('F4 作品资料不回落空成功', !/\$row = false;/.test(products['api/work-extras.php'] || ''));
   pass('L2 禁消息外层裸 500 echo', !/http_response_code\(500\);\s*\n\s*echo json_encode/.test(products['api/get-messages.php'] || ''));
@@ -75,18 +75,18 @@ async function run() {
   pass('F10 消息早退成功体仍带 messages 键', /'messages' => \[\],\s*\n\s*'success' => true,/.test(products['api/get-messages.php'] || ''));
   pass('F11 消息列表客户端仍读 messages', (read('content/js/messageListModule.js') || '').indexOf('messages') >= 0);
 
-  /* N2 收口③：moments 派发器两处 catch 走 tenonrail_api_json(..., 400) ⇒ 真 4xx，不是 200 错误体。
+  /* N2 收口③：moments 派发器两处 catch 走 sdy_api_json(..., 400) ⇒ 真 4xx，不是 200 错误体。
      客户端全部按 data.success / data.error 判失败（0 处 res.ok），失败体键集不许换成 message。 */
   const moments = read('api/moments.php');
   const dialect = require('../../scripts/tenonrail-api-dialect.cjs');
   const toolSrc = read('scripts/tenonrail-api-dialect.cjs');
   pass('F12 moments 失败体状态码是 4xx', dialect.dialectOf(moments, 'api/moments.php', repoRoot()).failStatus === 400
-    && (moments.match(/tenonrail_api_json\([\s\S]*?,\s*4\d\d\s*[,)]/g) || []).length === 2);
-  pass('F13 moments 九动作成功出口未动', (read('api/moments/actions/list.php') || '').indexOf('tenonrail_api_ok([') >= 0
-    && (read('api/moments/actions/publish.php') || '').indexOf('tenonrail_api_ok([') >= 0);
+    && (moments.match(/sdy_api_json\([\s\S]*?,\s*4\d\d\s*[,)]/g) || []).length === 2);
+  pass('F13 moments 九动作成功出口未动', (read('api/moments/actions/list.php') || '').indexOf('sdy_api_ok([') >= 0
+    && (read('api/moments/actions/publish.php') || '').indexOf('sdy_api_ok([') >= 0);
   pass('F14 分类器认统一出口的状态参', /helperStatusIn\(body\)/.test(toolSrc) && /if \(helperStatus >= 400\) \{/.test(toolSrc));
-  pass('L2 禁 moments catch 回裸 200 体', !/tenonrail_api_json\s*\(\s*\[[\s\S]*?\]\s*\)\s*;/.test(moments));
-  pass('L2 禁 moments 失败体换 message 键', !/tenonrail_api_error\s*\(/.test(moments));
+  pass('L2 禁 moments catch 回裸 200 体', !/sdy_api_json\s*\(\s*\[[\s\S]*?\]\s*\)\s*;/.test(moments));
+  pass('L2 禁 moments 失败体换 message 键', !/sdy_api_error\s*\(/.test(moments));
 
   /* 两本账合一（DEBT-TEETH 线 2）：a3 的 expires 与 catch 审计的 due 必须逐件同源，条数只认上限 */
   pass('F15 到期与 catch 审计逐件同源', judge(base, products, ctx).every(function (x) { return x.indexOf('到期两本账不同源') !== 0; }));

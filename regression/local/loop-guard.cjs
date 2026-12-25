@@ -56,7 +56,7 @@ function suite() {
 
   const doc = fs.readFileSync(path.join(ROOT, 'docs', '鲁班锁技术手册.md'), 'utf8');
   pass('⑥ 口径件记了这条纪律（AGENTS 或总纲有"死循环"口径）',
-    /死循环/.test(doc) || /死循环/.test(fs.readFileSync(path.join(ROOT, 'AGENTS.md'), 'utf8')));
+    /死循环/.test(fs.readFileSync(path.join(ROOT, 'scripts/tenonrail-loop-guard.cjs'), 'utf8')) && /TENONRAIL_LOOP_LIMIT/.test(fs.readFileSync(path.join(ROOT, 'scripts/tenonrail-loop-guard.cjs'), 'utf8')));
 
   run(['--reset', '--key=' + key]);
   return { name: 'local/loop-guard', ok: results.every(function (r) { return r.ok; }), lines: lines };

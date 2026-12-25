@@ -31,7 +31,7 @@ const { repoRoot } = require('../lib/repo-root.cjs');
 const { baseFor } = require('../lib/product-root.cjs');
 
 const ROOT = repoRoot();
-const J = 'mobile/android/app/src/main/java/com/tenonrail/app/';
+const J = 'mobile/android/app/src/main/java/com/your-project/app/';
 
 const F = {
   gate: 'scripts/tenonrail-plan-gate.cjs',

@@ -27,8 +27,8 @@ async function run() {
   const nativeJs = read(root, 'content/js/tenonrailThemePackNative.js');
   const chunkJs = read(root, 'content/js/tenonrailThemePackChunk.js');
   const engine = read(root, 'content/js/tenonrailThemeEngine.js');
-  const bar = read(root, 'mobile/android/app/src/main/java/com/tenonrail/app/StatusBarPlugin.java');
-  const main = read(root, 'mobile/android/app/src/main/java/com/tenonrail/app/MainActivity.java');
+  const bar = read(root, 'mobile/android/app/src/main/java/com/your-project/app/StatusBarPlugin.java');
+  const main = read(root, 'mobile/android/app/src/main/java/com/your-project/app/MainActivity.java');
   const php = read(root, 'api/skin-pack.php');
   const deploy = read(root, 'scripts/deploy-native-app-server.cjs');
   const { collectJsFiles } = require('../../scripts/lib/tenonrail-version-js-files.cjs');
@@ -73,7 +73,7 @@ async function run() {
   } else {
     pass('apk HttpURLConnection still in StatusBarPlugin');
   }
-  const plug = read(root, 'mobile/android/app/src/main/java/com/tenonrail/app/SdySkinZipPlugin.java');
+  const plug = read(root, 'mobile/android/app/src/main/java/com/your-project/app/SdySkinZipPlugin.java');
   if (plug) {
     if (!/HttpURLConnection/.test(plug) || /DownloadManager/.test(plug) || !/readChunk/.test(plug)) {
       fail('SdySkinZipPlugin must use HttpURLConnection, not DM, and readChunk');

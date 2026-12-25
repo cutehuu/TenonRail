@@ -21,8 +21,8 @@ function run() {
   const lines = [];
   const lyric = lyricsPanelSrc.bundle();
   const css = read('content/css/player-lyrics-chazuo.css');
-  const paint = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyLyricPaint.java');
-  const bind = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyLyricChromeBind.java');
+  const paint = read('mobile/android/app/src/main/java/com/your-project/app/SdyLyricPaint.java');
+  const bind = read('mobile/android/app/src/main/java/com/your-project/app/SdyLyricChromeBind.java');
   const plan = read('docs/鲁班锁-播放页译文维修实施方案.md');
   const modesCss = read('content/css/player-modes.css');
   const shellUi = read('content/player-shell/mode/shellLyricUi.js');

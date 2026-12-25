@@ -21,7 +21,7 @@ function miniOpenFields() {
   vm.runInNewContext(read('content/js/nativePlayerOpen.js'), browser);
   const sent = [];
   function open(marker) {
-    browser.__sdyMiniExpandPending = marker;
+    browser.__tenonrailMiniExpandPending = marker;
     const env = {
       nativePlayerUiPlugin: () => ({ open(fields) { sent.push(Boolean(fields.miniExpand)); return new Promise(() => {}); } }),
       nativePlayerUiFields: () => ({ sheet: true }),
@@ -56,7 +56,7 @@ async function replayWebEntry({ click, native, reduced }) {
   let finishMode;
   const mode = new Promise(resolve => { finishMode = resolve; });
   const browser = {
-    __sdyMiniExpandPending: click ? { reason: 'click' } : null,
+    __tenonrailMiniExpandPending: click ? { reason: 'click' } : null,
     document: { body: node(), documentElement: node() },
     Capacitor: { isNativePlatform: () => true },
     TenonRailNativeApp: { prepareNativePlayerOpen: () => native, isNativePlayerUiOpen: () => native },
@@ -167,7 +167,7 @@ function measurePlayerSheet(preference,capture,phase,policy,android) {
   }
   info.addEventListener('click',e=>events.push(e.target.id));
   window.SdyMiniPlayerBar.create({miniEl:mini,trackInfoEl:info,core:ctx.core,onExpand:()=>{
-    events.push(window.__sdyMiniExpandPending?.reason || 'unknown');
+    events.push(window.__tenonrailMiniExpandPending?.reason || 'unknown');
     if (android) nativeOpen(); else window.SdyPlayerOpenClose.open(ctx);
   }});
   if (android) {
@@ -560,34 +560,34 @@ async function run() {
     }
   }
   const plan = read('docs/历史方案/鲁班锁-原生页问题闭环实施方案.md');
-  const lyrics = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyPlayerLyrics.java')
+  const lyrics = read('mobile/android/app/src/main/java/com/your-project/app/SdyPlayerLyrics.java')
     + '\n'
-    + read('mobile/android/app/src/main/java/com/tenonrail/app/SdyLyricPaint.java');
-  const page = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerPage.java')
+    + read('mobile/android/app/src/main/java/com/your-project/app/SdyLyricPaint.java');
+  const page = read('mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerPage.java')
     + '\n'
-    + read('mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerSession.java')
+    + read('mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerSession.java')
     + '\n'
-    + read('mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerLife.java')
+    + read('mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerLife.java')
     + '\n'
-    + read('mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerClock.java')
+    + read('mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerClock.java')
     + '\n'
-    + read('mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerSeek.java');
-  const followChrome = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyFollowReadChrome.java');
-  const lockChrome = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyLockChrome.java');
-  const clockFeel = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerClock.java');
-  const lifeFeel = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerLife.java');
-  const mode = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyPlayerMode.java');
-  const probe = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyPlayerProbe.java')
+    + read('mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerSeek.java');
+  const followChrome = read('mobile/android/app/src/main/java/com/your-project/app/SdyFollowReadChrome.java');
+  const lockChrome = read('mobile/android/app/src/main/java/com/your-project/app/SdyLockChrome.java');
+  const clockFeel = read('mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerClock.java');
+  const lifeFeel = read('mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerLife.java');
+  const mode = read('mobile/android/app/src/main/java/com/your-project/app/SdyPlayerMode.java');
+  const probe = read('mobile/android/app/src/main/java/com/your-project/app/SdyPlayerProbe.java')
     + '\n'
-    + read('mobile/android/app/src/main/java/com/tenonrail/app/SdyPlayerProbeCore.java')
+    + read('mobile/android/app/src/main/java/com/your-project/app/SdyPlayerProbeCore.java')
     + '\n'
-    + read('mobile/android/app/src/main/java/com/tenonrail/app/SdyPlayerProbeLayout.java')
+    + read('mobile/android/app/src/main/java/com/your-project/app/SdyPlayerProbeLayout.java')
     + '\n'
-    + read('mobile/android/app/src/main/java/com/tenonrail/app/SdyPlayerProbeFog.java')
+    + read('mobile/android/app/src/main/java/com/your-project/app/SdyPlayerProbeFog.java')
     + '\n'
-    + read('mobile/android/app/src/main/java/com/tenonrail/app/SdyPlayerProbeLyrics.java')
+    + read('mobile/android/app/src/main/java/com/your-project/app/SdyPlayerProbeLyrics.java')
     + '\n'
-    + read('mobile/android/app/src/main/java/com/tenonrail/app/SdyPlayerProbeLyricPaint.java');
+    + read('mobile/android/app/src/main/java/com/your-project/app/SdyPlayerProbeLyricPaint.java');
 
   pass('plan gold is current native feel', /规格=当前原生/.test(plan) && /体感指纹/.test(plan));
   pass('classicBodySp 22', /static int classicBodySp\(\) \{\s*return 22;/.test(lyrics));
@@ -625,7 +625,7 @@ async function run() {
   pass('classic body weight 700', /tv\.setTypeface\(android\.graphics\.Typeface\.create\(base, 700, false\)\)/.test(lyrics)
     && /(?:SdyPlayerLyrics\.)?lastBodyWt = 700/.test(lyrics));
   pass('SHEET_MS 240', /SHEET_MS = 240/.test(lifeFeel));
-  const plugin = read('mobile/android/app/src/main/java/com/tenonrail/app/PlayerUiPlugin.java');
+  const plugin = read('mobile/android/app/src/main/java/com/your-project/app/PlayerUiPlugin.java');
   pass('mini click sends a one-use source to the actual native plugin',
     miniOpenFields().join(',') === 'true,false,false,false,true'
       && /setMiniExpandOnShow\(Boolean.TRUE.equals\(call.getBoolean\("miniExpand", false\)\)\)/.test(plugin));
@@ -645,7 +645,7 @@ async function run() {
   pass(
     'chromeTick 250 gone; engine pulse Choreographer',
     !/overlay\.postDelayed\(chromeTick, 250\)/.test(page)
-      && /onIsPlayingChanged/.test(read('mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerEngine.java'))
+      && /onIsPlayingChanged/.test(read('mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerEngine.java'))
       && /Choreographer/.test(clockFeel)
       && !/postDelayed\(this, 500\)/.test(clockFeel)
   );

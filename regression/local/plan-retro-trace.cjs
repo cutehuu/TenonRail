@@ -89,8 +89,8 @@ function run() {
     && ['slugOf', 'sessionDir', 'listSessions', 'pickWindow', 'classify', 'segments', 'classifyFail', 'costByKind'].every(function (k) { return typeof lib[k] === 'function'; }));
   pass('A2 目标：ISO_LEN 与 OWNERS 口径在位（.qoder-cn 优先，国际版兜底）',
     /ISO_LEN\s*=\s*20/.test(libSrc) && /'\.qoder-cn'/.test(libSrc) && /\.qoder-cn'[\s\S]{0,40}'\.qoder'/.test(libSrc));
-  pass('A3 目标：slugOf 真跑（<PROJECT_HOME> → E--tenonrail）',
-    !!lib && lib.slugOf('<PROJECT_HOME>') === 'E--tenonrail');
+  pass('A3 目标：slugOf 真跑（<MACHINE_HOME> → <MACHINE_HOME>）',
+    !!lib && lib.slugOf('<MACHINE_HOME>') === '<MACHINE_HOME>');
   pass('A4b 目标：指定会话名在 qoder 目录没有时改去 Cursor 转录找（复算和写件用同一份）',
     !!lib && /function findSessionFile\(/.test(libSrc) && (function () {
       const cur = lib.listCursorSessions(process.cwd());
@@ -136,7 +136,7 @@ function run() {
         '',
         '### Turn 2 (Assistant)',
         '[tool_request: Write]',
-        '- path: <PROJECT_HOME>/docs/wip/某走廊实施方案.md',
+        '- path: e:/your-project/docs/wip/某走廊实施方案.md',
         '- contents: 状态：未开刀',
         '',
       ].join('\n'), 'utf8');

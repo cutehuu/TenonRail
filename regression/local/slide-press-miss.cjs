@@ -37,7 +37,7 @@ const baseFor = require('../lib/product-root.cjs').baseFor;
    if (!still || Date.now() - t0 >= maxMs)
    超时强推
    setTimeout
-   !/_sdyMomentPlayGen/
+   !/_tenonrailMomentPlayGen/
    防：动态入口无世代两包都 playWork
 */
 const fs = require('fs');
@@ -143,8 +143,8 @@ function run() {
   pass('动态第二入口名', /SdyPlayTrackFromMoment/.test(social) === true);
   pass('动态仍 playWork', /app\.playWork\(data\.work/.test(social) === true);
   // 防：动态连点第二首无世代，先点回包仍 playWork 把后点卡住
-  pass('正锁-动态有世代', /_sdyMomentPlayGen/.test(social) && /if \(gen !== _sdyMomentPlayGen\) return/.test(social));
-  pass('正锁-分享卡不走世代', /SdyPlaySquareShare/.test(social) && !/function \(shareId, workId\)[\s\S]*_sdyMomentPlayGen/.test(social.slice(social.indexOf('SdyPlaySquareShare'))));
+  pass('正锁-动态有世代', /_tenonrailMomentPlayGen/.test(social) && /if \(gen !== _tenonrailMomentPlayGen\) return/.test(social));
+  pass('正锁-分享卡不走世代', /SdyPlaySquareShare/.test(social) && !/function \(shareId, workId\)[\s\S]*_tenonrailMomentPlayGen/.test(social.slice(social.indexOf('SdyPlaySquareShare'))));
   const waitBody = extractFn(miss, 'waitHit');
   pass('extractFn waitHit 非空', waitBody.length > 80);
   const names = miss.match(/function waitHit\(/g);

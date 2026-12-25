@@ -32,12 +32,12 @@ async function run() {
   const srcs = FILES.map(read);
   const dialects = srcs.map(function (s) { return dialect.dialectOf(s); });
   FILES.forEach(function (rel, i) {
-    pass('D1-' + (i + 1) + ' ' + rel + ' 乙项目引导', dialects[i].boot === 'chazuo' && srcs[i].indexOf('tenonrail_chazuo_api_boot.php') >= 0);
+    pass('D1-' + (i + 1) + ' ' + rel + ' 乙项目引导', dialects[i].boot === 'chazuo' && srcs[i].indexOf('sdy_chazuo_api_boot.php') >= 0);
   });
-  pass('D2 upload_avatar 收 tenonrail_api', dialects[1].family === 'tenonrail_api');
+  pass('D2 upload_avatar 收 sdy_api', dialects[1].family === 'sdy_api');
   pass('D3 upload_avatar 裸 echo/http_response_code 清零', srcs[1].indexOf('echo json_encode') < 0 && srcs[1].indexOf('http_response_code') < 0);
-  pass('D3b upload_avatar 落盘链仍在', srcs[1].indexOf('tenonrail_compress_avatar') >= 0 && srcs[1].indexOf('UPDATE users') >= 0 && srcs[1].indexOf("$_SESSION['avatar']") >= 0);
-  pass('D4 upload_avatar 成功键不变', srcs[1].indexOf("'status' => 'success'") >= 0 && srcs[1].indexOf("'avatarUrl'") >= 0 && srcs[1].indexOf('tenonrail_api_json([') >= 0);
+  pass('D3b upload_avatar 落盘链仍在', srcs[1].indexOf('sdy_compress_avatar') >= 0 && srcs[1].indexOf('UPDATE users') >= 0 && srcs[1].indexOf("$_SESSION['avatar']") >= 0);
+  pass('D4 upload_avatar 成功键不变', srcs[1].indexOf("'status' => 'success'") >= 0 && srcs[1].indexOf("'avatarUrl'") >= 0 && srcs[1].indexOf('sdy_api_json([') >= 0);
   pass('D5 七件金路径保持裸出口', NO_PATCH.every(function (f) { const s = read(f); return s.indexOf('echo json_encode') >= 0; }));
   pass('D6 七件成功键仍在', srcs[0].indexOf("'success' => true") >= 0 && srcs[2].indexOf("'imageUrl'") >= 0 && srcs[2].indexOf("'fileName'") >= 0 && srcs[3].indexOf("'dates'") >= 0 && srcs[4].indexOf("'date'") >= 0 && srcs[4].indexOf("'html'") >= 0 && srcs[5].indexOf("'items'") >= 0 && srcs[6].indexOf("'listening_seconds'") >= 0 && srcs[7].indexOf("'success' => true") >= 0);
   pass('D7 成功键金路径 25/32/58', (function () {

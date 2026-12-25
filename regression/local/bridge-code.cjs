@@ -27,8 +27,8 @@ async function run() {
       lines.push('[FAIL] ' + name);
     }
   }
-  const ready = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyPluginReady.java');
-  const prep = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyEnginePrepareNow.java');
+  const ready = read('mobile/android/app/src/main/java/com/your-project/app/SdyPluginReady.java');
+  const prep = read('mobile/android/app/src/main/java/com/your-project/app/SdyEnginePrepareNow.java');
   const js = read('content/player-shell/nativePlaylistTimeout.js');
   const page = read('content/player-shell/tenonrailPlayerNative.js');
   const plan = read('docs/鲁班锁-桥接错误码实施方案-2026-10-29.md');

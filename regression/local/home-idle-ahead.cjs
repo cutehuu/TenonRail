@@ -10,12 +10,12 @@ const baseFor = require('../lib/product-root.cjs').baseFor;
    活路标改 content/js/tenonrailPlayDirectFetch.js SdyPlayDirectFetch.run
    活路标改 content/js/tenonrailHomeWarm.js SdyHomeIdleAhead.pump
    活路标改 content/js/tenonrailHomeRecommend.js SdyHomeIdleAhead.pump
-   活路标改 mobile/android/app/src/main/java/com/tenonrail/app/SdyEnginePrepareNow.java MediaPlaybackService.enqueue
-   活路标改 mobile/android/app/src/main/java/com/tenonrail/app/MediaPlaybackService.java SdyEnginePrepareNow.dispatch
-   活路标改 mobile/android/app/src/main/java/com/tenonrail/app/MediaPlaybackService.java SdyEnginePrepareNow.run
-   活路标改 mobile/android/app/src/main/java/com/tenonrail/app/PlaybackKeepAlivePlugin.java SdyEnginePrepareNow.fromCall
-   活路标改 mobile/android/app/src/main/java/com/tenonrail/app/SdyEnginePrepareNow.java svc.engine.play
-   活路标改 mobile/android/app/src/main/java/com/tenonrail/app/SdyEnginePrepareNow.java call.resolve */
+   活路标改 mobile/android/app/src/main/java/com/your-project/app/SdyEnginePrepareNow.java MediaPlaybackService.enqueue
+   活路标改 mobile/android/app/src/main/java/com/your-project/app/MediaPlaybackService.java SdyEnginePrepareNow.dispatch
+   活路标改 mobile/android/app/src/main/java/com/your-project/app/MediaPlaybackService.java SdyEnginePrepareNow.run
+   活路标改 mobile/android/app/src/main/java/com/your-project/app/PlaybackKeepAlivePlugin.java SdyEnginePrepareNow.fromCall
+   活路标改 mobile/android/app/src/main/java/com/your-project/app/SdyEnginePrepareNow.java svc.engine.play
+   活路标改 mobile/android/app/src/main/java/com/your-project/app/SdyEnginePrepareNow.java call.resolve */
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
@@ -122,10 +122,10 @@ async function run() {
     && v12.indexOf('tenonrailPrefetchArm.js') < v12.indexOf('tenonrailPrefetchReady.js'));
   pass('清单 IdleAhead 在 Ready 后', v12.indexOf('tenonrailHomeIdleAhead.js') >= 0
     && v12.indexOf('tenonrailPrefetchReady.js') < v12.indexOf('tenonrailHomeIdleAhead.js'));
-  const eng = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerEngine.java');
-  const now = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyEnginePrepareNow.java');
-  const plug = read('mobile/android/app/src/main/java/com/tenonrail/app/PlaybackKeepAlivePlugin.java');
-  const svc = read('mobile/android/app/src/main/java/com/tenonrail/app/MediaPlaybackService.java');
+  const eng = read('mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerEngine.java');
+  const now = read('mobile/android/app/src/main/java/com/your-project/app/SdyEnginePrepareNow.java');
+  const plug = read('mobile/android/app/src/main/java/com/your-project/app/PlaybackKeepAlivePlugin.java');
+  const svc = read('mobile/android/app/src/main/java/com/your-project/app/MediaPlaybackService.java');
   pass('pendingPlay 立刻 play', /if \(pendingPlay\) \{/.test(eng) && /player\.play\(\);/.test(eng));
   pass('SdyEnginePrepareNow.dispatch', /static void dispatch\(/.test(now) && /EXTRA_PLAY/.test(now)
     && /SdyEnginePrepareNow\.fromCall/.test(plug) && /SdyEnginePrepareNow\.dispatch/.test(svc));

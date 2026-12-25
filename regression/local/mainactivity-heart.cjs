@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 const baseFor = require('../lib/product-root.cjs').baseFor;
-/* sdy:suite-machine repaired=2026-11-27T20:06:56.275Z */
+/* tenonrail:suite-machine repaired=2026-11-27T20:06:56.275Z */
 /* @forge-generated level=4 — 写稿机 --fill 按稿内拍板产出的预修改负锁；被测即产品文件文本 */
 /** 写稿机 --fill 焊的预修改负锁。开工后翻正锁。
  * 形状由套件机单点给（scripts/tenonrail-suite-machine.cjs）：pass 记结果不抛错、ok 由结果算、name 带 local/。 */
@@ -16,7 +16,7 @@ function pass(name, ok, lines) {
 function run() {
   const lines = [];
   let n = 0;
-  const s0 = fs.readFileSync(path.join(baseFor(ROOT, 'mobile/android/app/src/main/java/com/tenonrail/app/MainActivity.java'), 'mobile/android/app/src/main/java/com/tenonrail/app/MainActivity.java'), 'utf8');
+  const s0 = fs.readFileSync(path.join(baseFor(ROOT, 'mobile/android/app/src/main/java/com/your-project/app/MainActivity.java'), 'mobile/android/app/src/main/java/com/your-project/app/MainActivity.java'), 'utf8');
   /* 2026-11-30 正锁翻向：11-24 拍板"删掉补帧行"，但主人 11-30 真机实测——回退后闪仍在、
      假设被证伪，恢复补帧（be6adcb80f，代码注释有据）。判据必须追上产品最新决策，
      从"这行应不存在"翻成"这行必须在"（保留补帧修复）。这是判据随产品决策同步，不是压红。 */

@@ -4,8 +4,8 @@
    !/ setImageDrawable(null)
    !/ bodyStays
    活路标改 docs/历史方案/鲁班锁-点作品封面秒出实施方案.md
-   活路标改 mobile/android/app/src/main/java/com/tenonrail/app/MediaPlaybackService.java
-   活路标改 mobile/android/app/src/main/java/com/tenonrail/app/SdyCoverChrome.java
+   活路标改 mobile/android/app/src/main/java/com/your-project/app/MediaPlaybackService.java
+   活路标改 mobile/android/app/src/main/java/com/your-project/app/SdyCoverChrome.java
 */
 const fs = require('fs');
 const path = require('path');
@@ -63,13 +63,13 @@ async function run() {
   const plan = read('docs/历史方案/鲁班锁-点作品封面秒出实施方案.md');
   const contracts = read('regression/domains/cover-instant/contracts.json');
   const prophecy = read('regression/domains/cover-instant/prophecy.md');
-  const svc = read('mobile/android/app/src/main/java/com/tenonrail/app/MediaPlaybackService.java');
-  const chrome = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyCoverChrome.java');
-  const clock = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerClock.java');
-  const vinylJava = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyVinyl.java');
+  const svc = read('mobile/android/app/src/main/java/com/your-project/app/MediaPlaybackService.java');
+  const chrome = read('mobile/android/app/src/main/java/com/your-project/app/SdyCoverChrome.java');
+  const clock = read('mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerClock.java');
+  const vinylJava = read('mobile/android/app/src/main/java/com/your-project/app/SdyVinyl.java');
   const mini = read('content/player-shell/miniPlayerCover.js');
   const vinyl = read('content/player-shell/vinylStage.js');
-  const cache = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyCoverCache.java');
+  const cache = read('mobile/android/app/src/main/java/com/your-project/app/SdyCoverCache.java');
   const opened = /状态：\*\*已开刀/.test(plan) || /状态：已开刀/.test(plan);
 
   pass('vm requestCover', s.requestCover === 'requestCover');
@@ -118,7 +118,7 @@ async function run() {
   const rootLocal = require('../lib/repo-root.cjs').repoRoot();
   const directory=rel=>pathLocal.join(baseFor(rootLocal,rel),rel);
   const webDir=directory('content/avasuiji');
-  const apkDir=directory('mobile/android/app/src/main/assets/public/app/tenonrail/avasuiji');
+  const apkDir=directory('mobile/android/app/src/main/assets/public/app/your-project/avasuiji');
   function countWebp(dir) {
     try { return fsLocal.readdirSync(dir).filter(function (f) { return /^\d+\.webp$/.test(f); }).length; }
     catch (e) { return 0; }
@@ -138,9 +138,9 @@ async function run() {
   const contexts=[
     ['https://example.invalid/','/content/'],
     ['https://www.example.invalid/index.html','/content/'],
-    ['https://example.com/tenonrail/content/index.html','/tenonrail/content/'],
-    ['https://localhost/app/tenonrail/index.html','/app/tenonrail/'],
-    ['file:///android_asset/public/app/tenonrail/index.html',''],
+    ['https://example.com/your-project/content/index.html','/your-project/content/'],
+    ['https://localhost/app/your-project/index.html','/app/your-project/'],
+    ['file:///android_asset/public/app/your-project/index.html',''],
     ['https://localhost/ota/42/index.html','']
   ];
   function boot(url,off) {

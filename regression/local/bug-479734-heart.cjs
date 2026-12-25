@@ -15,8 +15,8 @@ function pass(name, ok, lines) {
 function run() {
   const lines = [];
   let n = 0;
-  const s0 = fs.readFileSync(path.join(baseFor(ROOT, 'mobile/android/app/src/main/java/com/tenonrail/app/MainActivity.java'), 'mobile/android/app/src/main/java/com/tenonrail/app/MainActivity.java'), 'utf8');
-  pass('mobile/android/app/src/main/java/com/tenonrail/app/MainActivity.java:16 仍有现网原文（负锁）', s0.indexOf("public class MainActivity extends BridgeActivity {") >= 0, lines);
+  const s0 = fs.readFileSync(path.join(baseFor(ROOT, 'mobile/android/app/src/main/java/com/your-project/app/MainActivity.java'), 'mobile/android/app/src/main/java/com/your-project/app/MainActivity.java'), 'utf8');
+  pass('mobile/android/app/src/main/java/com/your-project/app/MainActivity.java:16 仍有现网原文（负锁）', s0.indexOf("public class MainActivity extends BridgeActivity {") >= 0, lines);
   n += 1;
   // 网页枝 七个按钮
   // 防：!/不把 public class MainActivity extends BridgeActivity { 留给邻居/

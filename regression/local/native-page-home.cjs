@@ -47,18 +47,18 @@ async function run() {
   const openJs = read('content/js/nativePlayerOpen.js');
   const attachJs = read('content/js/nativePlayerAttach.js');
   const enterJs = read('content/js/nativePlayerEnter.js');
-  const clock = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerClock.java');
-  const life = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerLife.java');
-  const state = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyPlayerState.java');
-  const session = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerSession.java');
-  const chrome = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyPlayerChrome.java');
-  const studyPart = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyStudyChromePart.java');
-  const action = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyActionChrome.java');
-  const sleep = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyLoopSleepChrome.java');
-  const glHost = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyGlBgHost.java');
-  const coverHex = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyGlCoverHex.java');
-  const renderer = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyGlCloudRenderer.java');
-  const plugin = read('mobile/android/app/src/main/java/com/tenonrail/app/PlayerUiPlugin.java');
+  const clock = read('mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerClock.java');
+  const life = read('mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerLife.java');
+  const state = read('mobile/android/app/src/main/java/com/your-project/app/SdyPlayerState.java');
+  const session = read('mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerSession.java');
+  const chrome = read('mobile/android/app/src/main/java/com/your-project/app/SdyPlayerChrome.java');
+  const studyPart = read('mobile/android/app/src/main/java/com/your-project/app/SdyStudyChromePart.java');
+  const action = read('mobile/android/app/src/main/java/com/your-project/app/SdyActionChrome.java');
+  const sleep = read('mobile/android/app/src/main/java/com/your-project/app/SdyLoopSleepChrome.java');
+  const glHost = read('mobile/android/app/src/main/java/com/your-project/app/SdyGlBgHost.java');
+  const coverHex = read('mobile/android/app/src/main/java/com/your-project/app/SdyGlCoverHex.java');
+  const renderer = read('mobile/android/app/src/main/java/com/your-project/app/SdyGlCloudRenderer.java');
+  const plugin = read('mobile/android/app/src/main/java/com/your-project/app/PlayerUiPlugin.java');
   const ver = versionJsText();
   const verList = versionJsList();
   function vIdx(rel) { return verList.indexOf(rel); }
@@ -196,7 +196,7 @@ async function run() {
   if (!closed && !knifeOn('AI')) {
     pass(
       'debt engine still mixed',
-      /TeeAudioProcessor/.test(read('mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerEngine.java'))
+      /TeeAudioProcessor/.test(read('mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerEngine.java'))
     );
   }
   if (!closed && !knifeOn('AH')) {
@@ -205,7 +205,7 @@ async function run() {
   if (!closed && !knifeOn('AJ')) {
     pass(
       'debt notif still in service',
-      /buildCompactViews\(/.test(read('mobile/android/app/src/main/java/com/tenonrail/app/MediaPlaybackService.java'))
+      /buildCompactViews\(/.test(read('mobile/android/app/src/main/java/com/your-project/app/MediaPlaybackService.java'))
     );
   }
 
@@ -398,7 +398,7 @@ async function run() {
     );
   }
   if (knifeOn('T') || closed) {
-    const fx = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyFxChrome.java');
+    const fx = read('mobile/android/app/src/main/java/com/your-project/app/SdyFxChrome.java');
     pass(
       'knife T fx pin owner',
       !!fx && /static void pinShortFxRow\(\)/.test(fx) && !/static void pinShortFxRow\(\)/.test(action)
@@ -453,7 +453,7 @@ async function run() {
     );
   }
   if (knifeOn('AA') || closed) {
-    const exp = read('mobile/android/app/src/main/java/com/tenonrail/app/PlayerUiExport.java');
+    const exp = read('mobile/android/app/src/main/java/com/your-project/app/PlayerUiExport.java');
     pass(
       'knife AA plugin forwards export',
       !!exp
@@ -469,8 +469,8 @@ async function run() {
         && /SdyAmbientAudio\.pluginStop/.test(plugin)
         && !/SdyAmbientAudio\.toggle\(getContext\(\)/.test(plugin)
         && /SdyPlayerProbe\.fill\(out, kind, hits\)/.test(plugin)
-        && !/private static void putLayout\(/.test(read('mobile/android/app/src/main/java/com/tenonrail/app/SdyPlayerProbe.java'))
-        && /static void put\(JSObject out, boolean hits\)/.test(read('mobile/android/app/src/main/java/com/tenonrail/app/SdyPlayerProbeLayout.java'))
+        && !/private static void putLayout\(/.test(read('mobile/android/app/src/main/java/com/your-project/app/SdyPlayerProbe.java'))
+        && /static void put\(JSObject out, boolean hits\)/.test(read('mobile/android/app/src/main/java/com/your-project/app/SdyPlayerProbeLayout.java'))
     );
   }
   if (knifeOn('AB') || closed) {
@@ -546,20 +546,20 @@ async function run() {
     );
   }
   if (knifeOn('AI') || closed) {
-    const eng = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerEngine.java');
+    const eng = read('mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerEngine.java');
     pass(
       'knife AI engine no tee in file',
       !/TeeAudioProcessor/.test(eng)
         && !/setHandleAudioBecomingNoisy/.test(eng)
         && /SdyEngineTee\.renderersFactory/.test(eng)
         && /SdyEngineFocus\.apply/.test(eng)
-        && /class SdyEngineTee/.test(read('mobile/android/app/src/main/java/com/tenonrail/app/SdyEngineTee.java'))
-        && /class SdyEngineFocus/.test(read('mobile/android/app/src/main/java/com/tenonrail/app/SdyEngineFocus.java'))
+        && /class SdyEngineTee/.test(read('mobile/android/app/src/main/java/com/your-project/app/SdyEngineTee.java'))
+        && /class SdyEngineFocus/.test(read('mobile/android/app/src/main/java/com/your-project/app/SdyEngineFocus.java'))
     );
   }
   if (knifeOn('AJ') || closed) {
-    const svc = read('mobile/android/app/src/main/java/com/tenonrail/app/MediaPlaybackService.java');
-    const notif = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyMediaNotification.java');
+    const svc = read('mobile/android/app/src/main/java/com/your-project/app/MediaPlaybackService.java');
+    const notif = read('mobile/android/app/src/main/java/com/your-project/app/SdyMediaNotification.java');
     pass(
       'knife AJ notif owner',
       !!notif && /buildCompactViews/.test(notif) && !/buildCompactViews\(/.test(svc) && !/SeekBar/.test(notif)
@@ -584,7 +584,7 @@ async function run() {
     const cloudAcc = read('content/js/nativePlayerAcceptCloud.js');
     const closeJs = read('content/js/nativePlayerClose.js');
     const accChrome = read('content/js/nativePlayerAcceptChrome.js');
-    const exp = read('mobile/android/app/src/main/java/com/tenonrail/app/PlayerUiExport.java');
+    const exp = read('mobile/android/app/src/main/java/com/your-project/app/PlayerUiExport.java');
     const liveDump = JSON.parse(read('regression/local/native-perf-curve-live.json') || '{}');
     const curveMod = require(path.join(baseFor(repoRoot(), 'scripts', 'tenonrail-native-perf-curve.cjs'), 'scripts', 'tenonrail-native-perf-curve.cjs'));
     const livePts = curveMod.pointsFromDump(liveDump);

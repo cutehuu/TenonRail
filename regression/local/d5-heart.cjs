@@ -15,11 +15,11 @@ function run() {
   const lines = [];
   let n = 0;
   const s0 = fs.readFileSync(path.join(baseFor(ROOT, 'content/js/tenonrailProfileAccount.js'), 'content/js/tenonrailProfileAccount.js'), 'utf8');
-  pass('content/js/tenonrailProfileAccount.js:553 原文已删（反向锁）', s0.indexOf("global.__sdySwitchAccount = true;") < 0, lines);
+  pass('content/js/tenonrailProfileAccount.js:553 原文已删（反向锁）', s0.indexOf("global.__tenonrailSwitchAccount = true;") < 0, lines);
   n += 1;
   // 网页枝 七个按钮
-  // 防：!/不把 global.__sdySwitchAccount = true; 留给邻居/
-  // 防：!/不把 global.__sdySwitchAccount = false; 留给邻居/
+  // 防：!/不把 global.__tenonrailSwitchAccount = true; 留给邻居/
+  // 防：!/不把 global.__tenonrailSwitchAccount = false; 留给邻居/
   // 防：!/不把 拍板3 留给邻居/
   // 防：!/不把 拍板4 留给邻居/
   if (n < 1) results.push({ name: '套件没读到产品文件', ok: false });

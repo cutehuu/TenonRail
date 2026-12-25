@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 const baseFor = require('../lib/product-root.cjs').baseFor;
-/* sdy:suite-machine repaired=2026-11-20T09:16:28.497Z */
+/* tenonrail:suite-machine repaired=2026-11-20T09:16:28.497Z */
 /** 写稿机 --fill 焊的预修改负锁。开工后翻正锁。
  * 形状由套件机单点给（scripts/tenonrail-suite-machine.cjs）：pass 记结果不抛错、ok 由结果算、name 带 local/。 */
 const fs = require('fs');
@@ -15,11 +15,11 @@ function run() {
   }
   let n = 0;
   const eng = fs.readFileSync(
-    path.join(baseFor(ROOT, 'mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerEngine.java'), 'mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerEngine.java'),
+    path.join(baseFor(ROOT, 'mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerEngine.java'), 'mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerEngine.java'),
     'utf8'
   );
   pass(
-    'mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerEngine.java:196 仍有现网原文（负锁）',
+    'mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerEngine.java:196 仍有现网原文（负锁）',
     eng.indexOf('public void onMediaItemTransition(MediaItem mediaItem, int reason) {') >= 0,
   );
   pass('动作 onMediaItemTransition', eng.indexOf('onMediaItemTransition') >= 0);

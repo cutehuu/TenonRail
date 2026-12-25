@@ -7,7 +7,7 @@ const baseFor = require('../lib/product-root.cjs').baseFor;
 //   （这三条字面按 §4.2-119C/119D 裸形登记；跑起来用的是下面 pass 里对产品体的正则形态，中文与裸标识不算反锁）
 // 正锁字面：c.last_message / c.id AS conversation_id / c.user1_id / c.user2_id / c.user1_unread_count / c.user2_unread_count / intval / loadMessageList
 // 状态位：开刀当天只把 OPENED 从 false 翻成 true，下面每条断言一字不改。
-// 2026-11-01 N2 9a：出口收 tenonrail_api_json 后，401 与 conversations 键两条锚随形态改钉，语义不变。
+// 2026-11-01 N2 9a：出口收 sdy_api_json 后，401 与 conversations 键两条锚随形态改钉，语义不变。
 // vm 是主反锁：布尔全部由真文件字节算出；`!/` 正则只锁固定形态，不替代 vm。
 
 const fs = require('fs');
@@ -62,8 +62,8 @@ function conversationListOnce(src, list, deploy) {
       oldExecute: /\$convStmt\s*->\s*execute\s*\(/.test(loop),
       oldVars: /\$db_user[12]_(id|unread)/.test(loop),
       tempId: src.indexOf("$user1_id . '_' . $user2_id") >= 0,
-      guest: src.indexOf("tenonrail_api_json(['success' => false, 'error' => '请先登录'], 401)") >= 0,
-      emptyList: src.indexOf("tenonrail_api_json(['conversations' => $conversations])") >= 0,
+      guest: src.indexOf("sdy_api_json(['success' => false, 'error' => '请先登录'], 401)") >= 0,
+      emptyList: src.indexOf("sdy_api_json(['conversations' => $conversations])") >= 0,
       fetchOnce: list.indexOf('api/get-conversations.php') >= 0,
       hasLoad: list.indexOf('loadMessageList') >= 0,
       listed: deploy.indexOf("'api/get-conversations.php',") >= 0,

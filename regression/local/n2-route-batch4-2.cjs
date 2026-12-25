@@ -1,5 +1,5 @@
 'use strict';
-/* 防：!/api\/(?:check-username|cover-proxy|get-doc-export|get-profile|get-title-suggestions|hot-keywords|logout|moments|report_listen|update-profile|upload_moment_image|user-behavior-dates|user-behavior-log|user-ranking|user-stats|vip-shelf|work-statistics)\.php/（25 端点点名；get-messages 随 A3 迁 tenonrail_api_error 退出裸体扫描）；防：!/200错误体/；防：!/status/ */
+/* 防：!/api\/(?:check-username|cover-proxy|get-doc-export|get-profile|get-title-suggestions|hot-keywords|logout|moments|report_listen|update-profile|upload_moment_image|user-behavior-dates|user-behavior-log|user-ranking|user-stats|vip-shelf|work-statistics)\.php/（25 端点点名；get-messages 随 A3 迁 sdy_api_error 退出裸体扫描）；防：!/200错误体/；防：!/status/ */
 const fs = require('fs');
 const path = require('path');
 const { repoRoot } = require('../lib/repo-root.cjs');

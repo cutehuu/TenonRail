@@ -40,8 +40,8 @@ function buildCase(opts) {
   const notes = [];
   const cleared = [];
   const g = {
-    __sdyPageBootLocked: opts.locked || 0,
-    __SDY_PAGE_BOOT_REV__: opts.adopted || '',
+    __tenonrailPageBootLocked: opts.locked || 0,
+    __TENONRAIL_PAGE_BOOT_REV__: opts.adopted || '',
   };
   const sandbox = {
     global: g,
@@ -64,8 +64,8 @@ function buildCase(opts) {
   vm.runInContext(script, sandbox, { filename: 'native-ota-fragment' });
   return {
     error: '',
-    locked: Number(g.__sdyPageBootLocked) || 0,
-    boot: String(g.__SDY_PAGE_BOOT_REV__ || ''),
+    locked: Number(g.__tenonrailPageBootLocked) || 0,
+    boot: String(g.__TENONRAIL_PAGE_BOOT_REV__ || ''),
     notes: notes.length,
     probe: notes.length ? String(notes[0].probe) : '',
   };
@@ -80,9 +80,9 @@ function selfCheck() {
   rowPass('该绿：函数体摘得出（配对完整）', grabFn(src, 'function revNum(rev) {').indexOf('return parseInt') >= 0);
   rowPass('该红：改过名的函数摘不出＝报错而不是静默', grabFn(src, 'function 不存在的东西(x) {') === '');
   /* 用一段已知形状的假码验沙箱本身：adopt 后有号却仍报 unknown 的形态必须能被判出来 */
-  const fake = 'function rememberPageBootRevision() {\n        if (global.__sdyPageBootLocked) { return; }\n        var live = 0;\n        if (live) { global.__sdyPageBootLocked = 1; return; }\n        if (!bootRevUnknownNoted) { bootRevUnknownNoted = true; noteCrash("ota.boot-rev-unknown", {}); }\n    }';
+  const fake = 'function rememberPageBootRevision() {\n        if (global.__tenonrailPageBootLocked) { return; }\n        var live = 0;\n        if (live) { global.__tenonrailPageBootLocked = 1; return; }\n        if (!bootRevUnknownNoted) { bootRevUnknownNoted = true; noteCrash("ota.boot-rev-unknown", {}); }\n    }';
   const notes = [];
-  const g = { __sdyPageBootLocked: 0, __SDY_PAGE_BOOT_REV__: '1792607380' };
+  const g = { __tenonrailPageBootLocked: 0, __TENONRAIL_PAGE_BOOT_REV__: '1792607380' };
   const sb = {
     global: g,
     bootRevUnknownNoted: false,
@@ -94,7 +94,7 @@ function selfCheck() {
   };
   vm.createContext(sb);
   vm.runInContext(fake + '\nrememberPageBootRevision();', sb);
-  rowPass('该红：假锁（只认快照不认 adopt 值）会被夹具数出多余报点', notes.length === 1 && !g.__sdyPageBootLocked);
+  rowPass('该红：假锁（只认快照不认 adopt 值）会被夹具数出多余报点', notes.length === 1 && !g.__tenonrailPageBootLocked);
   return { ok: ok, lines: lines, count: lines.length };
 }
 
@@ -115,7 +115,7 @@ async function run() {
   const GATE_LITERAL = "if (typeof global.document !== 'undefined' && global.SdyNativeConfig.isNative()) {";
   const HYDRATE_LITERAL = 'global.SdyNativeOta.hydrateOtaRevisionFromMeta();';
   const REMEMBER_LITERAL = 'global.SdyNativeOta.rememberPageBootRevision();';
-  const TAKE_LITERAL = 'var live = revNum(global.__SDY_PAGE_BOOT_REV__) || pageBootRevSnapshot;';
+  const TAKE_LITERAL = 'var live = revNum(global.__TENONRAIL_PAGE_BOOT_REV__) || pageBootRevSnapshot;';
   pass('取号先认已 adopt 的号（A1）', nav.indexOf(TAKE_LITERAL) >= 0);
   /* 防：!/var live = pageBootRevSnapshot;/ */
   pass('改前形态不回流（A1 禁止岔路）', !/var live = pageBootRevSnapshot;/.test(nav));

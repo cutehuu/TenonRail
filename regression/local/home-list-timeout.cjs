@@ -71,8 +71,8 @@ module.exports = {
     pass('heji passes timeoutMs', has(heji, 'startAbort(url,') && has(heji, '12000'));
     pass('flying < 2', has(heji, 'flying < 2'));
     const pickBody = extractPick(author);
-    pass('Pick no orphan DELETE', pickBody.indexOf('DELETE h FROM tenonrail_home_author') < 0);
-    pass('Add orphan DELETE', has(author, 'function tenonrailHomeAuthorAdd') && author.indexOf('DELETE h FROM tenonrail_home_author') >= 0);
+    pass('Pick no orphan DELETE', pickBody.indexOf('DELETE h FROM sdy_home_author') < 0);
+    pass('Add orphan DELETE', has(author, 'function tenonrailHomeAuthorAdd') && author.indexOf('DELETE h FROM sdy_home_author') >= 0);
     pass('after_id PHP', has(getMsg, 'after_id') && has(getMsg, 'm.id > ?'));
     pass('after_id JS', has(msg, 'after_id'));
     pass('toast only no row', /querySelector\('\.message-row'\)[\s\S]{0,200}showErrorNotification\('网络连接失败'\)/.test(msg));

@@ -37,7 +37,7 @@ async function run() {
     }
   }
 
-  const pref = read('includes/tenonrail_user_listen_pref.php');
+  const pref = read('includes/sdy_user_listen_pref.php');
   if (pref) {
     if (!/function tenonrailBuildHomeRecommend/.test(pref) || !/CRC32/.test(pref) || /ORDER BY RAND\s*\(/.test(pref)) {
       ok = false;
@@ -235,8 +235,8 @@ async function run() {
       lines.push('[OK] get-video.php proxy + guest + quota');
     }
   }
-  const vidJava = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyVideoPlugin.java');
-  const vidEng = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyNativeVideoEngine.java');
+  const vidJava = read('mobile/android/app/src/main/java/com/your-project/app/SdyVideoPlugin.java');
+  const vidEng = read('mobile/android/app/src/main/java/com/your-project/app/SdyNativeVideoEngine.java');
     if (vidJava) {
     if (!/TenonRailVideo/.test(vidJava) || !/pauseAudioEngine/.test(vidJava) || !/urlAllowed/.test(vidJava) || !/takePreload/.test(vidJava) || !/\bpreload\(/.test(vidJava) || !/notifyListeners\("progress"/.test(vidJava) || !/paintWebChrome/.test(vidJava)) {
       ok = false;
@@ -321,11 +321,11 @@ async function run() {
   const likeApi = read('api/work-like.php');
   const likeInc = read('includes/tenonrail-work-likes.php');
   if (likeApi && likeInc) {
-    if (!/tenonrail_work_likes/.test(likeInc) || /UPDATE\s+yp/.test(likeApi) || /users\.fav/.test(likeApi) || /tenonrail_moment_likes/.test(likeApi) || /UPDATE\s+yp/.test(likeInc) || !/tenonrail_work_like_at/.test(likeApi)) {
+    if (!/sdy_work_likes/.test(likeInc) || /UPDATE\s+yp/.test(likeApi) || /users\.fav/.test(likeApi) || /sdy_moment_likes/.test(likeApi) || /UPDATE\s+yp/.test(likeInc) || !/sdy_work_like_at/.test(likeApi)) {
       ok = false;
-      lines.push('[FAIL] work likes must use tenonrail_work_likes and must not write yp.zan / fav / moment likes');
+      lines.push('[FAIL] work likes must use sdy_work_likes and must not write yp.zan / fav / moment likes');
     } else {
-      lines.push('[OK] tenonrail_work_likes table + no yp.zan write');
+      lines.push('[OK] sdy_work_likes table + no yp.zan write');
     }
   }
   if (vidPlay && (!/like_count/.test(vidPlay) || !/comment_count/.test(vidPlay))) {

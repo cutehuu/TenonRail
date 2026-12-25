@@ -25,15 +25,15 @@ async function run() {
   }
 
   const plan = read('docs/鲁班锁-原生页组件化实施方案.md');
-  const bgIf = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyNativeBg.java');
-  const bg = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyPlayerBg.java');
-  const chrome = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyPlayerChrome.java');
-  const layout = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyPageLayout.java');
-  const session = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerSession.java');
-  const page = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerPage.java');
+  const bgIf = read('mobile/android/app/src/main/java/com/your-project/app/SdyNativeBg.java');
+  const bg = read('mobile/android/app/src/main/java/com/your-project/app/SdyPlayerBg.java');
+  const chrome = read('mobile/android/app/src/main/java/com/your-project/app/SdyPlayerChrome.java');
+  const layout = read('mobile/android/app/src/main/java/com/your-project/app/SdyPageLayout.java');
+  const session = read('mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerSession.java');
+  const page = read('mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerPage.java');
   const attach = read('content/js/nativePlayerAttach.js');
   const enter = read('content/js/tenonrailNativePlayer.js');
-  const plugin = read('mobile/android/app/src/main/java/com/tenonrail/app/PlayerUiPlugin.java');
+  const plugin = read('mobile/android/app/src/main/java/com/your-project/app/PlayerUiPlugin.java');
 
   pass('compose plan exists', /对照标准：docs\/鲁班锁-实施方案标准规范.md/.test(plan));
   pass('compose plan knives A-G', /刀 A/.test(plan) && /刀 G/.test(plan));
@@ -72,9 +72,9 @@ async function run() {
     pass('未开刀 A：of() 仍按 usesFog 等分发', /spec\.usesFog\(\)/.test(bg) && /spec\.usesGif\(\)/.test(bg));
   }
   if (planOpenB) {
-    const partIf = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyChromePart.java');
-    const parts = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyChromeParts.java');
-    const fab = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyFabChromePart.java');
+    const partIf = read('mobile/android/app/src/main/java/com/your-project/app/SdyChromePart.java');
+    const parts = read('mobile/android/app/src/main/java/com/your-project/app/SdyChromeParts.java');
+    const fab = read('mobile/android/app/src/main/java/com/your-project/app/SdyFabChromePart.java');
     pass('刀 B SdyChromePart.apply(Session)', /void apply\(SdyNativePlayerSession s\)/.test(partIf));
     pass('刀 B 零件 ALL 注册表', /SdyChromePart\[\] ALL/.test(parts));
     pass('刀 B FAB_SLOT_ROWS 在零件', /FAB_SLOT_ROWS/.test(fab));

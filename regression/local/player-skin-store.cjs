@@ -113,7 +113,7 @@ async function run() {
     }
   }
 
-  const asset = read(root, 'mobile/android/app/src/main/java/com/tenonrail/app/SdyChazuoAsset.java');
+  const asset = read(root, 'mobile/android/app/src/main/java/com/your-project/app/SdyChazuoAsset.java');
   if (!asset) {
     fail('missing SdyChazuoAsset.java');
   } else {
@@ -131,7 +131,7 @@ async function run() {
     }
   }
 
-  const store = read(root, 'mobile/android/app/src/main/java/com/tenonrail/app/SdySkinStore.java');
+  const store = read(root, 'mobile/android/app/src/main/java/com/your-project/app/SdySkinStore.java');
   if (!store) {
     fail('missing SdySkinStore.java');
   } else if (/tenonrail-ota/.test(store) && /OTA_CURRENT/.test(store)) {

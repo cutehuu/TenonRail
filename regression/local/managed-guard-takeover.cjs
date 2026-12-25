@@ -219,7 +219,7 @@ function run() {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ltk-prod-'));
     try {
       const prod = [
-        wr(dir, 'content/js/appEntry.js', "var apiBase = 'https://example.com/tenonrail';\n"),
+        wr(dir, 'content/js/appEntry.js', "var apiBase = 'https://example.com/your-project';\n"),
         wr(dir, 'api/work.php', "<?php\n// 只读 witness\n"),
         wr(dir, 'includes/tenonrail_app_version.php', "<?php\n$ver = '2.0.7';\n"),
         wr(dir, 'mobile/android/app/src/main/java/App.java', "class App {}\n")

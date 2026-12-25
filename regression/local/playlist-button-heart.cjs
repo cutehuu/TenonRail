@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 const baseFor = require('../lib/product-root.cjs').baseFor;
-/* sdy:suite-machine seed=2026-11-27T14:00:50.582Z */
+/* tenonrail:suite-machine seed=2026-11-27T14:00:50.582Z */
 /**
  * playlist-button-heart —— 锁迷你条列表文字按钮不再重复出现（2026-11-28 策略定版）
  *

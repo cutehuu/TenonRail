@@ -31,28 +31,28 @@ async function run() {
   const host = read('content/js/nativePlayerHost.js');
   const openJs = read('content/js/nativePlayerOpen.js');
   const enterJs = read('content/js/nativePlayerEnter.js');
-  const page = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerPage.java');
-  const session = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerSession.java')
+  const page = read('mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerPage.java');
+  const session = read('mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerSession.java')
     + '\n'
-    + read('mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerLife.java')
+    + read('mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerLife.java')
     + '\n'
-    + read('mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerClock.java')
+    + read('mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerClock.java')
     + '\n'
-    + read('mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerSeek.java');
+    + read('mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerSeek.java');
   const overlayJava = page + '\n' + session;
-  const followChrome = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyFollowReadChrome.java');
-  const state = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyPlayerState.java');
-  const probe = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyPlayerProbe.java')
+  const followChrome = read('mobile/android/app/src/main/java/com/your-project/app/SdyFollowReadChrome.java');
+  const state = read('mobile/android/app/src/main/java/com/your-project/app/SdyPlayerState.java');
+  const probe = read('mobile/android/app/src/main/java/com/your-project/app/SdyPlayerProbe.java')
     + '\n'
-    + read('mobile/android/app/src/main/java/com/tenonrail/app/SdyPlayerProbeCore.java')
+    + read('mobile/android/app/src/main/java/com/your-project/app/SdyPlayerProbeCore.java')
     + '\n'
-    + read('mobile/android/app/src/main/java/com/tenonrail/app/SdyPlayerProbeLayout.java')
+    + read('mobile/android/app/src/main/java/com/your-project/app/SdyPlayerProbeLayout.java')
     + '\n'
-    + read('mobile/android/app/src/main/java/com/tenonrail/app/SdyPlayerProbeFog.java')
+    + read('mobile/android/app/src/main/java/com/your-project/app/SdyPlayerProbeFog.java')
     + '\n'
-    + read('mobile/android/app/src/main/java/com/tenonrail/app/SdyPlayerProbeLyrics.java')
+    + read('mobile/android/app/src/main/java/com/your-project/app/SdyPlayerProbeLyrics.java')
     + '\n'
-    + read('mobile/android/app/src/main/java/com/tenonrail/app/SdyPlayerProbeLyricPaint.java');
+    + read('mobile/android/app/src/main/java/com/your-project/app/SdyPlayerProbeLyricPaint.java');
   const pendingSrc = read('regression/local/crash-pending.cjs');
   const allow = JSON.parse(read('regression/local/native-page-probe-page-allow.json') || '{}');
 

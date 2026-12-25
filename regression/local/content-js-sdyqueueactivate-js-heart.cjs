@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 const baseFor = require('../lib/product-root.cjs').baseFor;
-/* sdy:suite-machine repaired=2026-11-27T12:53:26.659Z */
+/* tenonrail:suite-machine repaired=2026-11-27T12:53:26.659Z */
 /** 正锁（2026-11-27 已开刀落产品件）：首页连点切曲漂移——livePlayId 用实际在播真值 _nativeTrackId，
  *  stale 守卫仅在无 token 时兜底；token 守卫保留。
  * 形状由套件机单点给（scripts/tenonrail-suite-machine.cjs）：pass 记结果不抛错、ok 由结果算、name 带 local/。 */

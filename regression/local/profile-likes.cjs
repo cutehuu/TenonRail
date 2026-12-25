@@ -87,45 +87,45 @@ async function run() {
   pass('api dim tag', /tag/.test(api));
   pass('api listen-pref.php exists', exists('api/listen-pref.php'));
   pass('api forbidden not staff', /forbidden/.test(api) && /站长/.test(api) && /管理员/.test(api));
-  const pref = read('includes/tenonrail_user_listen_pref.php');
-  const prefList = read('includes/tenonrail_listen_pref_list.php')
-    + read('includes/tenonrail_listen_pref_names.php')
-    + read('includes/tenonrail_listen_pref_tree.php')
-    + read('includes/tenonrail_listen_pref_fold.php')
-    + read('includes/tenonrail_listen_pref_ids.php')
-    + read('includes/tenonrail_listen_pref_dup.php');
-  pass('list fn does not rewrite add', /function tenonrail_listen_pref_add/.test(pref));
+  const pref = read('includes/sdy_user_listen_pref.php');
+  const prefList = read('includes/sdy_listen_pref_list.php')
+    + read('includes/sdy_listen_pref_names.php')
+    + read('includes/sdy_listen_pref_tree.php')
+    + read('includes/sdy_listen_pref_fold.php')
+    + read('includes/sdy_listen_pref_ids.php')
+    + read('includes/sdy_listen_pref_dup.php');
+  pass('list fn does not rewrite add', /function sdy_listen_pref_add/.test(pref));
   pass('drop dup guji keep genre', /drop_dup_guji/.test(prefList));
   pass('drop dup named drop author tag', /dim !== 'genre'/.test(prefList) && /n:/.test(prefList));
   pass('has_profile author genre tag not duration 120', /author.*genre.*tag/.test(pref.replace(/\n/g, ' ')) && !/_total.*>= 120/.test(pref));
-  pass('foryou empty uses random seed', /tenonrail_random_seed_items/.test(read('includes/tenonrail_home_foryou_fill.php'))
-    && /tenonrail_random_rebuild_seed_snap/.test(read('includes/tenonrail_home_foryou_fill.php')));
+  pass('foryou empty uses random seed', /sdy_random_seed_items/.test(read('includes/sdy_home_foryou_fill.php'))
+    && /sdy_random_rebuild_seed_snap/.test(read('includes/sdy_home_foryou_fill.php')));
   pass('list dims author genre tag type', /author','genre','tag','type/.test(prefList));
-  pass('type dims from REC', /tenonrail_listen_pref_type_dims_from_row/.test(pref + prefList + read('includes/tenonrail_listen_pref_type.php')));
-  pass('type not cid', /tuijian/.test(read('includes/tenonrail_listen_pref_type.php')) && /REC/.test(read('includes/tenonrail_listen_pref_type.php')));
+  pass('type dims from REC', /sdy_listen_pref_type_dims_from_row/.test(pref + prefList + read('includes/sdy_listen_pref_type.php')));
+  pass('type not cid', /tuijian/.test(read('includes/sdy_listen_pref_type.php')) && /REC/.test(read('includes/sdy_listen_pref_type.php')));
   pass('works select REC', /y\.REC, y\.REC2/.test(read('includes/media/works_query.php')));
   pass('list skip jibie === 1', /jibie === 1/.test(prefList));
   pass('list jibie === 2 own name', /jibie === 2/.test(prefList) || /jibie === 3/.test(prefList));
   pass('collection root 小学古诗文', /小学古诗文/.test(prefList) && /tree_root_id/.test(prefList));
-  pass('list.php requires names.php', /tenonrail_listen_pref_names\.php/.test(read('includes/tenonrail_listen_pref_list.php')));
+  pass('list.php requires names.php', /sdy_listen_pref_names\.php/.test(read('includes/sdy_listen_pref_list.php')));
   const deploy = read('scripts/deploy-native-app-server.cjs');
   const hot = read('regression/manifests/web-hotfiles.cjs');
   pass('DEPLOY_FILES api/listen-pref.php', deploy.indexOf("'api/listen-pref.php'") !== -1);
-  pass('DEPLOY_FILES includes/tenonrail_listen_pref_list.php', deploy.indexOf("'includes/tenonrail_listen_pref_list.php'") !== -1);
-  pass('DEPLOY_FILES includes/tenonrail_listen_pref_names.php', deploy.indexOf("'includes/tenonrail_listen_pref_names.php'") !== -1);
-  pass('DEPLOY_FILES includes/tenonrail_listen_pref_tree.php', deploy.indexOf("'includes/tenonrail_listen_pref_tree.php'") !== -1);
-  pass('DEPLOY_FILES includes/tenonrail_listen_pref_fold.php', deploy.indexOf("'includes/tenonrail_listen_pref_fold.php'") !== -1);
-  pass('DEPLOY_FILES includes/tenonrail_listen_pref_ids.php', deploy.indexOf("'includes/tenonrail_listen_pref_ids.php'") !== -1);
-  pass('DEPLOY_FILES includes/tenonrail_listen_pref_dup.php', deploy.indexOf("'includes/tenonrail_listen_pref_dup.php'") !== -1);
-  pass('DEPLOY_FILES includes/tenonrail_listen_pref_type.php', deploy.indexOf("'includes/tenonrail_listen_pref_type.php'") !== -1);
+  pass('DEPLOY_FILES includes/sdy_listen_pref_list.php', deploy.indexOf("'includes/sdy_listen_pref_list.php'") !== -1);
+  pass('DEPLOY_FILES includes/sdy_listen_pref_names.php', deploy.indexOf("'includes/sdy_listen_pref_names.php'") !== -1);
+  pass('DEPLOY_FILES includes/sdy_listen_pref_tree.php', deploy.indexOf("'includes/sdy_listen_pref_tree.php'") !== -1);
+  pass('DEPLOY_FILES includes/sdy_listen_pref_fold.php', deploy.indexOf("'includes/sdy_listen_pref_fold.php'") !== -1);
+  pass('DEPLOY_FILES includes/sdy_listen_pref_ids.php', deploy.indexOf("'includes/sdy_listen_pref_ids.php'") !== -1);
+  pass('DEPLOY_FILES includes/sdy_listen_pref_dup.php', deploy.indexOf("'includes/sdy_listen_pref_dup.php'") !== -1);
+  pass('DEPLOY_FILES includes/sdy_listen_pref_type.php', deploy.indexOf("'includes/sdy_listen_pref_type.php'") !== -1);
   pass('WEB_HOTFILES api/listen-pref.php', hot.indexOf("'api/listen-pref.php'") !== -1);
-  pass('WEB_HOTFILES includes/tenonrail_listen_pref_list.php', hot.indexOf("'includes/tenonrail_listen_pref_list.php'") !== -1);
-  pass('WEB_HOTFILES includes/tenonrail_listen_pref_names.php', hot.indexOf("'includes/tenonrail_listen_pref_names.php'") !== -1);
-  pass('WEB_HOTFILES includes/tenonrail_listen_pref_tree.php', hot.indexOf("'includes/tenonrail_listen_pref_tree.php'") !== -1);
-  pass('WEB_HOTFILES includes/tenonrail_listen_pref_fold.php', hot.indexOf("'includes/tenonrail_listen_pref_fold.php'") !== -1);
-  pass('WEB_HOTFILES includes/tenonrail_listen_pref_ids.php', hot.indexOf("'includes/tenonrail_listen_pref_ids.php'") !== -1);
-  pass('WEB_HOTFILES includes/tenonrail_listen_pref_dup.php', hot.indexOf("'includes/tenonrail_listen_pref_dup.php'") !== -1);
-  pass('WEB_HOTFILES includes/tenonrail_listen_pref_type.php', hot.indexOf("'includes/tenonrail_listen_pref_type.php'") !== -1);
+  pass('WEB_HOTFILES includes/sdy_listen_pref_list.php', hot.indexOf("'includes/sdy_listen_pref_list.php'") !== -1);
+  pass('WEB_HOTFILES includes/sdy_listen_pref_names.php', hot.indexOf("'includes/sdy_listen_pref_names.php'") !== -1);
+  pass('WEB_HOTFILES includes/sdy_listen_pref_tree.php', hot.indexOf("'includes/sdy_listen_pref_tree.php'") !== -1);
+  pass('WEB_HOTFILES includes/sdy_listen_pref_fold.php', hot.indexOf("'includes/sdy_listen_pref_fold.php'") !== -1);
+  pass('WEB_HOTFILES includes/sdy_listen_pref_ids.php', hot.indexOf("'includes/sdy_listen_pref_ids.php'") !== -1);
+  pass('WEB_HOTFILES includes/sdy_listen_pref_dup.php', hot.indexOf("'includes/sdy_listen_pref_dup.php'") !== -1);
+  pass('WEB_HOTFILES includes/sdy_listen_pref_type.php', hot.indexOf("'includes/sdy_listen_pref_type.php'") !== -1);
   pass('smoke lists listen-pref', /\/api\/listen-pref\.php/.test(read('regression/manifests/api-smoke-endpoints.cjs')));
   pass('version.php lists likes js', /profilePlaybackLikes\.js/.test(versionJsText()));
 

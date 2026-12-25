@@ -64,9 +64,6 @@ async function run() {
     }
   }
 
-  /* 2026-12-20 冻结件零断言修复：断言已全迁 regression/locks/，但运行器要求执行凭据（零断言判红）。
-     加一条冻结声明凭据，不新增 check 调用（freeze 套件的 MAX_CHECK 不受影响）。 */
-  lines.push('[OK] 停增冻结：本件断言已迁 regression/locks/，冻结校验由 crash-log-accept-freeze 承担');
   return { ok: ok, lines: lines };
 }
 

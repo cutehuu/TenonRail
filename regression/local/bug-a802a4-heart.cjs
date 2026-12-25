@@ -16,7 +16,7 @@ function run() {
   const lines = [];
   let n = 0;
   const s0 = fs.readFileSync(path.join(baseFor(ROOT, 'content/js/native/native-ota.js'), 'content/js/native/native-ota.js'), 'utf8');
-  pass('content/js/native/native-ota.js:221 仍有现网原文（负锁）', s0.indexOf("if (global.__sdyPageBootLocked) {") >= 0, lines);
+  pass('content/js/native/native-ota.js:221 仍有现网原文（负锁）', s0.indexOf("if (global.__tenonrailPageBootLocked) {") >= 0, lines);
   n += 1;
   const s1 = fs.readFileSync(path.join(baseFor(ROOT, 'content/js/home/home-guji.js'), 'content/js/home/home-guji.js'), 'utf8');
   pass('content/js/home/home-guji.js:165 仍有现网原文（负锁）', s1.indexOf("function gujiFaceReady(text) {") >= 0, lines);
@@ -27,8 +27,8 @@ function run() {
   const s3 = fs.readFileSync(path.join(baseFor(ROOT, 'content/js/tenonrailHomeRecommend.js'), 'content/js/tenonrailHomeRecommend.js'), 'utf8');
   pass('content/js/tenonrailHomeRecommend.js:82 仍有现网原文（负锁）', s3.indexOf("if (!stale) {") >= 0, lines);
   n += 1;
-  const s4 = fs.readFileSync(path.join(baseFor(ROOT, 'mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerLife.java'), 'mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerLife.java'), 'utf8');
-  pass('mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerLife.java:260 已换掉（机器翻向·2026-11-24）', s4.indexOf("s().overlay.setTranslationY(sheetHeightPx());") < 0, lines);
+  const s4 = fs.readFileSync(path.join(baseFor(ROOT, 'mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerLife.java'), 'mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerLife.java'), 'utf8');
+  pass('mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerLife.java:260 已换掉（机器翻向·2026-11-24）', s4.indexOf("s().overlay.setTranslationY(sheetHeightPx());") < 0, lines);
   n += 1;
   const s5 = fs.readFileSync(path.join(baseFor(ROOT, 'api/library/home-foryou.php'), 'api/library/home-foryou.php'), 'utf8');
   pass('api/library/home-foryou.php:23 仍有现网原文（负锁）', s5.indexOf("$items = tenonrailListAttachSignedPlayUrl($pdo, $pack['items']);") >= 0, lines);
@@ -40,7 +40,7 @@ function run() {
   pass('api/discover/feed.php:3 仍有现网原文（负锁）', s7.indexOf("* GET /api/discover/feed.php") >= 0, lines);
   n += 1;
   // 网页枝 七个按钮
-  // 防：!/不把 if (global.__sdyPageBootLocked) { 留给邻居/
+  // 防：!/不把 if (global.__tenonrailPageBootLocked) { 留给邻居/
   // 防：!/不把 function gujiFaceReady(text) { 留给邻居/
   // 防：!/不把 /* 2026-11-29 根修 bug5（封面一半始终出不来）：旧版 <img loading="lazy"> 留给邻居/
   // 防：!/不把 if (!stale) { 留给邻居/

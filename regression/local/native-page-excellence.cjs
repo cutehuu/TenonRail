@@ -40,27 +40,27 @@ async function run() {
   const archPlan = read('docs/鲁班锁-原生页优秀架构实施方案.md');
   const js = read('content/js/tenonrailNativePlayer.js');
   const host = read('content/js/nativePlayerHost.js');
-  const page = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerPage.java');
-  const session = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerSession.java');
-  const chrome = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyPlayerChrome.java');
-  const fabPart = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyFabChromePart.java');
-  const lyrics = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyPlayerLyrics.java');
-  const glHost = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyGlBgHost.java');
-  const coverHex = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyGlCoverHex.java');
-  const plugin = read('mobile/android/app/src/main/java/com/tenonrail/app/PlayerUiPlugin.java');
-  const probe = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyPlayerProbe.java')
+  const page = read('mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerPage.java');
+  const session = read('mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerSession.java');
+  const chrome = read('mobile/android/app/src/main/java/com/your-project/app/SdyPlayerChrome.java');
+  const fabPart = read('mobile/android/app/src/main/java/com/your-project/app/SdyFabChromePart.java');
+  const lyrics = read('mobile/android/app/src/main/java/com/your-project/app/SdyPlayerLyrics.java');
+  const glHost = read('mobile/android/app/src/main/java/com/your-project/app/SdyGlBgHost.java');
+  const coverHex = read('mobile/android/app/src/main/java/com/your-project/app/SdyGlCoverHex.java');
+  const plugin = read('mobile/android/app/src/main/java/com/your-project/app/PlayerUiPlugin.java');
+  const probe = read('mobile/android/app/src/main/java/com/your-project/app/SdyPlayerProbe.java')
     + '\n'
-    + read('mobile/android/app/src/main/java/com/tenonrail/app/SdyPlayerProbeCore.java')
+    + read('mobile/android/app/src/main/java/com/your-project/app/SdyPlayerProbeCore.java')
     + '\n'
-    + read('mobile/android/app/src/main/java/com/tenonrail/app/SdyPlayerProbeLayout.java')
+    + read('mobile/android/app/src/main/java/com/your-project/app/SdyPlayerProbeLayout.java')
     + '\n'
-    + read('mobile/android/app/src/main/java/com/tenonrail/app/SdyPlayerProbeFog.java')
+    + read('mobile/android/app/src/main/java/com/your-project/app/SdyPlayerProbeFog.java')
     + '\n'
-    + read('mobile/android/app/src/main/java/com/tenonrail/app/SdyPlayerProbeLyrics.java')
+    + read('mobile/android/app/src/main/java/com/your-project/app/SdyPlayerProbeLyrics.java')
     + '\n'
-    + read('mobile/android/app/src/main/java/com/tenonrail/app/SdyPlayerProbeLyricPaint.java');
-  const fabs = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyPlayerFabs.java');
-  const clicks = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyLyricClicks.java');
+    + read('mobile/android/app/src/main/java/com/your-project/app/SdyPlayerProbeLyricPaint.java');
+  const fabs = read('mobile/android/app/src/main/java/com/your-project/app/SdyPlayerFabs.java');
+  const clicks = read('mobile/android/app/src/main/java/com/your-project/app/SdyLyricClicks.java');
   const closed = /状态：\*\*已收口/.test(plan);
 
   pass('excellence plan exists', /对照标准：docs\/鲁班锁-实施方案标准规范.md/.test(plan));
@@ -98,9 +98,9 @@ async function run() {
   pass('plan empty copy probe none', /本域还没有结算探针/.test(plan));
   pass('plan empty copy no-plugin', /停在网页全屏播放页，不揭空原生层/.test(plan));
 
-  const metrics = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyOverlayMetrics.java');
-  const layout = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyPageLayout.java');
-  const lockChrome = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyLockChrome.java');
+  const metrics = read('mobile/android/app/src/main/java/com/your-project/app/SdyOverlayMetrics.java');
+  const layout = read('mobile/android/app/src/main/java/com/your-project/app/SdyPageLayout.java');
+  const lockChrome = read('mobile/android/app/src/main/java/com/your-project/app/SdyLockChrome.java');
   const openedKnives = ((plan.match(/状态：\*\*刀 ([^*]+)已开/) || [])[1] || '');
   if (/A/.test(openedKnives) || closed) {
     pass(
@@ -132,7 +132,7 @@ async function run() {
         && !/\bFrameLayout ensureLandHost\(/.test(session)
         && !/\bvoid dropLandHost\(/.test(session)
         && /SdyPageLayout\.ensureLandHost/.test(
-          read('mobile/android/app/src/main/java/com/tenonrail/app/SdyLyricLayout.java')
+          read('mobile/android/app/src/main/java/com/your-project/app/SdyLyricLayout.java')
         )
         && /SdyPlayerChrome\.applyJiaohuChrome/.test(lockChrome)
         && /SdyPlayerChrome\.applyFabChrome/.test(lockChrome)
@@ -183,14 +183,14 @@ async function run() {
   }
 
   if (/E/.test(openedKnives) || closed) {
-    const lifeNow = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerLife.java');
-    const clockNow = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerClock.java');
+    const lifeNow = read('mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerLife.java');
+    const clockNow = read('mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerClock.java');
     pass(
       'knife E session lines <= 850',
       lineCount(session) <= 850
         && (
           /N/.test(openedKnives) || closed
-            ? /setOnSeekBarChangeListener/.test(read('mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerSeek.java'))
+            ? /setOnSeekBarChangeListener/.test(read('mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerSeek.java'))
             : /L/.test(openedKnives)
               ? /setOnSeekBarChangeListener/.test(lifeNow)
               : /setOnSeekBarChangeListener/.test(session)
@@ -226,7 +226,7 @@ async function run() {
   }
 
   if (/G/.test(openedKnives) || closed) {
-    const paintNow = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyLyricPaint.java');
+    const paintNow = read('mobile/android/app/src/main/java/com/your-project/app/SdyLyricPaint.java');
     pass('knife G lyrics lines <= 250', lineCount(lyrics) <= 250);
     pass(
       'knife G highlight applyCues names',
@@ -248,7 +248,7 @@ async function run() {
   }
 
   if (/J/.test(openedKnives) || closed) {
-    const actionNow = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyActionChrome.java');
+    const actionNow = read('mobile/android/app/src/main/java/com/your-project/app/SdyActionChrome.java');
     const bindFn = actionNow.match(/static void bindActionClicks\(\) \{[\s\S]*?\n    \}/);
     pass(
       'knife J click table',
@@ -267,18 +267,18 @@ async function run() {
       /FAB_SLOT_ROWS/.test(fabPart)
         && !!applyFab
         && /for\s*\(/.test(applyFab[0])
-        && /tenonrail_native_cloud_play, Gravity\.START \| Gravity\.BOTTOM, 56/.test(
-          read('mobile/android/app/src/main/java/com/tenonrail/app/SdyPlayerFabs.java')
+        && /sdy_native_cloud_play, Gravity\.START \| Gravity\.BOTTOM, 56/.test(
+          read('mobile/android/app/src/main/java/com/your-project/app/SdyPlayerFabs.java')
         )
-        && /tenonrail_native_long_play, Gravity\.BOTTOM \| Gravity\.END, 56/.test(
-          read('mobile/android/app/src/main/java/com/tenonrail/app/SdyPlayerFabs.java')
+        && /sdy_native_long_play, Gravity\.BOTTOM \| Gravity\.END, 56/.test(
+          read('mobile/android/app/src/main/java/com/your-project/app/SdyPlayerFabs.java')
         )
     );
   }
 
   if (/L/.test(openedKnives) || closed) {
-    const lifeNow = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerLife.java');
-    const clockNow = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerClock.java');
+    const lifeNow = read('mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerLife.java');
+    const clockNow = read('mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerClock.java');
     pass('knife L session shell <= 200', lineCount(session) <= 200);
     pass(
       'knife L life and clock files',
@@ -319,8 +319,8 @@ async function run() {
   }
 
   if (/N/.test(openedKnives) || closed) {
-    const seekNow = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerSeek.java');
-    const lifeN = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerLife.java');
+    const seekNow = read('mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerSeek.java');
+    const lifeN = read('mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerLife.java');
     pass(
       'knife N seek extracted',
       !!seekNow
@@ -333,7 +333,7 @@ async function run() {
   }
 
   if (/O/.test(openedKnives) || closed) {
-    const clockO = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerClock.java');
+    const clockO = read('mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerClock.java');
     const bindChromeO = clockO.match(/void bindChrome\(\) \{[\s\S]*?\n    \}/);
     pass(
       'knife O bind rows',
@@ -347,7 +347,7 @@ async function run() {
   }
 
   if (/P/.test(openedKnives) || closed) {
-    const chromeP = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyPlayerChrome.java');
+    const chromeP = read('mobile/android/app/src/main/java/com/your-project/app/SdyPlayerChrome.java');
     const applyP = chromeP.match(/static void apply\(\) \{[\s\S]*?\n    \}/);
     pass(
       'knife P kind rows',
@@ -364,7 +364,7 @@ async function run() {
 
   if (/Q/.test(openedKnives) || closed) {
     const actionJsQ = read('content/js/nativePlayerAction.js');
-    const actionJavaQ = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyActionChrome.java');
+    const actionJavaQ = read('mobile/android/app/src/main/java/com/your-project/app/SdyActionChrome.java');
     pass(
       'knife Q action chrome keys',
       /ACTION_CHROME_KEYS/.test(actionJsQ)
@@ -383,8 +383,8 @@ async function run() {
     pass('closed session shell <= 200', lineCount(session) <= 200);
     pass('closed session no apply methods', !/\bvoid apply[A-Z]/.test(session));
     pass('closed session no chrome metrics', !/\b(?:int|boolean|String|int\[\]) chrome[A-Z]/.test(session));
-    const life = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerLife.java');
-    const clock = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerClock.java');
+    const life = read('mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerLife.java');
+    const clock = read('mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerClock.java');
     pass(
       'closed life and clock files',
       !!life
@@ -443,7 +443,7 @@ async function run() {
         && lineCount(colorJs) <= 320
     );
     pass('closed lyrics lines <= 250', lineCount(lyrics) <= 250);
-    const actionChrome = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyActionChrome.java');
+    const actionChrome = read('mobile/android/app/src/main/java/com/your-project/app/SdyActionChrome.java');
     const bindFn = actionChrome.match(/static void bindActionClicks\(\) \{[\s\S]*?\n    \}/);
     pass(
       'closed click table',
@@ -461,7 +461,7 @@ async function run() {
         && !!applyFab
         && /for\s*\(/.test(applyFab[0])
     );
-    const seekJava = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerSeek.java');
+    const seekJava = read('mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerSeek.java');
     pass(
       'closed seek extracted',
       !!seekJava
@@ -483,9 +483,9 @@ async function run() {
     pass(
       'closed action chrome keys',
       /ACTION_CHROME_KEYS/.test(actionJs)
-        && /ACTION_CHROME_KEYS/.test(read('mobile/android/app/src/main/java/com/tenonrail/app/SdyActionChrome.java'))
+        && /ACTION_CHROME_KEYS/.test(read('mobile/android/app/src/main/java/com/your-project/app/SdyActionChrome.java'))
         && !/boolean fav, boolean cached, int comments/.test(
-          read('mobile/android/app/src/main/java/com/tenonrail/app/SdyActionChrome.java')
+          read('mobile/android/app/src/main/java/com/your-project/app/SdyActionChrome.java')
         )
     );
   } else {

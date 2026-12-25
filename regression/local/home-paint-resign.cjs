@@ -20,12 +20,12 @@ async function run() {
   const reg = read('regression/run.cjs');
   const clear = "gridEl.innerHTML = '';";
   const pageClear = "if (gridEl) gridEl.innerHTML = '';";
-  const reset = 'global.__sdyHomePaintIds = [];';
+  const reset = 'global.__tenonrailHomePaintIds = [];';
   const paintFn = item.slice(item.indexOf('function paintPrefetch'), item.indexOf('function pressPrefetch'));
   pass('清空后再签', rec.indexOf(clear) >= 0 && rec.indexOf(reset) > rec.indexOf(clear));
   /* 2026-11-12：首页岛接管后，清空这一步要带条件（岛根是 Vue 的，innerHTML='' 会拆 vnode）。
      判据认两种形态：无条件的原句，和带 !island 守卫的同一句；顺序断言不变 ——
-     只要发生了清空，就必须在同一处重置 __sdyHomePaintIds，否则预签名额会泄漏。 */
+     只要发生了清空，就必须在同一处重置 __tenonrailHomePaintIds，否则预签名额会泄漏。 */
   pass('换页清空后再签',
     (apply.indexOf(pageClear) >= 0 || /if \(gridEl && !island\) gridEl\.innerHTML = '';/.test(apply))
     && apply.indexOf(reset) > apply.indexOf("gridEl.innerHTML = ''"));
@@ -34,7 +34,7 @@ async function run() {
   pass('防：画完那一次不许灌引擎', !/armEngine:\s*1/.test(paintFn) && paintFn.indexOf('armEngine: 0') >= 0);
   pass('只签地址', item.indexOf('prefetchWork(item, { armEngine: 0 })') >= 0 && item.indexOf('var PAINT_N = 2;') >= 0);
   pass('按下仍保留灌引擎', item.indexOf('prefetchWork(item, { armEngine: 1, press: 1 })') >= 0);
-  pass('闲时旗标不清', idle.indexOf('if (global.__sdyHomePrefetchClaimed) return Promise.resolve();') >= 0);
+  pass('闲时旗标不清', idle.indexOf('if (global.__tenonrailHomePrefetchClaimed) return Promise.resolve();') >= 0);
   pass('缓存再画入口不改', rec.indexOf('paintRecommendItems(cached.items);') >= 0);
   pass('追加枝不倒空', apply.indexOf('recommendState.items = recommendState.items.concat(items);') >= 0);
 

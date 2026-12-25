@@ -46,7 +46,7 @@ async function run() {
   const paint = read('content/js/tenonrailLyricPaintAfter.js');
   const cues = read('content/js/nativePlayerCues.js');
   const lane = read('content/js/tenonrailFetchLane.js');
-  const probe = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyPlayerProbeLyricPaint.java');
+  const probe = read('mobile/android/app/src/main/java/com/your-project/app/SdyPlayerProbeLyricPaint.java');
   pass('禁止错深度', !/depthTen/.test(ahead) && !/keepOldCue/.test(paint) && !/settleStale/.test(cues));
   pass('禁止错画层', !/paintWebVis/.test(paint) && !/msgOnly/.test(lane) && !/cue0Only/.test(probe) && /laneForNext/.test(ahead) && /blankOtherCue/.test(paint) && /dropStaleFetch/.test(cues) && /pushWantCue/.test(paint) && /authFailCode/.test(lane) && /paintBoxN/.test(probe));
   lines.push(ok ? 'lyric-next-burst: OK' : 'lyric-next-burst: FAIL');

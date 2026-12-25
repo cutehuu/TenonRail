@@ -34,7 +34,7 @@ function gitTracked() {
 function manuals() {
   const dir = path.join(ROOT, 'docs');
   let files = [];
-  /* 2026-12-10 主人令：总纲已改名 `鲁班锁技术手册-*.md`（机器独立于项目，sdy 前缀退役中），
+  /* 2026-12-10 主人令：总纲已改名 `鲁班锁技术手册-*.md`（机器独立于项目，tenonrail 前缀退役中），
      旧扫描面只认「鲁班锁-*技术手册*」，导致总纲里已登记的零件被判「未写手册」
      （实测 part-registry 在总纲第 152 行有登记、判据仍红）。两份命名都算在册面。 */
   try {

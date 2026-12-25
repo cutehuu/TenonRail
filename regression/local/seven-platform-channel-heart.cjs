@@ -111,7 +111,7 @@ function run() {
   pass('胶囊默认关：只有点了才发请求（脚本里不自动 POST）',
     admin.indexOf('btn-listing-free') >= 0 && /addEventListener\('click'/.test(admin)
     && !/fetch\([^)]*listing-free[\s\S]{0,80}\n\s*\}\);[\s\S]{0,40}\}\)\(\);/.test(admin));
-  /* 2026-11-22：付费开关改成绝对根路径（fetch('https://example.com/tenonrail/api/...')），
+  /* 2026-11-22：付费开关改成绝对根路径（fetch('https://example.com/your-project/api/...')），
      不再相对 apiBase——旧正锁「禁止写死 example.com 跨站」随之翻面。 */
   pass('付费开关 POST api/admin/listing-free.php（2026-11-22 走绝对根，不再相对 apiBase）',
     !/apiBase \+ '\/api\/admin\/listing-free\.php'/.test(admin)
@@ -120,7 +120,7 @@ function run() {
     /SdyListingFreePaint\.applyChannel/.test(admin));
   pass('站长 GET listing-free.php 回 free',
     /\$method === 'GET'/.test(apiFree)
-    && /tenonrail_api_ok\(\['free' => listingFree\(\)\]\)/.test(apiFree));
+    && /sdy_api_ok\(\['free' => listingFree\(\)\]\)/.test(apiFree));
   const paint = read('content/js/tenonrailListingFreePaint.js');
   const prof = read('content/js/tenonrailProfileAdminUsers.js');
   pass('管理打开前 refreshAdminSwitchFromServer',

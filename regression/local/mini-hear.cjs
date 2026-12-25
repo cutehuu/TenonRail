@@ -110,7 +110,7 @@ async function run() {
 
   const leave = read('content/js/tenonrailAudioLeave.js');
   const standby = read('content/js/tenonrailAudioStandby.js');
-  pass('close always pauses', leave.indexOf('__sdyMiniCore.pause') >= 0 || leave.indexOf('pauseLeave') >= 0);
+  pass('close always pauses', leave.indexOf('__tenonrailMiniCore.pause') >= 0 || leave.indexOf('pauseLeave') >= 0);
   pass('close does not call playSlot', leave.indexOf('playSlot();') < 0);
   pass('paused close copy stays', leave.indexOf('关页后保持暂停') >= 0);
   pass('leaveRun restores paused', /restore\(false\)/.test(leave));

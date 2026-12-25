@@ -15,10 +15,10 @@ function run() {
   const lines = [];
   let n = 0;
   const s0 = fs.readFileSync(path.join(baseFor(ROOT, 'includes/tenonrail_app_version.php'), 'includes/tenonrail_app_version.php'), 'utf8');
-  pass('includes/tenonrail_app_version.php:31 仍有现网原文（负锁）', s0.indexOf("$ftpStore = 'https://example.com/tenonrail/tenonrail-store.apk?v=' . $code;") >= 0, lines);
+  pass('includes/tenonrail_app_version.php:31 仍有现网原文（负锁）', s0.indexOf("$ftpStore = 'https://example.com/your-project/tenonrail-store.apk?v=' . $code;") >= 0, lines);
   n += 1;
   // 网页枝 七个按钮
-  // 防：!/不把 $ftpStore = 'https://example.com/tenonrail/tenonrail-store.apk?v=' . $code; 留给邻居/
+  // 防：!/不把 $ftpStore = 'https://example.com/your-project/tenonrail-store.apk?v=' . $code; 留给邻居/
   // 防：!/不把 $oss = ossBuildSignedUrl(tenonrail_apk_oss_key($code), 31536000, $ver['apk_filename'], null, $apkHost); 留给邻居/
   // 防：!/不把 拍板3 留给邻居/
   // 防：!/不把 拍板4 留给邻居/

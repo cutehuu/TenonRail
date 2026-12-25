@@ -46,7 +46,7 @@ function phpFn(src, name) {
 }
 
 function listAppJava() {
-  const dir = path.join(baseFor(repoRoot(), 'mobile', 'android', 'app', 'src', 'main', 'java', 'com', 'tenonrail', 'app'), 'mobile', 'android', 'app', 'src', 'main', 'java', 'com', 'tenonrail', 'app');
+  const dir = path.join(baseFor(repoRoot(), 'mobile', 'android', 'app', 'src', 'main', 'java', 'com', 'your-project', 'app'), 'mobile', 'android', 'app', 'src', 'main', 'java', 'com', 'your-project', 'app');
   if (!fs.existsSync(dir)) return [];
   return fs.readdirSync(dir).filter(function (f) {
     return /\.java$/.test(f);
@@ -118,9 +118,8 @@ async function run() {
   const pubBase = phpFn(core, 'tenonrail_native_ota_public_base');
 
   const configuredHost = require('../../scripts/lib/tenonrail-project-config.cjs').host();
-  const siteBase = 'https://' + configuredHost + '/tenonrail/app/mobile/native/';
-  /* 2026-12-20 判据跟产线：站点子目录从 registry 的 webBase 读，不再写死 '/tenonrail' 字面量。 */
-  const siteBaseExpr = "'https://' + TENONRAIL_HOST + require('./lib/tenonrail-project-config.cjs').get(undefined,'server.webBase') + '/app/mobile/native/'";
+  const siteBase = 'https://' + configuredHost + '/your-project/app/mobile/native/';
+  const siteBaseExpr = "'https://' + TENONRAIL_HOST + '/your-project/app/mobile/native/'";
   const hostFromRegistry = pub.includes("const TENONRAIL_HOST = require('./lib/tenonrail-project-config.cjs').host()");
   pass(
     'site bundle_base uses the configured site and expected path',
@@ -282,7 +281,7 @@ async function run() {
     );
     pass(
       'zip API hangs on TenonRailBoot unzipOtaZip',
-      /unzipOtaZip\(/.test(read('mobile/android/app/src/main/java/com/tenonrail/app/SdyBootPlugin.java'))
+      /unzipOtaZip\(/.test(read('mobile/android/app/src/main/java/com/your-project/app/SdyBootPlugin.java'))
     );
     const tryZip = jsFn(ota, 'tryFreshZip');
     pass(
@@ -295,8 +294,8 @@ async function run() {
     );
     pass(
       'unzip callback returns on UI thread',
-      /finishUnzipCall/.test(read('mobile/android/app/src/main/java/com/tenonrail/app/SdyBootPlugin.java')) &&
-        /runOnUiThread/.test(read('mobile/android/app/src/main/java/com/tenonrail/app/SdyBootPlugin.java'))
+      /finishUnzipCall/.test(read('mobile/android/app/src/main/java/com/your-project/app/SdyBootPlugin.java')) &&
+        /runOnUiThread/.test(read('mobile/android/app/src/main/java/com/your-project/app/SdyBootPlugin.java'))
     );
     pass(
       'ota.oss.zip extra includes bytes',

@@ -56,7 +56,7 @@ async function run() {
   const list = read('api/follow-read/list.php');
   pass('follow-read list releases session before query', /tenonrail_session_release\(\)/.test(list));
 
-  const bootPhp = read('includes/tenonrail_chazuo_api_boot.php');
+  const bootPhp = read('includes/sdy_chazuo_api_boot.php');
   pass('social APIs release session after start', /api\/_boot\.php/.test(bootPhp) && /tenonrail_session_release\(\)/.test(bootPhp));
 
   const moments = read('content/js/tenonrailMomentsList.js');

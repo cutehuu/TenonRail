@@ -48,11 +48,11 @@ async function run() {
   const settle = read('content/js/tenonrailLyricPaintSettleCut.js');
   const after = read('content/js/tenonrailLyricPaintAfter.js');
   const push = read('content/js/nativePlayerPush.js');
-  const plug = read('mobile/android/app/src/main/java/com/tenonrail/app/PlayerUiPlugin.java');
-  const cues = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyLyricCues.java');
-  const clock = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerClock.java');
-  const titleGate = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyNativeTitleGate.java');
-  const cueGate = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyNativeTrackCueGate.java');
+  const plug = read('mobile/android/app/src/main/java/com/your-project/app/PlayerUiPlugin.java');
+  const cues = read('mobile/android/app/src/main/java/com/your-project/app/SdyLyricCues.java');
+  const clock = read('mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerClock.java');
+  const titleGate = read('mobile/android/app/src/main/java/com/your-project/app/SdyNativeTitleGate.java');
+  const cueGate = read('mobile/android/app/src/main/java/com/your-project/app/SdyNativeTrackCueGate.java');
   /* 活路标改：content/js/tenonrailNativeColorLate.js schedule( */
   /* 活路标改：content/js/tenonrailNativeColorLateApply.js applyLateColor( */
   /* 活路标改：content/js/tenonrailLyricPaintRepush.js run( afterPush( updateNativePlayerUi( */
@@ -124,7 +124,7 @@ async function run() {
   const colorAll = colorLate + colorApply;
   const paintAll = repush + settle + after;
   pass('现网 forceRepush 上限', /if \(n >= 2\) \{/.test(repush));
-  pass('现网 coverOnly', /coverOnly/.test(read('mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerLife.java')));
+  pass('现网 coverOnly', /coverOnly/.test(read('mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerLife.java')));
   pass('现网 clearTable API', /static void clearTable\(\)/.test(cues));
   pass('现网 lyricsPack 入口', /lyricsPack/.test(push));
 

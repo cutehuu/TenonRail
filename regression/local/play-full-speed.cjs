@@ -26,8 +26,8 @@ async function run() {
   const keep = read('content/player-shell/tenonrailKeepSource.js');
   const cues = read('content/js/nativePlayerCues.js');
   const play = read('content/js/tenonrailPlayWork.js');
-  const insert = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyInsertAfter.java');
-  const listPhp = read('includes/tenonrail_list_signed_url.php');
+  const insert = read('mobile/android/app/src/main/java/com/your-project/app/SdyInsertAfter.java');
+  const listPhp = read('includes/sdy_list_signed_url.php');
   pass('方案在', /出声全面加速/.test(plan));
   pass('空文案', /出声应在 500 毫秒内/.test(plan) && /这首暂时播不了/.test(plan));
   const judged = vm.runInNewContext(

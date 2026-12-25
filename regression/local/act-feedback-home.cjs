@@ -35,7 +35,7 @@ function targetSpec() {
     favN: 'favN',
     msField: 'ms',
     sofa: '暂无评论，快来抢沙发~',
-    otaKey: '__SDY_OTA_REVISION__',
+    otaKey: '__TENONRAIL_OTA_REVISION__',
     priKey: 'pri',
     priVal: '2',
     hadCache: 'hadCache',
@@ -81,7 +81,7 @@ function run() {
   pass('favN', out.favN === 'favN');
   pass('ms', out.msField === 'ms');
   pass('暂无评论，快来抢沙发~', out.sofa === '暂无评论，快来抢沙发~');
-  pass('__SDY_OTA_REVISION__', out.otaKey === '__SDY_OTA_REVISION__');
+  pass('__TENONRAIL_OTA_REVISION__', out.otaKey === '__TENONRAIL_OTA_REVISION__');
   pass('pri', out.priKey === 'pri');
   pass('2', out.priVal === '2');
   pass('hadCache', out.hadCache === 'hadCache');
@@ -135,7 +135,7 @@ function run() {
 
   const css = read('content/css/content-app.css');
   const modes = read('content/css/player-modes.css');
-  const java = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyRandomActCount.java');
+  const java = read('mobile/android/app/src/main/java/com/your-project/app/SdyRandomActCount.java');
   const act = read('content/js/tenonrailRandomActCount.js');
   const likeBtn = read('content/js/tenonrailWorkLikeBtn.js');
   const favBtn = read('content/js/tenonrailWorkFavBtn.js');
@@ -173,7 +173,7 @@ function run() {
   pass('赞点击挂 toggle', likeBtn.indexOf("el.addEventListener('click'") >= 0 && likeBtn.indexOf('toggle();') >= 0);
   pass('藏点击挂 toggleCurrentFavorite', app.indexOf("fullBtnFavorite.addEventListener('click', toggleCurrentFavorite)") >= 0);
   pass('评论开层 th.load', page.indexOf('th.load()') >= 0);
-  pass('评论 PHP 活路 tenonrail_load_work_comments', php.indexOf('tenonrail_load_work_comments($pdo, $workId)') >= 0);
+  pass('评论 PHP 活路 sdy_load_work_comments', php.indexOf('sdy_load_work_comments($pdo, $workId)') >= 0);
   pass('评论 PHP 用 count rows', php.indexOf('count($rows)') >= 0);
   pass('关于画号活路 paintAboutVersions', profile.indexOf('paintAboutVersions(') >= 0);
   pass('版号先画 paintCachedNow', build.indexOf('paintCachedNow') >= 0);
@@ -182,7 +182,7 @@ function run() {
   pass('藏乐观 SdyRandomActCount.bump', app.indexOf('SdyRandomActCount.bump') >= 0);
   pass('现网 readRecPaintCache', home.indexOf('function readRecPaintCache') >= 0);
   /* 防：剪零件漏掉 REC_CACHE_KEY，strict 下读写抛错被吞，幻灯片永远等 works.php */
-  pass('现网 REC_CACHE_KEY 常量', /var REC_CACHE_KEY\s*=\s*['"]tenonrail_rec_paint_v2['"]/.test(home));
+  pass('现网 REC_CACHE_KEY 常量', /var REC_CACHE_KEY\s*=\s*['"]sdy_rec_paint_v2['"]/.test(home));
   pass('现网 paint 缓存在 localStorage', /localStorage\.getItem\(REC_CACHE_KEY\)/.test(home)
     && /localStorage\.setItem\(REC_CACHE_KEY/.test(home));
   pass('现网失败不清已画幻灯', /hadSlideFail/.test(read('content/js/tenonrailHomeRecommendApply.js'))

@@ -112,8 +112,8 @@ async function run() {
   const miniRel = 'content/player-shell/miniPlayerBar.js';
   const fullRel = 'content/player-shell/fullPlayerView.js';
   const apiRel = 'api/lyric-split.php';
-  const putRel = 'includes/tenonrail_lyric_split_put.php';
-  const incRel = 'includes/tenonrail_lyric_split.php';
+  const putRel = 'includes/sdy_lyric_split_put.php';
+  const incRel = 'includes/sdy_lyric_split.php';
   const verRel = '__version_js__';
   const sharedRel = 'content/js/tenonrailYinDuiYiSplit.js';
   const syncRel = 'scripts/sync-yin-dui-yi-split-to-kezhan.cjs';
@@ -146,8 +146,8 @@ async function run() {
   pass('eq SdyYinDuiYiSplit.splitAlignedSentences', vm.runInNewContext('"SdyYinDuiYiSplit.splitAlignedSentences"') === 'SdyYinDuiYiSplit.splitAlignedSentences');
   pass('eq function splitAlignedSentences(yuanwen, yiwen, maxTexts) {', vm.runInNewContext('"function splitAlignedSentences(yuanwen, yiwen, maxTexts) {"') === 'function splitAlignedSentences(yuanwen, yiwen, maxTexts) {');
   pass('eq splitApi get', vm.runInNewContext('"splitApi(\'api/lyric-split.php?id=\' + workId, { method: \'GET\' }).then(function (j) {"') === "splitApi('api/lyric-split.php?id=' + workId, { method: 'GET' }).then(function (j) {");
-  pass('eq tenonrail_lyric_split', vm.runInNewContext('"tenonrail_lyric_split"') === 'tenonrail_lyric_split');
-  pass('eq tenonrail_lyric_split_hash_from_row', vm.runInNewContext('"tenonrail_lyric_split_hash_from_row"') === 'tenonrail_lyric_split_hash_from_row');
+  pass('eq sdy_lyric_split', vm.runInNewContext('"sdy_lyric_split"') === 'sdy_lyric_split');
+  pass('eq sdy_lyric_split_hash_from_row', vm.runInNewContext('"sdy_lyric_split_hash_from_row"') === 'sdy_lyric_split_hash_from_row');
   pass('eq ON DUPLICATE KEY UPDATE cue_n', vm.runInNewContext('"ON DUPLICATE KEY UPDATE cue_n = VALUES(cue_n)"') === 'ON DUPLICATE KEY UPDATE cue_n = VALUES(cue_n)');
   pass('eq var split body', vm.runInNewContext('"global.SdyYinDuiYiSplit.splitAlignedSentences(track.yuanwen, track.yiwen, maxBody)"') === 'global.SdyYinDuiYiSplit.splitAlignedSentences(track.yuanwen, track.yiwen, maxBody)');
   pass('eq var split yiwen', vm.runInNewContext('"global.SdyYinDuiYiSplit.splitAlignedSentences(yuanwen, yiwen)"') === 'global.SdyYinDuiYiSplit.splitAlignedSentences(yuanwen, yiwen)');
@@ -265,14 +265,14 @@ async function run() {
     })());
   }
 
-  pass('API 拆句 upsert', /ON DUPLICATE KEY UPDATE cue_n = VALUES\(cue_n\)/.test(put) && /tenonrail_lyric_split_put\(/.test(api));
-  pass('禁止 REPLACE INTO 表', !/REPLACE INTO tenonrail_lyric_split/.test(api + put));
+  pass('API 拆句 upsert', /ON DUPLICATE KEY UPDATE cue_n = VALUES\(cue_n\)/.test(put) && /sdy_lyric_split_put\(/.test(api));
+  pass('禁止 REPLACE INTO 表', !/REPLACE INTO sdy_lyric_split/.test(api + put));
   pass('禁止 400 条截断', !/min\(count\(\$raw\),\s*400\)/.test(inc));
-  pass('hash from yp', /function tenonrail_lyric_split_hash_from_row/.test(inc));
+  pass('hash from yp', /function sdy_lyric_split_hash_from_row/.test(inc));
   pass('DEPLOY lyric-split', /api\/lyric-split\.php/.test(deploy));
-  pass('DEPLOY lyric-split-put', /includes\/tenonrail_lyric_split_put\.php/.test(deploy));
+  pass('DEPLOY lyric-split-put', /includes\/sdy_lyric_split_put\.php/.test(deploy));
   pass('HOT lyric-split', /api\/lyric-split\.php/.test(hot));
-  pass('HOT lyric-split-put', /includes\/tenonrail_lyric_split_put\.php/.test(hot));
+  pass('HOT lyric-split-put', /includes\/sdy_lyric_split_put\.php/.test(hot));
   pass('version 含 lyricsPanel', /player-shell\/lyricsPanel\.js/.test(ver));
   pass('panel prefetchSplit', /function prefetchSplit/.test(panel));
   pass('panel saveSplit put', /function saveSplit/.test(panel) && /\.put\b/.test(panel));
@@ -286,8 +286,8 @@ async function run() {
   pass('!/ js load order wrong', /tenonrailYinDuiYiSplit\.js/.test(plan));
 
   // 客栈仓在本机时锁两页（不在则跳过，仍靠方案原文）
-  const kezhanYpb = readMaybe('E:\\songduke\\ypb.php');
-  const kezhanPc = readMaybe('E:\\songduke\\ypb-pc.php');
+  const kezhanYpb = readMaybe('<PROJECT_HOME>\\ypb.php');
+  const kezhanPc = readMaybe('<PROJECT_HOME>\\ypb-pc.php');
   if (kezhanYpb || kezhanPc) {
     if (!opened) {
       pass('客栈未开刀仍有旧正则 ypb', !kezhanYpb || /basicSentenceRegex/.test(kezhanYpb));
@@ -305,9 +305,9 @@ async function run() {
       pass('客栈 ypb-pc hit 合段界', !kezhanPc || /tenonrailKzHitSplit/.test(kezhanPc));
       pass('客栈 ypb 按 paraStarts 分段', !kezhanYpb || /paraStarts/.test(kezhanYpb));
       pass('客栈 ypb-pc 段首 indent 不限首句', !kezhanPc || (/split\.indents && split\.indents\[sentenceIndex\]/.test(kezhanPc) && !/sentenceIndex === 0 && split\.indents/.test(kezhanPc)));
-      const kezhanApi = readMaybe('E:\\songduke\\api\\lyric-split.php');
-      const kezhanPut = readMaybe('E:\\songduke\\includes\\tenonrail_lyric_split_put.php');
-      const kezhanDb = readMaybe('E:\\songduke\\api\\db_connect.php');
+      const kezhanApi = readMaybe('<PROJECT_HOME>\\api\\lyric-split.php');
+      const kezhanPut = readMaybe('<PROJECT_HOME>\\includes\\sdy_lyric_split_put.php');
+      const kezhanDb = readMaybe('<PROJECT_HOME>\\api\\db_connect.php');
       pass('客栈 API TENONRAIL_DB_THROW', !kezhanApi || /TENONRAIL_DB_THROW/.test(kezhanApi));
       pass('客栈 db_connect 可抛', !kezhanDb || (/TENONRAIL_DB_THROW/.test(kezhanDb) && /throw \$e/.test(kezhanDb)));
       pass('客栈 ypb 译文转义', !kezhanYpb || /tenonrailKzEscapeHtml/.test(kezhanYpb));
@@ -326,7 +326,7 @@ async function run() {
       pass('客栈 API 探针落盘', !kezhanApi || /lyric-split-accept\.log/.test(kezhanApi));
       pass('客栈 API 失败探针进云', !kezhanApi || (/kz_lyric_split_probe_cloud/.test(kezhanApi) && /crash-log\.php/.test(kezhanApi) && /kz_lyric_split_probe_is_fail/.test(kezhanApi)));
       pass('客栈 API upsert', !kezhanPut || /ON DUPLICATE KEY UPDATE cue_n = VALUES\(cue_n\)/.test(kezhanPut));
-      pass('客栈 includes 无 400 截断', !/min\(count\(\$raw\),\s*400\)/.test(readMaybe('E:\\songduke\\includes\\tenonrail_lyric_split.php') || 'min(count($raw), 400)'));
+      pass('客栈 includes 无 400 截断', !/min\(count\(\$raw\),\s*400\)/.test(readMaybe('<PROJECT_HOME>\\includes\\sdy_lyric_split.php') || 'min(count($raw), 400)'));
       pass('客栈 ypb-pc mismatch 强制重传', !kezhanPc || (/__repair/.test(kezhanPc) && /afterMissPut\(split, j\.hash, true\)/.test(kezhanPc)));
       pass('客栈 ypb 失败探针进云', !kezhanYpb || (/crash-log\.php/.test(kezhanYpb) && /via: 'kezhan-page'/.test(kezhanYpb)));
       pass('客栈 ypb-pc 失败探针进云', !kezhanPc || (/crash-log\.php/.test(kezhanPc) && /via: 'kezhan-page'/.test(kezhanPc)));

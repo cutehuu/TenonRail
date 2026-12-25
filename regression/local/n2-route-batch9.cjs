@@ -31,14 +31,14 @@ async function run() {
   const srcs = FILES.map(read);
   const dialects = srcs.map(function (s) { return dialect.dialectOf(s); });
   FILES.forEach(function (rel, i) {
-    pass('D1-' + (i + 1) + ' ' + rel + ' 乙项目引导', dialects[i].boot === 'chazuo' && srcs[i].indexOf('tenonrail_chazuo_api_boot.php') >= 0);
+    pass('D1-' + (i + 1) + ' ' + rel + ' 乙项目引导', dialects[i].boot === 'chazuo' && srcs[i].indexOf('sdy_chazuo_api_boot.php') >= 0);
   });
-  pass('D2 六件混用收 tenonrail_api', CONVERGED.every(function (f) { return dialects[FILES.indexOf(f)].family === 'tenonrail_api'; }));
+  pass('D2 六件混用收 sdy_api', CONVERGED.every(function (f) { return dialects[FILES.indexOf(f)].family === 'sdy_api'; }));
   pass('D3 六件裸 echo 清零', CONVERGED.every(function (f) { const s = read(f); return s.indexOf('echo json_encode') < 0 && !/echo\s+json_encode\s*\(/.test(s); }));
   pass('D4 六件成功体直写 success 清零', CONVERGED.every(function (f) { const s = read(f); return s.indexOf("'success' => true") < 0 && !/['"]success['"]\s*=>\s*true/.test(s); }));
   pass('D5 no-patch：get-doc-export 金路径 7 键仍在', srcs[4].indexOf("'success' => true") >= 0 && srcs[4].indexOf("'yiwen'") >= 0 && srcs[4].indexOf("'yinduiyi'") >= 0 && srcs[4].indexOf('echo json_encode') >= 0);
   pass('D6 no-patch：get-messages 流式出口仍在', srcs[6].indexOf("header('Content-Length: ' . strlen($jsonOutput));") >= 0 && srcs[6].indexOf('fastcgi_finish_request') >= 0 && srcs[6].indexOf("'messages' => $messages") >= 0);
-  pass('D7 会话成功体键不变', srcs[3].indexOf("tenonrail_api_json(['conversations' => $conversations]);") >= 0);
+  pass('D7 会话成功体键不变', srcs[3].indexOf("sdy_api_json(['conversations' => $conversations]);") >= 0);
   pass('D8 成功键金路径 25/32/58', (function () {
     const j = JSON.parse(read('regression/domains/api-success-keys.json'));
     const bodies = j.endpoints.reduce(function (n, e) { return n + e.bodies.length; }, 0);
@@ -51,9 +51,9 @@ async function run() {
     const j = JSON.parse(read('regression/ci-subset.json'));
     return countLib.verify(path.join(__dirname, '..', '..')).ok && j.incloud.indexOf('regression/local/n2-route-batch9.cjs') >= 0;
   })());
-  pass('D11 helper 出口仍在', CONVERGED.every(function (f) { return /tenonrail_api_(?:ok|json)\(/.test(read(f)); }));
-  pass('D12 五件 tenonrail_api_ok 出口', ['api/block-user.php', 'api/change_password.php', 'api/get-comment-notifications.php', 'api/get-like-notifications.php', 'api/get-moment-detail.php'].every(function (f) { return read(f).indexOf('tenonrail_api_ok') >= 0; }));
-  pass('D13 会话双出口', srcs[3].indexOf('tenonrail_api_json') >= 0 && srcs[3].indexOf('tenonrail_api_error') >= 0);
+  pass('D11 helper 出口仍在', CONVERGED.every(function (f) { return /sdy_api_(?:ok|json)\(/.test(read(f)); }));
+  pass('D12 五件 sdy_api_ok 出口', ['api/block-user.php', 'api/change_password.php', 'api/get-comment-notifications.php', 'api/get-like-notifications.php', 'api/get-moment-detail.php'].every(function (f) { return read(f).indexOf('sdy_api_ok') >= 0; }));
+  pass('D13 会话双出口', srcs[3].indexOf('sdy_api_json') >= 0 && srcs[3].indexOf('sdy_api_error') >= 0);
   pass('D14 动态锚不回旧 echo', read('scripts/tenonrail-api-dynamic-keys.cjs').indexOf("anchor: 'api/get-conversations.php:138',") < 0);
   pass('L2 禁 会话成功体回裸 echo', !/echo\s+json_encode\(\['conversations'/.test(srcs[3]));
   return { ok: ok, lines: lines };

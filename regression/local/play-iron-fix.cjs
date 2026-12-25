@@ -49,23 +49,23 @@ async function run() {
 
   const fogP = read('content/js/nativeFogFlickerProbe.js');
   const iron = read('content/js/nativePlayIronProbe.js');
-  pass('fogGapRaw', /fogGapRaw/.test(iron) && /fogGapRaw/.test(read('mobile/android/app/src/main/java/com/tenonrail/app/SdyPlayerProbeFog.java')));
-  pass('cue0 sample', /cue0Sample/.test(read('mobile/android/app/src/main/java/com/tenonrail/app/SdyLyricCues.java'))
+  pass('fogGapRaw', /fogGapRaw/.test(iron) && /fogGapRaw/.test(read('mobile/android/app/src/main/java/com/your-project/app/SdyPlayerProbeFog.java')));
+  pass('cue0 sample', /cue0Sample/.test(read('mobile/android/app/src/main/java/com/your-project/app/SdyLyricCues.java'))
     && /jsCue0/.test(read('content/js/nativePlayCuePack.js')) && /natCue0/.test(read('content/js/nativePlayCuePack.js'))
     && /paintCue0/.test(read('content/js/nativePlayCuePack.js'))
-    && /paintCue0/.test(read('mobile/android/app/src/main/java/com/tenonrail/app/SdyPlayerProbeLyricPaint.java')));
+    && /paintCue0/.test(read('mobile/android/app/src/main/java/com/your-project/app/SdyPlayerProbeLyricPaint.java')));
   pass('resume leaveTid vs coreTid', /leaveTid/.test(read('content/js/nativePlayResume.js')) && /left !== now/.test(read('content/js/nativePlayResume.js')));
   pass('fog jank delegates', /SdyPlayIronProbe/.test(fogP));
 
-  const host = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyGlBgHost.java');
-  const surf = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyGlFogSurface.java');
+  const host = read('mobile/android/app/src/main/java/com/your-project/app/SdyGlBgHost.java');
+  const surf = read('mobile/android/app/src/main/java/com/your-project/app/SdyGlFogSurface.java');
   pass('pauseFogKeepCover keep when usesFog', /pauseFogKeepCover/.test(host) && /usesFogBg\(\)/.test(host));
   pass('isFogDisplayed requires active', /isFogDisplayed[\s\S]*SdyGlBgHost\.active/.test(surf));
   pass('isFogDisplayed exists', /isFogDisplayed/.test(surf));
   pass('isActive uses Host.active', /SdyGlBgHost\.active/.test(surf));
 
-  const layout = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyPlayerProbeLayout.java')
-    + read('mobile/android/app/src/main/java/com/tenonrail/app/SdyRandomProbeGeom.java');
+  const layout = read('mobile/android/app/src/main/java/com/your-project/app/SdyPlayerProbeLayout.java')
+    + read('mobile/android/app/src/main/java/com/your-project/app/SdyRandomProbeGeom.java');
   pass('rPlayX rHostW rPlayOn', /rPlayX/.test(layout) && /rHostW/.test(layout) && /rPlayOn/.test(layout));
 
   const webFog = read('content/js/tenonrailRandomWebFog.js');

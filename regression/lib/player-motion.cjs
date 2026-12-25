@@ -13,7 +13,7 @@ function archive(root,revision) {
   if (raw.status!==0 || object.status!==0 || object.stdout.trim()!==require('node:crypto').createHash('sha1')
       .update('blob '+Buffer.byteLength(raw.stdout)+'\0').update(raw.stdout).digest('hex')) throw Error('未读到入库发布记录');
   const rows=raw.stdout.split(/\r?\n/).filter(Boolean).map(s=>JSON.parse(s)).filter(row=>
-    row.project==='tenonrail' && row.ok===true && row.shipIdentity?.onlineRevision===revision);
+    row.project==='your-project' && row.ok===true && row.shipIdentity?.onlineRevision===revision);
   if (rows.length!==1) throw Error('交付轮不唯一 '+revision);
   const row=rows[0], verify=row.effects?.verify, s=row.shipIdentity;
   if (!row.consoleRunId || !row.taskId || !row.runId || !/^[a-f0-9]{40}$/.test(s.productHead) ||
@@ -74,7 +74,7 @@ function delivery(revision,kind) {
     const extract=zip.openVerifiedEntries(bytes);
     identity.package=digest;
     get=rel=>{
-      const name=(apk?'assets/public/app/tenonrail/':'')+rel;
+      const name=(apk?'assets/public/app/your-project/':'')+rel;
       return extract(name,index.entries.find(e=>e.name===name)?.usize);
     };
   }

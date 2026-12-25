@@ -18,7 +18,7 @@ function run() {
   pass('content/version-lists/js-07-sync-library.php:20 原文已换掉（反向锁）', s0.indexOf("'js/tenonrailPlayAuthFetch.js',") < 0, lines);
   n += 1;
   const s1 = fs.readFileSync(path.join(baseFor(ROOT, 'content/player-shell/tenonrailPlayerSource.js'), 'content/player-shell/tenonrailPlayerSource.js'), 'utf8');
-  pass('content/player-shell/tenonrailPlayerSource.js:13 原文已换掉（反向锁）', s1.indexOf("if (!global.TenonRailAudioAccess && !this._sdyAudioEnsured") < 0, lines);
+  pass('content/player-shell/tenonrailPlayerSource.js:13 原文已换掉（反向锁）', s1.indexOf("if (!global.TenonRailAudioAccess && !this._tenonrailAudioEnsured") < 0, lines);
   n += 1;
   const s2 = fs.readFileSync(path.join(baseFor(ROOT, 'content/js/tenonrailLazyLists.js'), 'content/js/tenonrailLazyLists.js'), 'utf8');
   pass('content/js/tenonrailLazyLists.js:30 原文已换掉（反向锁）', s2.indexOf("s.src = (/^(?:https?:|\\/|js\\/)/.test(key) ? '' : String((global.TENONRAIL_CONTENT_CONFIG || {}).contentJsBase || 'js/')) + key") < 0, lines);
@@ -29,7 +29,7 @@ function run() {
   n += 1;
   // 网页枝 七个按钮
   // 防：!/不把 'js/tenonrailPlayAuthFetch.js', 留给邻居/
-  // 防：!/不把 if (!global.TenonRailAudioAccess && !this._sdyAudioEnsured 留给邻居/
+  // 防：!/不把 if (!global.TenonRailAudioAccess && !this._tenonrailAudioEnsured 留给邻居/
   // 防：!/不把 s.src = (/^(?:https?:|\/|js\/)/.test(key) ? '' : String((global.TENONRAIL_CONTENT_CONFIG || {}).contentJsBase || 'js/')) + key; 留给邻居/
   // 防：!/不把 if (panel) { panel.classList.remove('is-hero-opening'); panel.classList.add('is-expanded'); } 留给邻居/
   // 防：!/不把 拍板4 留给邻居/

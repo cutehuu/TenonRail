@@ -287,15 +287,15 @@ async function run() {
 
   const audio = read('api/follow-read/audio.php');
   pass('follow-read foreign 403', /不能看别人的录音/.test(audio) && /403/.test(audio));
-  pass('follow-read assert_self', /tenonrail_follow_read_assert_self/.test(audio));
-  pass('follow-read audio is not public square', !/tenonrail_square_share/.test(audio));
+  pass('follow-read assert_self', /sdy_follow_read_assert_self/.test(audio));
+  pass('follow-read audio is not public square', !/sdy_square_share/.test(audio));
 
   const docExport = read('api/get-doc-export.php');
   pass('get-doc-export keeps VIP gate (extras must not reuse)', /永久会员可见/.test(docExport));
   pass('get-doc-export has no sdkshuo', !/sdkshuo/.test(docExport));
 
   const moments = read('api/moments/actions/publish.php');
-  pass('moments track_id joins yp', /INSERT INTO tenonrail_moments/.test(moments)
+  pass('moments track_id joins yp', /INSERT INTO sdy_moments/.test(moments)
     && /SELECT id FROM yp/.test(moments));
 
   const queue = read('content/player-shell/miniPlayerBar.js');
@@ -303,9 +303,9 @@ async function run() {
     && /axis !== 'x'/.test(queue));
 
   const deleteTake = read('api/follow-read/delete.php');
-  pass('follow-read/delete exists', /DELETE FROM tenonrail_follow_read/.test(deleteTake));
+  pass('follow-read/delete exists', /DELETE FROM sdy_follow_read/.test(deleteTake));
   const deleteAccount = read('api/delete-account.php');
-  pass('delete-account purges follow-read', /tenonrail_follow_read_purge_user/.test(deleteAccount));
+  pass('delete-account purges follow-read', /sdy_follow_read_purge_user/.test(deleteAccount));
 
   const browseJs = contentApp + require('../lib/home-shell-src.cjs').bundle();
   pass('C: browse must not render feed.hot', !/sections\.hot/.test(contentApp)
@@ -331,22 +331,22 @@ async function run() {
       && /home-foryou-group/.test(contentApp)
       && /home-foryou-row/.test(contentApp)
       && /class="home-foryou-scroller" id="discover-feed-daily-scroller"/.test(index));
-    pass('C: 新作 pool 300 srt shuffle 10x3', /function tenonrail_discover_daily_items/.test(read('includes/tenonrail_discover_snap.php'))
-      && /LIMIT 300/.test(read('includes/tenonrail_discover_snap.php'))
-      && /tenonrailWorkHasSrtSqlCondition/.test(read('includes/tenonrail_discover_snap.php'))
-      && /shuffle\(\$rows\)/.test(read('includes/tenonrail_discover_snap.php'))
-      && /min\(10, intdiv\(\$poolN, 3\)\)/.test(read('includes/tenonrail_discover_snap.php')));
+    pass('C: 新作 pool 300 srt shuffle 10x3', /function sdy_discover_daily_items/.test(read('includes/sdy_discover_snap.php'))
+      && /LIMIT 300/.test(read('includes/sdy_discover_snap.php'))
+      && /tenonrailWorkHasSrtSqlCondition/.test(read('includes/sdy_discover_snap.php'))
+      && /shuffle\(\$rows\)/.test(read('includes/sdy_discover_snap.php'))
+      && /min\(10, intdiv\(\$poolN, 3\)\)/.test(read('includes/sdy_discover_snap.php')));
   }
 
   if (exists('api/discover/ranks.php')) {
-    const ranks = read('api/discover/ranks.php') + read('includes/tenonrail_discover_ranks_http.php') + read('includes/tenonrail_discover_rank_dims.php') + read('includes/tenonrail_discover_rank_heji.php');
-    const rankInc = read('includes/tenonrail_discover_snap.php');
+    const ranks = read('api/discover/ranks.php') + read('includes/sdy_discover_ranks_http.php') + read('includes/sdy_discover_rank_dims.php') + read('includes/sdy_discover_rank_heji.php');
+    const rankInc = read('includes/sdy_discover_snap.php');
     const rankSrc = ranks + rankInc;
     pass('B: write path page_id>1', /page_id\s*>\s*1/.test(rankSrc));
     pass('B: ranks.php no FIND_IN_SET', !/FIND_IN_SET/.test(ranks));
-    pass('B: GET ranks only snap_read', /tenonrail_discover_snap_read/.test(ranks) && !/SUM\s*\(/.test(ranks)
-      && !/tenonrail_discover_rank_dim_backfill_once/.test(ranks) && !/tenonrail_discover_on_behavior/.test(ranks)
-      && !/tenonrail_discover_prepare_ranks/.test(ranks));
+    pass('B: GET ranks only snap_read', /sdy_discover_snap_read/.test(ranks) && !/SUM\s*\(/.test(ranks)
+      && !/sdy_discover_rank_dim_backfill_once/.test(ranks) && !/sdy_discover_on_behavior/.test(ranks)
+      && !/sdy_discover_prepare_ranks/.test(ranks));
     const deployPack = read('scripts/deploy-native-app-server.cjs');
     [
       'api/discover/ranks.php',
@@ -354,27 +354,27 @@ async function run() {
       'api/square/feed.php',
       'api/square/mine.php',
       'api/work-extras.php',
-      'includes/tenonrail_discover_snap.php',
-      'includes/tenonrail_square_share.php',
-      'includes/tenonrail_square_share_feed.php',
-      'includes/tenonrail_square_share_feed_rows.php',
-      'includes/tenonrail_user_follow.php',
+      'includes/sdy_discover_snap.php',
+      'includes/sdy_square_share.php',
+      'includes/sdy_square_share_feed.php',
+      'includes/sdy_square_share_feed_rows.php',
+      'includes/sdy_user_follow.php',
     ].forEach(function (rel) {
       pass('deploy pack has ' + rel, deployPack.indexOf("'" + rel + "'") !== -1);
     });
-    pass('B: empty counters hydrate on write path', /tenonrail_discover_prepare_ranks/.test(rankInc)
-      && /tenonrail_discover_on_behavior/.test(rankInc)
-      && /function tenonrail_discover_prepare_ranks/.test(rankInc)
+    pass('B: empty counters hydrate on write path', /sdy_discover_prepare_ranks/.test(rankInc)
+      && /sdy_discover_on_behavior/.test(rankInc)
+      && /function sdy_discover_prepare_ranks/.test(rankInc)
       && /chazuo_behavior/.test(rankInc));
     pass('B: backfill caps duration not unix-ts', /duration_seconds < 86400/.test(rankInc)
       && /SUM\(LEAST\(duration_seconds, 120\)\)/.test(rankInc));
     pass('B: write path rebuilds ranks snap if empty', /n1 > 0 && !\$works/.test(rankInc)
-      && /tenonrail_discover_rebuild_ranks_snap/.test(rankInc));
+      && /sdy_discover_rebuild_ranks_snap/.test(rankInc));
     pass('B: counters have indexes + ON DUPLICATE', /KEY idx_listen/.test(rankInc)
       && /ON DUPLICATE KEY UPDATE/.test(rankInc)
-      && /tenonrail_rank_work/.test(rankInc)
-      && /tenonrail_rank_author/.test(rankInc));
-    pass('B: likes from tenonrail_work_likes not fav CSV', /tenonrail_work_likes/.test(rankInc) && !/FIND_IN_SET/.test(rankInc));
+      && /sdy_rank_work/.test(rankInc)
+      && /sdy_rank_author/.test(rankInc));
+    pass('B: likes from sdy_work_likes not fav CSV', /sdy_work_likes/.test(rankInc) && !/FIND_IN_SET/.test(rankInc));
     pass('B: ranks empty copy', ranks.indexOf(empty['rank.works'] || '还没有热门作品') !== -1
       || contentApp.indexOf(empty['rank.works'] || '还没有热门作品') !== -1);
     pass('B: favs empty copy', (empty['rank.favs'] || '') !== ''
@@ -402,15 +402,15 @@ async function run() {
       && /closeUntil\('discover-list'\)/.test(contentApp)
       && /discard\('discover-list'\)/.test(contentApp)
       && /discover\.list\.close/.test(contentApp));
-    pass('B: fav write path not GET csv', /tenonrail_work_fav_apply/.test(read('api/library/favorites.php'))
-      && /tenonrail_discover_on_fav/.test(read('includes/tenonrail_work_count_bump.php'))
-      && /tenonrail_work_favs/.test(rankInc)
+    pass('B: fav write path not GET csv', /sdy_work_fav_apply/.test(read('api/library/favorites.php'))
+      && /sdy_discover_on_fav/.test(read('includes/sdy_work_count_bump.php'))
+      && /sdy_work_favs/.test(rankInc)
       && !/FIND_IN_SET/.test(read('api/library/favorites.php')));
-    pass('B: open reads stored like and fav counts', /FROM tenonrail_rank_work WHERE work_id/.test(read('includes/tenonrail_work_count_bump.php'))
-      && /\+ VALUES\(/.test(read('includes/tenonrail_work_count_bump.php'))
-      && !/SELECT COUNT\(\*\) FROM tenonrail_work_likes/.test(read('includes/tenonrail-work-likes.php'))
-      && !/FIND_IN_SET/.test(read('includes/tenonrail_work_fav_count.php'))
-      && !/SELECT COUNT\(\*\) FROM tenonrail_work_favs/.test(read('includes/tenonrail_work_count_bump.php')));
+    pass('B: open reads stored like and fav counts', /FROM sdy_rank_work WHERE work_id/.test(read('includes/sdy_work_count_bump.php'))
+      && /\+ VALUES\(/.test(read('includes/sdy_work_count_bump.php'))
+      && !/SELECT COUNT\(\*\) FROM sdy_work_likes/.test(read('includes/tenonrail-work-likes.php'))
+      && !/FIND_IN_SET/.test(read('includes/sdy_work_fav_count.php'))
+      && !/SELECT COUNT\(\*\) FROM sdy_work_favs/.test(read('includes/sdy_work_count_bump.php')));
     pass('B: author top work in snap', /top_work_title/.test(rankInc) && /top_work_title/.test(contentApp));
     pass('B: four boards LIMIT 50', /TENONRAIL_DISCOVER_RANK_LIMIT = 50/.test(rankInc)
       && (rankInc.match(/LIMIT \{\$lim\}/g) || []).length >= 4);
@@ -419,47 +419,47 @@ async function run() {
     pass('B: JS must not open feed.php live compute', !/content\/feed\.php/.test(contentApp));
     pass('B: probe discover.rank', /'discover\.rank'/.test(contentApp));
     const logEv = read('api/log-user-event.php');
-    pass('B: listen write bumps counters', /tenonrail_discover_on_behavior/.test(logEv));
-    pass('B: cleanup runs before rank bump', logEv.indexOf('tenonrail_chazuo_behavior_cleanup_guests') >= 0
-      && logEv.indexOf('tenonrail_chazuo_behavior_cleanup_guests') < logEv.indexOf('tenonrail_discover_on_behavior'));
-    const guestFn = phpFn(read('includes/tenonrail_chazuo_behavior.php'), 'tenonrail_chazuo_behavior_cleanup_guests');
-    const rollFn = phpFn(read('includes/tenonrail_chazuo_behavior.php'), 'tenonrail_chazuo_behavior_rollup_stale');
-    const backfillFn = phpFn(rankInc, 'tenonrail_discover_rank_backfill_once');
-    const bumpFn = phpFn(rankInc, 'tenonrail_discover_rank_bump_listen');
+    pass('B: listen write bumps counters', /sdy_discover_on_behavior/.test(logEv));
+    pass('B: cleanup runs before rank bump', logEv.indexOf('sdy_chazuo_behavior_cleanup_guests') >= 0
+      && logEv.indexOf('sdy_chazuo_behavior_cleanup_guests') < logEv.indexOf('sdy_discover_on_behavior'));
+    const guestFn = phpFn(read('includes/sdy_chazuo_behavior.php'), 'sdy_chazuo_behavior_cleanup_guests');
+    const rollFn = phpFn(read('includes/sdy_chazuo_behavior.php'), 'sdy_chazuo_behavior_rollup_stale');
+    const backfillFn = phpFn(rankInc, 'sdy_discover_rank_backfill_once');
+    const bumpFn = phpFn(rankInc, 'sdy_discover_rank_bump_listen');
     pass('B: guest cleanup deletes only chazuo_behavior', /DELETE FROM chazuo_behavior/.test(guestFn)
       && /user_id = 0/.test(guestFn)
-      && !/tenonrail_rank_work/.test(guestFn)
-      && !/tenonrail_rank_author/.test(guestFn)
-      && !/tenonrail_discover_snap/.test(guestFn)
-      && !/tenonrail_discover_meta/.test(guestFn));
+      && !/sdy_rank_work/.test(guestFn)
+      && !/sdy_rank_author/.test(guestFn)
+      && !/sdy_discover_snap/.test(guestFn)
+      && !/sdy_discover_meta/.test(guestFn));
     pass('B: rollup deletes only chazuo_behavior', /DELETE FROM chazuo_behavior/.test(rollFn)
       && /duration_commit/.test(rollFn)
-      && !/tenonrail_rank_work/.test(rollFn)
-      && !/tenonrail_rank_author/.test(rollFn)
-      && !/tenonrail_discover_snap/.test(rollFn)
-      && !/tenonrail_discover_meta/.test(rollFn));
+      && !/sdy_rank_work/.test(rollFn)
+      && !/sdy_rank_author/.test(rollFn)
+      && !/sdy_discover_snap/.test(rollFn)
+      && !/sdy_discover_meta/.test(rollFn));
     pass('B: meta 1 skips backfill before SUM', /rank_counters_v1/.test(backfillFn)
       && /=== '1'/.test(backfillFn)
-      && backfillFn.indexOf("=== '1'") < backfillFn.indexOf('INSERT INTO tenonrail_rank_work')
-      && backfillFn.indexOf('return;') < backfillFn.indexOf('INSERT INTO tenonrail_rank_work'));
+      && backfillFn.indexOf("=== '1'") < backfillFn.indexOf('INSERT INTO sdy_rank_work')
+      && backfillFn.indexOf('return;') < backfillFn.indexOf('INSERT INTO sdy_rank_work'));
     pass('B: bump adds listen_seconds', /listen_seconds = listen_seconds \+ VALUES\(listen_seconds\)/.test(bumpFn));
     pass('B: backfill does not read daily', /FROM chazuo_behavior/.test(backfillFn)
       && !/chazuo_behavior_daily/.test(backfillFn));
     const likesPhp = read('includes/tenonrail-work-likes.php');
-    pass('B: like write sets like_count', /tenonrail_discover_on_like/.test(likesPhp));
+    pass('B: like write sets like_count', /sdy_discover_on_like/.test(likesPhp));
   }
 
   if (exists('api/discover/feed.php')) {
     const dfeed = read('api/discover/feed.php');
-    pass('C-data: GET feed only snap', /tenonrail_discover_snap_read/.test(dfeed) && !/shuffle/.test(dfeed)
-      && !/SUM\s*\(/.test(dfeed) && !/tenonrail_discover_rebuild/.test(dfeed));
+    pass('C-data: GET feed only snap', /sdy_discover_snap_read/.test(dfeed) && !/shuffle/.test(dfeed)
+      && !/SUM\s*\(/.test(dfeed) && !/sdy_discover_rebuild/.test(dfeed));
     pass('C-data: feed snap has no hot', /daily/.test(dfeed) && /playlists/.test(dfeed)
       && /collections/.test(dfeed) && !/'hot'/.test(dfeed));
   }
 
   if (exists('api/square/audio.php')) {
     const sqAudio = read('api/square/audio.php');
-    const shareIncH = read('includes/tenonrail_square_share.php');
+    const shareIncH = read('includes/sdy_square_share.php');
     const playerCore = ['tenonrailPlayerUtils','tenonrailPlayerSource','tenonrailPlayerNative','tenonrailPlayerHtml','playerCore'].map(function (n) { return read('content/player-shell/' + n + '.js'); }).join('\n');
     const accessJs = read('content/js/tenonrailAudioAccess.js');
     const adapter = read('content/js/tenonrailSocialPlay.js');
@@ -470,11 +470,11 @@ async function run() {
     pass('H: square/audio share_id', /share_id/.test(sqAudio));
     pass('H: square/audio missing copy', sqAudio.indexOf(empty['square.audio'] || '还没有这首投稿') !== -1);
     pass('H: square/audio approved', /approved/.test(sqAudio));
-    pass('H: square/audio not work_id bypass', !/tenonrail_follow_read_assert_self/.test(sqAudio)
-      && !(/_GET\s*\[\s*['"]work_id['"]\s*\]/.test(sqAudio) && !/tenonrail_square_share/.test(sqAudio)));
+    pass('H: square/audio not work_id bypass', !/sdy_follow_read_assert_self/.test(sqAudio)
+      && !(/_GET\s*\[\s*['"]work_id['"]\s*\]/.test(sqAudio) && !/sdy_square_share/.test(sqAudio)));
     pass('H: square/audio does not include follow-read/audio.php', !/follow-read\/audio\.php/.test(sqAudio));
     pass('H: square ticket 3600 square-share', /3600/.test(shareIncH) && /square-share/.test(shareIncH));
-    pass('H: follow-read audio still assert_self', /tenonrail_follow_read_assert_self/.test(frAudio)
+    pass('H: follow-read audio still assert_self', /sdy_follow_read_assert_self/.test(frAudio)
       && frAudio.indexOf(empty['follow-read.foreign'] || '不能看别人的录音') !== -1);
     pass('H: SdyPlaySquareShare new fn', /SdyPlaySquareShare/.test(adapter)
       && /function playSquareShare/.test(contentApp));
@@ -491,9 +491,9 @@ async function run() {
 
   if (exists('api/square/feed.php')) {
     const feed = read('api/square/feed.php');
-    const shareIncF = read('includes/tenonrail_square_share.php')
-      + (exists('includes/tenonrail_square_share_feed.php') ? read('includes/tenonrail_square_share_feed.php') : '')
-      + (exists('includes/tenonrail_square_share_feed_rows.php') ? read('includes/tenonrail_square_share_feed_rows.php') : '');
+    const shareIncF = read('includes/sdy_square_share.php')
+      + (exists('includes/sdy_square_share_feed.php') ? read('includes/sdy_square_share_feed.php') : '')
+      + (exists('includes/sdy_square_share_feed_rows.php') ? read('includes/sdy_square_share_feed_rows.php') : '');
     pass('H: square/feed approved only', /approved/.test(feed) || /approved/.test(shareIncF));
     pass('H: square/feed empty hides block', /function fillDiscoverSquare[\s\S]*sec\.hidden = true/.test(contentApp)
       && /SdyStateWrite\.reveal\(sec\)/.test(contentApp)
@@ -502,14 +502,14 @@ async function run() {
       && !/GROUP BY/.test(feed) && !/FIND_IN_SET/.test(shareIncF) && !/SUM\s*\(/.test(shareIncF)
       && !/GROUP BY/.test(shareIncF));
     pass('H: square/feed join ready take', /status = 'ready'/.test(shareIncF)
-      && /tenonrail_square_share_feed/.test(shareIncF));
+      && /sdy_square_share_feed/.test(shareIncF));
     pass('H: 会员投稿封面走 tenonrailWorkCoverUrl', /tenonrailWorkCoverUrl\(/.test(shareIncF)
       && /LIMIT /.test(shareIncF)
       && /ORDER BY s\.created_at DESC/.test(shareIncF));
     pass('H: 首页会员投稿最多 5 条', /feed\.php\?limit=5/.test(contentApp)
-      && /\$limit = 5/.test(read('includes/tenonrail_square_share_feed_rows.php')));
+      && /\$limit = 5/.test(read('includes/sdy_square_share_feed_rows.php')));
     pass('H: 更多页每页 20 超出才页码', /per_page=/.test(contentApp)
-      && /\$limit = 20/.test(read('includes/tenonrail_square_share_feed_rows.php'))
+      && /\$limit = 20/.test(read('includes/sdy_square_share_feed_rows.php'))
       && /total <= per/.test(contentApp)
       && /btn-discover-square-more/.test(index)
       && /discover-square-page/.test(index)
@@ -530,7 +530,7 @@ async function run() {
 
   if (exists('api/square/apply.php')) {
     const apply = read('api/square/apply.php');
-    const shareInc = read('includes/tenonrail_square_share.php');
+    const shareInc = read('includes/sdy_square_share.php');
     const uw = read('content/js/tenonrailUserWorks.js');
     const mini = read('content/player-shell/miniPlayerBar.js');
     pass('F: apply has take_id', /take_id/.test(apply));
@@ -547,7 +547,7 @@ async function run() {
       && /SET status = 'pending'/.test(shareInc));
     pass('F: approved does not rewrite', /已经在广场/.test(shareInc)
       && /\$st === 'approved'/.test(shareInc));
-    pass('F: delete.php unpublish share', /tenonrail_square_share/.test(deleteTake)
+    pass('F: delete.php unpublish share', /sdy_square_share/.test(deleteTake)
       || /square_share/.test(deleteTake));
     pass('F: mine.php exists', exists('api/square/mine.php'));
     pass('F: probe square.apply', /'square\.apply'/.test(uw));
@@ -557,13 +557,13 @@ async function run() {
 
   if (exists('api/square/review.php')) {
     const review = read('api/square/review.php');
-    const shareInc = exists('includes/tenonrail_square_share.php') ? read('includes/tenonrail_square_share.php') : '';
+    const shareInc = exists('includes/sdy_square_share.php') ? read('includes/sdy_square_share.php') : '';
     const profileJs = read('content/js/tenonrailProfilePromoters.js') + '\n' + read('content/js/tenonrailProfileApply.js') + '\n' + read('content/js/tenonrailProfileCore.js');
     const uw = read('content/js/tenonrailUserWorks.js');
     pass('G: review not open to all', /站长/.test(review + shareInc) && /管理员/.test(review + shareInc));
     pass('G: reject empty copy', (shareInc + uw).indexOf(empty['square.review.reject'] || '未通过') !== -1);
     pass('G: approve inserts moment same txn', /beginTransaction/.test(shareInc)
-      && /INSERT INTO tenonrail_moments/.test(shareInc)
+      && /INSERT INTO sdy_moments/.test(shareInc)
       && /moment_id/.test(shareInc)
       && /square_share_id/.test(shareInc));
     pass('G: home 申请 button', /id="btn-profile-applies"/.test(index));
@@ -631,8 +631,8 @@ async function run() {
       && /shareAudioBtn\.hidden = !canExportStudyAudio\(ctx\) \|\| !isNative/.test(sg));
     const openStudy = read('content/player-shell/tenonrailPlayerOpenStudy.js');
     pass('study.gate: guest toast', /请先登录会员账号/.test(openStudy));
-    pass('follow-read upload is member login', /function tenonrail_follow_read_can_upload/.test(read('includes/tenonrail_follow_read.php'))
-      && /tenonrail_follow_read_user_id\(\) > 0/.test(read('includes/tenonrail_follow_read.php'))
+    pass('follow-read upload is member login', /function sdy_follow_read_can_upload/.test(read('includes/sdy_follow_read.php'))
+      && /sdy_follow_read_user_id\(\) > 0/.test(read('includes/sdy_follow_read.php'))
       && !/跟读录音需要永久会员/.test(read('api/follow-read/upload.php')));
     pass('probe study.gate', /'study\.gate'/.test(openStudy));
     pass('I: no 译文 tab in extras order', /EXTRAS_ORDER/.test(ex) && !/yiwen/.test((ex.match(/EXTRAS_ORDER = \[[\s\S]*?\];/) || [''])[0]));
@@ -640,10 +640,10 @@ async function run() {
 
   if (exists('api/follow/toggle.php')) {
     const toggle = read('api/follow/toggle.php');
-    const followInc = read('includes/tenonrail_user_follow.php');
+    const followInc = read('includes/sdy_user_follow.php');
     const phJs = read('content/js/personal-home/personal-home-message.js');
     pass('D: cannot follow self', /不能关注自己/.test(toggle + followInc));
-    pass('D: blocked pair both ways', /tenonrail_user_follow_blocked_pair/.test(followInc)
+    pass('D: blocked pair both ways', /sdy_user_follow_blocked_pair/.test(followInc)
       && /block_users/.test(followInc));
     pass('D: unique index uq_follow', /UNIQUE KEY uq_follow/.test(followInc)
       && /KEY idx_followee/.test(followInc)
@@ -659,7 +659,7 @@ async function run() {
     pass('D: overlay uses profile-overlay-sheet sab', /id="follow-list-overlay"/.test(index)
       && /profile-overlay-sheet/.test(index));
     pass('D: look others has 关注 button', /id="followToggleBtn"/.test(read('content/personal-home-container.php')));
-    pass('D: block breaks follow edge', /tenonrail_user_follow_break/.test(read('api/block-user.php')));
+    pass('D: block breaks follow edge', /sdy_user_follow_break/.test(read('api/block-user.php')));
   }
 
   const fullPlayer = require('../lib/full-player-src.cjs').bundle();
@@ -681,18 +681,18 @@ async function run() {
   pass('E: moments publish checks yp.id', /SELECT id FROM yp WHERE is_draft = 0 AND id = :track_id/.test(momentsPhp));
   pass('E: moment card plays 范读', /SdyPlayTrackFromMoment = function \(trackId\)/.test(adapter)
     && /work\.php\?id=/.test(adapter));
-  pass('E: this knife does not write square_share', !/tenonrail_square_share/.test(fullPlayer));
+  pass('E: this knife does not write square_share', !/sdy_square_share/.test(fullPlayer));
   if (/square_share_id/.test(adapter + read('content/js/tenonrailMomentsFeed.js'))) {
     pass('H: moment play not only yp work.php', !/SdyPlayTrackFromMoment = function \(trackId\) \{\s*var app[\s\S]*work\.php\?id=/.test(adapter)
       || /square_share_id/.test(adapter));
   }
 
-  if (exists('api/follow/toggle.php') || exists('includes/tenonrail_user_follow.php')) {
-    pass('J: delete-account purges follow', /tenonrail_user_follow/.test(deleteAccount) || /followee/.test(deleteAccount));
+  if (exists('api/follow/toggle.php') || exists('includes/sdy_user_follow.php')) {
+    pass('J: delete-account purges follow', /sdy_user_follow/.test(deleteAccount) || /followee/.test(deleteAccount));
   }
-  if (exists('api/square/apply.php') || exists('includes/tenonrail_square_share.php')) {
-    pass('J: delete-account purges square', /tenonrail_square_share/.test(deleteAccount) || /square_share/.test(deleteAccount));
-    pass('J: square purge drops feed moments', /DELETE FROM tenonrail_moments WHERE user_id = \? AND square_share_id > 0/.test(read('includes/tenonrail_square_share.php')));
+  if (exists('api/square/apply.php') || exists('includes/sdy_square_share.php')) {
+    pass('J: delete-account purges square', /sdy_square_share/.test(deleteAccount) || /square_share/.test(deleteAccount));
+    pass('J: square purge drops feed moments', /DELETE FROM sdy_moments WHERE user_id = \? AND square_share_id > 0/.test(read('includes/sdy_square_share.php')));
   }
 
   const probesJson = read('regression/local/accept-node-probes.json');

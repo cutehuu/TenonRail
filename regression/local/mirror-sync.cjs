@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * 三镜像同步锁（阶段 6-3）：content/ → mobile/www/app/tenonrail/ → app/mobile/native/
+ * 三镜像同步锁（阶段 6-3）：content/ → mobile/www/app/your-project/ → app/mobile/native/
  * 判据不复制：检查器 scripts/tenonrail-mirror-check.cjs 复用现网构建器的排除函数。
  * 防：!/function\s+isExtraApkSplashGif\s*\(/（禁止另抄开屏 GIF 排除规则）
  * 防：!/function\s+isOtaHeavyAsset\s*\(/（禁止另抄 OTA 重型资产规则）

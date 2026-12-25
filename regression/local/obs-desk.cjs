@@ -35,26 +35,26 @@ async function run() {
   const orch = read('scripts/deploy-orchestrator.cjs');
   const runLocal = read('regression/run.cjs');
 
-  pass('plan exists', /质检排障观测/.test(plan) && /tenonrail_crash_log_should_skip_sample/.test(plan));
+  pass('plan exists', /质检排障观测/.test(plan) && /sdy_crash_log_should_skip_sample/.test(plan));
   pass(
     'home html still joins probe desk and issue desk',
-    /function tenonrail_crash_log_send_home_html/.test(php)
-      && /tenonrail_crash_log_probe_desk/.test(api)
-      && /tenonrail_crash_log_issue_desk/.test(api)
+    /function sdy_crash_log_send_home_html/.test(php)
+      && /sdy_crash_log_probe_desk/.test(api)
+      && /sdy_crash_log_issue_desk/.test(api)
   );
   pass(
     'accept sample skip still exists',
-    /function tenonrail_crash_log_should_skip_sample/.test(php)
+    /function sdy_crash_log_should_skip_sample/.test(php)
       && /INTERVAL 6 HOUR/.test(php)
   );
   pass(
     'accept skip identity uses reason key branch',
-    /function tenonrail_crash_log_accept_ident/.test(php)
+    /function sdy_crash_log_accept_ident/.test(php)
       && /\$ex\['reason'\]/.test(php)
       && /\$ex\['branch'\]/.test(php)
   );
   pass('probe catalog reads accept-node-probes.json', /accept-node-probes\.json/.test(php));
-  pass('query-crash-logs has time window', /mustTime/.test(query) && /tenonrail_crash_logs/.test(query));
+  pass('query-crash-logs has time window', /mustTime/.test(query) && /sdy_crash_logs/.test(query));
   pass(
     'query then settle gate',
     /tenonrail-debug-settle\.cjs/.test(query)
@@ -79,58 +79,58 @@ async function run() {
       && /\$sqlA \.= " LIMIT " \. \$detailLimit;/.test(query)
   );
   pass('crash-log-accept freeze forbids growth', /const MAX_CHECK = \d+/.test(freeze) && /只许减少/.test(freeze));
-  pass('follow-read probe file still present', /tenonrail_accept_event_insert/.test(fr) && /tenonrail_crash_log_should_skip_sample/.test(fr));
+  pass('follow-read probe file still present', /sdy_accept_event_insert/.test(fr) && /sdy_crash_log_should_skip_sample/.test(fr));
   pass(
     'follow-read probe stays own URL into accept table',
     /POST api\/follow-read\/probe\.php/.test(fr)
       && /\$extra\['via'\] = 'probe\.php'/.test(fr)
-      && /tenonrail_accept_event_insert\(\$pdo, \$row\)/.test(fr)
+      && /sdy_accept_event_insert\(\$pdo, \$row\)/.test(fr)
       && /follow-read\/probe\.php/.test(read('content/js/tenonrailCrashLog.js'))
       && /function postFollowProbe/.test(read('content/js/tenonrailCrashLog.js'))
       && !/crash-log\.php/.test(fr)
   );
   pass(
     'desk home and probes filter apk like query --apk',
-    /\$apk = tenonrail_crash_log_apk_norm\(\(string\) \(\$_GET\['apk'\] \?\? ''\)\)/.test(api)
-      && /tenonrail_crash_log_probe_desk\(\$pdo, \$apk\)/.test(api)
-      && /tenonrail_crash_log_issue_desk\(\$pdo, \$apk/.test(api)
+    /\$apk = sdy_crash_log_apk_norm\(\(string\) \(\$_GET\['apk'\] \?\? ''\)\)/.test(api)
+      && /sdy_crash_log_probe_desk\(\$pdo, \$apk\)/.test(api)
+      && /sdy_crash_log_issue_desk\(\$pdo, \$apk/.test(api)
       && /input name="apk"/.test(php)
       && /空=全部壳/.test(php)
   );
   pass(
     'query --ota stays AND ident formula unchanged',
     /argVal\('ota'\)/.test(query)
-      && /function tenonrail_crash_log_accept_ident/.test(php)
+      && /function sdy_crash_log_accept_ident/.test(php)
       && /\$ex\['reason'\]/.test(php)
       && /\$ex\['branch'\]/.test(php)
   );
   pass(
     'extra redact token and phone on insert',
-    /function tenonrail_crash_log_redact_extra/.test(php)
-      && /function tenonrail_crash_log_secret_keys/.test(php)
+    /function sdy_crash_log_redact_extra/.test(php)
+      && /function sdy_crash_log_secret_keys/.test(php)
       && /'phone'/.test(php)
       && /'token'/.test(php)
       && /redactExtra/.test(read('content/js/tenonrailCrashLog.js'))
   );
   pass(
     'retain prune is staff POST not silent GET',
-    /function tenonrail_crash_log_retain_days/.test(php)
-      && /function tenonrail_crash_log_retain_preview/.test(php)
-      && /function tenonrail_crash_log_retain_prune/.test(php)
+    /function sdy_crash_log_retain_days/.test(php)
+      && /function sdy_crash_log_retain_preview/.test(php)
+      && /function sdy_crash_log_retain_prune/.test(php)
       && /没有超过保留期的日志/.test(php)
       && /retain_prune/.test(api)
       && /view === 'retain'/.test(api)
   );
   pass(
     'critical issues notify staff via owner dm',
-    /function tenonrail_crash_log_issue_notify/.test(php)
-      && /tenonrail_crash_log_issue_severity/.test(php)
+    /function sdy_crash_log_issue_notify/.test(php)
+      && /sdy_crash_log_issue_severity/.test(php)
       && /tenonrail_owner_send_dm/.test(php)
       && /没有可通知的站长或管理员/.test(php)
   );
   pass(
     'user card groups sessions by OTA and shows native_engine',
-    /function tenonrail_crash_log_user_sessions/.test(php)
+    /function sdy_crash_log_user_sessions/.test(php)
       && /native_engine/.test(php)
       && /打开 · /.test(php)
       && /OTA 空/.test(php)
@@ -139,9 +139,9 @@ async function run() {
   pass(
     'crash log crumbs extra.open and seq',
     /function attachCrumb/.test(read('content/js/tenonrailCrashLog.js'))
-      && /tenonrail_crash_open_v1/.test(read('content/js/tenonrailCrashLog.js'))
-      && /function tenonrail_crash_log_row_open/.test(php)
-      && /function tenonrail_crash_log_row_seq/.test(php)
+      && /sdy_crash_open_v1/.test(read('content/js/tenonrailCrashLog.js'))
+      && /function sdy_crash_log_row_open/.test(php)
+      && /function sdy_crash_log_row_seq/.test(php)
   );
   pass(
     'silent probe query is opt-in mainline after verify',
@@ -149,7 +149,7 @@ async function run() {
       && /silent-mainline\.json/.test(silentQ)
       && /hasFlag\('mainline'\)/.test(silentQ)
       && /accept-node-probes\.json/.test(silentQ)
-      && /tenonrail_crash_logs WHERE source/.test(silentQ)
+      && /sdy_crash_logs WHERE source/.test(silentQ)
       && /TENONRAIL_CHECK_SILENT_PROBES === '1'/.test(orch)
       && /--mainline/.test(orch)
       && /silent-mainline\.json/.test(orch)
@@ -189,19 +189,19 @@ async function run() {
   pass(
     'crash log appVersion skips stub 1.0 UA',
     /function isStubApkLabel/.test(jsCrash)
-      && /tenonrail_crash_log_ver_blank/.test(php)
+      && /sdy_crash_log_ver_blank/.test(php)
       && /'1\.0'/.test(php)
   );
   pass(
     'accept level warn for noise reasons and desk can show noise',
-    /function tenonrail_crash_log_accept_level/.test(php)
+    /function sdy_crash_log_accept_level/.test(php)
       && /function acceptLevel/.test(jsCrash)
       && /includeNoise/.test(api)
       && /noise=1/.test(php)
       && /显示成功验收/.test(php)
       && /隐藏成功验收/.test(php)
-      && /tenonrail_crash_log_accept_level/.test(fr)
-      && /tenonrail_crash_log_accept_level/.test(read('includes/tenonrail_follow_read.php'))
+      && /sdy_crash_log_accept_level/.test(fr)
+      && /sdy_crash_log_accept_level/.test(read('includes/sdy_follow_read.php'))
   );
 
   let cq = null;

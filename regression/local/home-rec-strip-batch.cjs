@@ -157,7 +157,7 @@ async function run() {
     const before = Object.keys(env.scroller.handlers).length;
     env.api.bindDelegate(env.scroller, { catalogKind: 'author', probe: 'p2' }, []);
     env.api.bindDelegate(env.scroller, { catalogKind: 'author', probe: 'p2' }, []);
-    pass('L5 只挂一次监听', before === 1 && Object.keys(env.scroller.handlers).length === 1 && env.scroller.__sdyRecSpec.catalogKind === 'author');
+    pass('L5 只挂一次监听', before === 1 && Object.keys(env.scroller.handlers).length === 1 && env.scroller.__tenonrailRecSpec.catalogKind === 'author');
 
     const env6 = makeEnv(src);
     env6.api.paint(ctx, { wrapId: 'w', scrollerId: 's', catalogKind: 'book', probe: 'p', fallback: 'f' }, [{ id: 1, name: '<img onerror=x>', cover_url: '' }], 0, 'ok');

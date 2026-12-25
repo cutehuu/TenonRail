@@ -49,7 +49,7 @@ function run() {
       && notify.indexOf('file_put_contents(') >= 0
       && notify.indexOf('file_put_contents(') < notify.indexOf('hash_equals($sign'));
     pass('旧：回调 3 参调用、无金额无时效', notify.indexOf('if (tenonrail_pay_fulfill_notify($pdo, $outTradeNo, $transactionId)) {') >= 0
-      && notify.indexOf('tenonrail_private_storage_dir') < 0);
+      && notify.indexOf('sdy_private_storage_dir') < 0);
     pass('旧：fulfill 只读 level、会期回写下单旧值', core.indexOf("$lvStmt = $pdo->prepare('SELECT user_level FROM users WHERE id = ? LIMIT 1');") >= 0
       && core.indexOf("$updUser->execute([(int) $order['vip_time'], $userLevel, $buyerId]);") >= 0
       && core.indexOf('?float $notifyAmount = null') < 0);
@@ -64,7 +64,7 @@ function run() {
       && redeem.indexOf("throw new RuntimeException('兑换码已被使用');") >= 0);
     pass('新：回调先验签再落盘到私密目录', notify.indexOf('hash_equals($sign') >= 0
       && notify.indexOf('file_put_contents(') > notify.indexOf('hash_equals($sign')
-      && notify.indexOf('tenonrail_private_storage_dir(') >= 0
+      && notify.indexOf('sdy_private_storage_dir(') >= 0
       && notify.indexOf('notify_url.log') >= 0
       && notify.indexOf('> 300') >= 0);
     const stateAt = notify.indexOf('SELECT state FROM orders WHERE out_trade_no = ?');

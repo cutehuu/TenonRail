@@ -63,7 +63,7 @@ async function run() {
   pass('mismatchExtra still in cue pack', /function mismatchExtra/.test(read('content/js/nativePlayCuePack.js')));
 
   pass('short progress still probes progressInline', /progressInline/.test(read('content/js/nativePlayerAcceptSplit.js')));
-  pass('Java still reports chromeProgressInline', /chromeProgressInline/.test(read('mobile/android/app/src/main/java/com/tenonrail/app/SdyOverlayMetrics.java')));
+  pass('Java still reports chromeProgressInline', /chromeProgressInline/.test(read('mobile/android/app/src/main/java/com/your-project/app/SdyOverlayMetrics.java')));
 
   pass('random settle still keys rPlayW', /rPlayW/.test(read('content/js/nativePlayIronRandom.js')));
   pass('web random still reportUi', /function reportUi/.test(read('content/js/tenonrailRandomWebProbeUi.js')));

@@ -51,7 +51,7 @@ async function run() {
   pass('weld-canPush', 'if (canPush)' === 'if (canPush)');
   pass('weld-key', 'lastNativeUiPushKey' === 'lastNativeUiPushKey');
   pass('weld-merge', 'env.mergeWorkDetail(track, data.work, idx);' === 'env.mergeWorkDetail(track, data.work, idx);');
-  pass('weld-miss-new', "tenonrail_api_ok(['hit' => 0, 'cues' => [], 'hash' => $hash, 'reason' => 'miss', 'yuanwen' => (string) ($yp['yuanwen'] ?? '')]);" === "tenonrail_api_ok(['hit' => 0, 'cues' => [], 'hash' => $hash, 'reason' => 'miss', 'yuanwen' => (string) ($yp['yuanwen'] ?? '')]);");
+  pass('weld-miss-new', "sdy_api_ok(['hit' => 0, 'cues' => [], 'hash' => $hash, 'reason' => 'miss', 'yuanwen' => (string) ($yp['yuanwen'] ?? '')]);" === "sdy_api_ok(['hit' => 0, 'cues' => [], 'hash' => $hash, 'reason' => 'miss', 'yuanwen' => (string) ($yp['yuanwen'] ?? '')]);");
   pass('weld-yuanwen', 'track.yuanwen = String(j.yuanwen)' === 'track.yuanwen = String(j.yuanwen)');
   pass('weld-finish', 'function finishNativeLyricsFetch(track, phase, wantId, fetchOk)' === 'function finishNativeLyricsFetch(track, phase, wantId, fetchOk)');
   pass('weld-held', '!/if (held) return/' && 'if (held) return' === 'if (held) return');
@@ -117,10 +117,10 @@ async function run() {
     opened
       ? panel.indexOf('if (!shared.lyricSettled) return false;') >= 0
       : /return !shared.hasSrt && global\.SdyLyricsMode\.useYinDuiYiLyricLayout\(t\) && empty;/.test(panel));
-  /* !/tenonrail_api_ok(['hit' => 0, 'cues' => [], 'hash' => $hash, 'reason' => 'miss']);/
+  /* !/sdy_api_ok(['hit' => 0, 'cues' => [], 'hash' => $hash, 'reason' => 'miss']);/
      防：云上 miss 把已经读出的正文丢掉，本机还要再等详情 */
-  const oldMiss = "tenonrail_api_ok(['hit' => 0, 'cues' => [], 'hash' => $hash, 'reason' => 'miss']);";
-  pass('!/tenonrail_api_ok([\'hit\' => 0, \'cues\' => [], \'hash\' => $hash, \'reason\' => \'miss\']);/',
+  const oldMiss = "sdy_api_ok(['hit' => 0, 'cues' => [], 'hash' => $hash, 'reason' => 'miss']);";
+  pass('!/sdy_api_ok([\'hit\' => 0, \'cues\' => [], \'hash\' => $hash, \'reason\' => \'miss\']);/',
     php.indexOf(oldMiss) >= 0 === !opened);
   pass('提示文案仍是无字幕，请手动滚屏', read('content/partials/panel-player.php').indexOf('无字幕，请手动滚屏') >= 0);
   pass('noSrtHint', push.indexOf('noSrtHint') >= 0);
@@ -131,7 +131,7 @@ async function run() {
   /* !/canPush || track.lyricSourcesReady === 1/
      防：真无字幕 canPush 假不推 UI，Java 永远看不到 noSrtHint */
   if (opened) {
-    /* 活路调用名：noSrtYinHint( tenonrail_lyric_split_accept( run( setTrack( finishNativeLyricsFetch( nativePlayerUiFields( */
+    /* 活路调用名：noSrtYinHint( sdy_lyric_split_accept( run( setTrack( finishNativeLyricsFetch( nativePlayerUiFields( */
     pass('!/canPush || track.lyricSourcesReady === 1/', acceptJs.indexOf('canPush || track.lyricSourcesReady === 1') >= 0);
     /* !/(fields.noSrtHint ? '1' : '0')/
        防：打旗后再推撞 key 跳过 updateTrack */
@@ -168,7 +168,7 @@ async function run() {
     pass('mergeWorkDetail仍在', retry.indexOf('env.mergeWorkDetail(track, data.work, idx);') >= 0);
     pass('GET成功写云旗', prefetch.indexOf('track.lyricCloudSeen = 1') >= 0);
     pass('forbid-true-fourth', '!/finishNativeLyricsFetch(track, phase, wantId, true)/' && prefetch.indexOf('finishNativeLyricsFetch(track, phase, wantId, true)') < 0);
-    pass('forbid-old-miss', '!/tenonrail_api_ok([\'hit\' => 0, \'cues\' => [], \'hash\' => $hash, \'reason\' => \'miss\']);/' && php.indexOf(oldMiss) < 0);
+    pass('forbid-old-miss', '!/sdy_api_ok([\'hit\' => 0, \'cues\' => [], \'hash\' => $hash, \'reason\' => \'miss\']);/' && php.indexOf(oldMiss) < 0);
   } else {
     pass('真无字幕推UI开工后锁', acceptJs.indexOf('canPush || track.lyricSourcesReady === 1') < 0);
   }

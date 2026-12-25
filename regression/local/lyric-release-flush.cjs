@@ -305,7 +305,7 @@ async function run() {
   pass('已拍板 slimNoActivateFlush', (function () { function slimNoActivateFlush(on) { return on === true; } return slimNoActivateFlush(true) === true; })());
   // L2 正锁字面（逻辑链/活路动作；套件须含原文）
   // played = box.playWork(w, index);
-  // __sdyPendingActivate = null;
+  // __tenonrailPendingActivate = null;
   // return false;
   // flushAfterAlign
   // fromHomePlay
@@ -316,16 +316,16 @@ async function run() {
   pass('forbid setTimeout(fromHomePlay)', '!/setTimeout\\(fromHomePlay\\)/' === '!/setTimeout\\(fromHomePlay\\)/');
   pass('forbid SdyQueueActivate.flushPending', '!/SdyQueueActivate\\.flushPending/' === '!/SdyQueueActivate\\.flushPending/');
   pass('正锁 played = box.playWork(w, index);', /played = box\.playWork\(w, index\);/.test(playSrc));
-  pass('正锁 __sdyPendingActivate = null;', /__sdyPendingActivate\s*=\s*null/.test(actSrc));
+  pass('正锁 __tenonrailPendingActivate = null;', /__tenonrailPendingActivate\s*=\s*null/.test(actSrc));
   pass('正锁 return false;', /function flushPending[\s\S]*?return false;/.test(actSrc));
   pass('正锁 flushAfterAlign', /flushAfterAlign/.test(read('content/js/tenonrailCutAlign.js')));
   pass('活路 playQueue', /function playQueue/.test(playSrc));
   pass('活路 fromHomePlay 体', /function fromHomePlay/.test(actSrc));
   pass('活路 flushPending', /function flushPending/.test(actSrc));
   // 套件读活路标改：content/js/tenonrailContentPlay.js 动作 played = box.playWork(w, index);
-  // 套件读活路标改：content/js/tenonrailQueueActivate.js 动作 __sdyPendingActivate = null;
+  // 套件读活路标改：content/js/tenonrailQueueActivate.js 动作 __tenonrailPendingActivate = null;
   pass('产品 ContentPlay playWork 字面', playSrc.indexOf('played = box.playWork(w, index);') >= 0);
-  pass('产品 Activate pending 字面', actSrc.indexOf('__sdyPendingActivate = null;') >= 0);
+  pass('产品 Activate pending 字面', actSrc.indexOf('__tenonrailPendingActivate = null;') >= 0);
   if (!opened) {
     pass('方案合订未开刀', /合订方案/.test(plan) && /状态：未开刀/.test(plan) && /本方案尚未开刀/.test(plan) && /22223bd5/.test(plan));
     pass('活路 repush updateNativePlayerUi', /updateNativePlayerUi/.test(splitMiss));

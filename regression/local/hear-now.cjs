@@ -150,7 +150,7 @@ async function run() {
       randomStyle.has('body:not(.tenonrail-immersive-active) .panel-player.is-bg-color '+child,{color:'#000'},'')));
     pass('已开刀：沉浸数字仍白', panelStyle.has(immersive,{color:'#fff'},'')
       && !panelStyle.any(immersive,'color','#fe2c55'));
-    const java = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyRandomActCount.java');
+    const java = read('mobile/android/app/src/main/java/com/your-project/app/SdyRandomActCount.java');
     const fillJava = sliceFn(java, 'void fill(', 'void show(');
     pass('已开刀：数字色走 actInk(on)', fillJava.indexOf('actInk(on)') >= 0 && fillJava.indexOf('on ? WHITE') < 0);
     const shell = require('../lib/home-shell-src.cjs').bundle();

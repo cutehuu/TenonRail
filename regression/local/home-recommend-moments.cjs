@@ -53,7 +53,7 @@ function run() {
     && /hasMore/.test(list)
     && /暂无动态/.test(list)
     && /SdyHomeRecommend\.loadRecommend/.test(home)
-    && !/__sdyHomeRecBusy = true/.test(home)
+    && !/__tenonrailHomeRecBusy = true/.test(home)
     && /async function loadMoments\(refresh = false\) \{/.test(moments)
     && /SdyMomentsList\.loadMoments/.test(moments)
     && !/action=list&page=/.test(moments));

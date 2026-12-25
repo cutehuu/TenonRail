@@ -106,7 +106,7 @@ async function run() {
     pass('rec item text-align center', [heji,'#tab-tingdan-rec-scroller .home-work-item']
       .every(sel=>styles.has(sel,{'text-align':'center'},'')));
     pass('author hidden closed', styles.has('.home-author-rec[hidden]',{display:'none'},''));
-    pass('php not empty 200', /tenonrail_api_error/.test(hejiPhp) && /tenonrail_api_error/.test(typePhp));
+    pass('php not empty 200', /sdy_api_error/.test(hejiPhp) && /sdy_api_error/.test(typePhp));
     pass('no duration select', !/duration/.test(hejiPhp) && !/\byp\b/.test(hejiPhp));
     pass('KINDS table', /wrapId: 'home-heji-rec'/.test(hejiJs) && /wrapId: 'home-type-rec'/.test(hejiJs) && /wrapId: 'home-ticai-rec'/.test(hejiJs));
     pass('sync collection type', /collection: function/.test(home) && /home-heji.php/.test(home) && /home-type.php/.test(home));

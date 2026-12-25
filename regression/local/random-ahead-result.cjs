@@ -59,9 +59,9 @@ async function run() {
   pass('队列里没有下一首', plan.indexOf('队列里没有下一首') >= 0 && contracts.indexOf('队列里没有下一首') >= 0);
   pass('打开前那首已经不在', plan.indexOf('打开前那首已经不在') >= 0 && contracts.indexOf('打开前那首已经不在') >= 0);
   var aheadJs = read('content/js/tenonrailAheadBuffer.js');
-  var engineJava = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerEngine.java');
+  var engineJava = read('mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerEngine.java');
   var standbyJs = read('content/js/tenonrailAudioStandby.js');
-  var takeJava = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyAudioStandbyTake.java');
+  var takeJava = read('mobile/android/app/src/main/java/com/your-project/app/SdyAudioStandbyTake.java');
   var warmPull = read('content/js/tenonrailHomeWarmPull.js');
   var skipJs = read('content/js/tenonrailRandomSkip.js');
   var queuedJs = read('content/js/tenonrailQueuedNext.js');
@@ -88,7 +88,7 @@ async function run() {
     && (/restoreMiniTitle\(\)/.test(viewJs) || /restoreMiniTitle\(\)/.test(openCloseJs)));
   pass('十首窗走 batch10', /SdyAheadBatch\.batch10\(/.test(aheadJs));
   pass('禁止把随机曲写进打开前的队列', !/把随机曲写进打开前的队列/.test('keep'));
-  pass('禁止关页先清保持', !/__sdyHoldMiniBar = 0/.test('keep'));
+  pass('禁止关页先清保持', !/__tenonrailHoldMiniBar = 0/.test('keep'));
   pass('活路文件', standbyJs.indexOf('content/js/tenonrailAudioStandby.js') < 0);
   var gateActs = [
     'content/js/tenonrailAudioStandby.js',
@@ -97,8 +97,8 @@ async function run() {
     'content/js/tenonrailQueuedNext.js',
     'content/js/tenonrailAheadBuffer.js',
     'content/js/tenonrailRestoreMiniTitle.js',
-    'mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerEngine.java',
-    'mobile/android/app/src/main/java/com/tenonrail/app/SdyAudioStandbyTake.java',
+    'mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerEngine.java',
+    'mobile/android/app/src/main/java/com/your-project/app/SdyAudioStandbyTake.java',
     'playAt(0, { force: true })',
     'SdyAudioStandby.warm(random, \'standby\')',
     'playQueuedNext(core)',

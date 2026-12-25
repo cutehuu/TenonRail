@@ -1,7 +1,7 @@
 'use strict';
-/* 防：!/tenonrail_api_json\(\['success' => false[^\n]*\], 200\);/（失败体不许再以 HTTP 200 送出）
+/* 防：!/sdy_api_json\(\['success' => false[^\n]*\], 200\);/（失败体不许再以 HTTP 200 送出）
    防：!/echo json_encode\(\[\s*'status' => 'error'/（兑换失败出口不许回到裸 echo）
-   防：!/tenonrail_api_error\([^;\n]*,\s*200\b/（错误出口第二参不许写 200）
+   防：!/sdy_api_error\([^;\n]*,\s*200\b/（错误出口第二参不许写 200）
    防：!/(?:new\s+PDO|db_connect\.php)/（统一引导不许打开数据库） */
 const fs = require('fs');
 const path = require('path');
@@ -81,47 +81,47 @@ async function run() {
   pass('L1 listen-pref 走统一引导', listen.indexOf(BOOT_REQ) >= 0 === OPENED);
   pass('L1 redemption-code 走统一引导', redeem.indexOf(BOOT_REQ) >= 0 === OPENED);
 
-  pass('L2 listen-pref 失败走 tenonrail_api_error 500', listen.indexOf("tenonrail_api_error('加载失败', 500") >= 0 === OPENED);
+  pass('L2 listen-pref 失败走 sdy_api_error 500', listen.indexOf("sdy_api_error('加载失败', 500") >= 0 === OPENED);
   pass('L2 反锁：listen-pref 失败不许以 HTTP 200 送出',
-    !/tenonrail_api_json\(\['success' => false[^\n]*\], 200\);/.test(listen) === OPENED);
+    !/sdy_api_json\(\['success' => false[^\n]*\], 200\);/.test(listen) === OPENED);
 
-  pass('L3 用户卡两处 catch 走 tenonrail_api_error',
-    count(user, 'tenonrail_api_error(') >= 2 === OPENED);
+  pass('L3 用户卡两处 catch 走 sdy_api_error',
+    count(user, 'sdy_api_error(') >= 2 === OPENED);
   pass('L3 用户卡保留 ok 与 error 键',
     !OPENED || (user.indexOf("'ok' => false") >= 0 && user.indexOf("'error' => '数据库查询失败'") >= 0));
   pass('L3 反锁：用户卡 catch 不许只改 $response[\'error\'] 再落末尾 echo',
     user.indexOf("$response['error'] = '数据库查询失败';") < 0 === OPENED &&
     user.indexOf("$response['error'] = '服务器错误';") < 0 === OPENED);
 
-  pass('L4 主页卡两处 catch 走 tenonrail_api_error',
-    count(target, 'tenonrail_api_error(') >= 2 === OPENED);
+  pass('L4 主页卡两处 catch 走 sdy_api_error',
+    count(target, 'sdy_api_error(') >= 2 === OPENED);
   pass('L4 主页卡保留 ok、data、error 键',
     !OPENED || (target.indexOf("'ok' => false") >= 0 && target.indexOf("'data' => null") >= 0 && target.indexOf("'error' => '数据库查询失败'") >= 0));
 
-  pass('L5 标记已读失败走 tenonrail_api_error', readSrc.indexOf("tenonrail_api_error('操作失败，请重试', 500") >= 0 === OPENED);
+  pass('L5 标记已读失败走 sdy_api_error', readSrc.indexOf("sdy_api_error('操作失败，请重试', 500") >= 0 === OPENED);
   pass('L5 反锁：标记已读不许回到裸 echo 200',
     readSrc.indexOf("echo json_encode(['success' => false, 'message' => '操作失败，请重试'])") < 0 === OPENED);
 
-  pass('L6 查对话失败走 tenonrail_api_error',
-    conv.indexOf("tenonrail_api_error('数据库查询失败', 500, ['error' => '数据库查询失败'])") >= 0 === OPENED);
+  pass('L6 查对话失败走 sdy_api_error',
+    conv.indexOf("sdy_api_error('数据库查询失败', 500, ['error' => '数据库查询失败'])") >= 0 === OPENED);
   pass('L6 反锁：查对话 catch 不许留裸 echo', !/catch \(Exception \$e\) \{\s*echo json_encode\(\[/.test(conv) === OPENED);
 
-  pass('L7 发消息失败走 tenonrail_api_error 且保留 send_failed',
-    send.indexOf("tenonrail_api_error('发送失败，请重试', 500, ['error' => 'send_failed'])") >= 0 === OPENED);
+  pass('L7 发消息失败走 sdy_api_error 且保留 send_failed',
+    send.indexOf("sdy_api_error('发送失败，请重试', 500, ['error' => 'send_failed'])") >= 0 === OPENED);
 
-  pass('L8 头像失败走 tenonrail_api_error 且保留 status=error',
-    avatar.indexOf("tenonrail_api_error('头像上传失败，请稍后重试', 500, ['status' => 'error'])") >= 0 === OPENED);
+  pass('L8 头像失败走 sdy_api_error 且保留 status=error',
+    avatar.indexOf("sdy_api_error('头像上传失败，请稍后重试', 500, ['status' => 'error'])") >= 0 === OPENED);
   pass('L8 反锁：头像 catch 不许把失败写进 $response 再落 echo json_encode($response',
     avatar.indexOf("$response['message'] = '头像上传失败，请稍后重试';") < 0 === OPENED);
 
-  pass('L9 兑换接口三处失败走 tenonrail_api_error', count(redeem, 'tenonrail_api_error(') >= 3 === OPENED);
+  pass('L9 兑换接口三处失败走 sdy_api_error', count(redeem, 'sdy_api_error(') >= 3 === OPENED);
   pass('L9 反锁：兑换接口三处 catch 不许回到裸 echo json_encode',
     redeem.indexOf("echo json_encode(['status' => 'error', 'ok' => false, 'message' => '校验失败，请稍后重试']") < 0 === OPENED &&
     redeem.indexOf("echo json_encode(['status' => 'error', 'message' => '系统维护中']") < 0 === OPENED &&
     redeem.indexOf("echo json_encode(['status' => 'error', 'message' => '保存失败']") < 0 === OPENED);
 
-  pass('L10 兑换失败函数走 tenonrail_api_error 且保留四键',
-    bind.indexOf("tenonrail_api_error($msg, 500, ['status' => 'error', 'colMiss' => $colMiss, 'sqlState' => $sqlState])") >= 0 === OPENED);
+  pass('L10 兑换失败函数走 sdy_api_error 且保留四键',
+    bind.indexOf("sdy_api_error($msg, 500, ['status' => 'error', 'colMiss' => $colMiss, 'sqlState' => $sqlState])") >= 0 === OPENED);
   pass('L10 反锁：兑换失败不许回到裸 echo json_encode',
     !/echo json_encode\(\[\s*'status' => 'error'/.test(bind) === OPENED);
   pass('L10 兑换失败兜底文案仍是「兑换失败，请稍后再试」', bind.indexOf("'兑换失败，请稍后再试'") >= 0);
@@ -139,11 +139,11 @@ async function run() {
   pass('L13 注册态与 OPENED 同翻（未开刀不得挂 run.cjs）',
     runSrc.indexOf("require('./local/api-route-boot.cjs'),") >= 0 === OPENED);
 
-  pass('反锁：tenonrail_api_error 形参未改（message/code/extra＋可选 cacheControl）',
-    jsonSrc.indexOf('function tenonrail_api_error(string $message, int $code = 400, array $extra = [], ?string $cacheControl = null): void') >= 0);
-  pass('反锁：九件产品文件里的 tenonrail_api_error 第二参不许写 200',
+  pass('反锁：sdy_api_error 形参未改（message/code/extra＋可选 cacheControl）',
+    jsonSrc.indexOf('function sdy_api_error(string $message, int $code = 400, array $extra = [], ?string $cacheControl = null): void') >= 0);
+  pass('反锁：九件产品文件里的 sdy_api_error 第二参不许写 200',
     [listen, user, target, readSrc, conv, send, avatar, redeem, bind].every(function (s) {
-      return !/tenonrail_api_error\([^;\n]*,\s*200\b/.test(s);
+      return !/sdy_api_error\([^;\n]*,\s*200\b/.test(s);
     }));
 
   return { ok: ok, lines: lines };

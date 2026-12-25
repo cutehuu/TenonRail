@@ -55,7 +55,7 @@ function micFeatureOptional(manifest) {
 
 function micPermString(strings) {
   const s = strings || '';
-  return /tenonrail_perm_mic/.test(s) && /跟读/.test(s) && /麦克风|录音/.test(s);
+  return /sdy_perm_mic/.test(s) && /跟读/.test(s) && /麦克风|录音/.test(s);
 }
 
 function knife8MaterialsFollowMic(review) {
@@ -117,9 +117,9 @@ function knifeB(root, lines, fail, mode) {
     return;
   }
   if (ok) {
-    lines.push('[OK] knifeB microphone required=false; tenonrail_perm_mic; knife8 materials follow-read mic; apkGate kept');
+    lines.push('[OK] knifeB microphone required=false; sdy_perm_mic; knife8 materials follow-read mic; apkGate kept');
   } else {
-    fail('knifeB must add uses-feature microphone required=false, tenonrail_perm_mic, knife8 仅跟读, and must keep RECORD_AUDIO/apkGate');
+    fail('knifeB must add uses-feature microphone required=false, sdy_perm_mic, knife8 仅跟读, and must keep RECORD_AUDIO/apkGate');
   }
 }
 
@@ -203,22 +203,22 @@ function knifeG(root, lines, fail, mode) {
   const strings = readRel(root, 'mobile/android/app/src/main/res/values/strings.xml');
   const code = /'version_code'\s*=>\s*(\d+)/.exec(php);
   const gone = !/'required_code'\s*=>/.test(php);
-  const living = /tenonrail_remote_url/.test(strings) && /https:\/\/songdu\.yun\//.test(strings) && !/songduke\.com\/index\.php/.test(strings);
-  const started = /tenonrail_remote_url/.test(strings);
+  const living = /sdy_remote_url/.test(strings) && /https:\/\/songdu\.yun\//.test(strings) && !/songduke\.com\/index\.php/.test(strings);
+  const started = /sdy_remote_url/.test(strings);
   const ok = !!(code && gone && living);
   if (mode === 'daily' && started && !ok) {
-    lines.push('[PENDING] knifeG 仍写 required_code 或 tenonrail_remote_url 仍是总站 index.php');
+    lines.push('[PENDING] knifeG 仍写 required_code 或 sdy_remote_url 仍是总站 index.php');
     return;
   }
-  if (ok) lines.push('[OK] knifeG 不再写 required_code；tenonrail_remote_url is living room');
-  else fail('knifeG must drop required_code and point tenonrail_remote_url at example.invalid not index.php');
+  if (ok) lines.push('[OK] knifeG 不再写 required_code；sdy_remote_url is living room');
+  else fail('knifeG must drop required_code and point sdy_remote_url at example.invalid not index.php');
 }
 
 function knifeH(root, lines, fail, mode) {
   const lyrics = stripJsComments(readRel(root, 'content/player-shell/lyricClockPulse.js'));
   const clock = stripJsComments(
-    readRel(root, 'mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerClock.java')
-    + readRel(root, 'mobile/android/app/src/main/java/com/tenonrail/app/SdyLyricClockAccept.java')
+    readRel(root, 'mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerClock.java')
+    + readRel(root, 'mobile/android/app/src/main/java/com/your-project/app/SdyLyricClockAccept.java')
   );
   const webOk = /lyric\.clock/.test(lyrics) && /randomSkip/.test(lyrics);
   const appOk = /lyric\.clock/.test(clock) && /randomSkip/.test(clock);

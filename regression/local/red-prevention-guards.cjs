@@ -96,7 +96,7 @@ function run() {
     && read('scripts/tenonrail-deploy-preflight.cjs').indexOf('healRequiredTracked') > 0
     && read('scripts/deploy-orchestrator.cjs').indexOf('发版零件未入库') > 0
     && read('scripts/deploy-orchestrator.cjs').indexOf('不准退回主树体检') > 0
-    && read('scripts/lib/tenonrail-ship-required-tracked.cjs').indexOf('red-repair-capability.json') > 0);
+    && require('../../scripts/lib/tenonrail-ship-required-tracked.cjs').REQUIRED.includes('regression/lib/red-prevention-baseline.cjs'));
   pass('挂钩实测剥 GIT_DIR', read('regression/local/single-writer.cjs').indexOf('nestedGitEnv') > 0
     && read('regression/local/single-writer.cjs').indexOf('GIT_DIR') > 0
     && read('regression/local/single-writer.cjs').indexOf('GIT_INDEX_FILE') > 0);
@@ -106,14 +106,19 @@ function run() {
   pass('e2e 防红不是只复核', (tb.types || []).some(function (t) {
     return t.id === 'single-writer-e2e' && t.preventKey === 'e2e-git-env-isolate';
   }));
-  pass('capability 有快照未入库样本', function () {
-    const p = path.join(ROOT, 'regression/manifests/red-repair-capability.json');
-    if (!fs.existsSync(p)) return false;
-    try {
-      const cap = JSON.parse(fs.readFileSync(p, 'utf8'));
-      return !!(cap.byType && cap.byType['snapshot-untracked-required'] && cap.byType['single-writer-e2e']);
-    } catch (e) { return false; }
-  }());
+  const baseline = require('../lib/red-prevention-baseline.cjs');
+  const fixed = baseline.byType['snapshot-untracked-required'];
+  const nested = baseline.byType['single-writer-e2e'];
+  pass('快照缺件样本锁定入库修法', fixed?.preventKey==='snapshot-untracked-required' &&
+    fixed.methodId==='commit-untracked-required' && fixed.healOk===true);
+  pass('嵌套提交样本锁定独立 Git 环境', nested?.preventKey==='e2e-git-env-isolate' &&
+    nested.methodId==='nested-git-env' && nested.healOk===true);
+  const guards = baseline.classGuards;
+  pass('随包规则的每份判据都有实物，拒绝无目标或产品日志', Object.keys(guards).length===17 &&
+    Object.values(guards).every(v=>Object.keys(v).join()==='guard' &&
+      /^regression\/[\w/-]+\.cjs$/.test(v.guard) && fs.existsSync(path.join(ROOT,v.guard))) &&
+    guards['red-cause-opaque']?.guard==='regression/local/landed-escape.cjs' &&
+    guards['counterproof-env-precondition']?.guard==='regression/local/syntax-changed.cjs');
   const temp = require('node:os').tmpdir();
   const fixture = fs.mkdtempSync(path.join(temp,'tenonrail-red-counts-'));
   try {

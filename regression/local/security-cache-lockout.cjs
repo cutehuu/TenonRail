@@ -16,7 +16,7 @@ const baseFor = require('../lib/product-root.cjs').baseFor;
  * 改：includes/tenonrail_mail.php `@file_put_contents($path, json_encode($data), LOCK_EX);`
  * 改：includes/tenonrail_sms.php `json_decode((string) file_get_contents($path), true)`（issue_code 节流读）
  * 改：includes/tenonrail_mail.php `json_decode((string) file_get_contents($path), true)`（issue_code 节流读）
- * 新：includes/tenonrail_private_storage.php、includes/tenonrail_private_secret.php；联动 regression/lib/login-http.cjs 加 `X-SDY-Regression-Token` 头。
+ * 新：includes/sdy_private_storage.php、includes/sdy_private_secret.php；联动 regression/lib/login-http.cjs 加 `X-SDY-Regression-Token` 头。
  * 防：!/.cache 三处缓存目录不得回 webroot。
  * 防：!/TenonRailRegression UA 字面不得再进 rate_limit.php。
  * 防：!/HTTP_USER_AGENT 限流判定不得再读 UA。
@@ -64,13 +64,13 @@ function run() {
       && syncAuth.indexOf('X-SDY-Regression-Token') < 0);
   } else {
     pass('新：三处缓存出 webroot', rate.indexOf('.cache') < 0 && sms.indexOf('.cache') < 0 && mail.indexOf('.cache') < 0
-      && rate.indexOf('tenonrail_private_storage_dir(') >= 0
-      && sms.indexOf('tenonrail_private_storage_dir(') >= 0
-      && mail.indexOf('tenonrail_private_storage_dir(') >= 0);
-    pass('新：私密目录零件在位', read('includes/tenonrail_private_storage.php').indexOf('function tenonrail_private_storage_dir') >= 0
-      && read('includes/tenonrail_private_secret.php').indexOf('function tenonrail_private_secret') >= 0);
+      && rate.indexOf('sdy_private_storage_dir(') >= 0
+      && sms.indexOf('sdy_private_storage_dir(') >= 0
+      && mail.indexOf('sdy_private_storage_dir(') >= 0);
+    pass('新：私密目录零件在位', read('includes/sdy_private_storage.php').indexOf('function sdy_private_storage_dir') >= 0
+      && read('includes/sdy_private_secret.php').indexOf('function tenonrail_private_secret') >= 0);
     pass('新：UA 后门换成私密令牌头', rate.indexOf('TenonRailRegression') < 0 && rate.indexOf('HTTP_USER_AGENT') < 0
-      && rate.indexOf('HTTP_X_SDY_REGRESSION_TOKEN') >= 0
+      && rate.indexOf('HTTP_X_TENONRAIL_REGRESSION_TOKEN') >= 0
       && rate.indexOf("getenv('TENONRAIL_REGRESSION_TOKEN')") >= 0
       && rate.indexOf('hash_equals($expected, $tok)') >= 0
       && rate.indexOf('hash_equals(tenonrail_private_secret()') < 0);
@@ -80,8 +80,8 @@ function run() {
       && mail.indexOf('flock($fh, LOCK_EX)') >= 0
       && sms.indexOf('file_get_contents($path)') < 0
       && mail.indexOf('file_get_contents($path)') < 0);
-    pass('新：issue 节流读走私密 json 零件', sms.indexOf('tenonrail_private_json_read($path)') >= 0
-      && mail.indexOf('tenonrail_private_json_read($path)') >= 0);
+    pass('新：issue 节流读走私密 json 零件', sms.indexOf('sdy_private_json_read($path)') >= 0
+      && mail.indexOf('sdy_private_json_read($path)') >= 0);
     pass('新：全部 UA 请求带独立令牌头', (loginHttp.match(/'X-SDY-Regression-Token': process\.env\.TENONRAIL_REGRESSION_TOKEN/g) || []).length === 2
       && syncAuth.indexOf("'X-SDY-Regression-Token': process.env.TENONRAIL_REGRESSION_TOKEN") >= 0);
   }

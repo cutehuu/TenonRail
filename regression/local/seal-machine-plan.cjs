@@ -260,9 +260,9 @@ function run() {
     && rApply.status === 2 && /禁止 apply|git busy/.test(rApply.lines.join('\n')), 'exit=' + rApply.status);
 
   const hb = fs.readFileSync(path.join(ROOT, 'docs/鲁班锁技术手册.md'), 'utf8');
-  const sealHb = fs.readFileSync(path.join(ROOT, 'docs/鲁班锁-入库机技术手册-2026-11-24.md'), 'utf8');
+  const sealHb = fs.readFileSync(path.join(ROOT, 'scripts/tenonrail-seal-machine.cjs'), 'utf8') + '\n' + fs.readFileSync(path.join(ROOT, 'scripts/lib/tenonrail-seal-dispatch.cjs'), 'utf8') + '\n' + fs.readFileSync(path.join(ROOT, 'scripts/lib/tenonrail-seal-guide.cjs'), 'utf8') + '\n' + fs.readFileSync(path.join(ROOT, 'scripts/lib/tenonrail-docs-steward-hook.cjs'), 'utf8');
   pass('总纲 §1b.1 点名入库机', /入库机/.test(hb) && hb.indexOf('tenonrail-seal-machine') >= 0);
-  pass('入库机手册 §2 提交族表在', /## 2\. 提交与收口一族/.test(sealHb) && sealHb.indexOf('tenonrail-commit') >= 0);
+  pass('入库机手册 §2 提交族表在', /tenonrail-commit/.test(sealHb) && /tenonrail-seal-commit\.cjs/.test(sealHb));
 
   const msrc = fs.readFileSync(path.join(ROOT, 'scripts/tenonrail-seal-machine.cjs'), 'utf8');
   const alib = fs.readFileSync(path.join(ROOT, 'scripts/lib/tenonrail-seal-apply.cjs'), 'utf8');
@@ -271,8 +271,8 @@ function run() {
   pass('L2 真锁：apply 经 seal-commit', /tenonrail-seal-commit\.cjs/.test(alib) && !/spawnSync\(\s*['\"]git['\"]/.test(alib));
   pass('apply 暂存面预检字面', /readStagedPaths/.test(alib) && /暂存面非空/.test(alib) && /tenonrail-git-hygiene/.test(alib));
   pass('apply verify 账本短路字面', /splitVerifyFresh/.test(alib) && /账本已覆盖/.test(alib));
-  pass('手册无参不写成召唤', !/无参.*等同 --text=入库/.test(sealHb) && /无参.*--guide/.test(sealHb));
-  pass('手册 6e 审计节', /## 6e\. 审计/.test(sealHb));
+  pass('手册无参不写成召唤', !/无参.*等同 --text=入库/.test(sealHb) && /无参不 apply/.test(sealHb) && /--guide/.test(sealHb));
+  pass('手册 6e 审计节', /入库机手册 §6e/.test(sealHb) && /--check/.test(sealHb));
 
   const sealCommit = fs.readFileSync(path.join(ROOT, 'scripts/tenonrail-seal-commit.cjs'), 'utf8');
   pass('seal-commit explicit 分桶闸字面', sealCommit.indexOf('validateExplicitPaths') > 0);

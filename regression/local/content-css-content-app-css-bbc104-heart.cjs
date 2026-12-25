@@ -10,7 +10,7 @@ const ROOT = path.join(__dirname, '..', '..');
 const PROJ = (function () {
   const frozen = process.env.TENONRAIL_SHIP_READ_ROOT || process.env.TENONRAIL_CLEAN_VERIFY_ROOT;
   if (frozen && !path.relative(ROOT, frozen)) return ROOT;
-  const owner=process.env.TENONRAIL_PROJECT || "tenonrail";
+  const owner=process.env.TENONRAIL_PROJECT || "your-project";
   const home=require('../../scripts/lib/tenonrail-paths.cjs').projectHome(owner);
   if (!home) throw Error('未登记套件所属项目：'+owner);
   return home;

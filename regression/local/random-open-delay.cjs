@@ -29,7 +29,7 @@ async function run() {
     && (/SdyRandomFinishOpen\.go/.test(read('content/js/tenonrailActCommit.js')) || /part\('rand\.finishOpen'\)\.go/.test(read('content/js/tenonrailActCommit.js')))
     && /return playP\.then/.test(read('content/js/tenonrailRandomFinishOpen.js')));
   pass('推荐超时仍是 12000', /12000/.test(abort));
-  const rand = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyRandomChromePart.java');
+  const rand = read('mobile/android/app/src/main/java/com/your-project/app/SdyRandomChromePart.java');
   const sized = rand.indexOf('play.setLayoutParams');
   const painted = rand.indexOf('SdyCloudIcons.paintCloudIcons');
   pass('圆圈定尺寸后再画播放标', sized >= 0 && painted > sized);

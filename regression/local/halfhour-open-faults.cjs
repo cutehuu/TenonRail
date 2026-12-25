@@ -81,13 +81,13 @@ const baseFor = require('../lib/product-root.cjs').baseFor;
  * content/player-shell/lyricSplitMiss.js repush
  * content/player-shell/lyricSplitPrefetch.js prefetchLocal
  * content/player-shell/nativePlaylistPrepare.js doPrepare
- * includes/tenonrail_accept_probes.json slide-stick 入目录
+ * includes/sdy_accept_probes.json slide-stick 入目录
  * regression/domains/path-map.json 未入质检域
  * regression/local/halfhour-open-faults.cjs 负锁镜像
  * regression/local/qa-probe-exempt.json 缺挂钩 豁免
  *
  * 第二入口（§4.2-610）：content/js/home/home-slideshow.js 与 content/js/home/home-recommend.js 都调 playListedWork，两条入口同轮带来源，不许只改一边
- * 登记面（落刀同笔，防 qa-change-gate 首红）：未入质检域 content/js/tenonrailAheadProbeExtra.js；缺挂钩 content/js/home/home-slideshow.js 走豁免并带 why；slide-stick 入 includes/tenonrail_accept_probes.json
+ * 登记面（落刀同笔，防 qa-change-gate 首红）：未入质检域 content/js/tenonrailAheadProbeExtra.js；缺挂钩 content/js/home/home-slideshow.js 走豁免并带 why；slide-stick 入 includes/sdy_accept_probes.json
  * 反锁镜像补三条（§4.2-119 C/D，与方案 §实现细节／§自测回归 逐字节同）：
  * !/noteFlushMiss\(want, packCueN/
  * !/var list = getCues\(\);/

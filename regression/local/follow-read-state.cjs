@@ -90,7 +90,7 @@ async function run() {
   pass('force release ignores liveKind', native.indexOf("liveKind !== 'queue' && !force") >= 0
     && native.indexOf("release-force") >= 0);
 
-  const php = read('includes/tenonrail_follow_read.php');
+  const php = read('includes/sdy_follow_read.php');
   pass('busy processing uses updated_at 120s', /SELECT status, updated_at/.test(php)
     && /\(time\(\) - \$updated\) < 120/.test(php)
     && /\$st === 'recording'/.test(php));
@@ -99,11 +99,11 @@ async function run() {
   const up = read('api/follow-read/upload.php');
   pass('upload busy probe', /'follow-read\.upload'/.test(up) && /'busy'/.test(up));
 
-  const java = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyFollowReadChrome.java');
+  const java = read('mobile/android/app/src/main/java/com/your-project/app/SdyFollowReadChrome.java');
   const pin = java.slice(java.indexOf('void pinFollowExitHome'), java.indexOf('void pinFollowExitHome') + 1800);
-  pass('native follow-exit home has no clock', pin.indexOf('tenonrail_follow_exit_home') >= 0
-    && pin.indexOf('tenonrail_cloud_sleep_off') < 0
-    && fs.existsSync(path.join(baseFor(repoRoot(), 'mobile/android/app/src/main/res/drawable/tenonrail_follow_exit_home.xml'), 'mobile/android/app/src/main/res/drawable/tenonrail_follow_exit_home.xml')));
+  pass('native follow-exit home has no clock', pin.indexOf('sdy_follow_exit_home') >= 0
+    && pin.indexOf('sdy_cloud_sleep_off') < 0
+    && fs.existsSync(path.join(baseFor(repoRoot(), 'mobile/android/app/src/main/res/drawable/sdy_follow_exit_home.xml'), 'mobile/android/app/src/main/res/drawable/sdy_follow_exit_home.xml')));
   pass('web sleep hidden cannot show clock', /full-tool-btn--sleep\[hidden\]/.test(read('content/css/content-app.css')));
 
   return { ok: ok, lines: lines };

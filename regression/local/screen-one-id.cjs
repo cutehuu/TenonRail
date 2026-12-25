@@ -53,7 +53,7 @@ async function run() {
   const lane = read('content/js/tenonrailNextLane.js');
   const cut = read('content/js/tenonrailLoadCut.js');
   const mini = read('content/player-shell/miniPlayerBar.js');
-  const wave = read('mobile/android/app/src/main/java/com/tenonrail/app/SdyWaveBg.java');
+  const wave = read('mobile/android/app/src/main/java/com/your-project/app/SdyWaveBg.java');
   pass('现网 loadCut 写点击 id', /SdyStateWrite\.loadWantId\(core, core\._cutNextId\)/.test(cut));
   pass('land 不再写 eng0', !/player\._loadWantId = eng0/.test(land));
   pass('retry 不再写 nextId', !/player\._loadWantId = nextId/.test(retry));

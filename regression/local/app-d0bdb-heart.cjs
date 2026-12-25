@@ -16,15 +16,15 @@ function run() {
   results.length = 0;
   const lines = [];
   let n = 0;
-  const s0 = fs.readFileSync(path.join(baseFor(ROOT, 'mobile/android/app/src/store/java/com/tenonrail/app/SdyWxPayPlugin.java'), 'mobile/android/app/src/store/java/com/tenonrail/app/SdyWxPayPlugin.java'), 'utf8');
-  pass("mobile/android/app/src/store/java/com/tenonrail/app/SdyWxPayPlugin.java:1 仍有现网原文（负锁）", s0.includes("SdyWxPayPlugin"), lines);
+  const s0 = fs.readFileSync(path.join(baseFor(ROOT, 'mobile/android/app/src/store/java/com/your-project/app/SdyWxPayPlugin.java'), 'mobile/android/app/src/store/java/com/your-project/app/SdyWxPayPlugin.java'), 'utf8');
+  pass("mobile/android/app/src/store/java/com/your-project/app/SdyWxPayPlugin.java:1 仍有现网原文（负锁）", s0.includes("SdyWxPayPlugin"), lines);
   n += 1;
-  const s1 = fs.readFileSync(path.join(baseFor(ROOT, 'mobile/android/app/src/store/java/com/tenonrail/app/wxapi/WXPayEntryActivity.java'), 'mobile/android/app/src/store/java/com/tenonrail/app/wxapi/WXPayEntryActivity.java'), 'utf8');
-  pass("mobile/android/app/src/store/java/com/tenonrail/app/wxapi/WXPayEntryActivity.java:1 仍有现网原文（负锁）", s1.includes("WXPayEntryActivity"), lines);
+  const s1 = fs.readFileSync(path.join(baseFor(ROOT, 'mobile/android/app/src/store/java/com/your-project/app/wxapi/WXPayEntryActivity.java'), 'mobile/android/app/src/store/java/com/your-project/app/wxapi/WXPayEntryActivity.java'), 'utf8');
+  pass("mobile/android/app/src/store/java/com/your-project/app/wxapi/WXPayEntryActivity.java:1 仍有现网原文（负锁）", s1.includes("WXPayEntryActivity"), lines);
   n += 1;
   // 网页枝 七个按钮
-  // 防：!/不把 新建 mobile/android/app/src/store/java/com/tenonrail/app/SdyWxPayPlugin.java 留给邻居/
-  // 防：!/不把 新建 mobile/android/app/src/store/java/com/tenonrail/app/wxapi/WXPayEntryActivity.java 留给邻居/
+  // 防：!/不把 新建 mobile/android/app/src/store/java/com/your-project/app/SdyWxPayPlugin.java 留给邻居/
+  // 防：!/不把 新建 mobile/android/app/src/store/java/com/your-project/app/wxapi/WXPayEntryActivity.java 留给邻居/
   // 防：!/不把 拍板1 留给邻居/
   // 防：!/不把 拍板2 留给邻居/
   const selfSrc = (function () { try { return fs.readFileSync(__filename, 'utf8'); } catch (e) { return ''; } })();

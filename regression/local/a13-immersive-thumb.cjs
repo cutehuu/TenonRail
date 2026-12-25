@@ -10,7 +10,7 @@ const baseFor = require('../lib/product-root.cjs').baseFor;
 // 2026-11-16 设备实测定性（见 docs/03-参考-鲁班锁-A13沉浸封面定性-2026-11-16.md）：
 //   ① 样式面板里 6 张内置缩略图全部有像素（45 张 img，naturalWidth 全 > 0，坏图 0）；
 //   ② 切到 cloud 后是真沉浸画面（云雾底 + 逐字歌词），封面按设计收起（行为表「短字幕且不是沉浸才看见」）；
-//   ③ 资产在 content/chazuo-assets/images/skin-thumbs/，线上 /tenonrail/content/chazuo-assets/... 全 200。
+//   ③ 资产在 content/chazuo-assets/images/skin-thumbs/，线上 /your-project/content/chazuo-assets/... 全 200。
 // 于是本套件锁三件事：缩略图资产必须在位、路径必须走基址解析、藏了封面就必须有替代画面。
 // 任一条塌掉，主人看到的才是「封面不可见」那一形。
 const fs = require('fs');
@@ -98,15 +98,15 @@ function run() {
     pass('C1 缩略图地址经 SdyChazuoAssetBase.resolve 解析',
         /function assetUrl\(path\)[\s\S]{0,400}?SdyChazuoAssetBase[\s\S]{0,160}?resolve\(path\)/.test(sheet));
 
-    const web = bootAssetBase('https://example.com/tenonrail/content/');
+    const web = bootAssetBase('https://example.com/your-project/content/');
     const webUrl = web.SdyChazuoAssetBase.resolve('/images/skin-thumbs/cloud.png');
-    pass('C2 网页根解析到 /tenonrail/content/chazuo-assets/images/skin-thumbs/',
-        webUrl === 'https://example.com/tenonrail/content/chazuo-assets/images/skin-thumbs/cloud.png');
+    pass('C2 网页根解析到 /your-project/content/chazuo-assets/images/skin-thumbs/',
+        webUrl === 'https://example.com/your-project/content/chazuo-assets/images/skin-thumbs/cloud.png');
 
-    const nat = bootAssetBase('https://localhost/app/tenonrail/');
+    const nat = bootAssetBase('https://localhost/app/your-project/');
     const natUrl = nat.SdyChazuoAssetBase.resolve('/images/skin-thumbs/cloud.png');
-    pass('C3 原生根解析到 /app/tenonrail/chazuo-assets/images/skin-thumbs/',
-        natUrl === 'https://localhost/app/tenonrail/chazuo-assets/images/skin-thumbs/cloud.png');
+    pass('C3 原生根解析到 /app/your-project/chazuo-assets/images/skin-thumbs/',
+        natUrl === 'https://localhost/app/your-project/chazuo-assets/images/skin-thumbs/cloud.png');
 
     // ── D. 封面收起必须有替代画面 ───────────────────────
     pass('D1 沉浸 applyView 收起封面台', /applyView:\s*function[\s\S]{0,400}?coverArtStage\.hidden\s*=\s*true/.test(imm));

@@ -16,8 +16,8 @@ function run() {
   results.length = 0;
   const lines = [];
   let n = 0;
-  const s0 = fs.readFileSync(path.join(PROJ, 'mobile/android/app/src/main/java/com/tenonrail/app/MainActivity.java'), 'utf8');
-  pass("mobile/android/app/src/main/java/com/tenonrail/app/MainActivity.java:1 仍有现网原文（负锁）", s0.includes("package com.tenonrail.app;"), lines);
+  const s0 = fs.readFileSync(path.join(PROJ, 'mobile/android/app/src/main/java/com/your-project/app/MainActivity.java'), 'utf8');
+  pass("mobile/android/app/src/main/java/com/your-project/app/MainActivity.java:1 仍有现网原文（负锁）", s0.includes("package com.tenonrail.app;"), lines);
   n += 1;
   /* 2026-12-10（断言过期→翻正）：本锁原为「不装 installSplashScreen」的负锁；现网自
    5ba9a9232「Android 12 开屏走 installSplashScreen，壳号 698」起就是**故意**装它（附 3 秒兜底注释）。
