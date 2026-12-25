@@ -3439,7 +3439,7 @@
       "machine": "all",
       "provides": "变更前只读分析。按任务、项目和现有调用方比较配置读取接口，列出反例与未证范围。（入口见 scripts/lib/tenonrail-change-analysis.cjs）",
       "entry": "scripts/lib/tenonrail-change-analysis.cjs",
-      "triggers": "见分册手册；需要时 --match 查询本册",
+      "triggers": "",
       "events": [],
       "call": "",
       "deps": [
@@ -3453,7 +3453,7 @@
         "scripts/lib/tenonrail-config-readers.cjs",
         "scripts/lib/tenonrail-task-baseline.cjs"
       ],
-      "name": "变更前只读分析。按任务",
+      "name": "变更前只读分析",
       "activation": "写稿分析收到任务基线与显示配置修改诉求，编排步骤前比较配置读取接口",
       "callers": [
         "scripts/lib/tenonrail-draft-analyze.cjs#forDraft",
@@ -3518,11 +3518,11 @@
       "machine": "all",
       "provides": "配置读取归属。静态核对同目录调用方如何给配置函数传入项目数据，不加载项目代码。（入口见 scripts/lib/tenonrail-config-readers.cjs）",
       "entry": "scripts/lib/tenonrail-config-readers.cjs",
-      "triggers": "见分册手册；需要时 --match 查询本册",
+      "triggers": "",
       "events": [],
       "call": "",
       "deps": [],
-      "name": "不加载项目代码。",
+      "name": "配置读取归属",
       "activation": "比较读取接口时核对同目录调用方的配置来源与默认值",
       "callers": [
         "scripts/lib/tenonrail-change-analysis.cjs#readers",
@@ -3627,11 +3627,11 @@
       "machine": "all",
       "provides": "零件直调登记。核实库内直接调用、源码依赖和自检方式，向零件册与手册提供同一份记录。（入口见 scripts/lib/tenonrail-part-links.cjs）",
       "entry": "scripts/lib/tenonrail-part-links.cjs",
-      "triggers": "见分册手册；需要时 --match 查询本册",
+      "triggers": "",
       "events": [],
       "call": "",
       "deps": [],
-      "name": "源码依赖和自检方式",
+      "name": "零件直调登记",
       "activation": "登记或复查声明直调关系的库文件时，读取源文件并核对接线",
       "callers": [
         "scripts/lib/tenonrail-part-registry.cjs#describe",
