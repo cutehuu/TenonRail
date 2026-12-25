@@ -103,7 +103,7 @@ function checkHardAnchor(md) {
 
   // 8) 环境验证：manifest + ota（堵「对上解压号」空话）
   if (/环境验证|解压号/.test(src)) {
-    if (!/native-ota-manifest/.test(src) || !/\bota\b|ota_revision|__SDY_OTA/.test(src)) {
+    if (!/native-ota-manifest/.test(src) || !/\bota\b|ota_revision|__TENONRAIL_OTA/.test(src)) {
       fails.push('环境验证须含 native-ota-manifest 与 ota 硬锚（规范 §4.2-530）');
     }
   }

@@ -3907,6 +3907,20 @@
         "scripts/lib/tenonrail-plan-full-scan-gap.cjs"
       ],
       "name": "全量扫可执行缺口"
+    },
+    {
+      "id": "plan-hard-anchor",
+      "kind": "part",
+      "machine": "all",
+      "provides": "铁闸硬锚：禁止只写空字样仍绿 。（入口见 scripts/lib/tenonrail-plan-hard-anchor.cjs）",
+      "entry": "scripts/lib/tenonrail-plan-hard-anchor.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-plan-hard-anchor.cjs"
+      ],
+      "name": "铁闸硬锚"
     }
   ]
 }
