@@ -14,7 +14,7 @@ const FF_FILTER =
 function findFfmpeg() {
   const pinned = path.join(
     'E:',
-    'ximu',
+    'other-project',
     '.cache',
     'tmp',
     'ffmpeg-essentials',
