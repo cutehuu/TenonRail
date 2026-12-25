@@ -10,7 +10,7 @@ const scope=require('./tenonrail-draft-anchor-scope.cjs');
 const writer=require('./tenonrail-write-retry.cjs');
 const hash=value=>crypto.createHash('sha256').update(value).digest('hex');
 const digest=value=>hash(JSON.stringify(value));
-const journal=root=>scope.localTarget(root,'.tenonrail/knife-flight.json');
+const journal=root=>scope.localTarget(root,'.sdy/knife-flight.json');
 const queued=root=>fs.existsSync(journal(root));
 function inspect(file) {
   const stat=fs.lstatSync(file,{bigint:true});
@@ -32,7 +32,7 @@ function prepare(root,owner,expected,files,confirm,dispatch) {
       const current=previous(scope.localTarget(root,entry.file),entry.before===null);
       if(current.sha!==entry.before)throw Error('准备批次时原件已变 '+entry.file);
       const bag=files[entry.file];
-      const temp=scope.localTarget(root,'.tenonrail/knife-'+nonce+'-'+rows.length+'.part');
+      const temp=scope.localTarget(root,'.sdy/knife-'+nonce+'-'+rows.length+'.part');
       fs.writeFileSync(temp,bag.text.split('\n').join(bag.nl),{flag:'wx',flush:true,mode:0o600});
       owned.push(temp);
       const staged=inspect(temp);
@@ -65,7 +65,7 @@ function load(root,owner,steps) {
       && r.before!==r.after && Number.isInteger(r.mode) && r.mode>=0 && r.mode<=0o777))
     throw Error('在途批次不属于当前项目、任务或已审差异，保留现场');
   return {record,sha,id:data.nonce,dispatch:data.dispatch,items:data.rows.map((r,i)=>({...r,
-    target:scope.localTarget(root,r.file),temp:scope.localTarget(root,'.tenonrail/knife-'+data.nonce+'-'+i+'.part')}))};
+    target:scope.localTarget(root,r.file),temp:scope.localTarget(root,'.sdy/knife-'+data.nonce+'-'+i+'.part')}))};
 }
 // Windows 的只读属性是整件开关。放开写位时系统回读为三组可写。
 const writableMode=mode=>mode | (process.platform==='win32' ? 0o222 : 0o200);
