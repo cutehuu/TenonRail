@@ -91,7 +91,7 @@ function readReceipt(run, expected) {
 function assertProject() {
   const paths = require('./tenonrail-paths.cjs');
   const project = paths.currentProject();
-  if (project?.project !== 'your-project' || project.takenOver !== true || !project.projectHome ||
+  if (project?.project !== 'tenonrail' || project.takenOver !== true || !project.projectHome ||
       fs.realpathSync(paths.projectHome()) !== fs.realpathSync(project.projectHome)) {
     throw Error('自动查库只适用于已接管的鲁班锁项目');
   }
