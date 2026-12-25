@@ -98,7 +98,7 @@ function relaunchCommand(args) {
 }
 
 function findPwsh() {
-  return ['G:/pwsh7/pwsh.exe', 'C:/Program Files/PowerShell/7/pwsh.exe']
+  return ['<PWSH_HOME>/pwsh.exe', 'C:/Program Files/PowerShell/7/pwsh.exe']
     .find(function (p) { return fs.existsSync(p); }) || 'pwsh';
 }
 
