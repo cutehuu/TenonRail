@@ -59,6 +59,7 @@ function commitMachineEdit(opts) {
   if (o.requireVerify === false) {
     verifyNotes.push('verify: caller（红进红出，调用方自证）');
     env.TENONRAIL_SEAL_SKIP_VERIFY = '1';
+    env.TENONRAIL_EDIT_GUARD = 'off';
   }
   if (verifyFiles.length && o.requireVerify !== false) {
     /* 2026-11-25（进化清单 P2）：复用入库机 verifyCodeBatch 的账本短路 + 按 cmd 并行，
