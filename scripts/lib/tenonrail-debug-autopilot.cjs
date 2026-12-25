@@ -141,7 +141,7 @@ function investigate(symptom,opts={}) {
   const project=selected?.project, cwd=paths.projectHome();
   const laq=require('./tenonrail-log-auto-query.cjs');
   const head=selected && cwd && cp.spawnSync('git',['rev-parse','HEAD'],{cwd,encoding:'utf8',timeout:6000}).stdout?.trim();
-  const binding=project==='your-project' && selected.takenOver===true && selected.projectHome && cwd
+  const binding=project==='tenonrail' && selected.takenOver===true && selected.projectHome && cwd
     && fs.realpathSync(selected.projectHome)===fs.realpathSync(cwd);
   const scope={...opts,groups:requestedGroups(symptom).map(([,name,re])=>re)};
   let release;
