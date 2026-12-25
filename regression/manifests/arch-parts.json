@@ -3963,6 +3963,20 @@
         "scripts/lib/tenonrail-plan-section.cjs"
       ],
       "name": "方案 md 取节"
+    },
+    {
+      "id": "read-recorder",
+      "kind": "part",
+      "machine": "all",
+      "provides": "套件「读过哪些文件」自录（入口见 scripts/lib/tenonrail-read-recorder.cjs）",
+      "entry": "scripts/lib/tenonrail-read-recorder.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-read-recorder.cjs"
+      ],
+      "name": "套件「读过哪些文件」自录"
     }
   ]
 }

@@ -120,14 +120,14 @@ function record(p, kind) {
 
 function wrap(mod, name, argIndex, kind) {
   const orig = mod && mod[name];
-  if (typeof orig !== 'function' || orig.__sdyWrapped) return;
+  if (typeof orig !== 'function' || orig.__tenonrailWrapped) return;
   function wrapped() {
     if (active) {
       try { record(arguments[argIndex], kind); } catch (e) { void e; }
     }
     return orig.apply(this, arguments);
   }
-  wrapped.__sdyWrapped = true;
+  wrapped.__tenonrailWrapped = true;
   try { mod[name] = wrapped; } catch (e) { /* 只读属性就跳过 */ }
 }
 
@@ -173,7 +173,7 @@ function injectChildEnv(opts) {
 
 function wrapCp(name, mode) {
   const orig = cp && cp[name];
-  if (typeof orig !== 'function' || orig.__sdyWrapped) return;
+  if (typeof orig !== 'function' || orig.__tenonrailWrapped) return;
   function wrapped() {
     if (active) {
       try {
@@ -198,7 +198,7 @@ function wrapCp(name, mode) {
     }
     return orig.apply(this, arguments);
   }
-  wrapped.__sdyWrapped = true;
+  wrapped.__tenonrailWrapped = true;
   try { cp[name] = wrapped; } catch (e) { /* 只读属性就跳过 */ }
 }
 
