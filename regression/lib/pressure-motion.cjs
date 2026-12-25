@@ -8,8 +8,8 @@ const motion=require('./pressure-motion-check.cjs');
 const contract=require('../../scripts/lib/tenonrail-observation-contract.cjs');
 const chain=require('../../scripts/tenonrail-chain-run.cjs');
 const scene=require('./pressure-pages.cjs').cases.S5;
-const archive=path.resolve(__dirname,'../../.tenonrail/acceptance');
-const original='pressure/your-project/tr-pilot-S7jglk-audit/tr-pilot-S7jglk/8333a8f7-1fc0-4eea-aef9-963e56d9cd3d';
+const archive=path.resolve(__dirname,'../../.sdy/acceptance');
+const original='pressure/tenonrail/tr-pilot-S7jglk-audit/tr-pilot-S7jglk/8333a8f7-1fc0-4eea-aef9-963e56d9cd3d';
 const hash='6d557d90740fda114463f005a71e545dbcdf7e6b6650c26f30eddbec7f87d07e';
 const dispatch=()=>require('../../scripts/lib/tenonrail-pressure-candidate.cjs').requireDispatch('--pressure-behavior');
 const put=(dir,name,value)=>{
