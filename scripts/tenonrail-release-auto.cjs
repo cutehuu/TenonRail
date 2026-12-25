@@ -86,7 +86,7 @@ function verifiedCommittedShell(previous, productHead) {
 
 function shellBumpJob(id) {
   if (!/^[a-f0-9]{32}$/u.test(id || '')) throw Error('升号写者凭据格式错误');
-  return path.join(ROOT,'.sdy','release-shell-jobs',id+'.json');
+  return path.join(ROOT,'.tenonrail','release-shell-jobs',id+'.json');
 }
 
 function shellBumpAdmission(job) {
@@ -357,7 +357,7 @@ function startRound(presetName, runId, admittedHead, retry = {}) {
 
 // 写入和回读须使用同一发行版的交接目录。
 function repairRoot(root) {
-  return path.join(root, '.sdy', 'release-repairs');
+  return path.join(root, '.tenonrail', 'release-repairs');
 }
 
 async function startRepairRound(proof, previousRun, consoleRunId, preset, admitted, io = {}) {
@@ -573,6 +573,65 @@ function retainedReleaseRoot(st, runGit = cp.spawnSync) {
   });
   if (!listed || frozen === fs.realpathSync(ROOT)) return fail('可用目录不属于本轮冻结提交');
   return { ok: true, frozen };
+}
+
+async function retryPendingCleanup(st) {
+  const retained = retainedReleaseRoot(st);
+  if (!retained.ok) return { schema: 2, status: 'failed', operations: [], why: retained.why };
+  require('./lib/tenonrail-oss-env.cjs').fillEnv(process.env);
+  const invoke = (args, revision) => new Promise((resolve, reject) => {
+    const env = { ...process.env, TENONRAIL_LIVE_ROOT: ROOT };
+    if (revision) env.TENONRAIL_PRUNE_EXPECT_LATEST = revision;
+    const child = cp.spawn(process.execPath, args, { cwd: retained.frozen, env, windowsHide: true });
+    let stdout = '', stderr = '';
+    child.stdout.on('data', chunk => { stdout += chunk; });
+    child.stderr.on('data', chunk => { stderr += chunk; });
+    child.on('error', reject);
+    child.on('close', code => {
+      const lines = (stdout + stderr).split(/\r?\n/);
+      if (code !== 0) reject(new Error('清理命令失败 exit=' + code + '：' + lines.slice(-3).join(' ')));
+      else resolve({ status: code, lines, stdout, stderr });
+    });
+  });
+  return require('./prune-ota-oss.cjs').retryCleanup(st, invoke);
+}
+
+/* 清理重试成功后才把本轮运行账末行的 prune_ota 从 deferred 改成确认回执；
+   未入库的末行可原位收口，已提交历史不改写。 */
+function patchCleanupConfirmedRow(st, root = ROOT) {
+  const rel = 'docs/plan-exec/发布记录/deploy-runs.jsonl';
+  const file = path.join(root, rel);
+  try {
+    const raw = fs.readFileSync(file, 'utf8');
+    const head = cp.spawnSync('git', ['show', 'HEAD:' + rel], { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+    if (head.status === 0 && head.stdout === raw) {
+      return { ok: false, why: '运行账已入库，清理确认需另走入账，不改写已提交历史' };
+    }
+    const eol = raw.includes('\r\n') ? '\r\n' : '\n';
+    const lines = raw.split(eol);
+    let index = lines.length - 1;
+    while (index >= 0 && lines[index] === '') index--;
+    if (index < 0) return { ok: false, why: '运行账为空' };
+    const row = JSON.parse(lines[index]);
+    if (row.runId !== st.runId || row.ok !== true) return { ok: false, why: '运行账末行不是本轮已发布记录' };
+    const step = (row.steps || []).find(item => item.id === 'prune_ota');
+    const need = step?.status === 'deferred' || row.cleanup?.status === 'failed'
+      || row.effects?.prune_ota?.phase !== 'confirmed';
+    if (!need) return { ok: true, changed: false };
+    const receipt = st.effects.prune_ota.receipt;
+    const updated = {
+      ...row,
+      steps: (row.steps || []).map(item => item.id === 'prune_ota'
+        ? { id: 'prune_ota', ms: item.ms || 0, status: 'ok' } : item),
+      cleanup: receipt,
+      effects: { ...(row.effects || {}), prune_ota: st.effects.prune_ota },
+    };
+    lines[index] = JSON.stringify(updated);
+    fs.writeFileSync(file, lines.join(eol), 'utf8');
+    return { ok: true, changed: true };
+  } catch (error) {
+    return { ok: false, why: '清理确认运行账收口失败：' + error.message };
+  }
 }
 
 function makeReadbackSmokeTree(sha) {
@@ -1581,8 +1640,21 @@ async function main() {
         }
         const recoveredBook=sealRecoveredBook();
         if (!recoveredBook.ok) { log(recoveredBook.why); process.exitCode=7; return; }
+        let cleanupRetry = null;
+        const beforeCleanup = deployState.readState({ strict: true });
+        if (beforeCleanup && deployState.cleanupDeferred(beforeCleanup)) {
+          cleanupRetry = await retryPendingCleanup(beforeCleanup);
+          if (cleanupRetry.status === 'ok') {
+            const patched = patchCleanupConfirmedRow(deployState.readState({ strict: true }));
+            if (!patched.ok) cleanupRetry = { ...cleanupRetry, status: 'failed', why: patched.why };
+            else log('原轮清理已确认：' + beforeCleanup.runId + (cleanupRetry.snapshotReclaimed ? '；原轮冻结快照已回收' : ''));
+          } else {
+            log('原轮清理仍未完成：' + (cleanupRetry.why || '缺同轮回执') + '；保留原轮冻结快照与待清理台账');
+          }
+        }
         const disposition = deployState.reconcileTerminal();
-        if (!disposition.ok) {
+        if (cleanupRetry) disposition.cleanupRetry = cleanupRetry;
+        if (!disposition.ok && !disposition.cleanupPending) {
           const st = deployState.readState({ strict: true });
           const apk = st?.effects?.apk_upload;
           if (apk?.request && ['started', 'uncertain'].includes(apk.phase)) {
@@ -1623,7 +1695,7 @@ async function main() {
             }
           }
         }
-        if (!disposition.ok) {
+        if (!disposition.ok && !disposition.cleanupPending) {
           const latest = deployState.readState({ strict: true });
           if (latest && deployState.canVerifyRecovered(latest)) {
             const checked = verifyRecoveredRelease(latest, latest.effects.upload_fast.receipt);
@@ -1983,6 +2055,14 @@ async function main() {
         die(st || {}, [], '本轮未提交完整终态（编排器退码 ' + exitCode + '）');
       }
       if (st.state === 'ok' && exitCode !== 0) die(st, [], '本轮终态与编排器退码不一致');
+    }
+    if (st.state === 'cleanup-pending') {
+      const detail = deployState.cleanupPendingDetail(st) || {};
+      log('线上已验证，原轮清理待核：' + st.runId + '。待清理对象：' + (detail.objects || []).join('；')
+        + '；原因：' + (detail.why || '旧件清理待恢复') + '。保留原轮冻结快照与退役清单，不重新上传、不自动回滚；'
+        + '使用中控“核对发版”重试清理。');
+      process.exitCode = 7;
+      return;
     }
     if (st.state === 'ok') {
       if (process.env.TENONRAIL_NO_AUTO_COMMIT !== '1') {
