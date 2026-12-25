@@ -346,7 +346,7 @@ function verifyGraphScope(root,projects) {
   fs.mkdirSync(box,{recursive:true});
   const dataRoot=path.resolve(__dirname,'../..');
   require('../lib/fixture-tree.cjs').copyRuntime(dataRoot,box,[
-    'scripts/tenonrail-dep-graph.cjs','scripts/lib/tenonrail-project-config.cjs','scripts/lib/tenonrail-draft.cjs',
+    'scripts/tenonrail-dep-graph.cjs','scripts/tenonrail-seal-commit.cjs','scripts/tenonrail-commit.cjs','scripts/lib/tenonrail-project-config.cjs','scripts/lib/tenonrail-draft.cjs',
     'scripts/lib/tenonrail-plan-commit.cjs','scripts/lib/tenonrail-project-imaging.cjs','scripts/lib/tenonrail-machine-books.cjs',
     'scripts/lib/tenonrail-machine-ledger.cjs']);
   const names=[...['home','messages','player'].map(s=>'regression/domains/'+s+'/deps-slice.json'),
@@ -410,7 +410,7 @@ function verifyGraphScope(root,projects) {
     preview(1,profile);
     const root=b.projectHome,git=(...args)=>require('node:child_process').execFileSync('git',
       ['-c','user.name=fixture','-c','user.email=local@invalid.test','-c','core.autocrlf=false',...args],{cwd:root,windowsHide:true});
-    git('init','-q');git('add','--',rel);git('commit','--only','-qm','list input','--',rel);
+    git('init','-q');git('config','user.name','fixture');git('config','user.email','fixture@localhost');git('add','--',rel);git('commit','--only','-qm','list input','--',rel);
     const file=path.join(root,rel),old=fs.readFileSync(file,'utf8'),title='docs/wip/isolated.md';
     const run=text=>{
       fs.writeFileSync(file,old);
@@ -449,8 +449,12 @@ function verifyGraphScope(root,projects) {
     const before=books.read({sub:'work-log'}).length;
     for (const project of [a,b]) for (const list of [[a,b],[project]]) {
       const changes=image.captureFull(project,registry,list).runChanges;
-      assert.deepEqual(changes.map(r=>r.what).sort(),[project.project,'apply '+project.project+' fixture'].sort());
-      assert.equal(changes.find(r=>r.source==='work-log').head,'fixture');
+      const cut=changes.filter(r=>r.source==='machine-write'&&/^apply tenonrail-knife-line [a-f0-9]{12}$/.test(r.what));
+      assert.equal(cut.length,project===a?1:0);
+      assert.ok(cut.every(r=>r.project===project.project));
+      const seeded=changes.filter(r=>!cut.includes(r));
+      assert.deepEqual(seeded.map(r=>r.what).sort(),[project.project,'apply '+project.project+' fixture'].sort());
+      assert.equal(seeded.find(r=>r.source==='work-log').head,'fixture');
     }
     assert.equal(books.read({sub:'work-log'}).length,before);
     // 本项目提交已落，暂时无法写工作册。只有点名原提交的续接才能补记。
@@ -459,7 +463,7 @@ function verifyGraphScope(root,projects) {
     const pc=require('./scripts/lib/tenonrail-plan-commit.cjs');
     assert.ok(run(normal).ok);
     const track=[title,'scripts/lib/tenonrail-plan-commit.cjs','scripts/lib/tenonrail-machine-ledger.cjs',ledger.LEDGER_REL];
-    machineGit('init','-q');machineGit('add','--',...track);
+    machineGit('init','-q');machineGit('config','user.name','fixture');machineGit('config','user.email','local@invalid.test');machineGit('add','--',...track);
     machineGit('commit','--only','-qm','isolated plan','--',...track);
     const apply=ledger.record(root,'apply',rel,{machine:'tenonrail-knife-line'});
     assert.equal(apply.project,b.project);
