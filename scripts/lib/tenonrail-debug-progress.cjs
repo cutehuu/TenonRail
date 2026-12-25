@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 'use strict';
-/* tenonrail:debug-part-mold seed=2026-11-27T14:54:37.236Z */
+/* sdy:debug-part-mold seed=2026-11-27T14:54:37.236Z */
 /**
  * progress —— 排障进度：五句+三道门齐才准进写稿，防跑一半/抄近路，机器只算齐没齐
  *
