@@ -3879,6 +3879,20 @@
         "scripts/lib/tenonrail-order-credential.cjs"
       ],
       "name": "主人令凭据"
+    },
+    {
+      "id": "php-runtime",
+      "kind": "part",
+      "machine": "all",
+      "provides": "PHPGATE：PHP 运行时解析 。（入口见 scripts/lib/tenonrail-php-runtime.cjs）",
+      "entry": "scripts/lib/tenonrail-php-runtime.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-php-runtime.cjs"
+      ],
+      "name": "PHP 运行时解析"
     }
   ]
 }
