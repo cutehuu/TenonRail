@@ -1,6 +1,6 @@
 'use strict';
 /**
- * 跨仓契约（乙项目 <PROJECT_HOME> × 鲁班锁）× 源码静态扫描纯函数。
+ * 跨仓契约（乙项目 E:/songduke × 鲁班锁）× 源码静态扫描纯函数。
  * 只读：本模块不写任何仓（套件里有反锁）。
  *
  * 契约口径：两侧同库（dbname=x）同表；共享表 = 两侧源码 SQL 都引用的表。
@@ -11,7 +11,7 @@ const fs = require('fs');
 const path = require('path');
 
 const DEFAULT_ROOT = path.resolve(__dirname, '..', '..');
-const DEFAULT_TEA_ROOT = '<PROJECT_HOME>';
+const DEFAULT_TEA_ROOT = 'E:/songduke';
 const DEFAULT_CONTRACT = 'contracts/cross-repo/songduke-tenonrail.contract.json';
 
 const VERB_RE = /\b(FROM|JOIN|INTO|UPDATE)\s+`?([A-Za-z0-9_]+)`?/gi;
@@ -164,7 +164,7 @@ function diffContract(contract, tenonrailScan, czScan) {
     for (const [name, entry] of declared) {
         if (!sharedSet.has(name)) continue;
         const got = [];
-        if (writersOf(tenonrailScan, name)) got.push('your-project');
+        if (writersOf(tenonrailScan, name)) got.push('tenonrail');
         if (writersOf(czScan, name)) got.push('songduke');
         const want = (entry.writers || []).slice().sort();
         got.sort();
