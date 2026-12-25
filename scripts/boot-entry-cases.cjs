@@ -23,7 +23,7 @@ function choose(bundledRev, otaReady, otaRev, appliedRev) {
       useOta: false,
       source: 'bundled',
       revision: Math.max(bundledRev, activeRev),
-      path: 'app/tenonrail/index.html',
+      path: 'app/your-project/index.html',
     };
   }
   return {
