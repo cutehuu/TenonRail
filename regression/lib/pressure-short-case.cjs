@@ -3,7 +3,7 @@
 const fs=require('node:fs'),path=require('node:path');
 const A=require('node:assert/strict');
 const obs=require('./pressure-observer.cjs');
-const archive=path.resolve(__dirname,'../../.tenonrail/acceptance');
+const archive=path.resolve(__dirname,'../../.sdy/acceptance');
 const tag='tr-pilot-S7jglk';
 const seal='a073251794db675588723764d20a1d25d248ba39f0eea8176a27cc6e4f853ec8';
 const digest=v=>obs.sha(JSON.stringify(v));
