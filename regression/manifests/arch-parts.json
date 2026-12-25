@@ -3804,6 +3804,20 @@
         "scripts/lib/tenonrail-draft-closeout.cjs"
       ],
       "name": "收口总图纸骨架"
+    },
+    {
+      "id": "draft-seed",
+      "kind": "part",
+      "machine": "all",
+      "provides": "写稿机器第十零件：骨架稿生成（入口见 scripts/lib/tenonrail-draft-seed.cjs）",
+      "entry": "scripts/lib/tenonrail-draft-seed.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-draft-seed.cjs"
+      ],
+      "name": "写稿机器第十零件"
     }
   ]
 }
