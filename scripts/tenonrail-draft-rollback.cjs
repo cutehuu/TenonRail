@@ -250,7 +250,7 @@ function selfCheck() {
   /* 2026-12-08：夹具根不能用 os.tmpdir() —— 本机 TEMP 指向项目仓，
      os.tmpdir() 就是项目里的子目录，等于把夹具写进项目（教训⑨）。改到项目外固定位置；
      并建齐两条子目录（docs/wip/_drafts 与 regression/local），否则写后者会 ENOENT。 */
-  const _fxBase = process.env.TENONRAIL_SELFTEST_ROOT || '<MACHINE_ROOT>-probe';
+  const _fxBase = process.env.TENONRAIL_SELFTEST_ROOT || path.join(path.dirname(ROOT), 'tenonrail-selftest-probe');
   fs.mkdirSync(_fxBase, { recursive: true });
   const fixtureRoot = fs.mkdtempSync(path.join(_fxBase, '.self-'));
   const draftsDir = path.join(fixtureRoot, 'docs', 'wip', '_drafts');
