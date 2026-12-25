@@ -240,7 +240,7 @@ function changed(row,issued,version,name){
   return result;
 }
 function evaluate(name,row,issued,version,dir) {
-  A(issued?.project==='your-project'&&issued.taskId&&issued.runId&&/^[a-f0-9]{64}$/.test(version));
+  A(issued?.project==='tenonrail'&&issued.taskId&&issued.runId&&/^[a-f0-9]{64}$/.test(version));
   const review={S1:pagination,S4:resumed,S5:motion,S6:candidate}[name];
   if(review)return review(row,issued,version,dir);
   A(['S2','S3'].includes(name));
