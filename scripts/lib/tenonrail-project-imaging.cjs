@@ -59,7 +59,7 @@ function inspect(project, registry, projects) {
   const cache = new Map();
   function lines(rel) {
     if (cache.has(rel)) return cache.get(rel);
-    if (typeof rel !== 'string' || !/\.md$/i.test(rel) || path.isAbsolute(rel) || rel.split(/[\\/]/).some(part => ['..', '.', '.git', '.tenonrail', '.tenonrail'].includes(part))) throw Error('造影来源须为项目内 Markdown');
+    if (typeof rel !== 'string' || !/\.md$/i.test(rel) || path.isAbsolute(rel) || rel.split(/[\\/]/).some(part => ['..', '.', '.git', '.sdy', '.tenonrail'].includes(part))) throw Error('造影来源须为项目内 Markdown');
     const file = path.resolve(root, rel);
     let data = [];
     if (fs.existsSync(file)) {
