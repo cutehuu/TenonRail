@@ -202,6 +202,24 @@ async function runCleanup(state, runId, invoke) {
   return {schema:2,status:'ok',operations};
 }
 
+/* 核对发版重试入口：清理成功才确认状态账并回收原轮冻结快照；失败保持待清理。 */
+async function retryCleanup(state, invoke, opts) {
+  const stateLib = require('./lib/tenonrail-deploy-state.cjs');
+  const runId = state?.runId || '';
+  if (!runId) return {schema:2,status:'failed',operations:[],why:'缺原轮发版记录'};
+  if (!stateLib.cleanupDeferred(state)) return {schema:2,status:'failed',operations:[],why:'本轮没有待清理项'};
+  const result = await runCleanup(state, runId, invoke);
+  if (result.status !== 'ok') return result;
+  const accepted = stateLib.acceptCleanupReceipt(result, { ...(opts || {}), runId, strict: true });
+  if (!accepted.ok) return {schema:2,status:'failed',operations:result.operations,why:accepted.why};
+  const after = stateLib.readState({ ...(opts || {}), strict: true });
+  const reclaimed = stateLib.reclaimCleanupSnapshot(after, opts);
+  if (!reclaimed.ok) {
+    return {schema:2,status:'failed',operations:result.operations,why:reclaimed.why,cleanupConfirmed:true};
+  }
+  return {schema:2,status:'ok',operations:result.operations,confirmed:true,snapshotReclaimed:reclaimed.reclaimed===true};
+}
+
 async function main() {
   const argv = process.argv.slice(2);
   const apply = argv.indexOf('--apply') >= 0;
@@ -269,7 +287,7 @@ async function main() {
   if (protection && runId) console.log(protectionLine(protection));
 }
 
-module.exports = {protectedPrune,intentHash,protectionLine,readProtection,runCleanup};
+module.exports = {protectedPrune,intentHash,protectionLine,readProtection,runCleanup,retryCleanup};
 
 if (require.main === module) main().catch(function (e) {
   console.error('[tenonrail] prune failed — ' + (e && e.message ? e.message : e));
