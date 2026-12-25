@@ -3874,6 +3874,20 @@
         "scripts/lib/tenonrail-php-runtime.cjs"
       ],
       "name": "PHP 运行时解析"
+    },
+    {
+      "id": "plan-full-scan-gap",
+      "kind": "part",
+      "machine": "all",
+      "provides": "全量扫可执行缺口 。（入口见 scripts/lib/tenonrail-plan-full-scan-gap.cjs）",
+      "entry": "scripts/lib/tenonrail-plan-full-scan-gap.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-plan-full-scan-gap.cjs"
+      ],
+      "name": "全量扫可执行缺口"
     }
   ]
 }
