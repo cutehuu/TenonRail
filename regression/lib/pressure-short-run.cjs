@@ -3,7 +3,7 @@
 const path=require('node:path'),fs=require('node:fs');
 const cp=require('node:child_process'),A=require('node:assert/strict');
 const obs=require('./pressure-observer.cjs'),review=require('./pressure-short-review.cjs');
-const root=path.resolve(__dirname,'../..'),archive=path.join(root,'.tenonrail','acceptance');
+const root=path.resolve(__dirname,'../..'),archive=path.join(root,'.sdy','acceptance');
 const order=['S6','S2','S3','S4','S1','S5'];
 const actions={S6:'candidate',S2:'queue',S3:'cover',S4:'recovery',S1:'page',S5:'behavior'};
 const digest=obj=>obs.sha(JSON.stringify(obj));
@@ -75,7 +75,7 @@ function verifyTrial(parent,dir,trial,rows,version) {
   return {name,taskId,runId,start,end,ms:end-start,proof:rel,sha:proof.sha||proof.sha256,result,counterproof};
 }
 function inspect(parent,report,rows,cases){
-  A.equal(parent.project,'your-project');
+  A.equal(parent.project,'tenonrail');
   A.deepEqual(parent,report.parent);
   A.equal(head(),report.head);
   A.deepEqual(report.inputs,inputs());
@@ -101,7 +101,7 @@ function run(parent,source,cases,dispatchRows,current) {
   const report={parent,source,head:head(),inputs:inputs(),trials:[],results:[]};
   const existing=dispatchRows();
   A(!existing.some(r=>order.some(n=>r.taskId===task(parent,n))));
-  A.equal(parent.project,'your-project');
+  A.equal(parent.project,'tenonrail');
   fs.mkdirSync(dir);
   write(dir,'start.json',report);
   for(const name of order){
