@@ -58,6 +58,7 @@ function commitMachineEdit(opts) {
      只影响这一处施工口自证，其它闸（单写者/账本/CRLF/入库）一条不减。 */
   if (o.requireVerify === false) {
     verifyNotes.push('verify: caller（红进红出，调用方自证）');
+    env.TENONRAIL_SEAL_SKIP_VERIFY = '1';
   }
   if (verifyFiles.length && o.requireVerify !== false) {
     /* 2026-11-25（进化清单 P2）：复用入库机 verifyCodeBatch 的账本短路 + 按 cmd 并行，
@@ -80,6 +81,7 @@ function commitMachineEdit(opts) {
   const args = ['scripts/tenonrail-seal-commit.cjs', '--intent=explicit', '--apply', '--allow-doc',
     '--message=' + String(o.message || 'machine: 自动入库')];
   if (o.deletedPath) args.push('--delete', '--deleted-path=' + o.deletedPath);
+  if (o.requireVerify === false) args.push('--skip-verify');
   files.forEach(function (f) { args.push('--file=' + f); });
   const r = cp.spawnSync(process.execPath, args, {
     cwd: ROOT,
