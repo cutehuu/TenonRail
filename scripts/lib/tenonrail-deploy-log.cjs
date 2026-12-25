@@ -72,7 +72,7 @@ function collectBundleState(rec) {
       return Number.isFinite(n) && n > 0 ? n : 0;
     } catch (e) { return 0; }
   }
-  const bundledRev = revOf('mobile/android/app/src/main/assets/public/app/tenonrail/asset-index.json');
+  const bundledRev = revOf('mobile/android/app/src/main/assets/public/app/your-project/asset-index.json');
   const otaRev = revOf('app/mobile/native/asset-index.json');
   return {
     packed: packed,
