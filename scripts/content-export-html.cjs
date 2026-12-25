@@ -89,12 +89,12 @@ function renderCssTags(repoRoot, cssFiles) {
 
 /* 2026-11-29 主人令：彻底放弃懒加载策略——全部清单导出时合并为同步 script。
    病根：SdyLazyLists.ensure() 用动态 createElement('script') + onload 判成功，
-   但 WebView 里"load 响了函数没跑"（sdyLazyLists.js 注释自认），且 34 件并发 append
+   但 WebView 里"load 响了函数没跑"（tenonrailLazyLists.js 注释自认），且 34 件并发 append
    顺序不定 ⇒ 依赖错乱 ⇒ 个人中心 --/按钮点不动、音频鉴权链缺席、切后台重挂载闪。
    实测近2h:no-http21/hero.expand.probe 0条/apkMiss普遍。为省开屏 1-2 秒付出反复发版修 bug，不值。
    正路（产出即从源头对）：不做"加载成功"的假判断，让所有模块一开始就到位。
    这 3 包改为同步后，LAZY_BY_TAB / ensureLazyList() 天然兼容（查不到表 ⇒ Promise.resolve，
-   tab 钩子照常揭面板），无需改 sdyContentNav。 */
+   tab 钩子照常揭面板），无需改 tenonrailContentNav。 */
 const LAZY_LISTS = [];
 
 function lazyListFiles(repoRoot) {
@@ -136,7 +136,7 @@ function renderJsTags(repoRoot, jsFiles, bundleRoot) {
     let hit;
     while ((hit = re.exec(chunk))) files.push(hit[1]);
     const body = files.map(function (rel) {
-      if (rel === 'js/sample-projectServiceWorkerRegister.js' || rel === 'js/sample-projectCrashLog.js') return '';
+      if (rel === 'js/tenonrailServiceWorkerRegister.js' || rel === 'js/tenonrailCrashLog.js') return '';
       const abs = path.join(repoRoot, 'content', rel.replace(/\//g, path.sep));
       return fs.readFileSync(abs, 'utf8') + '\n;\n';
     }).join('');
@@ -147,7 +147,7 @@ function renderJsTags(repoRoot, jsFiles, bundleRoot) {
 }
 
 function renderCrashLogEarlyTag(repoRoot) {
-  return '<script src="' + nativeAssetUrl('js/sample-projectCrashLog.js') + '"></script>';
+  return '<script src="' + nativeAssetUrl('js/tenonrailCrashLog.js') + '"></script>';
 }
 
 function renderImagesConfig(repoRoot, imageKeys) {
@@ -163,7 +163,7 @@ function renderFontsConfig(repoRoot, fontFiles) {
   fontFiles.forEach((file) => {
     const key = path.basename(file, path.extname(file));
     // Native：字体只在 APK 内，OTA 页也要从 Capacitor 源路径加载
-    out[key] = '/app/sample-project/' + nativeAssetUrl(file);
+    out[key] = '/app/tenonrail/' + nativeAssetUrl(file);
   });
   return JSON.stringify(out);
 }
@@ -175,8 +175,8 @@ function renderServiceWorkerBootstrap(repoRoot) {
     scope: 'content',
     swUrl: 'sw.js?v=' + swVer,
     manifestUrl: '../api/asset-manifest.php?scope=content',
-    cacheName: 'sample-project-static-v1',
-    navCacheName: 'sample-project-nav-v1',
+    cacheName: 'tenonrail-static-v1',
+    navCacheName: 'tenonrail-nav-v1',
   };
   return (
     '<script>window.__SDY_WEB_BASE=window.__SDY_WEB_BASE||"' + require('./lib/tenonrail-project-config.cjs').get(undefined,'server.webBase') + '/";</script>\n    ' +
@@ -213,7 +213,7 @@ function expandPhpFile(abs) {
   return html.replace(re, function (_m, expr) {
     const child = phpRequireAbs(expr, base);
     if (!child || !fs.existsSync(child)) {
-      throw new Error('[sample-project] missing include ' + expr);
+      throw new Error('[tenonrail] missing include ' + expr);
     }
     return expandPhpFile(child);
   });
@@ -223,7 +223,7 @@ function assertNoPhp(html, label) {
   if (/<\?(?:php|=)/i.test(html)) {
     const idx = html.search(/<\?(?:php|=)/i);
     const snippet = html.slice(Math.max(0, idx - 40), idx + 80).replace(/\s+/g, ' ');
-    throw new Error('[sample-project] ' + label + ' still contains PHP near: ' + snippet);
+    throw new Error('[tenonrail] ' + label + ' still contains PHP near: ' + snippet);
   }
 }
 
@@ -255,10 +255,10 @@ function exportContentIndexHtml(repoRoot, bundleRoot) {
     renderCssTags(repoRoot, vm.cssFiles)
   );
 
-  html = html.replace(/<\?php \$sdyImgs = TenonRailContentVersionManager::getImagesConfig\(\); \?>\s*/m, '');
+  html = html.replace(/<\?php \$tenonrailImgs = TenonRailContentVersionManager::getImagesConfig\(\); \?>\s*/m, '');
 
   html = html.replace(
-    /<\?php echo htmlspecialchars\(\$sdyImgs\['([^']+)'\] \?\? '', ENT_QUOTES, 'UTF-8'\); \?>/g,
+    /<\?php echo htmlspecialchars\(\$tenonrailImgs\['([^']+)'\] \?\? '', ENT_QUOTES, 'UTF-8'\); \?>/g,
     function (_m, key) {
       return imageUrls[key] || '';
     }
@@ -293,61 +293,61 @@ function exportContentIndexHtml(repoRoot, bundleRoot) {
 
   /* 2026-11-23 主人口径：「以后只打带开关的付费版，由站长控制开关」——打包侧不再按 flag 出免费形态。
      包内烧的 `listing_free` 只作**离线兜底初值**（恒 paid）；真实态由 `api/app-state.php` 运行时回填
-     （`content/js/native/native-bootstrap.js` 把服务端值写回 `SDY_SERVER_BOOT.listing_free`）。
+     （`content/js/native/native-bootstrap.js` 把服务端值写回 `TENONRAIL_SERVER_BOOT.listing_free`）。
      旧写法按仓库 flag 决定 html class 与 boot 值，flag 一旦与服务端走散就打出免费包（本次事故根因）。 */
   html = html.replace(
-    /<html lang="zh-CN"<\?php echo \$sdyListingFree \? ' class="tenonrail-listing-free"' : ''; \?>>/,
+    /<html lang="zh-CN"<\?php echo \$tenonrailListingFree \? ' class="tenonrail-listing-free"' : ''; \?>>/,
     '<html lang="zh-CN">'
   );
 
   html = html.replace(
-    /<script>window\.SDY_SERVER_BOOT=<\?php echo json_encode\([\s\S]*?\); \?>;<\/script>/,
-    '<script>window.SDY_SERVER_BOOT={"isLoggedIn":false,"userId":0,"username":"","nickname":"","level":"","listing_free":false};</script>'
+    /<script>window\.TENONRAIL_SERVER_BOOT=<\?php echo json_encode\([\s\S]*?\); \?>;<\/script>/,
+    '<script>window.TENONRAIL_SERVER_BOOT={"isLoggedIn":false,"userId":0,"username":"","nickname":"","level":"","listing_free":false};</script>'
   );
   html = html.replace(
-    /<script>window\.SDY_RECOMMEND_BOOTSTRAP=<\?php echo json_encode\(\$sdyRecBoot, JSON_UNESCAPED_UNICODE \| JSON_UNESCAPED_SLASHES\); \?>;<\/script>/,
-    '<script>window.SDY_RECOMMEND_BOOTSTRAP={"seed":"","mode":"recent","items":[],"slideshow":[],"pageSize":18};</script>'
+    /<script>window\.TENONRAIL_RECOMMEND_BOOTSTRAP=<\?php echo json_encode\(\$tenonrailRecBoot, JSON_UNESCAPED_UNICODE \| JSON_UNESCAPED_SLASHES\); \?>;<\/script>/,
+    '<script>window.TENONRAIL_RECOMMEND_BOOTSTRAP={"seed":"","mode":"recent","items":[],"slideshow":[],"pageSize":18};</script>'
   );
   html = html.replace(
-    /<div class="home-slideshow-wrapper" id="home-slideshow"<\?php echo \$sdyRecSlideHtml === '' \? ' hidden' : ''; \?>>/,
+    /<div class="home-slideshow-wrapper" id="home-slideshow"<\?php echo \$tenonrailRecSlideHtml === '' \? ' hidden' : ''; \?>>/,
     '<div class="home-slideshow-wrapper" id="home-slideshow" hidden>'
   );
   html = html.replace(
-    /<div class="home-slideshow-container" id="home-slideshow-slides"><\?php echo \$sdyRecSlideHtml; \?><\/div>/,
+    /<div class="home-slideshow-container" id="home-slideshow-slides"><\?php echo \$tenonrailRecSlideHtml; \?><\/div>/,
     '<div class="home-slideshow-container" id="home-slideshow-slides"></div>'
   );
   html = html.replace(
-    /<div class="home-page-loading" id="home-recommend-loading"<\?php echo \$sdyRecUseSsr && \$sdyRecGridHtml !== '' \? ' hidden' : ''; \?>>/,
+    /<div class="home-page-loading" id="home-recommend-loading"<\?php echo \$tenonrailRecUseSsr && \$tenonrailRecGridHtml !== '' \? ' hidden' : ''; \?>>/,
     '<div class="home-page-loading" id="home-recommend-loading">'
   );
   html = html.replace(
-    /<div class="home-work-grid" id="home-work-grid"><\?php echo \$sdyRecGridHtml; \?><\/div>/,
+    /<div class="home-work-grid" id="home-work-grid"><\?php echo \$tenonrailRecGridHtml; \?><\/div>/,
     '<div class="home-work-grid" id="home-work-grid"></div>'
   );
   html = html.replace(
-    /<script>window\.SDY_CONTENT_IMAGES=<\?php echo json_encode\(TenonRailContentVersionManager::getImagesConfig\(\), JSON_UNESCAPED_UNICODE \| JSON_UNESCAPED_SLASHES\); \?>;<\/script>/,
-    '<script>window.SDY_CONTENT_IMAGES=' + renderImagesConfig(repoRoot, vm.imageKeys) + ';</script>'
+    /<script>window\.TENONRAIL_CONTENT_IMAGES=<\?php echo json_encode\(TenonRailContentVersionManager::getImagesConfig\(\), JSON_UNESCAPED_UNICODE \| JSON_UNESCAPED_SLASHES\); \?>;<\/script>/,
+    '<script>window.TENONRAIL_CONTENT_IMAGES=' + renderImagesConfig(repoRoot, vm.imageKeys) + ';</script>'
   );
   html = html.replace(
-    /<script>window\.SDY_CONTENT_FONTS=<\?php echo json_encode\(TenonRailContentVersionManager::getFontsConfig\(\), JSON_UNESCAPED_UNICODE \| JSON_UNESCAPED_SLASHES\); \?>;<\/script>/,
-    '<script>window.SDY_CONTENT_FONTS=' + renderFontsConfig(repoRoot, vm.fontFiles) + ';</script>'
+    /<script>window\.TENONRAIL_CONTENT_FONTS=<\?php echo json_encode\(TenonRailContentVersionManager::getFontsConfig\(\), JSON_UNESCAPED_UNICODE \| JSON_UNESCAPED_SLASHES\); \?>;<\/script>/,
+    '<script>window.TENONRAIL_CONTENT_FONTS=' + renderFontsConfig(repoRoot, vm.fontFiles) + ';</script>'
   );
   html = html.replace(
     /<\?php echo TenonRailContentVersionManager::renderJsTags\(\); \?>/,
     renderJsTags(repoRoot, vm.jsFiles, bundleRoot)
   );
   html = html.replace(
-    /<\?php sample-project_render_service_worker_bootstrap\('content', '\.\.\/api\/asset-manifest\.php\?scope=content', 'sw\.js'\); \?>/,
+    /<\?php tenonrail_render_service_worker_bootstrap\('content', '\.\.\/api\/asset-manifest\.php\?scope=content', 'sw\.js'\); \?>/,
     renderServiceWorkerBootstrap(repoRoot)
   );
 
   html = html.replace(/#059669/g, '#8EE0CF');
 
-  const cfgJs = path.join(repoRoot, 'mobile', 'www', 'sample-project-app-config.js');
+  const cfgJs = path.join(repoRoot, 'mobile', 'www', 'tenonrail-app-config.js');
   if (fs.existsSync(cfgJs)) {
     html = html.replace(
       '<script src="js/config.js',
-      '<script src="js/sample-project-app-config.js"></script>\n    <script src="js/config.js'
+      '<script src="js/tenonrail-app-config.js"></script>\n    <script src="js/config.js'
     );
   }
 
@@ -358,7 +358,7 @@ function exportContentIndexHtml(repoRoot, bundleRoot) {
   fs.mkdirSync(bundleRoot, { recursive: true });
   fs.writeFileSync(outPath, html, 'utf8');
   const bytes = Buffer.byteLength(html, 'utf8');
-  console.log('[sample-project] exported content index.html (' + bytes + ' bytes)');
+  console.log('[tenonrail] exported content index.html (' + bytes + ' bytes)');
   return { ok: true, bytes: bytes };
 }
 
@@ -374,6 +374,6 @@ module.exports = { exportContentIndexHtml, shellIndexAfterStrip, stripRemainingP
 
 if (require.main === module) {
   const repoRoot = path.resolve(__dirname, '..');
-  const bundleRoot = path.join(repoRoot, 'mobile', 'www', 'app', 'sample-project');
+  const bundleRoot = path.join(repoRoot, 'mobile', 'www', 'app', 'tenonrail');
   exportContentIndexHtml(repoRoot, bundleRoot);
 }
