@@ -256,7 +256,7 @@ function selfCheck() {
     'actCompact',
   ].join('\n');
   pass('bb 硬锚绿', checkFullScanGap(bbGood).length === 0);
-  pass('bb 旧行号:23 红', checkFullScanGap(bbGood + '\ntenonrailLoadCut.js:23 _loadWantId').some(function (x) { return /:23/.test(x); }));
+  pass('bb 旧行号:23 红', checkFullScanGap(bbGood + '\nsdyLoadCut.js:23 _loadWantId').some(function (x) { return /:23/.test(x); }));
   const bcGood = [
     bbGood.replace('2026-10-09bb', '2026-10-09bc'),
     '现网回读',
@@ -301,7 +301,7 @@ function selfCheck() {
   pass('be 硬锚绿', checkFullScanGap(beGood).length === 0);
   pass(
     'be release:414 红',
-    checkFullScanGap(beGood + '\ntenonrailPlayerNative.js:414 release').some(function (x) {
+    checkFullScanGap(beGood + '\nsdyPlayerNative.js:414 release').some(function (x) {
       return /:414/.test(x);
     })
   );
