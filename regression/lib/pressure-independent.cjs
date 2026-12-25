@@ -18,7 +18,7 @@ function put(dir,name,bytes) {
 function duplicate(db,row,seal) {
   const validated=require('./pressure-proof.cjs').reviewArchive(db,row);
   A.equal(validated.proof,seal);
-  const base=path.join(db.key,'.tenonrail','acceptance','pressure',db.project);
+  const base=path.join(db.key,'.sdy','acceptance','pressure',db.project);
   const source=path.join(base,row.tag+'-audit');
   const dir=fs.mkdtempSync(path.join(base,'independent-'));
   const check=obs.raw(source,'verification.json');
