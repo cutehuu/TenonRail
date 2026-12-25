@@ -28,7 +28,7 @@ function _stdBase(root) {
   return root;
 }
 const BASELINE_REL = 'scripts/tenonrail-probe-baseline.cjs';
-const JAVA_DIR = 'mobile/android/app/src/main/java/com/your-project/app';
+const JAVA_DIR = 'mobile/android/app/src/main/java/com/tenonrail/app';
 const GATE_FROM = '2026-10-19';
 
 function readFile(root, rel) {
