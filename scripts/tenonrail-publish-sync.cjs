@@ -448,13 +448,6 @@ function runSync(opts={}) {
   if (auto && !opts.dry) writeState(st.head,checkpoint);
   try {
     if (!opts.dry) {
-      // 不以无关提交覆盖在途失败。复验红即使已经提交也不能靠“字节已齐”自动消掉。
-      if (st?.verifyFailed && st?.recheck?.length && (auto || push || st.pending?.includes(manual))) {
-        recheckImpact(st);
-        delete checkpoint.verifyFailed;
-        delete checkpoint.failedAt;
-        delete checkpoint.recheck;
-      }
       if (auto) {
         const branch=git(TARGET,['symbolic-ref','--short','HEAD']).toString().trim();
         const tracking=rev(TARGET,'refs/remotes/origin/'+branch);
@@ -472,6 +465,13 @@ function runSync(opts={}) {
       verify(list) {
         const id=rev(TARGET);
         // 允许先提交修复本身，重跑用的是改后实物。
+        // 上次复验红也可能是验红器自身缺口锁住了修复件本件：先让本批待同步件入库，再用改后实物重跑原判据。
+        if (st?.verifyFailed && st?.recheck?.length && (auto || push || st.pending?.includes(manual))) {
+          recheckImpact(st);
+          delete checkpoint.verifyFailed;
+          delete checkpoint.failedAt;
+          delete checkpoint.recheck;
+        }
         verifyManual(manualFailures,manual,push);
         for (const row of list) {
           verifyAt(row.to,row.text,id);
