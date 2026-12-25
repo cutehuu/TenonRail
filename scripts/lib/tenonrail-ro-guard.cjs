@@ -129,7 +129,7 @@ module.exports = { install: install, unlockSync: unlockSync, isProtected: isProt
 /* 2026-11-30 preload 模式：经 NODE_OPTIONS=--require 本文件预加载时自动装哨兵。
    这是"受控进程"标记——只有中控台派发时才设这个 NODE_OPTIONS；agent 的 Edit/裸 node 没有，
    所以它们写受保护文件吃 EPERM。受控进程内任何 fs.writeFileSync 自动解锁写后恢复。 */
-if (process.env.TENONRAIL_RO_GUARD_PRELOAD === '1') install(null, __filename);
+if (process.env.SDY_RO_GUARD_PRELOAD === '1') install(null, __filename);
 
 /* probe */
 
