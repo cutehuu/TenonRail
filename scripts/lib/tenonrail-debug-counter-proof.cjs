@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 'use strict';
-/* tenonrail:debug-part-mold seed=2026-11-27T15:19:52.377Z */
+/* sdy:debug-part-mold seed=2026-11-27T15:19:52.377Z */
 /**
  * counterProof —— 反证召唤：根因结论必须配独立文件的证伪证据，否则召唤agent补，防自说自话
  *
