@@ -19,7 +19,7 @@ const ref=({intentVersion,decisionVersion,decisionDigest})=>({intentVersion,deci
 function prefixFor(book,runId,create=false) {
   const home=path.resolve(book);
   const local=path.join(root,'docs','_机器账本','册','console-dispatch.jsonl');
-  const dir=home===local?path.join(root,'.sdy','first-bodies'):home+'.first';
+  const dir=home===local?path.join(root,'.tenonrail','first-bodies'):home+'.first';
   if(create)fs.mkdirSync(dir,{recursive:true});
   need(!path.relative(dir,fs.realpathSync.native(dir)),'unsafe-archive');
   return path.join(dir,hash(runId));
