@@ -3,7 +3,7 @@
  * 清扫机 · 回收站与任务侧车。
  * 只按 $I 原路径认机器脏件，不整仓清空系统回收站（桌面音频／直播文档留着）。
  * WorkBuddy／Cursor／Qoder／豆包／系统 TEMP 的缓存与临时文件：额度内每次抽一点。
- * 活 TEMP（本机 TMP=<PROJECT_HOME>\\.tmp）禁止整目录 rd。登录态／对话／sqlite 不动。
+ * 活 TEMP（本机 TMP=<MACHINE_HOME>\\.tmp）禁止整目录 rd。登录态／对话／sqlite 不动。
  */
 const fs = require('fs');
 const os = require('os');
@@ -27,7 +27,7 @@ function offSafeDelete() {
 function parseOrigFromI(buf) {
   if (!buf || !buf.length) return '';
   const u = Buffer.from(buf).toString('utf16le');
-  const m = u.match(/[A-Za-z]:\\[^\u0000]+/);
+  const m = u.match(/[A-Za-z]:\\[^\u0000]+|<[^>]+>\\[^\u0000]+/);
   return m ? m[0].replace(/\u0000.*$/, '') : '';
 }
 
@@ -39,7 +39,7 @@ function globalJunk(n) {
   if (/\\agent-tools\\/i.test(n)) return true;
   if (/ps-script-/i.test(n)) return true;
   if (/statsig-cache\.json\./i.test(n)) return true;
-  if (/\\ximu\\\.cache\\tmp\\/i.test(n)) return true;
+  if (/\\other-project\\\.cache\\tmp\\/i.test(n)) return true;
   if (/\\cursor-compile-cache\\/i.test(n)) return true;
   if (/\\(Cache|Code Cache|GPUCache|CachedData|Crashpad|DawnGraphiteCache|DawnWebGPUCache)\\/i.test(n)
     && /Cursor|CodeBuddy|Qoder|Doubao|WorkBuddy/i.test(n)) return true;
@@ -48,8 +48,8 @@ function globalJunk(n) {
   if (/\\tenonrail-worktrees\\/i.test(n)) return true;
   if (/\\\.workbuddy\\tmp\\/i.test(n)) return true;
   if (/\\\.tmp-/i.test(n)) return true;
-  if (/\\\.build\\/i.test(n) && /tenonrail/i.test(n)) return true;
-  if (/\\node_modules\\/i.test(n) && /tenonrail/i.test(n)) return true;
+  if (/\\\.build\\/i.test(n) && /your-project/i.test(n)) return true;
+  if (/\\node_modules\\/i.test(n) && /your-project/i.test(n)) return true;
   if (/\\scripts\\_probe-/i.test(n) || /\\scripts\\_rev-tmp-/i.test(n)) return true;
   return false;
 }
@@ -61,7 +61,7 @@ function isRecycleJunkOrig(orig, deps) {
   const prefix = root ? root.toLowerCase() + '\\' : '';
   if (prefix && n.toLowerCase().indexOf(prefix) === 0) {
     /* 仓内文件只按仓内相对路径判：clean-smoke 把 worktree 建在缓存 TEMP 下，
-       整条绝对路径会命中 \ximu\.cache\tmp\，把 AGENTS.md 误判成垃圾（2026-11-20 事故）。 */
+       整条绝对路径会命中 \other-project\.cache\tmp\，把 AGENTS.md 误判成垃圾（2026-11-20 事故）。 */
     const rel = posix(n.slice(root.length + 1));
     const relWin = String(rel).replace(/\//g, '\\');
     const junk = deps && deps.isJunk;
@@ -215,7 +215,7 @@ function agentToolsDirs() {
 }
 
 function repoTmp() {
-  return path.join('G:', 'tenonrail', '.tmp');
+  return path.join('G:', 'your-project', '.tmp');
 }
 
 function electronLeaves() {

@@ -3991,6 +3991,20 @@
         "scripts/lib/tenonrail-suite-triad.cjs"
       ],
       "name": "套件三道账"
+    },
+    {
+      "id": "sweep-recycle",
+      "kind": "part",
+      "machine": "all",
+      "provides": "清扫机 · 回收站与任务侧车。（入口见 scripts/lib/tenonrail-sweep-recycle.cjs）",
+      "entry": "scripts/lib/tenonrail-sweep-recycle.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-sweep-recycle.cjs"
+      ],
+      "name": "清扫机"
     }
   ]
 }
