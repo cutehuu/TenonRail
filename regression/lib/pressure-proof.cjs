@@ -22,7 +22,7 @@ function local(file,dir){
 function bytes(file){local(file,false);return fs.readFileSync(file);}
 function safePart(x){
   return /^[\w.\-\u4e00-\u9fa5]{1,140}$/u.test(x)&&!x.endsWith('.')&&
-    (!x.startsWith('.')||x==='.git'||x==='.sdy')&&!/^(?:con|nul|aux|prn|com\d|lpt\d)(?:\.|$)/i.test(x);
+    (!x.startsWith('.')||x==='.git'||x==='.tenonrail')&&!/^(?:con|nul|aux|prn|com\d|lpt\d)(?:\.|$)/i.test(x);
 }
 function directory(base,rel,create){
   local(base,true);
@@ -37,7 +37,7 @@ function directory(base,rel,create){
 function location(db,tag,create){
   check(label.test(tag)&&/^[\w][\w.-]*$/.test(db.project),'项目或批次不符');
   const root=path.resolve(db.key);
-  const rel='.sdy/acceptance/pressure/'+db.project+'/'+tag+'-audit';
+  const rel='.tenonrail/acceptance/pressure/'+db.project+'/'+tag+'-audit';
   return directory(root,rel,create);
 }
 function original(tag){
@@ -57,7 +57,7 @@ function census(dir){
     const base=path.join(dir,rel);
     local(base,true);
     for(const name of fs.readdirSync(base).sort()){
-      check(safePart(name)&&name!=='.sdy'&&!/^(?:id_rsa|credentials?|secrets?)(?:\.|$)/i.test(name),'未知或敏感文件名');
+      check(safePart(name)&&name!=='.tenonrail'&&!/^(?:id_rsa|credentials?|secrets?)(?:\.|$)/i.test(name),'未知或敏感文件名');
       const key=rel?rel+'/'+name:name,file=path.join(base,name);
       check(tree.length<40000&&key.split('/').length<26,'原件数量或深度超限');
       if(!rel)check(uuid.test(name)||/^(packages|calibration|freeze\.json|(?:pilot-)?review\.json|(?:(?:started|interrupted)-)?S[1-6]-[1-5]-[ABC]\.json)$/.test(name),'未登记的批次文件');
@@ -343,7 +343,7 @@ function summary(dir,source,v){
     })};
 }
 function lookup(db,row){
-  const raw=path.resolve(db.key,'.sdy/acceptance/pressure',db.project,row.tag+'-audit','verification.json');
+  const raw=path.resolve(db.key,'.tenonrail/acceptance/pressure',db.project,row.tag+'-audit','verification.json');
   if(!fs.existsSync(raw))return null;
   const dir=location(db,row.tag,false),v=JSON.parse(bytes(path.join(dir,'verification.json')));
   check(v.project===db.project,'回执串项目');
