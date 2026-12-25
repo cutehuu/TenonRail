@@ -115,7 +115,7 @@ function experimentInputs(machineRoot,prior) {
   if(!prior)return {skill:path.resolve(machineRoot,'../tenonrail-skill'),file:process.env.TENONRAIL_PRESSURE_MODEL};
   const {project,tag,model,modelHash,shell}=prior;
   insist(/^[a-zA-Z0-9][\w.-]*$/.test(project)&&/^tr-(?:pilot|lab)-[a-zA-Z0-9]{6}$/.test(tag),'复测来源未登记');
-  const skill=path.join(machineRoot,'.sdy','acceptance','pressure',project,tag+'-audit',tag,'packages','skill');
+  const skill=path.join(machineRoot,'.tenonrail','acceptance','pressure',project,tag+'-audit',tag,'packages','skill');
   insist(!path.relative(skill,fs.realpathSync.native(skill)),'原批技能壳目录已重定向');
   const files=Object.fromEntries(['SKILL.md','scripts/tenonrail.cjs','package.json'].map(k=>[k,sha(observe.raw(skill,k))]));
   insist(same(files,shell?.files)&&sha(JSON.stringify(files))===shell.sha256,'原批公共技能壳内容不符');
