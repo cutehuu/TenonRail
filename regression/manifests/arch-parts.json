@@ -3930,6 +3930,20 @@
         "scripts/lib/tenonrail-plan-review-diff.cjs"
       ],
       "name": "审核对照块的唯一解析与重"
+    },
+    {
+      "id": "plan-section",
+      "kind": "part",
+      "machine": "all",
+      "provides": "方案 md 取节：标题行允许多余后缀 ，与 extractSection 同口径。（入口见 scripts/lib/tenonrail-plan-section.cjs）",
+      "entry": "scripts/lib/tenonrail-plan-section.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-plan-section.cjs"
+      ],
+      "name": "方案 md 取节"
     }
   ]
 }
