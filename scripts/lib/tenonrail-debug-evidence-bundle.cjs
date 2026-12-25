@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 'use strict';
-/* tenonrail:debug-part-mold seed=2026-11-27T14:55:31.374Z */
+/* sdy:debug-part-mold seed=2026-11-27T14:55:31.374Z */
 /**
  * evidenceBundle —— 证据压缩：去重并按因果价值排序裁成结构化bundle，不堆上下文，机器做结构agent判因果
  *
