@@ -51,7 +51,8 @@ function publishEffects(scenario = 'new') {
       './lib/tenonrail-release-env.cjs': {applyReleaseEnv() {}, describeReleaseEnv: () => 'fixture'},
       /* 2026-12-10（断言过期）：publish-mobile-native-ota.cjs 新增 require('./lib/tenonrail-project-config.cjs').host()，
          桩表没跟上 ⇒ 四条全红「Unexpected dependency」。补桩（只用 host()）。 */
-      './lib/tenonrail-project-config.cjs': {host: () => 'https://tenonrail.example'},
+      './lib/tenonrail-project-config.cjs': {host: () => 'https://tenonrail.example',
+        get: (p,k) => k === 'server.webBase' ? '/tenonrail' : (k === 'server.verifyBase' ? 'https://tenonrail.example/tenonrail' : '')},
       './tenonrail-release-guard.cjs': {enter() {}},
       './inject-ota-runtime-into-bundle.cjs': {injectOtaRuntimeIntoBundle() {}},
       './ota-history.cjs': {archiveCurrent(dir) { assert.equal(dir, held); events.push('archive'); }},
