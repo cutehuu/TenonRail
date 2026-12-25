@@ -7,7 +7,7 @@ const os=require('node:os');
 const crypto=require('node:crypto');
 const {spawnSync}=require('node:child_process');
 const BASE='bd2c248d5b6be5a5d7207fa02d81900ae8a90368';
-const PACK='scripts/tenonrail-package.cjs';
+const PACK='scripts/tenonrail-machine-pack.cjs';
 const ENTRY='scripts/tenonrail.cjs';
 const SHELL=['SKILL.md',ENTRY,'package.json'];
 // 预演会核验排障、写稿入口存在。只带这两件及预演读取的程序和公开登记表。
