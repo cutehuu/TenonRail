@@ -237,7 +237,7 @@ function revision(rows,row,saved) {
 }
 function storage(book,first) {
   const local=path.join(machine,'docs','_机器账本','册','console-dispatch.jsonl');
-  const folder=same(local,path.resolve(book))?path.join(machine,'.tenonrail','inputs'):path.resolve(book)+'.inputs';
+  const folder=same(local,path.resolve(book))?path.join(machine,'.sdy','inputs'):path.resolve(book)+'.inputs';
   return path.join(folder,hash(first.runId)+'.json');
 }
 function binding(book,row) {
