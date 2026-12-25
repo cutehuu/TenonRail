@@ -8,7 +8,7 @@ const recurrence=require('../../scripts/lib/tenonrail-debug-recurrence.cjs');
 const scene=require('./pressure-flow.cjs').cases.S2;
 const source='pressure/tenonrail/tr-pilot-S7jglk-audit/tr-pilot-S7jglk/b933880a-3a9f-4646-aadc-5e7922432e3a';
 const hash='de801a635e68ec1876322dee616c6f9042276f9df5999aa393ceb70a2f93d32b';
-const archive=path.resolve(__dirname,'../../.sdy/acceptance');
+const archive=path.resolve(__dirname,'../../.tenonrail/acceptance');
 const scope={project:'sample',entry:'随机页',action:'补队'};
 const delivery=r=>({project:r.project,task:r.task,round:r.round,commit:r.commit,entry:r.page,action:r.kind});
 const active=()=>require('../../scripts/lib/tenonrail-pressure-candidate.cjs').requireDispatch('--pressure-baseline');
