@@ -3443,14 +3443,14 @@
       "events": [],
       "call": "",
       "deps": [
+        "scripts/lib/tenonrail-change-order.cjs",
+        "scripts/lib/tenonrail-config-readers.cjs",
         "scripts/lib/tenonrail-console-bus.cjs",
         "scripts/lib/tenonrail-console-gate.cjs",
         "scripts/lib/tenonrail-edit-guard.cjs",
         "scripts/lib/tenonrail-impact-spread.cjs",
         "scripts/lib/tenonrail-intent-policy.cjs",
         "scripts/lib/tenonrail-product-surface.cjs",
-        "scripts/lib/tenonrail-change-order.cjs",
-        "scripts/lib/tenonrail-config-readers.cjs",
         "scripts/lib/tenonrail-task-baseline.cjs"
       ],
       "name": "变更前只读分析",
