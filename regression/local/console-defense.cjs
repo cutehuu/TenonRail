@@ -326,7 +326,7 @@ function run() {
     const src = fs.readFileSync(abs, 'utf8');
     const set = new Set();
     let m;
-    const r1 = /(?:argVal|argval|argIndexOf|flagVal|has|indexOf|includes|startsWith|filter)\s*\(\s*'(--[a-z0-9-]+)'/g;
+    const r1 = /(?:argVal|argval|argIndexOf|flagVal|has|indexOf|(?:process\.argv|argv|args)\.includes|startsWith|filter)\s*\(\s*'(--[a-z0-9-]+)'/g;
     while ((m = r1.exec(src)) !== null) set.add(m[1]);
     const r2 = /['"](--[a-z0-9-]{2,})['"]\s*(?:===|!==)/g;
     while ((m = r2.exec(src)) !== null) set.add(m[1]);
