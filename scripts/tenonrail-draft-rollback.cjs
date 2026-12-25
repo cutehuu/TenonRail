@@ -122,6 +122,50 @@ function cleanSuiteRegistry(suiteFiles, root) {
   return cleaned;
 }
 
+/* A9：退役后的删稿、审结、回执、登记表与心跳在同一笔封存提交里落地。
+   旧实现只把 regression/local 套件交给 seal-commit，其余 D/M 留在工作树成半截提交。 */
+function gitChangedPaths(root, files) {
+  if (!files || !files.length) return [];
+  try {
+    const inside = cp.execFileSync('git', ['rev-parse', '--is-inside-work-tree'],
+      { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim() === 'true';
+    if (!inside) return [];
+    const out = cp.execFileSync('git', ['status', '--porcelain', '--'].concat(files),
+      { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+    const seen = [];
+    for (const line of String(out || '').split(/\r?\n/)) {
+      if (!line) continue;
+      let f = line.slice(3).trim();
+      const arrow = f.indexOf(' -> ');
+      if (arrow >= 0) f = f.slice(arrow + 4);
+      if (/^".*"$/.test(f)) { try { f = JSON.parse(f); } catch { /* 保留原文 */ } }
+      f = norm(f);
+      if (f && seen.indexOf(f) < 0) seen.push(f);
+    }
+    return seen;
+  } catch { return []; }
+}
+
+function sealRetired(root, candidates, why, runner) {
+  const changed = gitChangedPaths(root, candidates);
+  if (!changed.length) return { ok: true, files: [], why: '退役后工作树无待封存变更' };
+  const message = '退役封存：' + why + '；文件 ' + changed.join('、');
+  const args = [path.join(__dirname, 'tenonrail-seal-commit.cjs'), '--intent=explicit', '--allow-doc',
+    '--message=' + message].concat(changed.map(f => '--file=' + f), ['--why=' + why, '--apply']);
+  try {
+    const r = typeof runner === 'function' ? runner(args, { cwd: root })
+      : cp.spawnSync(process.execPath, args, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+    if (!r || r.status !== 0) {
+      return { ok: false, files: changed, pendingFiles: changed,
+        why: '退役封存失败，待提交文件：' + changed.join('、') + '；' + String((r && (r.stderr || r.stdout)) || '').slice(0, 200) };
+    }
+    return { ok: true, files: changed, why: message };
+  } catch (e) {
+    return { ok: false, files: changed, pendingFiles: changed,
+      why: '退役封存失败，待提交文件：' + changed.join('、') + '；' + String((e && e.message) || '').slice(0, 200) };
+  }
+}
+
 /** 真撤回：只认探针稿；删在盘件 + git rm --cached（若在册）；幂等 */
 function rollback(rel, opts) {
   const o = opts || {};
@@ -170,7 +214,8 @@ function rollback(rel, opts) {
   if (removed.length) {
     const books = require('./lib/tenonrail-machine-books.cjs');
     const row = { at: new Date().toISOString(), kind: 'draft-rollback',
-      draft: norm(rel), removed, waste: pr.waste || '', probe: pr.isProbe === true, why: o.why || '' };
+      draft: norm(rel), removed, waste: pr.waste || '', probe: pr.isProbe === true, why: o.why || '',
+      taskId: String(o.taskId || ''), supersededBy: String(o.supersededBy || ''), reason: pr.waste || o.why || '' };
     const bookOptions = path.relative(books.ROOT, CURRENT_ROOT) ? {root: CURRENT_ROOT} : {};
     const written = books.append('machine-write', row, {...bookOptions, durable:true});
     receipt = {id:written.id, recorded:written.totalOk === true};
@@ -179,28 +224,18 @@ function rollback(rel, opts) {
     return {ok:false, removed, registryCleaned, receipt, why:'部分或全部撤回已执行，正式账未写入'};
   }
   /* 2026-12-20 主人令·修根因1：撤稿产生删除，就由撤稿机自己提交删除（产生端自收口）。
-     旧实现"不 commit 留调用方"是契约真空——调用方没提交，留下未提交的 D，
-     tenonrail-no-handwrite 判红（12-19 实战：两个 heart 套件撤稿后 D 挂了一天）。
-     默认提交；self-check 夹具与显式 --no-commit 跳过。提交失败不回滚已删文件，如实报出。 */
+     A9 补全：删稿+审结+回执+knife-state+心跳+三表/分轨变更放进同一笔 explicit 封存提交；
+     封存失败列出待提交文件，不冒充已收口。 */
+  const registryFiles = registryCleaned.map(function (x) { return norm(x).replace(/:[^/:]+$/, ''); });
+  const commitCandidates = removed.concat(registryFiles).filter(function (x, i, a) { return a.indexOf(x) === i; });
   let commit = null;
   if (removed.length && !o.dryRun && o.commit !== false && o.unstage !== false) {
-    try {
-      const gitOk = cp.execFileSync('git', ['rev-parse', '--is-inside-work-tree'],
-        { cwd: CURRENT_ROOT, encoding: 'utf8', stdio: ['ignore','pipe','ignore'] }).trim() === 'true';
-      if (gitOk) {
-        const del = removed.filter(f => /^regression\/local\/[^/]+\.cjs$/.test(f));
-        // 只有套件(tracked)需要提交删除；稿文件是未跟踪的预览稿，调用方后续处理，不在这半截提交。
-        if (del.length) {
-          const why = '撤稿自收口：' + (o.why || '废稿撤回') + '；删套件 ' + del.join('、');
-          const args = [path.join(__dirname, 'tenonrail-seal-commit.cjs'), '--intent=explicit', '--allow-doc',
-            '--message=' + why].concat(del.map(f => '--file=' + f)).concat(['--why=' + why, '--apply']);
-          const out = cp.execFileSync(process.execPath, args,
-            { cwd: CURRENT_ROOT, encoding: 'utf8', stdio: ['ignore','pipe','pipe'] });
-          commit = { ok: true, files: del, why: why, out: String(out || '').slice(-200) };
-        }
-      }
-    } catch (e) {
-      commit = { ok: false, why: '删除已执行但提交未完成：' + (e && e.message || '').slice(0, 160) };
+    const why = '撤稿自收口：' + (o.why || pr.waste || '废稿撤回') + '；删 ' + removed.length + ' 件';
+    commit = sealRetired(CURRENT_ROOT, commitCandidates, why, o.sealRunner);
+    if (!commit.ok) {
+      return { ok: false, removed: removed, waste: pr.waste || '', commit,
+        registryCleaned: registryCleaned, receipt, pendingFiles: commit.pendingFiles || commit.files || [],
+        why: commit.why };
     }
   }
   return { ok: true, removed: removed, waste: pr.waste || '', commit,
@@ -215,7 +250,7 @@ function selfCheck() {
   /* 2026-12-08：夹具根不能用 os.tmpdir() —— 本机 TEMP 指向项目仓，
      os.tmpdir() 就是项目里的子目录，等于把夹具写进项目（教训⑨）。改到项目外固定位置；
      并建齐两条子目录（docs/wip/_drafts 与 regression/local），否则写后者会 ENOENT。 */
-  const _fxBase = process.env.SDY_SELFTEST_ROOT || require('node:os').tmpdir();
+  const _fxBase = process.env.TENONRAIL_SELFTEST_ROOT || '<MACHINE_ROOT>-probe';
   fs.mkdirSync(_fxBase, { recursive: true });
   const fixtureRoot = fs.mkdtempSync(path.join(_fxBase, '.self-'));
   const draftsDir = path.join(fixtureRoot, 'docs', 'wip', '_drafts');
@@ -227,13 +262,15 @@ function selfCheck() {
   function ck(n, ok) { checks.push({ name: n, ok: !!ok }); }
   const t = path.join(draftsDir, '__probe_selftest__.md');
   const companion = path.join(draftsDir, '__probe_selftest__.state.json');
+  const knife = path.join(draftsDir, '__probe_selftest__.knife-state.json');
   try {
     fs.writeFileSync(t, '<!-- sdy:probe -->\n' + '# 自测探针\n\n体裁：快稿\n');
     fs.writeFileSync(companion, '{}');
+    fs.writeFileSync(knife, '{}');
     const pr = probe('docs/wip/_drafts/__probe_selftest__.md');
     ck('探针稿被认出', pr.ok === true && pr.isProbe === true && pr.files.length >= 2);
     const rb = rollback('docs/wip/_drafts/__probe_selftest__.md', { unstage: false });
-    ck('真撤回：稿与副产物都删', rb.ok === true && !fs.existsSync(t) && !fs.existsSync(companion));
+    ck('真撤回：稿与副产物都删', rb.ok === true && !fs.existsSync(t) && !fs.existsSync(companion) && !fs.existsSync(knife));
     const records = require('./lib/tenonrail-machine-books.cjs')
       .read({file:path.join(fixtureRoot,'docs/_机器账本/_总账.jsonl'),sub:'machine-write'});
     ck('撤回动作按原稿和实物签收', rb.receipt.recorded && records.some(record =>
@@ -244,6 +281,7 @@ function selfCheck() {
   } finally {
     try { fs.unlinkSync(t); } catch (e) { /* */ }
     try { fs.unlinkSync(companion); } catch (e) { /* */ }
+    try { fs.unlinkSync(knife); } catch (e) { /* */ }
   }
   /* 反锁：非探针稿不许删 */
   const real = path.join(draftsDir, '__real_selftest__.md');
@@ -325,7 +363,46 @@ const draftAbs = path.join(CURRENT_ROOT, 'docs', 'wip', '_drafts', '__selftest_s
       && after.indexOf('__gone') < 0 && after.indexOf('keep.cjs') >= 0);
   } finally {
     try { fs.rmSync(tmpRoot, { recursive: true, force: true }); } catch (e) { /* */ }
-  }
+  };
+  (() => {
+    /* A9：退役一次封存提交（真 git 夹具，不碰正式仓）。 */
+    const sealRoot = fs.mkdtempSync(path.join(require('os').tmpdir(), 'tenonrail-rb-seal-'));
+    const git = (args, opts) => cp.execFileSync('git', args, { cwd: sealRoot, stdio: 'pipe', encoding: 'utf8', ...(opts || {}) });
+    try {
+      git(['init', '-q']); git(['config', 'user.email', 'selftest@example.invalid']); git(['config', 'user.name', 'selftest']);
+      fs.writeFileSync(path.join(sealRoot, 'draft.md'), '# 重复稿\n');
+      fs.writeFileSync(path.join(sealRoot, 'review.md'), '审结\n');
+      fs.writeFileSync(path.join(sealRoot, 'registry.json'), '{"keep":1}\n');
+      fs.writeFileSync(path.join(sealRoot, 'extra.txt'), 'x\n');
+      git(['add', '-A']); git(['commit', '-qm', 'init']);
+      fs.unlinkSync(path.join(sealRoot, 'draft.md'));
+      fs.unlinkSync(path.join(sealRoot, 'review.md'));
+      fs.writeFileSync(path.join(sealRoot, 'registry.json'), '{"keep":0}\n');
+      let seen = [];
+      const stub = (args) => {
+        seen = args.slice();
+        const files = args.filter(a => a.indexOf('--file=') === 0).map(a => a.slice(7));
+        const msg = (args.filter(a => a.indexOf('--message=') === 0)[0] || '').slice(10);
+        git(['add', '-A', '--'].concat(files));
+        git(['commit', '-qm', msg, '--'].concat(files));
+        return { status: 0 };
+      };
+      const sealed = sealRetired(sealRoot, ['draft.md', 'review.md', 'registry.json', 'missing-untracked.md'], '重复稿退役', stub);
+      const clean = git(['status', '--porcelain']).trim() === '';
+      ck('A9 一次封存：删稿/审结/登记同一笔 explicit 提交且工作树干净',
+        sealed.ok && ['draft.md', 'review.md', 'registry.json'].every(f => sealed.files.includes(f))
+        && !sealed.files.includes('missing-untracked.md') && seen.includes('--intent=explicit')
+        && seen.includes('--allow-doc') && clean);
+      fs.unlinkSync(path.join(sealRoot, 'extra.txt'));
+      fs.writeFileSync(path.join(sealRoot, 'registry.json'), '{"keep":2}\n');
+      const bad = sealRetired(sealRoot, ['extra.txt', 'registry.json'], '失败测试', () => ({ status: 1, stderr: 'denied' }));
+      ck('A9 封存失败列出待提交文件且不报成功',
+        bad.ok === false && bad.pendingFiles.includes('extra.txt') && bad.pendingFiles.includes('registry.json')
+        && /待提交文件/.test(bad.why || ''));
+    } finally {
+      try { fs.rmSync(sealRoot, { recursive: true, force: true }); } catch (e) { /* */ }
+    }
+  })();
   /* 还原根并清理夹具 */
   CURRENT_ROOT = savedRoot;
   try { fs.rmSync(fixtureRoot, { recursive: true, force: true }); } catch (e) { /* 尽力 */ }
@@ -360,12 +437,15 @@ function main() {
   if (!rel) { console.error('用法：--probe/--apply <稿> [--waste=<≥8字理由>]'); return 2; }
   const wasteArg = (a.slice(2).filter(function (x) { return x.indexOf('--waste=') === 0; })[0] || '').slice('--waste='.length);
   const whyArg = String((a.slice(2).filter(function (x) { return x.indexOf('--why=') === 0; })[0] || '').slice('--why='.length));
+  const taskIdArg = String((a.slice(2).filter(function (x) { return x.indexOf('--task-id=') === 0; })[0] || '').slice('--task-id='.length));
+  const supersededArg = String((a.slice(2).filter(function (x) { return x.indexOf('--superseded-by=') === 0; })[0] || '').slice('--superseded-by='.length));
   const r = a[0] === '--probe' ? probe(rel, { waste: wasteArg })
-    : rollback(rel, { why: whyArg, waste: wasteArg });
+    : rollback(rel, { why: whyArg, waste: wasteArg, taskId: taskIdArg, supersededBy: supersededArg });
   console.log(JSON.stringify(r, null, 2));
   return r.ok ? 0 : 1;
 }
 
 module.exports = { ROOT: ROOT, MARK: MARK, companions: companions, probe: probe,
-  rollback: rollback, cleanSuiteRegistry: cleanSuiteRegistry, selfCheck: selfCheck };
+  rollback: rollback, cleanSuiteRegistry: cleanSuiteRegistry, sealRetired: sealRetired,
+  gitChangedPaths: gitChangedPaths, selfCheck: selfCheck };
 if (require.main === module) process.exit(main());
