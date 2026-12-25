@@ -78,7 +78,9 @@ async function run() {
     pass('按照同轮线上证据收口后，未确认的清理独立延后且保留部分回执', checked.ok
       && deferred.effects.prune_ota.phase === 'deferred'
       && deferred.effects.prune_ota.receipt.partial === 'test-previous-evidence'
-      && deferred.steps.at(-1).status === 'deferred' && stateLib.reconciliationNeed(deferred).length === 0
+      && deferred.steps.at(-1).status === 'deferred'
+      && stateLib.reconciliationNeed(deferred).includes('prune_ota')
+      && stateLib.blocksNewRound(deferred) === true
       && prog.render(deferred, t0).some(line => line.includes('↷ 剪枝 OTA') && line.includes('待补做')));
     const uncertain = { ...prune, effects: { ...prune.effects, apk_upload: { phase: 'started' } } };
     fs.writeFileSync(statusFile, JSON.stringify(uncertain));
@@ -90,6 +92,74 @@ async function run() {
     pass('别轮或缺核对状态无法共享归档结论', stateLib.archivedRecovery({ ...state, runId: 'other' }, record) === null
       && stateLib.archivedRecovery({ ...state, effects: { ...state.effects, verify: undefined } }, record) === null
       && stateLib.archivedRecovery({ ...state, effects: { ...state.effects, apk_upload: undefined } }, record) === null);
+    /* A16a：清理 deferred 不得被 state=ok 吞掉；核对发版只展示待清理，重试确认后才收口。 */
+    const cleanupFile = path.join(dir, 'cleanup-state.json');
+    const frozen = path.join(dir, 'frozen-snapshot');
+    fs.mkdirSync(frozen);
+    fs.writeFileSync(cleanupFile, JSON.stringify({
+      runId: 'cleanup-run', preset: 'ota_fast', state: 'running', startedAt: new Date().toISOString(),
+      consoleRunId: 'cleanup-console', shipReadHead: sha, shipReadRoot: frozen, snapshotIso: true,
+      steps: [{ id: 'prune_ota', status: 'pending', ms: 0 }],
+      effects: {
+        verify: { phase: 'confirmed', receipt: { checked: true, revision: '17' } },
+        publish_ota: { phase: 'confirmed', receipt: { oss: true, revision: '17' }, request: { revision: '17' } },
+        upload_fast: { phase: 'confirmed', receipt: { revision: '17', packageSha256: zip } },
+      },
+    }));
+    const cleanupOpts = { file: cleanupFile, runId: 'cleanup-run' };
+    stateLib.stepStart('prune_ota', cleanupOpts);
+    const failedReceipt = { schema: 2, status: 'failed', why: '清理命令失败，按原轮日志核对',
+      operations: [
+        { file: 'scripts/prune-retired-bundle-files.cjs', ok: true, site: { runId: 'cleanup-run' } },
+        { file: 'scripts/prune-ota-oss.cjs', ok: false, error: '清理命令失败，按原轮日志核对' },
+      ] };
+    stateLib.stepEnd('prune_ota', { status: 'deferred', error: failedReceipt.why, receipt: failedReceipt }, cleanupOpts);
+    const pendingState = stateLib.finish({ ok: true, rev: '17' }, cleanupOpts);
+    const detail = stateLib.cleanupPendingDetail(pendingState);
+    const terminalPending = stateLib.reconcileTerminal({ file: cleanupFile });
+    const bus = require('../../scripts/lib/tenonrail-console-bus.cjs');
+    pass('A16a：清理失败的轮次保留 cleanup-pending 与待清理对象，不冒充 state=ok', pendingState.state === 'cleanup-pending'
+      && pendingState.effects.prune_ota.phase === 'deferred' && pendingState.cleanupPending?.step === 'prune_ota'
+      && stateLib.reconciliationNeed(pendingState).includes('prune_ota') && stateLib.blocksNewRound(pendingState) === true
+      && detail?.objects?.length >= 2 && /清理命令失败/.test(detail.why) && detail.original.runId === 'cleanup-run'
+      && detail.original.snapshotHead === sha && detail.frozenRoot === frozen
+      && stateLib.summarize({ file: cleanupFile }).includes('待清理 prune_ota'));
+    pass('A16a：核对发版不报全部完成，保留冻结快照与待清理台账', terminalPending.ok === false
+      && terminalPending.needs.includes('prune_ota') && terminalPending.cleanupPending?.original.runId === 'cleanup-run'
+      && stateLib.reclaimCleanupSnapshot(pendingState, { root: dir }).ok === false && fs.existsSync(frozen)
+      && bus.pendingCleanup(pendingState) === true);
+    let retryRejected = false;
+    try {
+      const cleanupRetry = await require('../../scripts/prune-ota-oss.cjs').retryCleanup(
+        pendingState, async () => { throw new Error('清理重试失败时不应误报成功'); }, { file: cleanupFile, root: dir });
+      retryRejected = cleanupRetry.status === 'failed' && !cleanupRetry.confirmed;
+    } catch (error) {
+      /* 公开独立仓没有授权项目配置，清理脚本顶层取项目即拒；状态与快照仍必须原样保留。 */
+      retryRejected = /未指定唯一接管项目/.test(String(error && error.message || error));
+    }
+    const afterFailedRetry = stateLib.readState(cleanupOpts);
+    pass('A16a：清理重试失败仍保留 cleanup-pending 与冻结快照', retryRejected
+      && afterFailedRetry.state === 'cleanup-pending'
+      && stateLib.cleanupDeferred(afterFailedRetry) === true && fs.existsSync(frozen));
+    const closedRow = { ...pendingState, ok: true, onlineRevision: '17', recordedInGit: true,
+      cleanupPending: bus.pendingCleanup(pendingState) };
+    const pendingOutcome = bus.releaseOutcome({ runId: 'cleanup-console', project: 'p', taskId: 't' }, {},
+      [closedRow], null, []);
+    pass('A16a：console 与状态账同口径，清理待核仍是 external-pending', pendingOutcome?.state === 'external-pending'
+      && pendingOutcome.currentStep === 'prune_ota' && pendingOutcome.needs.join() === 'prune_ota');
+    const protection = { runId: 'cleanup-run',
+      before: [{ channel: 'latest', revision: '17' }, { channel: 'stable', revision: '16' }],
+      after: [{ channel: 'latest', revision: '17' }, { channel: 'stable', revision: '16' }] };
+    const okReceipt = { schema: 2, status: 'ok', operations: [
+      { file: 'scripts/prune-retired-bundle-files.cjs', ok: true, site: { runId: 'cleanup-run' } },
+      { file: 'scripts/prune-ota-oss.cjs', ok: true, protection },
+    ] };
+    const accepted = stateLib.acceptCleanupReceipt(okReceipt, cleanupOpts);
+    const settledCleanup = stateLib.readState(cleanupOpts);
+    pass('A16a：清理重试成功后才收口状态，console 不再报待清理', accepted.ok && accepted.state === 'ok'
+      && settledCleanup.state === 'ok' && stateLib.reconciliationNeed(settledCleanup).length === 0
+      && stateLib.blocksNewRound(settledCleanup) === false && stateLib.cleanupPendingDetail(settledCleanup) === null
+      && stateLib.reconcileTerminal({ file: cleanupFile }).ok === true && bus.pendingCleanup(settledCleanup) === false);
     /* 2026-12-06 根治「两把尺」：起链闸与卫士同尺——已收口 failed 放行、未收口/running 仍挡。 */
     const reconEffects = { apk_upload: { phase: 'uncertain' }, verify: { phase: 'skipped' } };
     const settled = { state: 'failed', runId: 'r-settled', finishedAt: '2026-12-06T04:43:24.949Z', effects: reconEffects };
