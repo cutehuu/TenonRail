@@ -15,7 +15,7 @@
  * 幂等：索引已存在 → ok 跳过；表不存在 → 报错退出。App 库账号若无 ALTER 权限 → 捕获错误回报，改回库面板手工做。
  */
 'use strict';
-const TENONRAIL_HOST = require('./lib/tenonrail-project-config.cjs').host();
+const SDY_HOST = require('./lib/tenonrail-project-config.cjs').host();
 
 const fs = require('fs');
 const path = require('path');
@@ -123,11 +123,11 @@ conn
     process.exit(1);
   })
   .connect({
-    host: env.XIMU_SSH_HOST || env.TENONRAIL_SSH_HOST,
-    port: Number(env.XIMU_SSH_PORT || env.TENONRAIL_SSH_PORT || 22),
-    username: env.XIMU_SSH_USER || env.TENONRAIL_SSH_USER,
+    host: env.XIMU_SSH_HOST || env.SDY_SSH_HOST,
+    port: Number(env.XIMU_SSH_PORT || env.SDY_SSH_PORT || 22),
+    username: env.XIMU_SSH_USER || env.SDY_SSH_USER,
     privateKey: (function () {
-      const keyPath = env.XIMU_SSH_KEY || env.TENONRAIL_SSH_KEY || require('node:path').join(require('node:os').homedir(), '.ssh/tenonrail_root_ed25519_20261024');
+      const keyPath = env.XIMU_SSH_KEY || env.SDY_SSH_KEY || require('node:path').join(require('node:os').homedir(), '.ssh/tenonrail_root_ed25519_20261024');
       return fs.existsSync(keyPath) ? fs.readFileSync(keyPath) : undefined;
     })(),
     readyTimeout: 30000,
