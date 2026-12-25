@@ -8,7 +8,7 @@ const current=()=>require('../../scripts/lib/tenonrail-pressure-candidate.cjs').
 const phases={save:73,claim:74,accept:75,resume:0,again:0};
 function scope() {
   const issued=current(),key=obs.sha(JSON.stringify(issued));
-  const owner=path.resolve(__dirname,'../../.sdy/acceptance');
+  const owner=path.resolve(__dirname,'../../.tenonrail/acceptance');
   const dir=path.join(owner,'recover-'+key);
   const root=path.join(dir,'fixture');
   // 先核实本次派发，再加载续办适配器。无派发的请求不读取项目发布配置。
