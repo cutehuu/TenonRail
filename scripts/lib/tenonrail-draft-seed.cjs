@@ -277,11 +277,11 @@ function selfCheck() {
   pass('剥掉填法说明行（不带「文档≥」那句进稿）', good.ok && good.md.indexOf('文档≥') < 0);
   pass('标签行不剥（自审· 那行还在）', good.ok && /^自审·谁让条件为真：$/m.test(good.md));
   pass('补 census 对账节', good.ok && /^## 开刀轮红清单$/m.test(good.md) && /\| 红项原文 \|/.test(good.md));
-  /* 2026-11-22 夜：--shell 骨架的落刀正文节带 <!-- tenonrail:fill --> 注释，旧正则只认「## 落刀正文」行，
+  /* 2026-11-22 夜：--shell 骨架的落刀正文节带 <!-- sdy:fill --> 注释，旧正则只认「## 落刀正文」行，
      漏判成缺节又追加一个空节 → 两个落刀正文节，landing 判零步。反锁：带注释节不再重复插。 */
-  const shellWithLand = shell + '\n## 落刀正文 <!-- tenonrail:fill -->\n';
+  const shellWithLand = shell + '\n## 落刀正文 <!-- sdy:fill -->\n';
   const landSeed = buildSkeleton({ shellText: shellWithLand, target: 'docs/wip/_drafts/l.md', title: 'L', ver: '2026-11-16a' });
-  pass('带 tenonrail:fill 注释的落刀正文节不重复插入', landSeed.ok && (landSeed.md.match(/^##\s+落刀正文/mg) || []).length === 1);
+  pass('带 sdy:fill 注释的落刀正文节不重复插入', landSeed.ok && (landSeed.md.match(/^##\s+落刀正文/mg) || []).length === 1);
   pass('已拍板带编号框架', good.ok && /\| # \| 决定 \|/.test(good.md) && /\| 1 \| 待填 \|/.test(good.md));
   pass('文首带 H1 与四项元数据', good.ok && /^# T$/m.test(good.md) && /^文档版本：2026-11-16a\s*$/m.test(good.md) && /^体裁：子稿\s*$/m.test(good.md) && /^档：产品刀\s*$/m.test(good.md) && /^通道：日常\s*$/m.test(good.md) && /^写作成稿：未齐\s*$/m.test(good.md));
   pass('文档版本换成 seed 定的那一档', good.ok && good.md.indexOf('2026-10-14n') < 0);
