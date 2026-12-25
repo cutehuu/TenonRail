@@ -3565,13 +3565,32 @@
       "machine": "all",
       "provides": "首件采用核对。按原任务和运行定位封存件，从首次正文反解实际读取口并核对选口来源和直写预演实收。（入口见 scripts/lib/tenonrail-first-evidence.cjs）",
       "entry": "scripts/lib/tenonrail-first-evidence.cjs",
-      "triggers": "见分册手册；需要时 --match 查询本册",
+      "triggers": "",
       "events": [],
       "call": "",
       "deps": [
-        "scripts/lib/tenonrail-first-evidence.cjs"
+        "scripts/lib/tenonrail-config-readers.cjs",
+        "scripts/lib/tenonrail-draft-replay.cjs",
+        "scripts/lib/tenonrail-draft.cjs",
+        "scripts/lib/tenonrail-step-ir.cjs"
       ],
-      "name": "首件采用核对按原任务和运"
+      "name": "首件采用核对",
+      "activation": "机器正文或写稿步骤首次构造时封存，按原任务和运行复算接口来源",
+      "callers": [
+        "scripts/lib/tenonrail-first-body.cjs#reserve",
+        "scripts/lib/tenonrail-first-body.cjs#proof",
+        "scripts/lib/tenonrail-first-body.cjs#adoption",
+        "scripts/lib/tenonrail-task-result.cjs#adoption",
+        "scripts/lib/tenonrail-first-body.cjs#sealSteps",
+        "scripts/lib/tenonrail-task-result.cjs#draftAdoption"
+      ],
+      "builtins": [
+        "node:crypto",
+        "node:fs",
+        "node:path",
+        "node:util"
+      ],
+      "selfCheck": "node scripts/lib/tenonrail-first-evidence.cjs --self-check"
     },
     {
       "id": "module-impact",
