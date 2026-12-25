@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * 方案 md 取节：标题行允许多余后缀（如 `<!-- tenonrail:fill -->`），与 extractSection 同口径。
+ * 方案 md 取节：标题行允许多余后缀（如 `<!-- sdy:fill -->`），与 extractSection 同口径。
  * 2026-11-20：审结 suiteRels、活路闸等不再因严格 `^## 标题$` 漏节。
  */
 
@@ -39,10 +39,10 @@ function extractSection(md, titleRe) {
 
 /** 去掉 `##` 标题行尾部的 fill 标记（仅排版；不写回稿时保留标记供手写闸）。 */
 function stripFillMarkFromHeadings(md) {
-  const FILL_MARK = '<!-- tenonrail:fill -->';
+  const FILL_MARK = '<!-- sdy:fill -->';
   return lf(md).split('\n').map(function (line) {
     if (!/^#{1,3}\s+/.test(line)) return line;
-    return line.replace(/\s*<!--\s*tenonrail:fill\s*-->\s*$/, '');
+    return line.replace(/\s*<!--\s*sdy:fill\s*-->\s*$/, '');
   }).join('\n');
 }
 
@@ -53,10 +53,10 @@ function selfCheck() {
     lines.push((cond ? '[OK] ' : '[FAIL] ') + name);
     if (!cond) ok = false;
   }
-  const md = '## 自测回归 <!-- tenonrail:fill -->\n| a |\n|---|\n| 1 |\n\n## 下一节\n';
+  const md = '## 自测回归 <!-- sdy:fill -->\n| a |\n|---|\n| 1 |\n\n## 下一节\n';
   pass('sectionBody 认 fill 后缀', /^\| a \|/.test(sectionBody(md, /自测回归/).trim()));
-  pass('extractSection 含标题', extractSection(md, /自测回归/).indexOf('<!-- tenonrail:fill -->') >= 0);
-  pass('stripFillMark', stripFillMarkFromHeadings(md).indexOf('tenonrail:fill') < 0);
+  pass('extractSection 含标题', extractSection(md, /自测回归/).indexOf('<!-- sdy:fill -->') >= 0);
+  pass('stripFillMark', stripFillMarkFromHeadings(md).indexOf('sdy:fill') < 0);
   return { ok: ok, lines: lines };
 }
 
