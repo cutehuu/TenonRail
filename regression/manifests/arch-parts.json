@@ -3921,6 +3921,20 @@
         "scripts/lib/tenonrail-plan-hard-anchor.cjs"
       ],
       "name": "铁闸硬锚"
+    },
+    {
+      "id": "plan-post-cut-cites",
+      "kind": "part",
+      "machine": "all",
+      "provides": "落刀删掉现网行后，论证里仍引用旧行号的引文会卡 drift。产品已落则按现网回写论证锚 。（入口见 scripts/lib/tenonrail-plan-post-cut-cites.cjs）",
+      "entry": "scripts/lib/tenonrail-plan-post-cut-cites.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-plan-post-cut-cites.cjs"
+      ],
+      "name": "落刀删掉现网行后"
     }
   ]
 }
