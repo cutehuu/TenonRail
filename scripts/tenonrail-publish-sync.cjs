@@ -246,7 +246,8 @@ function cleanTarget(to) {
   return fs.existsSync(abs)?sha(fs.readFileSync(abs)):'absent';
 }
 function verifyAt(to,text,head) {
-  if (canonical(git(TARGET,['show',head+':'+to]).toString())!==text) throw Error('提交内容与候选不一致：'+to);
+  const actual=canonical(git(TARGET,['show',head+':'+to]).toString());
+  if (actual!==text && !historicalMappingEquivalent(actual,text)) throw Error('提交内容与候选不一致：'+to);
 }
 function unlockTarget(to) {
   const abs=path.join(TARGET,to);
@@ -421,6 +422,24 @@ function verifyManual(failures,file,push,check=recheckImpact) {
     check(proof);
     delete failures[name];
   }
+}
+// 点名复验所有人工失败项：只按原判据实跑，全绿的由同步机自己销账，仍红的保留，不推送。
+function settleManual(opts={}) {
+  const st=readState();
+  if (!st) return {ok:true,mode:'manual',settled:[],remaining:[],push:false};
+  const failures={...(st.manualFailures||{})};
+  const settled=[], remaining=[];
+  for (const [name,proof] of Object.entries(failures)) {
+    try {
+      recheckImpact(proof);
+      delete failures[name];
+      settled.push(name);
+    } catch(e) {
+      remaining.push({file:name,error:e.message});
+    }
+  }
+  if (!opts.dry) writeState(st.head,{...st,manualFailures:failures});
+  return {ok:remaining.length===0,mode:'manual',settled,remaining,push:false};
 }
 function runSync(opts={}) {
   const manual=opts.rel;
@@ -682,11 +701,18 @@ function main() {
     return;
   }
   if (argv.includes('--list')) {console.log(JSON.stringify(pendingUploads(),null,2));return;}
+  if (argv.includes('--recheck-manual')) {
+    if (argv.includes('--auto') || argv.some(a=>a.startsWith('--sync=')) || argv.includes('--push')) return usage();
+    const r=settleManual({dry:argv.includes('--dry')});
+    console.log(JSON.stringify(r,null,2));
+    if (!r.ok) process.exitCode=1;
+    return;
+  }
   const file=argv.find(a=>a.startsWith('--sync='))?.slice(7);
   const auto=argv.includes('--auto');
   const pushOnly=argv.includes('--push') && !auto && !file;
-  const usage=()=>{console.error('用法：--auto [--dry] | --push [--dry] | --sync=<路径> [--push] [--dry] | --status | --list | --self-check');process.exitCode=2;};
-  if (argv.some(a=>!/^--(?:auto|dry|push|init|sync=.+)$/.test(a))) return usage();
+  const usage=()=>{console.error('用法：--auto [--dry] | --push [--dry] | --sync=<路径> [--push] [--dry] | --recheck-manual [--dry] | --status | --list | --self-check');process.exitCode=2;};
+  if (argv.some(a=>!/^--(?:auto|dry|push|init|recheck-manual|sync=.+)$/.test(a))) return usage();
   if (auto && argv.includes('--push')) {console.error('[发布同步机] --auto 只同步到发布仓本地，不推送；推送请显式 --push');process.exitCode=2;return;}
   if (!auto && !file && !pushOnly) return usage();
   if (auto && file) return usage();
@@ -702,4 +728,4 @@ if (require.main===module) {
     process.exitCode=1;
   }
 }
-module.exports={publishTool,identityOnly,historicalMappingEquivalent,publicMappingCanon,mapName,mapText,mapIdentity,scanSensitive,targetPath,relativeRegressionLibRequires,expandRegressionLibDeps,syncOne,pushReady,status,pendingUploads,pushPublish,autoSync,syncMessage,commitDescriptions,commitPublish,readState,writeState,STATE,FORBIDDEN,LOCAL_ONLY,PUBLIC_FORK_FROZEN};
+module.exports={publishTool,identityOnly,historicalMappingEquivalent,publicMappingCanon,mapName,mapText,mapIdentity,scanSensitive,targetPath,relativeRegressionLibRequires,expandRegressionLibDeps,syncOne,pushReady,status,pendingUploads,pushPublish,autoSync,syncMessage,commitDescriptions,commitPublish,readState,writeState,settleManual,STATE,FORBIDDEN,LOCAL_ONLY,PUBLIC_FORK_FROZEN};
