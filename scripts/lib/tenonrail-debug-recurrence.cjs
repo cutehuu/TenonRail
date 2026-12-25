@@ -8,7 +8,7 @@ const sha = value=>require('node:crypto').createHash('sha256').update(value).dig
 const digest = value=>sha(JSON.stringify(value));
 const full = s=>typeof s==='string' && /^[a-f0-9]{40}$/.test(s);
 const source = 'content/js/tenonrailHomeWarmPull.js';
-const example = {project:'tenonrail',platform:'web',action:'首页预热未回，随机页切至第二首并补队',
+const example = {project:'your-project',platform:'web',action:'首页预热未回，随机页切至第二首并补队',
   expected:'保留用户接管的列表和索引',actual:'旧池回包覆盖随机格并重置索引',test:'home-sched/random-late'};
 
 function identify(project,text) {
@@ -366,7 +366,7 @@ function playbackExperiment() {
   }
   async function list(switching) {
     const pushed=[];
-    w.__sdyUserQueueItems=null;
+    w.__tenonrailUserQueueItems=null;
     w.TenonRailNativeApp={fetchJson:async()=>({items:[{id:'B'},{id:'Z'}]})};
     const box={state:{},player:{track:{id:'B'},_cutPending:switching?1:0,queue:[{id:'A'}],
       setQueue(){},submitQueue(items){pushed.push(items.map(v=>v.id));},emit(){}},
@@ -375,14 +375,14 @@ function playbackExperiment() {
     box.playWork=()=>true;
     await box.playQueue([{id:'B',cid:3},{id:'K'}],0,{listPick:1});
     await Promise.resolve();
-    return {pushed,cached:w.__sdyUserQueueItems?.map(v=>v.id)||[]};
+    return {pushed,cached:w.__tenonrailUserQueueItems?.map(v=>v.id)||[]};
   }
   return (async()=>({serial:await pick(false),late:await pick(true),
     present:advance(true),absent:advance(false),picked:await list(false),pending:await list(true)}))();
 }
 
 function playbackReplay(text,project,cwd) {
-  if (project!=='tenonrail' || !/切曲|错曲|迷你条|播放列表|播错|意[向象]链/.test(text)) return null;
+  if (project!=='your-project' || !/切曲|错曲|迷你条|播放列表|播错|意[向象]链/.test(text)) return null;
   const vm=require('node:vm');
   const files=['js/tenonrailStateWrite','js/tenonrailLoadCut','player-shell/nativePlaylistSeekHit',
     'player-shell/nativePlaylistSeek','player-shell/tenonrailPlayerNative','js/tenonrailQueueActivate',
@@ -451,16 +451,16 @@ function allowHandoff(report,input) {
 function selfCheck() {
   const checks=[],check=(name,ok)=>checks.push({name,ok:!!ok});
   check('切曲重放不跨项目、非播放问题不调用冻结播放器',
-    playbackReplay('切曲漂移','other','')===null && playbackReplay('登录失败','tenonrail','')===null);
+    playbackReplay('切曲漂移','other','')===null && playbackReplay('登录失败','your-project','')===null);
   const text='网页端首页预热回包迟到，随机切至第二首并补队，列表被覆盖';
-  check('同一操作的口语说法和已修好反馈分别识别',identify('tenonrail','网页端首页预热未回，到随机页切到第二首并补队，旧池回来后被挤回开头')
-    && !identify('tenonrail',text+'已经修好'));
-  check('清空、点封面及关闭重开不是旧回包覆盖',!identify('tenonrail','网页端首页预热完成后，点击随机列表的清空按钮，索引没有归零')
-    && !identify('tenonrail','网页端首页预热后随机列表主动点第一首封面被覆盖')
-    && !identify('tenonrail','网页端首页预热回包后关闭再开随机列表重置'));
-  check('同页面不同操作、不同项目和不同端不选此例',identify('tenonrail',text)
-    && !identify('tenonrail','网页首页点击推荐按钮没反应') && !identify('other',text)
-    && !identify('tenonrail',text.replace('网页端','安卓')));
+  check('同一操作的口语说法和已修好反馈分别识别',identify('your-project','网页端首页预热未回，到随机页切到第二首并补队，旧池回来后被挤回开头')
+    && !identify('your-project',text+'已经修好'));
+  check('清空、点封面及关闭重开不是旧回包覆盖',!identify('your-project','网页端首页预热完成后，点击随机列表的清空按钮，索引没有归零')
+    && !identify('your-project','网页端首页预热后随机列表主动点第一首封面被覆盖')
+    && !identify('your-project','网页端首页预热回包后关闭再开随机列表重置'));
+  check('同页面不同操作、不同项目和不同端不选此例',identify('your-project',text)
+    && !identify('your-project','网页首页点击推荐按钮没反应') && !identify('other',text)
+    && !identify('your-project',text.replace('网页端','安卓')));
   const intent={project:'p',entry:'page',action:'append'};
   const matched={...intent,task:'a',round:'r',commit:'a'.repeat(40)};
   const delivery={...matched,id:'one'};
