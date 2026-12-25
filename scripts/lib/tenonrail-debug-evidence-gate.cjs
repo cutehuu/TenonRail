@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 'use strict';
-/* sdy:debug-part-mold seed=2026-11-27T14:50:51.444Z */
+/* tenonrail:debug-part-mold seed=2026-11-27T14:50:51.444Z */
 /**
  * evidenceGate —— 证据链门禁：五句自审铁证齐全才准进写稿，防跑一半
  *
