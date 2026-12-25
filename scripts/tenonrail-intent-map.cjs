@@ -133,7 +133,7 @@ function rows(md) {
   s.split('\n').forEach(function (ln) {
     const t = ln.trim();
     if (!/^\|/.test(t)) return;
-    const cells = t.replace(/^\|/, '').replace(/\|$/, '').split('|').map(norm);
+    const cells = t.replace(/^\|/, '').replace(/\|$/, '').split('|').map(v => norm(unescapeCell(v)));
     if (cells.length < 5) return;
     if (/^-+$/.test(cells[0].replace(/:/g, ''))) return;
     if (/^#?$/.test(cells[0]) || cells[0] === '序') return;
@@ -168,6 +168,8 @@ const digest = value => require('node:crypto').createHash('sha256').update(JSON.
 const marker = /^<!-- tenonrail-intent ([^\r\n]+) -->\r?$/gm;
 const cell = value => String(value).replace(/&/g,'&amp;').replace(/\|/g,'&#124;')
   .replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\r/g,'&#13;').replace(/\n/g,'&#10;');
+const unescapeCell = value => String(value).replace(/&#10;/g,'\n').replace(/&#13;/g,'\r')
+  .replace(/&gt;/g,'>').replace(/&lt;/g,'<').replace(/&#124;/g,'|').replace(/&amp;/g,'&');
 function scope() {
   const grant = JSON.parse(process.env.TENONRAIL_DISPATCH_ACTION || '{}');
   return {project:process.env.TENONRAIL_PROJECT || '', taskId:grant.taskId || process.env.TENONRAIL_TASK_ID || ''};
@@ -401,8 +403,8 @@ function inspect(md,key,plan) {
   const rs = rows(md) || [];
   const gaps = [];
   if (basis) {
-    const expected=cell(basis.effective);
-    const decisions=secOf(md,'已拍板')?.trim();
+    const expected=unescapeCell(cell(basis.effective));
+    const decisions=unescapeCell(secOf(md,'已拍板')?.trim());
     if (decisions!=='| # | 决定 |\n|---|---|\n| 1 | '+expected+' |' ||
         rs.length!==1 || rs[0].said!==expected || !rs[0].proof.includes(basis.version) ||
         md.match(/^## (?:已拍板|原话对照)\s*$/gm)?.length!==2)
