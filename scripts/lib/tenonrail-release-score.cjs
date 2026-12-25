@@ -41,7 +41,7 @@ function checkedHandoff(root,from,next,last,order) {
   try {
     const {gitAt}=require('./tenonrail-project-git.cjs');
     const before=(a,b)=>full(a)&&full(b)&&gitAt(root,['merge-base','--is-ancestor',a,b]).status===0;
-    const dir=path.join(root,'.tenonrail','release-repairs',from.runId);
+    const dir=path.join(root,'.sdy','release-repairs',from.runId);
     if (path.relative(dir,fs.realpathSync(dir))) return null;
     const h=require('../tenonrail-evolution-rhythm.cjs').checkedHandoff(dir,{
       runId:from.runId,consoleRunId:from.consoleRunId,taskId:from.taskId,project:from.project,preset:order.preset,
