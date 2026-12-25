@@ -21,7 +21,7 @@ const LAYER_KEYS = {
   identity: ['_loadWantId', 'seekToTrack', 'tidMis', '_cutPending', 'plugTid'],
   playlist:['curId','around_id','scrollTop','scheduleCenter','requestAnimationFrame','acceptWin'],
   transport:['authMs','trackId','_nativeUrl','playback_url','AbortController','buffered','cutN','_wantPlaying','seekHit'],
-  presentation:['panel.hidden','panelHidden','overlay','openMs','pendingMini','__sdyMiniExpandPending','nativePlat'],
+  presentation:['panel.hidden','panelHidden','overlay','openMs','pendingMini','__tenonrailMiniExpandPending','nativePlat'],
   'hear-other': ['_resolvePlayUrl', 'settlePlayWorkAccept', 'function load'],
   /* vue 岛宿主显隐（2026-11-26 实战）：mini 走 run() 绕过 mount 守卫那类。
      关键词全是代码真实标识，硬锚仍须贴原文，不是放宽判据。 */
