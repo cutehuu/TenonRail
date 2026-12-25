@@ -1712,6 +1712,34 @@ function deriveReleaseHeart({suite,source,productFile,before,after,failures}={})
   if (rows.filter(s=>s.startsWith('module.exports')).length!==1
       || !rows.includes('module.exports = { name: "local/'+suite+'", run: run };')
       || rows.filter(s=>/^\/\/ 源稿：docs\/[^\r\n]+\.md$/.test(s)).length!==1) return null;
+  const creationLabel=productFile+' 新建前后正文与目标状态相符';
+  if (failures.length===1 && failures[0]==='[FAIL] '+creationLabel) {
+    const prefix='  pass('+JSON.stringify(creationLabel)+', require("../../scripts/lib/tenonrail-draft-fill-heart.cjs").creationMatches(ROOT, PROJ, ';
+    const suffix='), lines);';
+    const calls=rows.filter(row=>row.startsWith(prefix) && row.endsWith(suffix));
+    if (calls.length!==1) return null;
+    const inner=calls[0].slice(prefix.length,-suffix.length), parts=inner.split(', ');
+    if (parts.length!==3 || parts[1]!==JSON.stringify(productFile) || !/^"[a-f0-9]{64}"$/.test(parts[2])) return null;
+    const old=toLf(before), next=toLf(after), a=old.split('\n'), b=next.split('\n');
+    let first=0, i=a.length, j=b.length;
+    while (first<i && first<j && a[first]===b[first]) first++;
+    while (i>first && j>first && a[i-1]===b[j-1]) {i--;j--;}
+    const removed=a.slice(first,i).join('\n'), inserted=b.slice(first,j).join('\n');
+    const once=(body,part)=>body.includes(part) && body.indexOf(part)===body.lastIndexOf(part);
+    if (!removed.trim() || !inserted.trim() || !once(next,inserted) || old.includes(inserted)) return null;
+    const marker=b.slice(first,j).map(s=>s.trim()).find(s=>s.length>=6 && !/^(?:[/*#]|<!--)/.test(s)
+      && !/[\\\t]/.test(s) && !old.includes(s) && once(next,s));
+    const oldLiteral=a.slice(first,i).map(s=>s.trim()).find(s=>s.length>=6 && !/^(?:[/*#]|<!--)/.test(s)
+      && !/[\\\t]/.test(s) && !next.includes(s) && once(old,s));
+    if (!marker || !oldLiteral) return null;
+    let variable='s0';
+    for (let n=0; rows.some(row=>row.startsWith('  const s'+n+' = ')); n++) variable='s'+(n+1);
+    const read='  const '+variable+' = fs.readFileSync(path.join(PROJ, \''+productFile+'\'), \'utf8\');';
+    const updated='  pass('+JSON.stringify(creationLabel)+', require("../../scripts/lib/tenonrail-draft-fill-heart.cjs").creationHash('+variable+')==='+JSON.stringify(creationHash(after))+', lines);';
+    const strict='  pass('+JSON.stringify(productFile+' 旧字面已撤且替换正文唯一')+', !'+variable+'.includes('+JSON.stringify(oldLiteral)+') && '+variable+".replace(/\\r\\n/g, '\\n').split("+sourceData(inserted)+").length === 2, lines);";
+    rows.splice(rows.indexOf(calls[0]),1,read,updated,strict);
+    return rows.join(newline);
+  }
   for (const line of failures) {
     if (typeof line!=='string' || !line.startsWith('[FAIL] ')) return null;
     const prefix='[FAIL] [suite '+suite+'] ';
@@ -2954,6 +2982,7 @@ module.exports = {
   suiteBody: suiteBody,
   deriveReleaseHeart,
   creationMatches,
+  creationHash,
   refreshLateReplacementSuite, renderLateReplacementSuite, lateReplacementMatches, incompleteSource,
   equivalentCut,
   suiteSlugFromPlan: suiteSlugFromPlan,
