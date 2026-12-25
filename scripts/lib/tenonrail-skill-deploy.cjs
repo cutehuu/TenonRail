@@ -7,12 +7,7 @@ const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypt
 const {spawnSync}=require('node:child_process');
 const {managed,legacy,legacy014}=require('../../regression/manifests/tenonrail-skill-baselines.json');
 const doc='skill-manifest.json', sig='skill-manifest.sig';
-// 旧版发行时的五个路径保留原名。安装包不能自行声明托管范围。
-const originalNames = new Set(['machines/regression/manifests/tenonrail-tools.json',
-  'machines/scripts/lib/tenonrail-writer.cjs','machines/scripts/tenonrail-lock-boot.cjs',
-  'machines/scripts/tenonrail-project-edit.cjs','machines/scripts/tenonrail-takeover.cjs']);
-const previous=managed.map(f=>originalNames.has(f)?f.replace('/tenonrail-','/sdy-'):f);
-const owned=[...new Set([...managed,...previous]),doc,sig];
+const owned=[...managed,doc,sig];
 const digest=b=>crypto.createHash('sha256').update(b).digest('hex');
 const json=obj=>Buffer.from(JSON.stringify(obj,null,2)+'\n');
 const check=(ok,message)=>{if(!ok) throw Error(message);};
@@ -35,19 +30,17 @@ const sha=b=>b===null?null:digest(b);
 function snapshot(dir,files=owned) {
   return Object.fromEntries(files.map(f=>[f,read(dir,f)]));
 }
-function manifest(data, historical=false) {
-  const paths=historical?previous:managed;
-  const protocol=historical?'sdy-console.skill-request.v1':'tenonrail-console.skill-request.v1';
+function manifest(data) {
   const pkg=JSON.parse(data['package.json']);
   const version=pkg.version;
   check(pkg.name==='tenonrail-skill' && /^\d{1,9}\.\d{1,9}\.\d{1,9}$/.test(version) &&
     data['SKILL.md'].toString().split(/\r?\n/).some(line=>line.trim()==="version: '"+version+"'"),'Skill 名称或版本不一致');
-  for(const f of paths)check(data[f]?.length,'Skill 清单与实件不符，缺少发行件 '+f);
+  for(const f of managed)check(data[f]?.length,'缺少发行件 '+f);
   if(!Object.hasOwn(legacy,version) || pkg.tenonrailProtocol!==undefined || pkg.engines!==undefined)
-    check(pkg.tenonrailProtocol===protocol&&pkg.engines?.node==='>=18',
+    check(pkg.tenonrailProtocol==='tenonrail-console.skill-request.v1'&&pkg.engines?.node==='>=18',
       'Skill 声明的请求协议或 Node.js 版本与安装器不符');
-  return {schema:'tenonrail-skill.v1',version,minimumNodeMajor:18,protocol,
-    files:Object.fromEntries(paths.map(f=>[f,digest(data[f])]))};
+  return {schema:'tenonrail-skill.v1',version,minimumNodeMajor:18,protocol:'tenonrail-console.skill-request.v1',
+    files:Object.fromEntries(managed.map(f=>[f,digest(data[f])]))};
 }
 function stage(dir) {
   const data=snapshot(dir,managed);
@@ -97,14 +90,10 @@ function verify(data,publicKey) {
     const key=localRelease(publicKey,data[doc]);
     check(key&&crypto.verify(null,data[doc],key,data[sig]),'Skill 验签失败，请重新获取签发包');
   }
-  // 先按原信任根验签。只有已登记的原始清单能选用旧协议、文件名和版本。
-  const historical=!!localRelease(publicKey,data[doc]);
-  const names=historical?previous:managed;
-  check(owned.every(f=>f===doc || f===sig || names.includes(f) || data[f]===null),'Skill 清单与实件不符，发现混装路径');
-  const info=manifest(data,historical);
+  const info=manifest(data);
   check(data[doc].equals(json(info)),'Skill 清单与实件不符，请重新获取签发包');
   check(Number(process.versions.node.split('.')[0])>=info.minimumNodeMajor,'请升级 Node.js 至 18 或以上');
-  return {data,version:info.version,info};
+  return {data,version:info.version};
 }
 // Hashes are an exact target identity, not a way to authorize an incoming package.
 const archivePins=Object.freeze({
@@ -113,14 +102,14 @@ const archivePins=Object.freeze({
   "workbuddy-014": "72b3aa0678f70975e4c48088ac734c59e152bf60ef8ca54daacfb7cadc90cbaa"
 });
 function legacyArchive(hashes) {
-  const valid=files=>files && Object.keys(files).length===25 && previous.every(f=>
+  const valid=files=>files && Object.keys(files).length===25 && managed.every(f=>
     Object.hasOwn(files,f) && typeof files[f]==='string' && /^[a-f0-9]{64}$/.test(files[f]));
-  if(previous.length!==25||new Set(previous).size!==25||!valid(hashes))return null;
+  if(managed.length!==25||new Set(managed).size!==25||!valid(hashes))return null;
   for(const {id,version,producer,files} of legacy014) {
     if(version!=='0.1.4'||!Object.hasOwn(archivePins,id))continue;
     const expected=id==='source-014'?legacy[version]:files;
-    if(!valid(expected)||!previous.every(f=>hashes[f]===expected[f]))continue;
-    const row=[id,version,producer,previous.map(f=>[f,expected[f]])];
+    if(!valid(expected)||!managed.every(f=>hashes[f]===expected[f]))continue;
+    const row=[id,version,producer,managed.map(f=>[f,expected[f]])];
     if(digest(JSON.stringify(row))===archivePins[id])return id;
   }
   return null;
@@ -129,11 +118,10 @@ function classify(data,key) {
   if(data[doc]||data[sig])return verify(data,key);
   if(owned.every(f=>data[f]===null))return {data,version:null};
   // Legacy digests identify existing installations only. They never qualify a new release for installation.
-  check([...originalNames].every(f=>data[f]===null),'旧安装含有改名后路径，拒绝覆盖');
-  const actual=Object.fromEntries(previous.map(f=>[f,sha(data[f])]));
+  const actual=Object.fromEntries(managed.map(f=>[f,sha(data[f])]));
   const archive=legacyArchive(actual);
   if(archive)return {data,version:'0.1.4',legacy:true,archive};
-  if(previous.every(f=>actual[f]===(legacy['0.1.2'][f]||null)))return {data,version:'0.1.2',legacy:true};
+  if(managed.every(f=>actual[f]===(legacy['0.1.2'][f]||null)))return {data,version:'0.1.2',legacy:true};
   throw Error('旧安装或同名文件与已核实样本不符。保留现状，先核对定制文件和原包');
 }
 function putNew(dir,f,b) {
@@ -282,7 +270,7 @@ function dispatch(argv,publicKey) {
   if(status){
     const bundle=verify(snapshot(src),publicKey);
     if(action==='skill-health')checkHealth(path.resolve(src),bundle);
-    return bundle.info;
+    return manifest(bundle.data);
   }
   const s=state(one?src:dest);
   if(action==='skill-recover')return recover(s,publicKey,apply);
