@@ -29,7 +29,7 @@ const STATE = path.join(ROOT, 'docs', 'wip', '_链位.json');
 const MAX_ROUNDS = Math.max(1, Number(process.env.TENONRAIL_CHAIN_MAX_ROUNDS) || 2);
 
 function taskStateFile(project, taskId) {
-  return path.join(ROOT, '.sdy', 'chain', crypto.createHash('sha256').update(JSON.stringify([project,taskId])).digest('hex')+'.json');
+  return path.join(ROOT, '.tenonrail', 'chain', crypto.createHash('sha256').update(JSON.stringify([project,taskId])).digest('hex')+'.json');
 }
 
 function readState(file = STATE) {
@@ -54,7 +54,7 @@ function resolveRel(rel, mustExist) {
 function candidateSession(binding,probes) {
   const proof=require('./lib/tenonrail-candidate-evidence.cjs');
   const owner=proof.identity(binding);
-  const file=path.join(ROOT,'.sdy','chain','candidates',owner+'.json');
+  const file=path.join(ROOT,'.tenonrail','chain','candidates',owner+'.json');
   const prior=()=>{
     if (!fs.existsSync(file)) return;
     const prev=readState(file);
@@ -1161,11 +1161,33 @@ function signedCutScope(root,args,taskId) {
 function signedCutReview(root,args,taskId,expected) {
   const input=cutInput(root,args,taskId);
   if(!input || input.head!==expected)throw Error('续验产品提交已变化');
-  const {project,plan,home,head,st}=input,rec=interruptedCut(plan);
-  if(st.project!==project || st.taskId!==taskId || st.dispatching?.hop!=='draft->cut' ||
-      st.dispatching.plan!==plan || !rec?.consoleRunId ||
-      !require('./lib/tenonrail-kickoff-cut.cjs').sameAppliedReceipt(plan,home,taskId,rec,head))
-    throw Error('未核实原派发与已落提交全文');
+  const {project,plan,home,head,st}=input;
+  const chainOk=st.project===project && st.taskId===taskId && st.dispatching?.hop==='draft->cut' && st.dispatching.plan===plan;
+  let rec=interruptedCut(plan);
+  let verified=chainOk && !!rec?.consoleRunId &&
+    require('./lib/tenonrail-kickoff-cut.cjs').sameAppliedReceipt(plan,home,taskId,rec,head);
+  if(!verified){
+    const log=require('./lib/tenonrail-console-bus.cjs').inspect();
+    if(!log.readError && !log.damagedLines.length && Array.isArray(log.rows)){
+      const accepted=log.rows.findLast(r=>r.kind==='draft-accepted' && r.project===project && r.taskId===taskId);
+      const history=require('./lib/tenonrail-work-report.cjs').read({machine:'kickoff'})
+        .filter(row=>row.recovery?.draft===plan).slice().reverse();
+      for(const row of history){
+        const candidate=row.recovery, proof=candidate?.cutEvidence;
+        const recheck=candidate?.step==='cut-evidence' && proof?.verified===false && proof.sync?.complete===true
+          && /^[a-f0-9]{40,64}$/.test(candidate.commit || '') && candidate.commit===proof.productSha
+          && proof.sync.productSha===candidate.commit;
+        if(row.ok || candidate?.state!=='cut-stopped' || (!recheck && !['commit','cut-guard'].includes(candidate.step))
+          || !candidate.consoleRunId || accepted?.plan!==plan) continue;
+        if(!log.rows.some(r=>r.runId===candidate.consoleRunId && r.intentId==='cut' && r.kind==='failed'
+          && r.project===project && r.taskId===taskId)) continue;
+        if(require('./lib/tenonrail-kickoff-cut.cjs').sameAppliedReceipt(plan,home,taskId,candidate,head)){
+          rec=candidate;verified=true;break;
+        }
+      }
+    }
+  }
+  if(!verified) throw Error('未核实原派发与已落提交全文');
   const parent=require('./tenonrail-intent-map.cjs').draftBasis(input.md,{project,taskId},plan).order.base;
   const scope=cutBinding({...input,head:parent},head);
   return require('./tenonrail-intent-map.cjs').digest(['cut-review',head,rec.consoleRunId,input.md,scope]);
