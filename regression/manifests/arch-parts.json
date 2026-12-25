@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-24",
+  "updated": "2026-12-25",
   "parts": [
     {
       "id": "island-build",
@@ -3762,6 +3762,20 @@
         "path"
       ],
       "selfCheck": "node scripts/lib/tenonrail-draft-fill-heart.cjs --self-check"
+    },
+    {
+      "id": "knife-route",
+      "kind": "part",
+      "machine": "all",
+      "provides": "落刀机的路线单源 + 状态机（入口见 scripts/lib/tenonrail-knife-route.cjs）",
+      "entry": "scripts/lib/tenonrail-knife-route.cjs",
+      "triggers": "见分册手册；需要时 --match 查询本册",
+      "events": [],
+      "call": "",
+      "deps": [
+        "scripts/lib/tenonrail-knife-route.cjs"
+      ],
+      "name": "落刀机的路线单源状态机"
     }
   ]
 }

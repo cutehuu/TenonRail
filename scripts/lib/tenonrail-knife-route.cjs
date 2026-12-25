@@ -184,22 +184,27 @@ function pendingSplitCommit(rel) {
   const draft=String(rel).replace(/\\/g,'/');
   const root=require('./tenonrail-paths.cjs').projectHome();
   if (!root || !path.relative(ROOT,root) || !/^docs\/wip\/_drafts\/[^/]+\.md$/.test(draft)) return '';
-  const last=require('./tenonrail-work-report.cjs').read({machine:'kickoff'}).findLast(row=>row.recovery?.draft===draft);
-  const stopped=last?.recovery, proof=stopped?.cutEvidence;
-  // 本刀复验中断允许重进提交后的核验段，沿用同一稿、同一产品提交。绝不以此重开产品刀。
-  const recheck=stopped?.step==='cut-evidence' && proof?.verified===false && proof.sync?.complete===true
-    && /^[a-f0-9]{40,64}$/.test(stopped.commit || '') && stopped.commit===proof.productSha
-    && proof.sync.productSha===stopped.commit;
-  if (!last || last.ok || stopped.state!=='cut-stopped' || (!recheck && !['commit','cut-guard'].includes(stopped.step))
-    || !last.recovery.consoleRunId || !require('./tenonrail-deliver-receipt.cjs').verify(draft).ok) return '';
+  const history=require('./tenonrail-work-report.cjs').read({machine:'kickoff'}).filter(row=>row.recovery?.draft===draft);
   const log=require('./tenonrail-console-bus.cjs').inspect();
+  if (log.readError || log.damagedLines.length || !require('./tenonrail-deliver-receipt.cjs').verify(draft).ok) return '';
   const project=require('./tenonrail-paths.cjs').currentProject()?.project;
-  const run=log.rows.findLast(r=>r.runId===last.recovery.consoleRunId && r.intentId==='cut' && r.kind==='failed');
-  if (log.readError || log.damagedLines.length || !run?.taskId || run.project!==project
-    || log.rows.some(r=>r.kind==='skill-cancelled' && r.project===project && r.taskId===run.taskId)
-    || log.rows.findLast(r=>r.kind==='draft-accepted' && r.project===project && r.taskId===run.taskId)?.plan!==draft) return '';
-  const taskId=JSON.parse(process.env.TENONRAIL_DISPATCH_ACTION || '{}').taskId;
-  if (taskId && run.taskId!==taskId) return '';
+  const wanted=JSON.parse(process.env.TENONRAIL_DISPATCH_ACTION || '{}').taskId;
+  let last=null, stopped=null, run=null;
+  for (const row of history.slice().reverse()) {
+    const rec=row.recovery, proof=rec?.cutEvidence;
+    // 本刀复验中断允许重进提交后的核验段，沿用同一稿、同一产品提交。绝不以此重开产品刀。
+    const recheck=rec?.step==='cut-evidence' && proof?.verified===false && proof.sync?.complete===true
+      && /^[a-f0-9]{40,64}$/.test(rec.commit || '') && rec.commit===proof.productSha
+      && proof.sync.productSha===rec.commit;
+    if (row.ok || rec?.state!=='cut-stopped' || (!recheck && !['commit','cut-guard'].includes(rec.step))
+      || !rec.consoleRunId) continue;
+    const found=log.rows.findLast(r=>r.runId===rec.consoleRunId && r.intentId==='cut' && r.kind==='failed');
+    if (!found?.taskId || found.project!==project || (wanted && found.taskId!==wanted)
+      || log.rows.some(r=>r.kind==='skill-cancelled' && r.project===project && r.taskId===found.taskId)
+      || log.rows.findLast(r=>r.kind==='draft-accepted' && r.project===project && r.taskId===found.taskId)?.plan!==draft) continue;
+    last=row; stopped=rec; run=found; break;
+  }
+  if (!last) return '';
   const git = args => require('node:child_process').spawnSync('git',args,{cwd:root,encoding:'utf8',windowsHide:true});
   const head=git(['log','-1','--format=%H%n%s']);
   const [sha,subject]=String(head.stdout||'').trim().split(/\r?\n/);
