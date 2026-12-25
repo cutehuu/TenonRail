@@ -83,7 +83,7 @@ function allBooksQuery(opts) {
   try {
     const mem = o.memory || require('./tenonrail-machine-memory.cjs');
     /* projectRows(file, project) 两参：file=null 走默认项目账路径 */
-    const prows = mem.projectRows ? mem.projectRows(null, 'your-project') : [];
+    const prows = mem.projectRows ? mem.projectRows(null, 'tenonrail') : [];
     push('项目账（鲁班锁）', prows || [], ['text', 'field', 'tags'], 'primary');
   } catch (e) { /* 项目账缺席不挡 */ }
 
