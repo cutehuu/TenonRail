@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 'use strict';
-/* sdy:part-mold seed=2026-12-05T19:25:25.404Z */
+/* tenonrail:part-mold seed=2026-12-05T19:25:25.404Z */
 /**
  * projectCommitLedger —— post-commit增量记项目进化账：本次提交含产品件才记，机器件留机器账，轻量不跑全量造影
  *
