@@ -16,14 +16,21 @@ function replace(file,oldText,newText) {
   return {op:'replace',file,oldText,newText};
 }
 
-// 原话执行限制只看指令。遮住源码字面，保留文件、引号边界及原始偏移。
+// 围栏代码块先整块掩成空格（保留换行与偏移），避免块内“把…换成…”被当成行内指令。
+function maskFences(ask) {
+  return String(ask || '').replace(/(^|\r?\n)[ \t]*(`{3,}|~{3,})[^\r\n]*\r?\n[\s\S]*?(?:\r?\n[ \t]*\2[ \t]*(?=\r?\n|$)|$)/g,
+    block => block.replace(/[^\r\n]/g, ' '));
+}
+
+// 原话执行限制只看指令。先掩围栏块，再遮行内源码字面，保留文件、引号边界及原始偏移。
 function instructions(ask,file){
+  const fenced=maskFences(ask);
   const literals=new Map();
-  const prose=ask.replace(/\x60([^\x60\r\n]*)\x60/g,(raw,value,index)=>{
+  const prose=fenced.replace(/\x60([^\x60\r\n]*)\x60/g,(raw,value,index)=>{
     literals.set(index,value);
     return value===file?raw:'\x60'+' '.repeat(value.length)+'\x60';
   });
-  return {prose,literals};
+  return {prose,literals,masked:fenced};
 }
 
 // 保护检查、动词计数和取值共用词表，避免漏掉第二种写法。
@@ -45,15 +52,17 @@ function restricted(prose,file){
 }
 
 function requestOf(ask,file) {
-  const {prose,literals}=instructions(ask,file);
+  const {prose,literals,masked}=instructions(ask,file);
   const swaps=prose.match(new RegExp(swap.source,'g'))||[];
   const deletes=prose.match(/删掉|删除|移除/g)||[];
+  const emptyTarget=/(?:替换|换|改|变|调整)[为成]\s*[：:][ \t]*(?:\r?\n|\x60{3,}|~{3,}|$)/.test(String(ask||''));
+  if(!deletes.length && emptyTarget)return gap(file,'missing-replacement','“换成：”后紧跟空行或代码块，缺少可确定的新字面；请在同一行内写出目标内容');
   if(!deletes.length && !target.test(prose))return null;
   if(restricted(prose,file))return gap(file,'not-instruction','引用、示例或保护要求不能作为修改指令');
-  if(deletes.length>1 || (deletes.length && swaps.length) || (ask.match(/\x60/g)||[]).length!==2*literals.size)
+  if(deletes.length>1 || (deletes.length && swaps.length) || (masked.match(/\x60/g)||[]).length!==2*literals.size)
     return ambiguous(file);
   const edits=[];
-  for(const m of ask.matchAll(pair)){
+  for(const m of masked.matchAll(pair)){
     if(literals.get(m.index)!==m[1] || literals.get(m.index+m[0].length-m[2].length-2)!==m[2])
       return ambiguous(file);
     edits.push({from:m[1],to:m[2],index:m.index});
@@ -373,7 +382,12 @@ function selfCheck() {
     ['删除必须命中',!stepOf(check('删除 `missing`',old))],
     ['整函数保留范围',check('删除 '+file+' 里的 hello 函数。',fn+'\n'+old)?.oldText===fn],
     ['不只删除函数首行',!stepOf(check('删除 `function hello() {`',fn))],
-    ['删除身份进入步骤',stepOf(check('删除 `'+old+'`',old))?.delete===true]
+    ['删除身份进入步骤',stepOf(check('删除 `'+old+'`',old))?.delete===true],
+    ['A3 围栏内“换成”不误触发且正文替换正确',check('请只改 '+file+'。\n```js\n// 把 `3` 换成 `4`\nconst demo = 3;\n```\n把 `3` 换成 `4`',old)?.newText==='const price = 4;'],
+    ['A3 ~~~ 围栏同样掩码',check('请只改 '+file+'。\n~~~text\n把 `3` 换成 `4`\n~~~\n把 `3` 换成 `4`',old)?.newText==='const price = 4;'],
+    ['A3 只有围栏代码块时零误触发',!stepOf(check('```js\n把 `3` 换成 `4`\n```',old))],
+    ['A3 “换成：”后空行/代码块明确报缺新字面',(()=>{const r=check('把 `3` 换成：\n```js\n4\n```',old);return r?.gap?.kind==='missing-replacement'&&/空行或代码块/.test(r.gap.reason);})()],
+    ['A3 根因直通收到显式块仍拒绝',(()=>{const rc=require('../tenonrail-rootcause-to-claims.cjs');const r=rc.convert('产品文件 content/js/example.js，原文：\n```\nconst a=1;\n```\n换成：\n```\nconst a=2;\n```');return r.ok===false&&/显式块/.test(r.why||'');})()]
   ];
   return {ok:tests.every(t=>t[1]),checks:tests.map(([name,ok])=>({name,ok}))};
 }
