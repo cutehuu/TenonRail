@@ -39,7 +39,7 @@ function patchPostCutArgs(planRel) {
     changed = true;
   }
   const lastWrite = /^最后写入：.*$/m;
-  const nextLast = '最后写入：' + qa + ':' + seedLine + ' 只返首页暖场项；切曲清 cue `mobile/android/app/src/main/java/com/your-project/app/SdyNativePlayerEngine.java:203` `SdyNativeTrackCueGate.clearOnTrackId`';
+  const nextLast = '最后写入：' + qa + ':' + seedLine + ' 只返首页暖场项；切曲清 cue `mobile/android/app/src/main/java/com/tenonrail/app/SdyNativePlayerEngine.java:203` `SdyNativeTrackCueGate.clearOnTrackId`';
   if (lastWrite.test(md)) {
     md = md.replace(lastWrite, nextLast);
     changed = true;
