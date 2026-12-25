@@ -327,7 +327,7 @@ function replayBlockToHead(blockText, root, ref) {
     if (h.kind !== 'unified') return fail('非 unified 块，不可机械打入');
     if (!h.file) return fail('块里没有 --- /+++ 头，取不到目标件＝不猜路径（只有 @@ 的摘录块要过这道门，须先把件头补上）');
     dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tenonrail-replay-'));
-    /* 重放目录可能落在**别的仓库工作树里面**（本机 os.tmpdir()＝<PROJECT_HOME>\.tmp，而 <LOCAL_ENV_HOME> 是
+    /* 重放目录可能落在**别的仓库工作树里面**（本机 os.tmpdir()＝<PROJECT_HOME>\.tmp，而 E:\ximu 是
        一枚 git 工作树）。git 对带 `diff --git` 头的块会先按"本仓库的树"解析路径，判它不在
        当前工作树内 ⇒ 整份 **Skipped 且退 0**；只写 `--- /+++ /@@` 的短形走的是普通补丁路径，
        于是同一份内容两形各说一套（11-03 现读：全形字节不变、短形打上）。
